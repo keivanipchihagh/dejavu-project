@@ -22,7 +22,7 @@ func NewRedisClient(cfg configs.RedisConfig) *RedisClient {
 		Addr:     fmt.Sprintf("%s:%s", cfg.Host, cfg.Port),
 		PoolSize: cfg.PoolSize,
 		Password: cfg.Password,
-		DB:       cfg.DB,
+		DB:       cfg.Database,
 	})
 
 	// Ping the Redis server
