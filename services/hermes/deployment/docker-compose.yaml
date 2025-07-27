@@ -2,6 +2,7 @@ services:
   hermes:
     image: broker:latest
     container_name: hermes
+    restart: always
     build:
       context: ..
       dockerfile: deployment/Dockerfile
