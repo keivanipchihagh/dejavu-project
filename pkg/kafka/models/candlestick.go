@@ -1,12 +1,13 @@
 package models
 
 type CandleStick struct {
-	Broker string  `json:"broker"`
-	Symbol string  `json:"symbol"`
-	Time   int64   `json:"time"` // ms
-	Open   float64 `json:"open"`
-	High   float64 `json:"high"`
-	Low    float64 `json:"low"`
-	Close  float64 `json:"close"`
-	Volume float64 `json:"volume"`
+	Broker    string  `json:"broker"`
+	Symbol    string  `json:"symbol"`
+	Timestamp int64   `json:"timestamp"` // ms
+	Timeframe string  `json:"timeframe"`
+	Open      float64 `json:"open"`
+	High      float64 `json:"high"`
+	Low       float64 `json:"low"`
+	Close     float64 `json:"close"`
+	Volume    float64 `json:"volume"`
 }

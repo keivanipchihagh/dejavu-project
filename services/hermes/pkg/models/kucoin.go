@@ -25,13 +25,14 @@ func (k KucoinKline) ToCandleStick() models.CandleStick {
 	startTimeSec, _ := strconv.ParseInt(k.Data.Candles[0], 10, 64)
 
 	return models.CandleStick{
-		Broker: "kucoin",
-		Symbol: k.Data.Symbol,
-		Time:   startTimeSec * 1000, // ms
-		Open:   utils.ParseFloat(k.Data.Candles[1]),
-		High:   utils.ParseFloat(k.Data.Candles[3]),
-		Low:    utils.ParseFloat(k.Data.Candles[4]),
-		Close:  utils.ParseFloat(k.Data.Candles[2]),
-		Volume: utils.ParseFloat(k.Data.Candles[5]),
+		Broker:    "kucoin",
+		Symbol:    k.Data.Symbol,
+		Timestamp: startTimeSec * 1000, // ms
+		Timeframe: "1m",
+		Open:      utils.ParseFloat(k.Data.Candles[1]),
+		High:      utils.ParseFloat(k.Data.Candles[3]),
+		Low:       utils.ParseFloat(k.Data.Candles[4]),
+		Close:     utils.ParseFloat(k.Data.Candles[2]),
+		Volume:    utils.ParseFloat(k.Data.Candles[5]),
 	}
 }

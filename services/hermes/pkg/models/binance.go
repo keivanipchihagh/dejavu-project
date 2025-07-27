@@ -34,13 +34,14 @@ type BinanceKline struct {
 
 func (k BinanceKline) ToCandleStick() models.CandleStick {
 	return models.CandleStick{
-		Broker: "binance",
-		Symbol: k.Symbol,
-		Time:   k.Kline.OpenTime * 1000, // ms
-		Open:   utils.ParseFloat(k.Kline.OpenPrice),
-		High:   utils.ParseFloat(k.Kline.HighPrice),
-		Low:    utils.ParseFloat(k.Kline.LowPrice),
-		Close:  utils.ParseFloat(k.Kline.ClosePrice),
-		Volume: utils.ParseFloat(k.Kline.Volume),
+		Broker:    "binance",
+		Symbol:    k.Symbol,
+		Timestamp: k.Kline.OpenTime * 1000, // ms
+		Timeframe: "1m",
+		Open:      utils.ParseFloat(k.Kline.OpenPrice),
+		High:      utils.ParseFloat(k.Kline.HighPrice),
+		Low:       utils.ParseFloat(k.Kline.LowPrice),
+		Close:     utils.ParseFloat(k.Kline.ClosePrice),
+		Volume:    utils.ParseFloat(k.Kline.Volume),
 	}
 }

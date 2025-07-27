@@ -1,0 +1,12 @@
+services:
+  hermes:
+    image: broker:latest
+    container_name: hermes
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
