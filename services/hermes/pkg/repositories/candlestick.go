@@ -19,7 +19,7 @@ type CandleStickRepo interface {
 	Update(ctx context.Context, candle kafka_models.CandleStick) error
 }
 
-func NewCandleStick(client *postgres.PostgresClient) CandleStickRepo {
+func NewCandleStickRepo(client *postgres.PostgresClient) CandleStickRepo {
 	return &CandleStick{client: client}
 }
 
