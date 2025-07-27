@@ -2,6 +2,7 @@ package configs
 
 type Config struct {
 	Kafka      KafkaConfigs     `envconfig:"kafka"`
+	redis      RedisConfig      `envconfig:"redis"`
 	Postgres   PostgresConfig   `envconfig:"postgres"`
 	Logger     LoggerConfig     `envconfig:"logger"`
 	Prometheus PrometheusConfig `envconfig:"prometheus"`
@@ -41,4 +42,12 @@ type LoggerConfig struct {
 
 type PrometheusConfig struct {
 	Port int32 `envconfig:"port"`
+}
+
+type RedisConfig struct {
+	Host     string `envconfig:"host"`
+	Port     string `envconfig:"port"`
+	PoolSize int    `envconfig:"pool_size"`
+	DB       int    `envconfig:"db"`
+	Password string `envconfig:"password"`
 }
