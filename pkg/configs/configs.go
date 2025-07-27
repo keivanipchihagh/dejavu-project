@@ -26,13 +26,14 @@ type KafkaConfigs struct {
 }
 
 type PostgresConfig struct {
-	Host          string `envconfig:"host"`
-	Port          int    `envconfig:"port"`
-	User          string `envconfig:"user"`
-	Password      string `envconfig:"password"`
-	DBName        string `envconfig:"dbname"`
-	SSLMode       string `envconfig:"sslmode"` // disable, require, verify-full, etc.
-	MaxConnection int    `envconfig:"max_connection"`
+	Host     string `envconfig:"host"`
+	Port     int    `envconfig:"port"`
+	Username string `envconfig:"username"`
+	Password string `envconfig:"password"`
+	Database string `envconfig:"database"`
+	SSLMode  string `envconfig:"sslmode"` // disable, require, verify-full, etc.
+	MaxConns int32  `envconfig:"max_conns"`
+	MinConns int32  `envconfig:"min_conns"`
 }
 
 type LoggerConfig struct {
