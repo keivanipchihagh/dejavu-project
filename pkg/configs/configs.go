@@ -1,13 +1,16 @@
 package configs
 
+// Config aggregates the configuration for all major subsystems.
+// Each field corresponds to a subsystem's configuration.
 type Config struct {
-	Kafka      KafkaConfigs     `envconfig:"kafka"`
-	redis      RedisConfig      `envconfig:"redis"`
-	Postgres   PostgresConfig   `envconfig:"postgres"`
-	Logger     LoggerConfig     `envconfig:"logger"`
-	Prometheus PrometheusConfig `envconfig:"prometheus"`
+	Kafka      KafkaConfigs     `envconfig:"kafka"`      // Kafka client configuration
+	Redis      RedisConfig      `envconfig:"redis"`      // Redis client configuration
+	Postgres   PostgresConfig   `envconfig:"postgres"`   // PostgreSQL database configuration
+	Logger     LoggerConfig     `envconfig:"logger"`     // Logger configuration
+	Prometheus PrometheusConfig `envconfig:"prometheus"` // Prometheus metrics configuration
 }
 
+// KafkaConfigs contains configuration settings for connecting to Kafka.
 type KafkaConfigs struct {
 	BootstrapServers       string `envconfig:"bootstrap_servers"`
 	SecurityProtocol       string `envconfig:"security_protocol"`
@@ -25,30 +28,34 @@ type KafkaConfigs struct {
 	EnablePoolSizeProducer string `envconfig:"enable_pool_size_producer"`
 }
 
+// PostgresConfig contains configuration for connecting to a PostgreSQL database.
 type PostgresConfig struct {
 	Host     string `envconfig:"host"`
 	Port     int    `envconfig:"port"`
 	Username string `envconfig:"username"`
 	Password string `envconfig:"password"`
 	Database string `envconfig:"database"`
-	SSLMode  string `envconfig:"sslmode"` // disable, require, verify-full, etc.
+	SSLMode  string `envconfig:"sslmode"` // SSL mode ("disable", "require", "verify-full", etc.)
 	MaxConns int32  `envconfig:"max_conns"`
 	MinConns int32  `envconfig:"min_conns"`
 }
 
+// LoggerConfig defines logging behavior and output format.
 type LoggerConfig struct {
 	Level  string `envconfig:"level"`  // "debug", "info", "warn", "error"
-	Format string `envconfig:"format"` // "json" or "text"
+	Format string `envconfig:"format"` // Output format: "json" or "text"
 }
 
+// PrometheusConfig defines the configuration for the Prometheus metrics endpoint.
 type PrometheusConfig struct {
-	Port int32 `envconfig:"port"`
+	Port int32 `envconfig:"port"` // Port to expose Prometheus metrics on
 }
 
+// RedisConfig contains settings for connecting to a Redis server.
 type RedisConfig struct {
 	Host     string `envconfig:"host"`
 	Port     string `envconfig:"port"`
-	PoolSize int    `envconfig:"pool_size"`
-	DB       int    `envconfig:"db"`
-	Password string `envconfig:"password"`
+	Database int    `envconfig:"Database"`
+	PoolSize int    `envconfig:"pool_size"` // Size of the Redis connection pool
+	Password string `envconfig:"password"`  // Redis password (optional)
 }
