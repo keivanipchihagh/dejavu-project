@@ -21,10 +21,10 @@ type WorkerPool[T any] struct {
 
 // NewWorkPool creates a WorkerPool with a given size and idle expiry duration.
 //
-// poolSize: number of workers available for processing
-// expiry:    duration after which idle workers are released
-// handler:   function to process each item of type T
-func NewWorkPool[T any](poolSize int, expiry time.Duration, handler func(ctx context.Context, item T)) (*WorkerPool[T], error) {
+// poolSize: 		number of workers available for processing
+// expiryDuration:  duration after which idle workers are released
+// handler:   		function to process each item of type T
+func NewWorkPool[T any](poolSize int, expiryDuration time.Duration, handler func(ctx context.Context, item T)) (*WorkerPool[T], error) {
 	ctx, cancel := context.WithCancel(context.Background())
 
 	// Wrap handler to match ants.PoolWithFunc signature (func(interface{}))
@@ -46,9 +46,9 @@ func NewWorkPool[T any](poolSize int, expiry time.Duration, handler func(ctx con
 	}
 
 	antsPool, err := ants.NewPoolWithFunc(poolSize, poolFunc,
-		ants.WithExpiryDuration(expiry), // Expiry time for unused workers
-		ants.WithPreAlloc(true),         // preallocate to avoid allocation overhead
-		ants.WithNonblocking(false),     // block when pool is full instead of returning an error
+		ants.WithExpiryDuration(expiryDuration), // Expiry time for unused workers
+		ants.WithPreAlloc(true),                 // preallocate to avoid allocation overhead
+		ants.WithNonblocking(false),             // block when pool is full instead of returning an error
 		ants.WithLogger(logrus.StandardLogger()),
 		ants.WithPanicHandler(func(e any) {
 			logrus.Errorf("workerpool panic: %v", e)

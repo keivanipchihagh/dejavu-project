@@ -12,3 +12,26 @@ type CandleStick struct {
 	Close     float64 `json:"close"`
 	Volume    float64 `json:"volume"`
 }
+
+// Merge merges two CandleStick objects into one, updating the fields based on the EventTime.
+//
+// The new CandleStick object is merged into the old one, updating the Open, Close, High, Low, and Volume fields.
+// The function panics if the Broker, Symbol, Timeframe, or Timestamp fields do not match between the two objects.
+// Returns the merged CandleStick object.
+func (old CandleStick) Merge(new CandleStick) CandleStick {
+	// Sanity check
+	if old.Broker != new.Broker || old.Symbol != new.Symbol || old.Timeframe != new.Timeframe || old.Timestamp != new.Timestamp {
+		panic("mismatched candlesticks")
+	}
+
+	if new.EventTime < old.EventTime {
+		old.Open = new.Open // earliest open
+	}
+	if new.EventTime > old.EventTime {
+		old.Close = new.Close // latest close
+	}
+	old.High = max(old.High, new.High) // highest high
+	old.Low = min(old.Low, new.Low)    // lowest low
+	old.Volume += new.Volume           // total volume
+	return old
+}

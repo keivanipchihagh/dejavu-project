@@ -15,16 +15,16 @@ import (
 )
 
 type AggregateStreamline struct {
-	kafkaSub    kafka.Consumer               // Kafka consumer for reading candlestick messages
-	kafkaPub    kafka.Producer               // Kafka producer for publishing aggregated candlesticks
-	candleRepo  repositories.CandleStickRepo // Repository for storing and retrieving candlesticks
-	store       StateStore                   // StateStore for holding intermediate aggregation state
-	gracePeriod time.Duration                // Grace period before emitting or evicting a candle (used for handling late or out-of-order arrivals)
-	ctx         context.Context              // Context for lifecycle and cancellation
-	cancel      context.CancelFunc           // Cancel function for stopping the processing loop
-	subTopic    string                       // Topic to subscribe to
-	pubTopic    string                       // Topic to publish to
-	workerPool  *pool.WorkerPool[*kafka1.Message]
+	kafkaSub    kafka.Consumer                    // Kafka consumer for reading candlestick messages
+	kafkaPub    kafka.Producer                    // Kafka producer for publishing aggregated candlesticks
+	candleRepo  repositories.CandleStickRepo      // Repository for storing and retrieving candlesticks
+	store       StateStore                        // StateStore for holding intermediate aggregation state
+	gracePeriod time.Duration                     // Grace period before emitting or evicting a candle (for handling late or out-of-order arrivals)
+	ctx         context.Context                   // Context for lifecycle and cancellation
+	cancel      context.CancelFunc                // Cancel function for stopping the processing loop
+	subTopic    string                            // Topic to subscribe to
+	pubTopic    string                            // Topic to publish to
+	workerPool  *pool.WorkerPool[*kafka1.Message] // Worker pool for processing messages
 }
 
 type Streamline interface {
@@ -66,8 +66,8 @@ func NewStreamLine(kafkaPub kafka.Producer, kafkaSub kafka.Consumer, candleRepo 
 	return as, nil
 }
 
+// Start starts the instance, beginning the main consumption loop.
 func (as *AggregateStreamline) Start() error {
-
 	// Subscribe to topic
 	if err := as.kafkaSub.Subscribe([]string{as.subTopic}); err != nil {
 		return err
@@ -123,7 +123,7 @@ func (as *AggregateStreamline) aggregate(ctx context.Context, candle kafka_model
 		stateCandle = &candle
 	} else {
 		// existing candle found - merge the new candle
-		mergeCandles(stateCandle, candle)
+		*stateCandle = stateCandle.Merge(candle)
 	}
 
 	// save the updated window back to state store
@@ -143,20 +143,7 @@ func (as *AggregateStreamline) aggregate(ctx context.Context, candle kafka_model
 	return nil
 }
 
-// mergeCandles updates the fields of the existing (old) candlestick with the values from a new one.
-func mergeCandles(old *kafka_models.CandleStick, new kafka_models.CandleStick) {
-	if new.EventTime < old.EventTime {
-		old.Open = new.Open // earliest open
-	}
-	if new.EventTime > old.EventTime {
-		old.Close = new.Close // latest close
-	}
-	old.High = max(old.High, new.High) // highest high
-	old.Low = min(old.Low, new.Low)    // lowest low
-	old.Volume += new.Volume           // total volume
-}
-
-func (as *AggregateStreamline) emitToKafka(topic string, candle kafka_models.CandleStick) error {
+func (as *AggregateStreamline) emit(topic string, candle kafka_models.CandleStick) error {
 	// Marshal the candlestick tick into JSON payload
 	payload, err := json.Marshal(candle)
 	if err != nil {
@@ -179,16 +166,20 @@ func (as *AggregateStreamline) emitToKafka(topic string, candle kafka_models.Can
 		return fmt.Errorf("failed to produce message: %w", err)
 	}
 
-	return nil
-}
+	if err := as.candleRepo.Insert(as.ctx, candle); err != nil {
+		logrus.Errorf("failed to insert candlestick: %v", err)
+	}
 
-func (as *AggregateStreamline) storeToDb(candle kafka_models.CandleStick) {
-	as.candleRepo.Insert(as.ctx, candle)
+	return nil
 }
 
 // Stop gracefully cancels context and closes resources.
 func (as *AggregateStreamline) Stop() {
 	logrus.Info("stopping streamline...")
+
+	timeout := time.Second * 1
+
+	as.workerPool.Close(timeout)
 
 	// Close resources
 	if err := as.kafkaSub.Close(); err != nil {
