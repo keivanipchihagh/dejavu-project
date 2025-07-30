@@ -1,5 +1,7 @@
 package models
 
+import "encoding/json"
+
 type CandleStick struct {
 	EventTime int64   `json:"event_time"` // event time
 	Broker    string  `json:"broker"`
@@ -34,4 +36,13 @@ func (old CandleStick) Merge(new CandleStick) CandleStick {
 	old.Low = min(old.Low, new.Low)    // lowest low
 	old.Volume += new.Volume           // total volume
 	return old
+}
+
+// ToByte converts a CandleStick object to a byte slice.
+func (candleStick CandleStick) ToByte() []byte {
+	payload, err := json.Marshal(candleStick)
+	if err != nil {
+		panic("failed to marshal candlestick")
+	}
+	return payload
 }

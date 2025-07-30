@@ -1,6 +1,8 @@
 package internal
 
 import (
+	"time"
+
 	kafka1 "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/dejavu-project/pkg/configs"
 	"github.com/dejavu-project/pkg/kafka"
@@ -62,5 +64,5 @@ func (s *Service) Start(service *service.Service) {
 
 // Shutdown the service
 func (s *Service) Close() {
-	s.kafkaPub.Close()
+	s.kafkaPub.Close(time.Second * 1)
 }

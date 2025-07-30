@@ -1,7 +1,8 @@
 package kafka
 
 import (
-	"errors"
+	"fmt"
+	"time"
 
 	"github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/sirupsen/logrus"
@@ -10,7 +11,7 @@ import (
 type Producer interface {
 	Produce(message *kafka.Message) error
 	ProduceAsync(message *kafka.Message) error
-	Close() error
+	Close(timeout time.Duration) error
 }
 
 type producer struct {
@@ -64,14 +65,14 @@ func (p *producer) Produce(message *kafka.Message) error {
 // Close cleanly closes the Kafka producer if not already closed.
 // It flushes the events to broker and waits up to timeout for outstanding messages
 // to be sent. It returns an error if closing fails.
-func (p *producer) Close() error {
+func (p *producer) Close(timeout time.Duration) error {
 	// Flush will wait up to timeout for outstanding messages
-	pending := p.producer.Flush(1000)
+	pending := p.producer.Flush(int(timeout.Milliseconds()))
 	// Close the producer and underlying network connections
 	p.producer.Close()
 
 	if pending > 0 {
-		return errors.New("couldn't flush events within timeout")
+		return fmt.Errorf("couldn't flush %d events within timeout", pending)
 	}
 	return nil
 }

@@ -18,7 +18,7 @@ type StateStore interface {
 	Load(ctx context.Context, key string) (*kafka_models.CandleStick, error)
 	Store(ctx context.Context, key string, state *kafka_models.CandleStick, ttl time.Duration) error
 	Delete(ctx context.Context, key string) error
-	Close()
+	Close() error
 }
 
 func NewRedisStateStore(client *redis.RedisClient) StateStore {
@@ -70,6 +70,6 @@ func (rss *RedisStateStore) Delete(ctx context.Context, key string) error {
 }
 
 // Close closes the Redis client.
-func (rss *RedisStateStore) Close() {
-	rss.client.Close()
+func (rss *RedisStateStore) Close() error {
+	return rss.client.Close()
 }

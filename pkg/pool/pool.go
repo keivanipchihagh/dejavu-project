@@ -20,10 +20,6 @@ type WorkerPool[T any] struct {
 }
 
 // NewWorkPool creates a WorkerPool with a given size and idle expiry duration.
-//
-// poolSize: 		number of workers available for processing
-// expiryDuration:  duration after which idle workers are released
-// handler:   		function to process each item of type T
 func NewWorkPool[T any](poolSize int, expiryDuration time.Duration, handler func(ctx context.Context, item T)) (*WorkerPool[T], error) {
 	ctx, cancel := context.WithCancel(context.Background())
 
@@ -66,16 +62,9 @@ func NewWorkPool[T any](poolSize int, expiryDuration time.Duration, handler func
 	return wp, nil
 }
 
-// Submit enqueues an item for processing.
+// SubmitBlocking enqueues an item for processing.
 // It blocks if the pool is full, applying backpressure.
-func (wp *WorkerPool[T]) Submit(item T) error {
-	// Do not accept new work if shutting down
-	select {
-	case <-wp.ctx.Done():
-		return fmt.Errorf("workerpool is shutting down")
-	default:
-	}
-
+func (wp *WorkerPool[T]) SubmitBlocking(item T) error {
 	wp.wg.Add(1)
 	if err := wp.pool.Invoke(item); err != nil {
 		wp.wg.Done()
