@@ -39,20 +39,21 @@ func (s *Service) Start(service *service.Service) {
 		kafka.SecurityProtocol: cfg.Kafka.SecurityProtocol,
 	})
 	if err != nil {
-		logrus.Fatal("failed to create producer: %v", err)
+		logrus.Fatalf("failed to create producer: %v", err)
 	}
 
 	// Initialize PostgreSQL client
 	postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
 
 	// Initialize Redis client
-	redisClient := redis.NewRedisClient(configs.RedisConfig{})
+	redisClient, err := redis.NewRedisClient(configs.RedisConfig{})
 	stateStore := streamline.NewRedisStateStore(redisClient)
 
 	// Initialize repositories
 	candleRepo := repositories.NewCandleStickRepo(postgresClient)
 
-	streamline := streamline.NewStreamLine(kafkaPub, kafkaSub, candleRepo, stateStore, "1m", "5m", 1)
+	streamline, err := streamline.NewStreamLine(kafkaPub, kafkaSub, candleRepo, stateStore, "1m", "5m")
+	streamline.Start()
 
 	broker := brokers.NewBinanceSymbol("btcusdt", "1m")
 	socket := ingest.NewWebSocketManager(broker, kafkaPub)

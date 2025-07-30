@@ -6,7 +6,6 @@ import (
 
 	"github.com/dejavu-project/pkg/configs"
 	"github.com/redis/go-redis/v9"
-	"github.com/sirupsen/logrus"
 )
 
 type RedisClient struct {
@@ -17,7 +16,7 @@ const (
 	Nil = redis.Nil
 )
 
-func NewRedisClient(cfg configs.RedisConfig) *RedisClient {
+func NewRedisClient(cfg configs.RedisConfig) (*RedisClient, error) {
 	redisClient := redis.NewClient(&redis.Options{
 		Addr:     fmt.Sprintf("%s:%s", cfg.Host, cfg.Port),
 		PoolSize: cfg.PoolSize,
@@ -27,10 +26,10 @@ func NewRedisClient(cfg configs.RedisConfig) *RedisClient {
 
 	// Ping the Redis server
 	if err := redisClient.Ping(context.TODO()).Err(); err != nil {
-		logrus.WithError(err).Fatal("failed to create redis client")
+		return nil, err
 	}
 
-	return &RedisClient{redisClient}
+	return &RedisClient{redisClient}, nil
 }
 
 // HealthCheck checks the health of the Redis server.

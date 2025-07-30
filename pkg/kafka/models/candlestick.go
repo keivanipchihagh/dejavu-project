@@ -1,7 +1,7 @@
 package models
 
 type CandleStick struct {
-	Time      int64   `json:"time"` // event time
+	EventTime int64   `json:"event_time"` // event time
 	Broker    string  `json:"broker"`
 	Symbol    string  `json:"symbol"`
 	Timestamp int64   `json:"timestamp"` // ms

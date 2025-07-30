@@ -5,28 +5,29 @@ import (
 
 	kafka_models "github.com/dejavu-project/pkg/kafka/models"
 	"github.com/dejavu-project/pkg/postgres"
+	"github.com/sirupsen/logrus"
 )
 
 type CandleStick struct {
 	client *postgres.PostgresClient
+	logger *logrus.Entry
 }
 
 type CandleStickRepo interface {
 	InitSchema(ctx context.Context) error
 	Insert(ctx context.Context, candle kafka_models.CandleStick) error
-	InsertBatch(ctx context.Context, candles []kafka_models.CandleStick) error
-	Upsert(ctx context.Context, candle kafka_models.CandleStick) error
-	Update(ctx context.Context, candle kafka_models.CandleStick) error
 }
 
 func NewCandleStickRepo(client *postgres.PostgresClient) CandleStickRepo {
-	return &CandleStick{client: client}
+	return &CandleStick{
+		client: client,
+	}
 }
 
 func (r *CandleStick) InitSchema(ctx context.Context) error {
 	query := `
 		CREATE TABLE IF NOT EXISTS candlesticks (
-			time BIGINT NOT NULL,
+			event_time BIGINT NOT NULL,
 			broker VARCHAR(20) NOT NULL,
 			symbol VARCHAR(20) NOT NULL,
 			timestamp BIGINT NOT NULL,
@@ -36,32 +37,29 @@ func (r *CandleStick) InitSchema(ctx context.Context) error {
 			low DECIMAL(20,8) NOT NULL,
 			close DECIMAL(20,8) NOT NULL,
 			volume DECIMAL(20,8) NOT NULL,
-			PRIMARY KEY (broker, symbol, timeframe)
+			created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+			updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+			PRIMARY KEY (broker, symbol, timestamp)
 		);
 
-		CREATE INDEX IF NOT EXISTS idx_candlesticks_symbol ON candlesticks(symbol);
-		CREATE INDEX IF NOT EXISTS idx_candlesticks_broker ON candlesticks(broker);
-		CREATE INDEX IF NOT EXISTS idx_candlesticks_timestamp ON candlesticks(timestamp);
-
-		ALTER TABLE candlesticks ADD CONSTRAINT unique_candlestick
-		UNIQUE (time, broker, symbol, timeframe);
+		CREATE INDEX IF NOT EXISTS idx_candlesticks_symbol ON candlesticks(symbol, broker, timestamp);
 	`
 	_, err := r.client.Exec(ctx, query)
 	return err
 }
 
 func (r *CandleStick) Insert(ctx context.Context, candle kafka_models.CandleStick) error {
-	return nil
-}
+	query := `
+		INSERT INTO candlesticks (event_time, broker, symbol, timestamp, timeframe, open, high, low, close, volume)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+	`
+	_, err := r.client.Exec(ctx, query,
+		candle.EventTime, candle.Broker, candle.Symbol, candle.Timestamp, candle.Timeframe,
+		candle.Open, candle.High, candle.Low, candle.Close, candle.Volume)
 
-func (r *CandleStick) InsertBatch(ctx context.Context, candles []kafka_models.CandleStick) error {
-	return nil
-}
-
-func (r *CandleStick) Upsert(ctx context.Context, candle kafka_models.CandleStick) error {
-	return nil
-}
-
-func (r *CandleStick) Update(ctx context.Context, candle kafka_models.CandleStick) error {
+	if err != nil {
+		logrus.WithError(err).Error("failed to insert candlestick")
+		return err
+	}
 	return nil
 }

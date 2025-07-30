@@ -3,7 +3,6 @@ package streamline
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"time"
 
 	kafka_models "github.com/dejavu-project/pkg/kafka/models"
@@ -34,13 +33,13 @@ func (rss *RedisStateStore) Load(ctx context.Context, key string) (*kafka_models
 		return nil, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("failed to get window from Redis: %w", err)
+		return nil, err
 	}
 
 	// Deserialize window state
 	var state kafka_models.CandleStick
 	if err := json.Unmarshal([]byte(data), &state); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal window state: %w", err)
+		return nil, err
 	}
 
 	return &state, nil
@@ -51,12 +50,12 @@ func (rss *RedisStateStore) Store(ctx context.Context, key string, state *kafka_
 	// Serialize window state
 	data, err := json.Marshal(state)
 	if err != nil {
-		return fmt.Errorf("failed to marshal window state: %w", err)
+		return err
 	}
 
 	// Save window to Redis
 	if err := rss.client.SetEx(ctx, key, data, ttl).Err(); err != nil {
-		return fmt.Errorf("failed to save window to Redis: %w", err)
+		return err
 	}
 
 	return nil
@@ -65,7 +64,7 @@ func (rss *RedisStateStore) Store(ctx context.Context, key string, state *kafka_
 // Delete deletes a window state from Redis based on the provided key.
 func (rss *RedisStateStore) Delete(ctx context.Context, key string) error {
 	if err := rss.client.Del(ctx, key).Err(); err != nil {
-		return fmt.Errorf("failed to delete window from Redis: %w", err)
+		return err
 	}
 	return nil
 }

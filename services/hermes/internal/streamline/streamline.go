@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"sync"
 	"time"
 
 	kafka1 "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/dejavu-project/pkg/kafka"
 	kafka_models "github.com/dejavu-project/pkg/kafka/models"
+	"github.com/dejavu-project/pkg/pool"
 	"github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/sirupsen/logrus"
 )
@@ -22,12 +22,9 @@ type AggregateStreamline struct {
 	gracePeriod time.Duration                // Grace period before emitting or evicting a candle (used for handling late or out-of-order arrivals)
 	ctx         context.Context              // Context for lifecycle and cancellation
 	cancel      context.CancelFunc           // Cancel function for stopping the processing loop
-	wg          sync.WaitGroup               // WaitGroup to track in-flight aggregations
 	subTopic    string                       // Topic to subscribe to
 	pubTopic    string                       // Topic to publish to
-	workers     int
-	msgChan     chan *kafka1.Message
-	logger      logrus.Entry
+	workerPool  *pool.WorkerPool[*kafka1.Message]
 }
 
 type Streamline interface {
@@ -40,15 +37,10 @@ type Streamline interface {
 // It initializes the internal context used for graceful shutdown,
 // sets a default grace period for aggregation windows, and
 // accepts Kafka producer/consumer and a state store as dependencies.
-func NewStreamLine(kafkaPub kafka.Producer, kafkaSub kafka.Consumer, candleRepo repositories.CandleStickRepo, stateStore StateStore, subTopic string, pubTopic string, workers int) Streamline {
+func NewStreamLine(kafkaPub kafka.Producer, kafkaSub kafka.Consumer, candleRepo repositories.CandleStickRepo, stateStore StateStore, subTopic string, pubTopic string) (Streamline, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 
-	logger := logrus.WithFields(logrus.Fields{
-		"subTopic": subTopic,
-		"pubTopic": pubTopic,
-	})
-
-	return &AggregateStreamline{
+	as := &AggregateStreamline{
 		kafkaSub:    kafkaSub,
 		kafkaPub:    kafkaPub,
 		candleRepo:  candleRepo,
@@ -58,19 +50,23 @@ func NewStreamLine(kafkaPub kafka.Producer, kafkaSub kafka.Consumer, candleRepo 
 		cancel:      cancel,
 		subTopic:    subTopic,
 		pubTopic:    pubTopic,
-		logger:      *logger,
-		workers:     workers,
 	}
+
+	// 2) Create a WorkerPool that routes each *kafka1.Message into as.processMessage
+	wp, err := pool.NewWorkPool(10, 10*time.Second, func(ctx context.Context, msg *kafka1.Message) {
+		// inside the pool’s goroutine we just call your method
+		as.processMessage(msg)
+	})
+	if err != nil {
+		cancel()
+		return nil, fmt.Errorf("failed to create worker pool: %w", err)
+	}
+	as.workerPool = wp
+
+	return as, nil
 }
 
 func (as *AggregateStreamline) Start() error {
-
-	as.msgChan = make(chan *kafka1.Message, 1000)
-
-	// Start fixed pool of workers
-	for i := 0; i < as.workers; i++ {
-		go as.workerLoop()
-	}
 
 	// Subscribe to topic
 	if err := as.kafkaSub.Subscribe([]string{as.subTopic}); err != nil {
@@ -81,25 +77,21 @@ func (as *AggregateStreamline) Start() error {
 	for {
 		select {
 		case <-as.ctx.Done():
-			as.wg.Wait() // wait for all in-flight goroutines
 			return nil
 		default:
 			msg, err := as.kafkaSub.ReadMessage(100 * time.Millisecond)
 			if err != nil {
-				as.logger.Errorf("Consumer error: %v", err)
+				logrus.Errorf("Consumer error: %v", err)
 				continue
 			}
-			as.msgChan <- msg
-		}
-	}
-}
 
-// workerLoop runs an infinite loop that processes messages from the message channel.
-func (as *AggregateStreamline) workerLoop() {
-	for msg := range as.msgChan {
-		as.wg.Add(1)
-		as.processMessage(msg)
-		as.wg.Done()
+			select {
+			case <-as.ctx.Done():
+				return nil
+			default:
+				as.workerPool.Submit(msg)
+			}
+		}
 	}
 }
 
@@ -107,19 +99,19 @@ func (as *AggregateStreamline) processMessage(msg *kafka1.Message) {
 	// Unmarshal candlestick
 	var candlestick kafka_models.CandleStick
 	if err := json.Unmarshal(msg.Value, &candlestick); err != nil {
-		as.logger.Errorf("failed to unmarshal candlestick: %v", err)
+		logrus.Errorf("failed to unmarshal candlestick: %v", err)
 		return
 	}
 
 	if err := as.aggregate(as.ctx, candlestick); err != nil {
-		as.logger.Errorf("failed to aggregate candlestick: %v", err)
+		logrus.Errorf("failed to aggregate candlestick: %v", err)
 		return
 	}
 }
 
 func (as *AggregateStreamline) aggregate(ctx context.Context, candle kafka_models.CandleStick) error {
 	// create state key
-	key := fmt.Sprintf("%s:%s:%s:%d", candle.Broker, candle.Symbol, candle.Timeframe, candle.Time)
+	key := fmt.Sprintf("%s:%s:%s:%d", candle.Broker, candle.Symbol, candle.Timeframe, candle.Timestamp)
 
 	stateCandle, err := as.store.Load(ctx, key)
 	if err != nil {
@@ -141,7 +133,7 @@ func (as *AggregateStreamline) aggregate(ctx context.Context, candle kafka_model
 	}
 
 	// Log successful aggregation
-	as.logger.WithFields(logrus.Fields{
+	logrus.WithFields(logrus.Fields{
 		"broker":    candle.Broker,
 		"symbol":    candle.Symbol,
 		"timeframe": candle.Timeframe,
@@ -153,10 +145,10 @@ func (as *AggregateStreamline) aggregate(ctx context.Context, candle kafka_model
 
 // mergeCandles updates the fields of the existing (old) candlestick with the values from a new one.
 func mergeCandles(old *kafka_models.CandleStick, new kafka_models.CandleStick) {
-	if new.Time < old.Time {
+	if new.EventTime < old.EventTime {
 		old.Open = new.Open // earliest open
 	}
-	if new.Time > old.Time {
+	if new.EventTime > old.EventTime {
 		old.Close = new.Close // latest close
 	}
 	old.High = max(old.High, new.High) // highest high
@@ -175,7 +167,7 @@ func (as *AggregateStreamline) emitToKafka(topic string, candle kafka_models.Can
 	key := fmt.Sprintf("%s:%s", candle.Broker, candle.Symbol)
 
 	// Produce the message asynchronously to the Kafka topic
-	if err := as.kafkaPub.ProduceAsync(&kafka1.Message{
+	if err := as.kafkaPub.Produce(&kafka1.Message{
 		TopicPartition: kafka1.TopicPartition{
 			Topic:     &topic,
 			Partition: kafka1.PartitionAny,
@@ -196,19 +188,15 @@ func (as *AggregateStreamline) storeToDb(candle kafka_models.CandleStick) {
 
 // Stop gracefully cancels context and closes resources.
 func (as *AggregateStreamline) Stop() {
-	as.logger.Info("stopping streamline...")
-
-	as.cancel()       // Cancel context
-	close(as.msgChan) // Close message channel to stop workers
-	as.wg.Wait()      // Ensure all goroutines finish
+	logrus.Info("stopping streamline...")
 
 	// Close resources
 	if err := as.kafkaSub.Close(); err != nil {
-		as.logger.WithError(err).Error("error closing consumer")
+		logrus.WithError(err).Error("error closing consumer")
 	}
 	if err := as.kafkaPub.Close(); err != nil {
-		as.logger.WithError(err).Error("error closing producer")
+		logrus.WithError(err).Error("error closing producer")
 	}
 	as.store.Close()
-	as.logger.Info("streamline stopped")
+	logrus.Info("streamline stopped")
 }
