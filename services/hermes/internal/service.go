@@ -6,15 +6,10 @@ import (
 	kafka1 "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/dejavu-project/pkg/configs"
 	"github.com/dejavu-project/pkg/kafka"
-	"github.com/dejavu-project/pkg/postgres"
-	"github.com/dejavu-project/pkg/redis"
 	"github.com/dejavu-project/pkg/service"
-	"github.com/dejavu-project/services/hermes/internal/brokers"
 	"github.com/dejavu-project/services/hermes/internal/config"
-	"github.com/dejavu-project/services/hermes/internal/ingest"
-	"github.com/dejavu-project/services/hermes/internal/streamline"
-	"github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/dejavu-project/services/hermes/pkg/repositories"
+	"github.com/dejavu-project/services/hermes/internal/kline"
+	"github.com/dejavu-project/services/hermes/internal/websocket"
 	"github.com/sirupsen/logrus"
 )
 
@@ -36,31 +31,32 @@ func (s *Service) Start(service *service.Service) {
 		logrus.Fatal(err)
 	}
 
-	// Initialize Kafka consumer
-	kafkaSub, err := kafka.NewConsumer(kafka1.ConfigMap{
-		kafka.BootstrapServers: cfg.Kafka.BootstrapServers,
-		kafka.SecurityProtocol: cfg.Kafka.SecurityProtocol,
-	})
-	if err != nil {
-		logrus.Fatalf("failed to create producer: %v", err)
-	}
+	// // Initialize Kafka consumer
+	// kafkaSub, err := kafka.NewConsumer(kafka1.ConfigMap{
+	// 	kafka.BootstrapServers: cfg.Kafka.BootstrapServers,
+	// 	kafka.SecurityProtocol: cfg.Kafka.SecurityProtocol,
+	// })
+	// if err != nil {
+	// 	logrus.Fatalf("failed to create producer: %v", err)
+	// }
 
-	// Initialize PostgreSQL client
-	postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
+	binanceKline := kline.NewBinanceKline("btcusdt")
+	klineWebsocket := websocket.NewKlineWebsocket(binanceKline, kafkaPub)
 
-	// Initialize Redis client
-	redisClient, err := redis.NewRedisClient(configs.RedisConfig{})
-	stateStore := streamline.NewRedisStateStore(redisClient)
+	klineWebsocket.Start()
 
-	// Initialize repositories
-	candleRepo := repositories.NewCandleStickRepo(postgresClient)
+	// // Initialize PostgreSQL client
+	// postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
 
-	streamline, err := streamline.NewStreamLine(kafkaPub, kafkaSub, candleRepo, stateStore, []models.Interval{{Duration: 5 * time.Minute}}, "1m", "5m")
-	streamline.Start()
+	// // Initialize Redis client
+	// redisClient, err := redis.NewRedisClient(configs.RedisConfig{})
+	// stateStore := streamline.NewRedisStateStore(redisClient)
 
-	broker := brokers.NewBinanceSymbol("btcusdt", "1m")
-	socket := ingest.NewWebSocketManager(broker, kafkaPub)
-	socket.Start()
+	// // Initialize repositories
+	// candleRepo := repositories.NewCandleStickRepo(postgresClient)
+
+	// streamline, err := streamline.NewStreamLine(kafkaPub, kafkaSub, candleRepo, stateStore, []models.Interval{{Duration: 5 * time.Minute}}, "1m", "5m")
+	// streamline.Start()
 }
 
 // Shutdown the service
