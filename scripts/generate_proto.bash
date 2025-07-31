@@ -29,7 +29,7 @@ for svc_path in "$SERVICES_DIR"/*; do
     $DOCKER_IMG \
     -c '\
       find . -name "*.proto" -print0 \
-        | xargs -0 protoc -I. \
+        | xargs -0 protoc-wrapper -I. \
             --go_out=paths=source_relative:/out \
             --go-grpc_out=paths=source_relative:/out \
     '

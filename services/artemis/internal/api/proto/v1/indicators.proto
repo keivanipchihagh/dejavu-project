@@ -5,6 +5,8 @@ package indicators;
 // Where the generated code will live
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
+import "google/api/annotations.proto";
+
 message GetIndicatorsRequest {
 }
 
@@ -12,5 +14,9 @@ message GetIndicatorsResponse {
 }
 
 service IndicatorService {
-    rpc GetIndicators(GetIndicatorsRequest) returns (GetIndicatorsResponse);
+    rpc GetIndicators(GetIndicatorsRequest) returns (GetIndicatorsResponse) {
+        option (google.api.http) = {
+            get: "/v1/indicators"
+        };
+    }
 }
