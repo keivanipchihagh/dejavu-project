@@ -2,7 +2,6 @@ package kafka
 
 import (
 	"errors"
-	"maps"
 	"math"
 	"time"
 
@@ -17,21 +16,13 @@ type Consumer interface {
 	Close() error
 }
 
-var (
-	defaultConsumerConfigs = kafka.ConfigMap{
-		"StatisticsIntervalMs": 3_000, // interval in milliseconds for emitting metrics.
-	}
-)
-
 type consumer struct {
 	consumer   *kafka.Consumer
 	eventsChan chan kafka.Event
 }
 
 func NewConsumer(configs kafka.ConfigMap) (Consumer, error) {
-	finalConfigs := maps.Clone(defaultConsumerConfigs)
-	maps.Copy(finalConfigs, configs)
-	c, err := kafka.NewConsumer(&finalConfigs)
+	c, err := kafka.NewConsumer(&configs)
 	if err != nil {
 		return nil, err
 	}

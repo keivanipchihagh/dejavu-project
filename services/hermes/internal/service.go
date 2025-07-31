@@ -38,8 +38,10 @@ func (s *Service) Start(service *service.Service) {
 
 	// Initialize Kafka consumer
 	kafkaSub, err := kafka.NewConsumer(kafka1.ConfigMap{
-		kafka.BootstrapServers: cfg.Kafka.BootstrapServers,
-		kafka.SecurityProtocol: cfg.Kafka.SecurityProtocol,
+		kafka.BootstrapServers:     cfg.Kafka.BootstrapServers,
+		kafka.SecurityProtocol:     cfg.Kafka.SecurityProtocol,
+		kafka.GroupId:              cfg.Kafka.GroupId,
+		kafka.StatisticsIntervalMs: cfg.Kafka.StatisticsIntervalMs,
 	})
 	if err != nil {
 		logrus.Fatalf("failed to create producer: %v", err)

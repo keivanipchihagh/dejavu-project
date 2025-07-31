@@ -26,6 +26,7 @@ type KafkaConfigs struct {
 	QueueBufMaxMs          int    `envconfig:"queue_buffering_max_ms"`
 	PoolSize               int    `envconfig:"pool_size"`
 	EnablePoolSizeProducer string `envconfig:"enable_pool_size_producer"`
+	StatisticsIntervalMs   int    `envconfig:"statistics_interval_ms"`
 }
 
 // PostgresConfig contains configuration for connecting to a PostgreSQL database.
