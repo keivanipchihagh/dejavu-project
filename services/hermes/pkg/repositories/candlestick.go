@@ -3,8 +3,8 @@ package repositories
 import (
 	"context"
 
-	kafka_models "github.com/dejavu-project/pkg/kafka/models"
 	"github.com/dejavu-project/pkg/postgres"
+	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/sirupsen/logrus"
 )
 
@@ -15,7 +15,7 @@ type CandleStick struct {
 
 type CandleStickRepo interface {
 	InitSchema(ctx context.Context) error
-	Insert(ctx context.Context, candle kafka_models.CandleStick) error
+	Insert(ctx context.Context, candle models.CandleStick) error
 }
 
 func NewCandleStickRepo(client *postgres.PostgresClient) CandleStickRepo {
@@ -48,7 +48,7 @@ func (r *CandleStick) InitSchema(ctx context.Context) error {
 	return err
 }
 
-func (r *CandleStick) Insert(ctx context.Context, candle kafka_models.CandleStick) error {
+func (r *CandleStick) Insert(ctx context.Context, candle models.CandleStick) error {
 	query := `
 		INSERT INTO candlesticks (event_time, broker, symbol, timestamp, timeframe, open, high, low, close, volume)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)

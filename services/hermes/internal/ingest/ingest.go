@@ -10,8 +10,7 @@ import (
 
 	kafka1 "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/dejavu-project/pkg/kafka"
-	"github.com/dejavu-project/pkg/kafka/models"
-	kafka_models "github.com/dejavu-project/pkg/kafka/models"
+	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/gorilla/websocket"
 	"github.com/sirupsen/logrus"
 )
@@ -19,7 +18,7 @@ import (
 type BrokerConfig interface {
 	GetURL() url.URL
 	GetName() string
-	ParseMessage([]byte) (kafka_models.CandleStick, error)
+	ParseMessage([]byte) (models.CandleStick, error)
 }
 
 type WebSocketManager struct {

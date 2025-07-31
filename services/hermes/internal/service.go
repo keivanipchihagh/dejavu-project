@@ -13,6 +13,7 @@ import (
 	"github.com/dejavu-project/services/hermes/internal/config"
 	"github.com/dejavu-project/services/hermes/internal/ingest"
 	"github.com/dejavu-project/services/hermes/internal/streamline"
+	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/sirupsen/logrus"
 )
@@ -54,7 +55,7 @@ func (s *Service) Start(service *service.Service) {
 	// Initialize repositories
 	candleRepo := repositories.NewCandleStickRepo(postgresClient)
 
-	streamline, err := streamline.NewStreamLine(kafkaPub, kafkaSub, candleRepo, stateStore, "1m", "5m")
+	streamline, err := streamline.NewStreamLine(kafkaPub, kafkaSub, candleRepo, stateStore, []models.Interval{{Duration: 5 * time.Minute}}, "1m", "5m")
 	streamline.Start()
 
 	broker := brokers.NewBinanceSymbol("btcusdt", "1m")

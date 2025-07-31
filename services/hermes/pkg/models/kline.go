@@ -1,7 +1,8 @@
 package models
 
 import (
-	"github.com/dejavu-project/pkg/kafka/models"
+	"strconv"
+
 	"github.com/dejavu-project/pkg/utils"
 )
 
@@ -32,8 +33,8 @@ type BinanceKline struct {
 	} `json:"k"`
 }
 
-func (k BinanceKline) ToCandleStick() models.CandleStick {
-	return models.CandleStick{
+func (k BinanceKline) ToCandleStick() CandleStick {
+	return CandleStick{
 		Broker:    "binance",
 		Symbol:    k.Symbol,
 		Timestamp: k.Kline.OpenTime * 1000, // ms
@@ -43,5 +44,35 @@ func (k BinanceKline) ToCandleStick() models.CandleStick {
 		Low:       utils.ParseFloat(k.Kline.LowPrice),
 		Close:     utils.ParseFloat(k.Kline.ClosePrice),
 		Volume:    utils.ParseFloat(k.Kline.Volume),
+	}
+}
+
+// KucoinKline represents the WebSocket message structure for KuCoin kline updates.
+// https://www.kucoin.com/docs/websocket/spot-trading/public-channels/klines
+type KucoinKline struct {
+	Type    string `json:"type"`
+	Topic   string `json:"topic"`
+	Subject string `json:"subject"`
+
+	Data struct {
+		Symbol  string   `json:"symbol"`
+		Candles []string `json:"candles"`
+		Time    int64    `json:"time"`
+	} `json:"data"`
+}
+
+func (k KucoinKline) ToCandleStick() CandleStick {
+	startTimeSec, _ := strconv.ParseInt(k.Data.Candles[0], 10, 64)
+
+	return CandleStick{
+		Broker:    "kucoin",
+		Symbol:    k.Data.Symbol,
+		Timestamp: startTimeSec * 1000, // ms
+		Timeframe: "1m",
+		Open:      utils.ParseFloat(k.Data.Candles[1]),
+		High:      utils.ParseFloat(k.Data.Candles[3]),
+		Low:       utils.ParseFloat(k.Data.Candles[4]),
+		Close:     utils.ParseFloat(k.Data.Candles[2]),
+		Volume:    utils.ParseFloat(k.Data.Candles[5]),
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/url"
 
-	kafka_models "github.com/dejavu-project/pkg/kafka/models"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 )
 
@@ -32,7 +31,7 @@ func (b *BinanceSymbol) GetURL() url.URL {
 }
 
 // ParseMessage parses a WebSocket message into CandleStick.
-func (b *BinanceSymbol) ParseMessage(message []byte) (kafka_models.CandleStick, error) {
+func (b *BinanceSymbol) ParseMessage(message []byte) (models.CandleStick, error) {
 	// Parse data into Kline
 	var klineData models.BinanceKline
 	err := json.Unmarshal(message, &klineData)

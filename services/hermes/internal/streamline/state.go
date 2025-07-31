@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"time"
 
-	kafka_models "github.com/dejavu-project/pkg/kafka/models"
 	"github.com/dejavu-project/pkg/redis"
+	"github.com/dejavu-project/services/hermes/pkg/models"
 )
 
 // Using Redis as state store
@@ -15,8 +15,8 @@ type RedisStateStore struct {
 }
 
 type StateStore interface {
-	Load(ctx context.Context, key string) (*kafka_models.CandleStick, error)
-	Store(ctx context.Context, key string, state *kafka_models.CandleStick, ttl time.Duration) error
+	Load(ctx context.Context, key string) (*models.CandleStick, error)
+	Store(ctx context.Context, key string, state models.CandleStick, ttl time.Duration) error
 	Delete(ctx context.Context, key string) error
 	Close() error
 }
@@ -26,7 +26,7 @@ func NewRedisStateStore(client *redis.RedisClient) StateStore {
 }
 
 // Load retrieves a window state from Redis based on the provided key.
-func (rss *RedisStateStore) Load(ctx context.Context, key string) (*kafka_models.CandleStick, error) {
+func (rss *RedisStateStore) Load(ctx context.Context, key string) (*models.CandleStick, error) {
 	data, err := rss.client.Get(ctx, key).Result()
 	if err == redis.Nil {
 		// not found
@@ -37,7 +37,7 @@ func (rss *RedisStateStore) Load(ctx context.Context, key string) (*kafka_models
 	}
 
 	// Deserialize window state
-	var state kafka_models.CandleStick
+	var state models.CandleStick
 	if err := json.Unmarshal([]byte(data), &state); err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func (rss *RedisStateStore) Load(ctx context.Context, key string) (*kafka_models
 }
 
 // Store saves a window state to Redis based on the provided key.
-func (rss *RedisStateStore) Store(ctx context.Context, key string, state *kafka_models.CandleStick, ttl time.Duration) error {
+func (rss *RedisStateStore) Store(ctx context.Context, key string, state models.CandleStick, ttl time.Duration) error {
 	// Serialize window state
 	data, err := json.Marshal(state)
 	if err != nil {

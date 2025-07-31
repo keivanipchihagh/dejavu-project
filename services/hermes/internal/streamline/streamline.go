@@ -4,12 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
+	"math"
 	"time"
 
 	kafka1 "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/dejavu-project/pkg/kafka"
-	kafka_models "github.com/dejavu-project/pkg/kafka/models"
 	"github.com/dejavu-project/pkg/pool"
+	"github.com/dejavu-project/pkg/redis"
+	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/sirupsen/logrus"
 )
@@ -26,6 +29,7 @@ type AggregateStreamline struct {
 	subTopic   string                            // Input topic to consume from
 	pubTopic   string                            // Output topic to publish to
 	workerPool *pool.WorkerPool[*kafka1.Message] // Worker pool for concurrent message processing
+	intervals  []models.Interval
 }
 
 // Streamline defines the interface for the candlestick aggregation service.
@@ -39,7 +43,7 @@ type Streamline interface {
 // It initializes the internal context used for graceful shutdown,
 // sets a default grace period for aggregation windows, and
 // accepts Kafka producer/consumer and a state store as dependencies.
-func NewStreamLine(kafkaPub kafka.Producer, kafkaSub kafka.Consumer, candleRepo repositories.CandleStickRepo, stateStore StateStore, subTopic string, pubTopic string) (Streamline, error) {
+func NewStreamLine(kafkaPub kafka.Producer, kafkaSub kafka.Consumer, candleRepo repositories.CandleStickRepo, stateStore StateStore, intervals []models.Interval, subTopic string, pubTopic string) (Streamline, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 
 	logrus.WithFields(logrus.Fields{
@@ -54,6 +58,7 @@ func NewStreamLine(kafkaPub kafka.Producer, kafkaSub kafka.Consumer, candleRepo 
 		stateStore: stateStore,
 		ctx:        ctx,
 		cancel:     cancel,
+		intervals:  intervals,
 		subTopic:   subTopic,
 		pubTopic:   pubTopic,
 	}
@@ -91,7 +96,7 @@ func (as *AggregateStreamline) Start() error {
 			logrus.Info("Context cancelled, stopping consumer loop")
 			return nil
 		default:
-			msg, err := as.kafkaSub.ReadMessage(100 * time.Millisecond)
+			msg, err := as.kafkaSub.ReadMessage(-1) // Read next message (blocks until one is available)
 			if err != nil {
 				// Distinguish between timeout (expected) and actual errors
 				if kafkaErr, ok := err.(kafka1.Error); ok && kafkaErr.IsTimeout() {
@@ -101,8 +106,6 @@ func (as *AggregateStreamline) Start() error {
 				}
 				continue // skip to next iteration
 			}
-
-			// Submit blocks until a worker is available
 			as.workerPool.SubmitBlocking(msg)
 		}
 	}
@@ -110,73 +113,54 @@ func (as *AggregateStreamline) Start() error {
 
 func (as *AggregateStreamline) processMessage(msg *kafka1.Message) {
 	// Unmarshal candlestick
-	var candlestick kafka_models.CandleStick
-	if err := json.Unmarshal(msg.Value, &candlestick); err != nil {
+	var candleStick models.CandleStick
+	if err := json.Unmarshal(msg.Value, &candleStick); err != nil {
 		logrus.Errorf("failed to unmarshal candlestick: %v", err)
 		return
 	}
 
-	if err := as.aggregate(as.ctx, candlestick); err != nil {
-		logrus.Errorf("failed to aggregate candlestick: %v", err)
-		return
+	// Update each configured interval
+	for _, interval := range as.intervals {
+		if err := as.aggregate(as.ctx, candleStick, interval.Duration); err != nil {
+			log.Printf("failed to ggregation")
+		}
 	}
 }
 
-func (as *AggregateStreamline) aggregate(ctx context.Context, candle kafka_models.CandleStick) error {
-	// create state key
-	key := fmt.Sprintf("%s:%s:%s", candle.Broker, candle.Symbol, candle.Timeframe)
+func (as *AggregateStreamline) aggregate(ctx context.Context, candleStick models.CandleStick, interval time.Duration) error {
 
-	// load the existing candle from state store
-	stateCandle, err := as.stateStore.Load(ctx, key)
+	// Compute bucket start (milliseconds)
+	bucketMs := interval.Milliseconds()
+	bucketStart := (candleStick.Timestamp / bucketMs) * bucketMs
+
+	redisKey := fmt.Sprintf("%s:%s:%s:%d", candleStick.Broker, candleStick.Symbol, candleStick.Timeframe, bucketStart)
+
+	stateCandle, err := as.stateStore.Load(ctx, redisKey)
 	if err != nil {
-		return err
+		if err != redis.Nil {
+			logrus.WithError(err).Errorf("failed to read from Redis: %s", redisKey)
+			return err
+		}
+
+		// Set the new candle in Redis
+		if err := as.stateStore.Store(ctx, redisKey, candleStick, 0); err != nil {
+			logrus.WithError(err).Errorf("failed to set new candle in Redis: %s", redisKey)
+			return nil
+		}
+	} else {
+		// Update the candle
+		stateCandle.Open = candleStick.Open
+		stateCandle.Close = candleStick.Close
+		stateCandle.High = math.Max(stateCandle.High, candleStick.High) // Highest high
+		stateCandle.Low = math.Min(stateCandle.Low, candleStick.Low)    // Lowest low
+		stateCandle.Volume += candleStick.Volume                        // Total volume
+
+		// Set the updated candle in Redis
+		if err := as.stateStore.Store(ctx, redisKey, candleStick, 0); err != nil {
+			logrus.WithError(err).Errorf("failed to set updated candle in Redis: %s", redisKey)
+			return nil
+		}
 	}
-
-	if stateCandle == nil {
-		// Candle is the first in the timeframe
-		stateCandle = &candle
-		as.emit(as.pubTopic, candle)
-
-	} else if stateCandle.Timestamp < candle.Timestamp {
-		// Candle timestamp has changed meaning the previous candle is closed
-		as.emit(as.pubTopic, *stateCandle)
-
-	} else if stateCandle.Timestamp == candle.Timestamp {
-		// existing candle found - merge the new candle
-		*stateCandle = stateCandle.Merge(candle)
-
-	} else if stateCandle.Timestamp > candle.Timestamp {
-		// late arrival or out of order message
-		logrus.Warn("late or out of order message")
-	}
-
-	// save the updated window back to state store
-	if err := as.stateStore.Store(ctx, key, stateCandle, time.Second*10 /*TODO*/); err != nil {
-		return err
-	}
-	return nil
-}
-
-// emit sends a candlestick message to the specified Kafka topic and inserts it into the database.
-func (as *AggregateStreamline) emit(topic string, candle kafka_models.CandleStick) error {
-	// Produce the message
-	if err := as.kafkaPub.Produce(&kafka1.Message{
-		TopicPartition: kafka1.TopicPartition{
-			Topic:     &topic,
-			Partition: kafka1.PartitionAny,
-		},
-		Key:       fmt.Appendf(nil, "%s:%s", candle.Broker, candle.Symbol), // `broker:symbol`
-		Value:     candle.ToByte(),
-		Timestamp: time.Now(),
-	}); err != nil {
-		return fmt.Errorf("failed to produce candlestick: %w", err)
-	}
-
-	// Insert the message
-	if err := as.candleRepo.Insert(as.ctx, candle); err != nil {
-		logrus.Errorf("failed to insert candlestick: %v", err)
-	}
-
 	return nil
 }
 
