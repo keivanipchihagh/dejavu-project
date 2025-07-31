@@ -8,7 +8,7 @@ echo "Using Docker image: $DOCKER_IMG"
 
 for svc_path in "$SERVICES_DIR"/*; do
   svc_name="$(basename "$svc_path")"
-  proto_dir="$svc_path/api/proto"
+  proto_dir="$svc_path/internal/api/proto"
   out_dir="$svc_path/pkg/pb"
 
   # Skip if no proto directory
@@ -21,13 +21,13 @@ for svc_path in "$SERVICES_DIR"/*; do
 
   # Run protoc in Docker
   docker run --rm \
+    -u "$(id -u):$(id -g)" \
     -v "$proto_dir":/defs \
     -v "$out_dir":/out \
     -w /defs \
     --entrypoint sh \
     $DOCKER_IMG \
     -c '\
-      # find all .proto under /defs (including v1/, v2/, etc) \
       find . -name "*.proto" -print0 \
         | xargs -0 protoc -I. \
             --go_out=paths=source_relative:/out \

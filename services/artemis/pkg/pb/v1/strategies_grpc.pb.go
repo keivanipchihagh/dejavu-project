@@ -4,7 +4,7 @@
 // - protoc             v4.24.4
 // source: v1/strategies.proto
 
-package strategiesv1
+package pb
 
 import (
 	context "context"
@@ -19,7 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion8
 
 const (
-	StrategyService_GetStrategies_FullMethodName = "/strategies.v1.StrategyService/GetStrategies"
+	StrategyService_GetStrategies_FullMethodName = "/strategies.StrategyService/GetStrategies"
 )
 
 // StrategyServiceClient is the client API for StrategyService service.
@@ -97,7 +97,7 @@ func _StrategyService_GetStrategies_Handler(srv interface{}, ctx context.Context
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var StrategyService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "strategies.v1.StrategyService",
+	ServiceName: "strategies.StrategyService",
 	HandlerType: (*StrategyServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{

@@ -4,10 +4,11 @@
 // - protoc             v4.24.4
 // source: v1/indicators.proto
 
-package indicatorsv1
+package pb
 
 import (
 	context "context"
+
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
@@ -19,7 +20,7 @@ import (
 const _ = grpc.SupportPackageIsVersion8
 
 const (
-	IndicatorService_GetIndicators_FullMethodName = "/indicators.v1.IndicatorService/GetIndicators"
+	IndicatorService_GetIndicators_FullMethodName = "/indicators.IndicatorService/GetIndicators"
 )
 
 // IndicatorServiceClient is the client API for IndicatorService service.
@@ -97,7 +98,7 @@ func _IndicatorService_GetIndicators_Handler(srv interface{}, ctx context.Contex
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var IndicatorService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "indicators.v1.IndicatorService",
+	ServiceName: "indicators.IndicatorService",
 	HandlerType: (*IndicatorServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{

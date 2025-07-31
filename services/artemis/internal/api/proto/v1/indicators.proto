@@ -1,9 +1,9 @@
 syntax = "proto3";
 
-package indicators.v1;
+package indicators;
 
 // Where the generated code will live
-option go_package = "github.com/keivanipchihagh/dejavu-project/pkg/pb/indicators/v1;indicatorsv1";
+option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
 message GetIndicatorsRequest {
 }
