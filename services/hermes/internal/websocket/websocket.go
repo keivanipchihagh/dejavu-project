@@ -17,21 +17,19 @@ import (
 type KlineWebsocket struct {
 	kline     kline.Kline
 	kafkaPub  kafka.Producer
+	topic     string
 	conn      *websocket.Conn
 	ctx       context.Context
 	reconnect chan struct{}
-	logger    *logrus.Entry
 }
 
-func NewKlineWebsocket(kline kline.Kline, kafkaPub kafka.Producer) *KlineWebsocket {
+func NewKlineWebsocket(kline kline.Kline, kafkaPub kafka.Producer, topic string) *KlineWebsocket {
 	return &KlineWebsocket{
 		kline:     kline,
-		ctx:       context.Background(),
-		reconnect: make(chan struct{}, 1),
 		kafkaPub:  kafkaPub,
-		logger: logrus.WithFields(logrus.Fields{
-			"kline": kline.GetName(),
-		}),
+		topic:     topic,
+		reconnect: make(chan struct{}, 1),
+		ctx:       context.Background(),
 	}
 }
 
@@ -84,18 +82,18 @@ func (kw *KlineWebsocket) readMessages() {
 			// Read next message
 			_, msg, err := kw.conn.ReadMessage()
 			if err != nil {
-				kw.logger.WithError(err).Error("error reading message")
+				logrus.WithError(err).Error("error reading message")
 				return
 			}
 			// Parse message
 			candleStick, err := kw.kline.ParseMessage(msg)
 			if err != nil {
-				kw.logger.WithError(err).Error("error parsing message")
+				logrus.WithError(err).Error("error parsing message")
 				continue
 			}
 			// Produce to Kafka
 			kw.ProduceTick("topic", *candleStick)
-			kw.logger.Info("produced tick")
+			logrus.Info("produced tick")
 		}
 	}
 }
@@ -110,11 +108,11 @@ func (kw *KlineWebsocket) connectWithRetry() error {
 		conn, err := kw.kline.Connect(kw.ctx)
 		kw.conn = conn
 		if err == nil {
-			kw.logger.Info("connected")
+			logrus.Info("connected")
 			return nil
 		}
 
-		kw.logger.WithError(err).Info("connection failed. retrying...")
+		logrus.WithError(err).Info("connection failed. retrying...")
 
 		select {
 		case <-kw.ctx.Done():
@@ -134,7 +132,7 @@ func (kw *KlineWebsocket) connectionLoop() {
 	for {
 		// Attempt connection with retry logic
 		if err := kw.connectWithRetry(); err != nil {
-			kw.logger.WithError(err).Infof("connection failed")
+			logrus.WithError(err).Infof("connection failed")
 			return
 		}
 
@@ -146,7 +144,7 @@ func (kw *KlineWebsocket) connectionLoop() {
 		case <-kw.ctx.Done():
 			return
 		case <-kw.reconnect:
-			kw.logger.Info("reconnecting...")
+			logrus.Info("reconnecting...")
 			kw.disconnect()
 		}
 	}
@@ -162,6 +160,6 @@ func (kw *KlineWebsocket) Start() {
 func (kw *KlineWebsocket) disconnect() {
 	if kw.conn != nil {
 		kw.conn.Close()
-		kw.logger.Info("disconnected")
+		logrus.Info("disconnected")
 	}
 }

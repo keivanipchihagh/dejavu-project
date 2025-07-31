@@ -3,6 +3,6 @@ package models
 import "time"
 
 type Interval struct {
-	name     string
+	Name     string
 	Duration time.Duration
 }

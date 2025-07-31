@@ -1,6 +1,9 @@
 package log
 
 import (
+	"fmt"
+	"path"
+	"runtime"
 	"strings"
 	"time"
 
@@ -20,11 +23,19 @@ type Logger struct {
 //   - "text": Sets the logger to output plain text logs with full timestamp
 //     and without colors, suitable for file output.
 func SetLogFormat(format string) {
+
+	// Enable recording of caller info
+	logrus.SetReportCaller(true)
+
 	switch strings.ToLower(format) {
 	case "json":
 		logrus.SetFormatter(&logrus.JSONFormatter{
 			TimestampFormat: time.RFC3339, // Timestamp format:
 			PrettyPrint:     false,        // Force all fields to be quoted:
+			// Trim long paths and show function name
+			CallerPrettyfier: func(f *runtime.Frame) (funcName, fileLine string) {
+				return path.Base(f.Function), path.Join(path.Base(path.Dir(f.File)), path.Base(f.File)) + ":" + fmt.Sprint(f.Line)
+			},
 		})
 	case "text":
 		logrus.SetFormatter(&logrus.TextFormatter{

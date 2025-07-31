@@ -96,6 +96,7 @@ func (b *BinanceKline) ParseMessage(msg []byte) (*models.CandleStick, error) {
 	return &cs, nil
 }
 
+// GetName returns the name of the BinanceKline instance.
 func (b *BinanceKline) GetName() string {
 	return "binance"
 }

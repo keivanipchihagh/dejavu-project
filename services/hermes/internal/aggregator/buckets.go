@@ -1,4 +1,4 @@
-package streamline
+package aggregator
 
 import (
 	"fmt"
