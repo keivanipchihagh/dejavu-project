@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package strategies.v1;
+
+// Where the generated code will live
+option go_package = "github.com/keivanipchihagh/dejavu-project/pkg/pb/strategies/v1;strategiesv1";
+
+message GetStrategiesRequest {
+}
+
+message GetStrategiesResponse {
+}
+
+service StrategyService {
+    rpc GetStrategies(GetStrategiesRequest) returns (GetStrategiesResponse);
+}

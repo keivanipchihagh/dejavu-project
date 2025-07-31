@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package indicators.v1;
+
+// Where the generated code will live
+option go_package = "github.com/keivanipchihagh/dejavu-project/pkg/pb/indicators/v1;indicatorsv1";
+
+message GetIndicatorsRequest {
+}
+
+message GetIndicatorsResponse {
+}
+
+service IndicatorService {
+    rpc GetIndicators(GetIndicatorsRequest) returns (GetIndicatorsResponse);
+}

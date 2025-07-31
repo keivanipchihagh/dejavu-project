@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOCKER_IMG="rvolosatovs/protoc:v5.0.0"
+SERVICES_DIR="./services"
+
+echo "Using Docker image: $DOCKER_IMG"
+
+for svc_path in "$SERVICES_DIR"/*; do
+  svc_name="$(basename "$svc_path")"
+  proto_dir="$svc_path/api/proto"
+  out_dir="$svc_path/pkg/pb"
+
+  # Skip if no proto directory
+  [ -d "$proto_dir" ] || continue
+
+  echo "🛠  Generating protos for \"$svc_name\": $proto_dir -> $out_dir"
+
+  # Make sure output directory exists
+  mkdir -p "$out_dir"
+
+  # Run protoc in Docker
+  docker run --rm \
+    -v "$proto_dir":/defs \
+    -v "$out_dir":/out \
+    -w /defs \
+    --entrypoint sh \
+    $DOCKER_IMG \
+    -c '\
+      # find all .proto under /defs (including v1/, v2/, etc) \
+      find . -name "*.proto" -print0 \
+        | xargs -0 protoc -I. \
+            --go_out=paths=source_relative:/out \
+            --go-grpc_out=paths=source_relative:/out \
+    '
+done
