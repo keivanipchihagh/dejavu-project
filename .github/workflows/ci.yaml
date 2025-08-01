@@ -15,9 +15,3 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
-
-      - id: get_service_name
-        name: Extract service name
-        run: |
-          SERVICE="$(./scripts/utils/get_service_name.sh "${{ github.event.head_commit.message }}")"
-          echo "service=$SERVICE" >> $GITHUB_OUTPUT
