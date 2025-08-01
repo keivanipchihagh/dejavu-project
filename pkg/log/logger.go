@@ -2,7 +2,6 @@ package log
 
 import (
 	"fmt"
-	"path"
 	"runtime"
 	"strings"
 	"time"
@@ -33,8 +32,8 @@ func SetLogFormat(format string) {
 			TimestampFormat: time.RFC3339, // Timestamp format:
 			PrettyPrint:     false,        // Force all fields to be quoted:
 			// Trim long paths and show function name
-			CallerPrettyfier: func(f *runtime.Frame) (funcName, fileLine string) {
-				return path.Base(f.Function), path.Join(path.Base(path.Dir(f.File)), path.Base(f.File)) + ":" + fmt.Sprint(f.Line)
+			CallerPrettyfier: func(f *runtime.Frame) (function, file string) {
+				return f.Function, fmt.Sprintf("%s:%d", f.File, f.Line)
 			},
 		})
 	case "text":

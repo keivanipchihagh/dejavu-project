@@ -50,8 +50,8 @@ func (s *GrpcServer) Start(address string) {
 		if err := s.Serve(lis); err != nil {
 			logrus.Fatalf("failed to serve: %v", err)
 		}
-		logrus.Infof("gRPC server listening on %s", address)
 	}()
+	logrus.Infof("gRPC server listening on %s", address)
 }
 
 // Close gracefully stops the gRPC server, ensuring that all ongoing RPCs are completed
