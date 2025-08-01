@@ -19,14 +19,20 @@ import (
 const _ = grpc.SupportPackageIsVersion8
 
 const (
-	IndicatorService_GetIndicators_FullMethodName = "/indicators.IndicatorService/GetIndicators"
+	IndicatorService_ListIndicators_FullMethodName     = "/indicators.v1.IndicatorService/ListIndicators"
+	IndicatorService_CalculateIndicator_FullMethodName = "/indicators.v1.IndicatorService/CalculateIndicator"
+	IndicatorService_StreamIndicator_FullMethodName    = "/indicators.v1.IndicatorService/StreamIndicator"
+	IndicatorService_GetIndicatorInfo_FullMethodName   = "/indicators.v1.IndicatorService/GetIndicatorInfo"
 )
 
 // IndicatorServiceClient is the client API for IndicatorService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type IndicatorServiceClient interface {
-	GetIndicators(ctx context.Context, in *GetIndicatorsRequest, opts ...grpc.CallOption) (*GetIndicatorsResponse, error)
+	ListIndicators(ctx context.Context, in *ListIndicatorsRequest, opts ...grpc.CallOption) (*ListIndicatorsResponse, error)
+	CalculateIndicator(ctx context.Context, in *CalculateIndicatorRequest, opts ...grpc.CallOption) (*CalculateIndicatorResponse, error)
+	StreamIndicator(ctx context.Context, opts ...grpc.CallOption) (IndicatorService_StreamIndicatorClient, error)
+	GetIndicatorInfo(ctx context.Context, in *IndicatorInfoRequest, opts ...grpc.CallOption) (*IndicatorInfoResponse, error)
 }
 
 type indicatorServiceClient struct {
@@ -37,10 +43,62 @@ func NewIndicatorServiceClient(cc grpc.ClientConnInterface) IndicatorServiceClie
 	return &indicatorServiceClient{cc}
 }
 
-func (c *indicatorServiceClient) GetIndicators(ctx context.Context, in *GetIndicatorsRequest, opts ...grpc.CallOption) (*GetIndicatorsResponse, error) {
+func (c *indicatorServiceClient) ListIndicators(ctx context.Context, in *ListIndicatorsRequest, opts ...grpc.CallOption) (*ListIndicatorsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetIndicatorsResponse)
-	err := c.cc.Invoke(ctx, IndicatorService_GetIndicators_FullMethodName, in, out, cOpts...)
+	out := new(ListIndicatorsResponse)
+	err := c.cc.Invoke(ctx, IndicatorService_ListIndicators_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *indicatorServiceClient) CalculateIndicator(ctx context.Context, in *CalculateIndicatorRequest, opts ...grpc.CallOption) (*CalculateIndicatorResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CalculateIndicatorResponse)
+	err := c.cc.Invoke(ctx, IndicatorService_CalculateIndicator_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *indicatorServiceClient) StreamIndicator(ctx context.Context, opts ...grpc.CallOption) (IndicatorService_StreamIndicatorClient, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &IndicatorService_ServiceDesc.Streams[0], IndicatorService_StreamIndicator_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &indicatorServiceStreamIndicatorClient{ClientStream: stream}
+	return x, nil
+}
+
+type IndicatorService_StreamIndicatorClient interface {
+	Send(*StreamIndicatorRequest) error
+	Recv() (*StreamIndicatorResponse, error)
+	grpc.ClientStream
+}
+
+type indicatorServiceStreamIndicatorClient struct {
+	grpc.ClientStream
+}
+
+func (x *indicatorServiceStreamIndicatorClient) Send(m *StreamIndicatorRequest) error {
+	return x.ClientStream.SendMsg(m)
+}
+
+func (x *indicatorServiceStreamIndicatorClient) Recv() (*StreamIndicatorResponse, error) {
+	m := new(StreamIndicatorResponse)
+	if err := x.ClientStream.RecvMsg(m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+func (c *indicatorServiceClient) GetIndicatorInfo(ctx context.Context, in *IndicatorInfoRequest, opts ...grpc.CallOption) (*IndicatorInfoResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(IndicatorInfoResponse)
+	err := c.cc.Invoke(ctx, IndicatorService_GetIndicatorInfo_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +109,10 @@ func (c *indicatorServiceClient) GetIndicators(ctx context.Context, in *GetIndic
 // All implementations must embed UnimplementedIndicatorServiceServer
 // for forward compatibility
 type IndicatorServiceServer interface {
-	GetIndicators(context.Context, *GetIndicatorsRequest) (*GetIndicatorsResponse, error)
+	ListIndicators(context.Context, *ListIndicatorsRequest) (*ListIndicatorsResponse, error)
+	CalculateIndicator(context.Context, *CalculateIndicatorRequest) (*CalculateIndicatorResponse, error)
+	StreamIndicator(IndicatorService_StreamIndicatorServer) error
+	GetIndicatorInfo(context.Context, *IndicatorInfoRequest) (*IndicatorInfoResponse, error)
 	mustEmbedUnimplementedIndicatorServiceServer()
 }
 
@@ -59,8 +120,17 @@ type IndicatorServiceServer interface {
 type UnimplementedIndicatorServiceServer struct {
 }
 
-func (UnimplementedIndicatorServiceServer) GetIndicators(context.Context, *GetIndicatorsRequest) (*GetIndicatorsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetIndicators not implemented")
+func (UnimplementedIndicatorServiceServer) ListIndicators(context.Context, *ListIndicatorsRequest) (*ListIndicatorsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListIndicators not implemented")
+}
+func (UnimplementedIndicatorServiceServer) CalculateIndicator(context.Context, *CalculateIndicatorRequest) (*CalculateIndicatorResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CalculateIndicator not implemented")
+}
+func (UnimplementedIndicatorServiceServer) StreamIndicator(IndicatorService_StreamIndicatorServer) error {
+	return status.Errorf(codes.Unimplemented, "method StreamIndicator not implemented")
+}
+func (UnimplementedIndicatorServiceServer) GetIndicatorInfo(context.Context, *IndicatorInfoRequest) (*IndicatorInfoResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetIndicatorInfo not implemented")
 }
 func (UnimplementedIndicatorServiceServer) mustEmbedUnimplementedIndicatorServiceServer() {}
 
@@ -75,20 +145,82 @@ func RegisterIndicatorServiceServer(s grpc.ServiceRegistrar, srv IndicatorServic
 	s.RegisterService(&IndicatorService_ServiceDesc, srv)
 }
 
-func _IndicatorService_GetIndicators_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetIndicatorsRequest)
+func _IndicatorService_ListIndicators_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListIndicatorsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(IndicatorServiceServer).GetIndicators(ctx, in)
+		return srv.(IndicatorServiceServer).ListIndicators(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: IndicatorService_GetIndicators_FullMethodName,
+		FullMethod: IndicatorService_ListIndicators_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(IndicatorServiceServer).GetIndicators(ctx, req.(*GetIndicatorsRequest))
+		return srv.(IndicatorServiceServer).ListIndicators(ctx, req.(*ListIndicatorsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IndicatorService_CalculateIndicator_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CalculateIndicatorRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IndicatorServiceServer).CalculateIndicator(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IndicatorService_CalculateIndicator_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IndicatorServiceServer).CalculateIndicator(ctx, req.(*CalculateIndicatorRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _IndicatorService_StreamIndicator_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(IndicatorServiceServer).StreamIndicator(&indicatorServiceStreamIndicatorServer{ServerStream: stream})
+}
+
+type IndicatorService_StreamIndicatorServer interface {
+	Send(*StreamIndicatorResponse) error
+	Recv() (*StreamIndicatorRequest, error)
+	grpc.ServerStream
+}
+
+type indicatorServiceStreamIndicatorServer struct {
+	grpc.ServerStream
+}
+
+func (x *indicatorServiceStreamIndicatorServer) Send(m *StreamIndicatorResponse) error {
+	return x.ServerStream.SendMsg(m)
+}
+
+func (x *indicatorServiceStreamIndicatorServer) Recv() (*StreamIndicatorRequest, error) {
+	m := new(StreamIndicatorRequest)
+	if err := x.ServerStream.RecvMsg(m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+func _IndicatorService_GetIndicatorInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IndicatorInfoRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(IndicatorServiceServer).GetIndicatorInfo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: IndicatorService_GetIndicatorInfo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(IndicatorServiceServer).GetIndicatorInfo(ctx, req.(*IndicatorInfoRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -97,14 +229,29 @@ func _IndicatorService_GetIndicators_Handler(srv interface{}, ctx context.Contex
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var IndicatorService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "indicators.IndicatorService",
+	ServiceName: "indicators.v1.IndicatorService",
 	HandlerType: (*IndicatorServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "GetIndicators",
-			Handler:    _IndicatorService_GetIndicators_Handler,
+			MethodName: "ListIndicators",
+			Handler:    _IndicatorService_ListIndicators_Handler,
+		},
+		{
+			MethodName: "CalculateIndicator",
+			Handler:    _IndicatorService_CalculateIndicator_Handler,
+		},
+		{
+			MethodName: "GetIndicatorInfo",
+			Handler:    _IndicatorService_GetIndicatorInfo_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "StreamIndicator",
+			Handler:       _IndicatorService_StreamIndicator_Handler,
+			ServerStreams: true,
+			ClientStreams: true,
+		},
+	},
 	Metadata: "v1/indicators.proto",
 }

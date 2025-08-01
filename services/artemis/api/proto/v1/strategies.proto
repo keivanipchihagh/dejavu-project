@@ -1,22 +1,31 @@
 syntax = "proto3";
 
-package strategies;
+package strategies.v1;
 
 // Where the generated code will live
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
 import "google/api/annotations.proto";
 
-message GetStrategiesRequest {
-}
-
-message GetStrategiesResponse {
-}
+//-----------------------------------------------------------------------------
+// Service: StrategyService
+//-----------------------------------------------------------------------------
 
 service StrategyService {
-    rpc GetStrategies(GetStrategiesRequest) returns (GetStrategiesResponse) {
+    rpc ListStrategies(ListStrategiesRequest) returns (ListStrategiesResponse) {
         option (google.api.http) = {
             get: "/v1/strategies"
+            body: "*"
         };
     };
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListStrategies
+//-----------------------------------------------------------------------------
+
+message ListStrategiesRequest {
+}
+
+message ListStrategiesResponse {
 }

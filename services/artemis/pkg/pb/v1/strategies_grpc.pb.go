@@ -19,14 +19,14 @@ import (
 const _ = grpc.SupportPackageIsVersion8
 
 const (
-	StrategyService_GetStrategies_FullMethodName = "/strategies.StrategyService/GetStrategies"
+	StrategyService_ListStrategies_FullMethodName = "/strategies.v1.StrategyService/ListStrategies"
 )
 
 // StrategyServiceClient is the client API for StrategyService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StrategyServiceClient interface {
-	GetStrategies(ctx context.Context, in *GetStrategiesRequest, opts ...grpc.CallOption) (*GetStrategiesResponse, error)
+	ListStrategies(ctx context.Context, in *ListStrategiesRequest, opts ...grpc.CallOption) (*ListStrategiesResponse, error)
 }
 
 type strategyServiceClient struct {
@@ -37,10 +37,10 @@ func NewStrategyServiceClient(cc grpc.ClientConnInterface) StrategyServiceClient
 	return &strategyServiceClient{cc}
 }
 
-func (c *strategyServiceClient) GetStrategies(ctx context.Context, in *GetStrategiesRequest, opts ...grpc.CallOption) (*GetStrategiesResponse, error) {
+func (c *strategyServiceClient) ListStrategies(ctx context.Context, in *ListStrategiesRequest, opts ...grpc.CallOption) (*ListStrategiesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetStrategiesResponse)
-	err := c.cc.Invoke(ctx, StrategyService_GetStrategies_FullMethodName, in, out, cOpts...)
+	out := new(ListStrategiesResponse)
+	err := c.cc.Invoke(ctx, StrategyService_ListStrategies_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +51,7 @@ func (c *strategyServiceClient) GetStrategies(ctx context.Context, in *GetStrate
 // All implementations must embed UnimplementedStrategyServiceServer
 // for forward compatibility
 type StrategyServiceServer interface {
-	GetStrategies(context.Context, *GetStrategiesRequest) (*GetStrategiesResponse, error)
+	ListStrategies(context.Context, *ListStrategiesRequest) (*ListStrategiesResponse, error)
 	mustEmbedUnimplementedStrategyServiceServer()
 }
 
@@ -59,8 +59,8 @@ type StrategyServiceServer interface {
 type UnimplementedStrategyServiceServer struct {
 }
 
-func (UnimplementedStrategyServiceServer) GetStrategies(context.Context, *GetStrategiesRequest) (*GetStrategiesResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetStrategies not implemented")
+func (UnimplementedStrategyServiceServer) ListStrategies(context.Context, *ListStrategiesRequest) (*ListStrategiesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListStrategies not implemented")
 }
 func (UnimplementedStrategyServiceServer) mustEmbedUnimplementedStrategyServiceServer() {}
 
@@ -75,20 +75,20 @@ func RegisterStrategyServiceServer(s grpc.ServiceRegistrar, srv StrategyServiceS
 	s.RegisterService(&StrategyService_ServiceDesc, srv)
 }
 
-func _StrategyService_GetStrategies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetStrategiesRequest)
+func _StrategyService_ListStrategies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListStrategiesRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(StrategyServiceServer).GetStrategies(ctx, in)
+		return srv.(StrategyServiceServer).ListStrategies(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: StrategyService_GetStrategies_FullMethodName,
+		FullMethod: StrategyService_ListStrategies_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(StrategyServiceServer).GetStrategies(ctx, req.(*GetStrategiesRequest))
+		return srv.(StrategyServiceServer).ListStrategies(ctx, req.(*ListStrategiesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -97,12 +97,12 @@ func _StrategyService_GetStrategies_Handler(srv interface{}, ctx context.Context
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var StrategyService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "strategies.StrategyService",
+	ServiceName: "strategies.v1.StrategyService",
 	HandlerType: (*StrategyServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "GetStrategies",
-			Handler:    _StrategyService_GetStrategies_Handler,
+			MethodName: "ListStrategies",
+			Handler:    _StrategyService_ListStrategies_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
