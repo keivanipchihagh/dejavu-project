@@ -1,0 +1,35 @@
+# .github/workflows/ci.yml
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  setup:
+    name: setup
+    runs-on: ubuntu-latest
+    outputs:
+      service: ${{ steps.get_service_name.outputs.service }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - id: get_service_name
+        name: Extract service name
+        run: |
+          SERVICE="$(./scripts/utils/get_service_name.sh "${{ github.event.head_commit.message }}")"
+          echo "service=$SERVICE" >> $GITHUB_OUTPUT
+
+  lint:
+    name: Lint "${{ needs.setup.outputs.service }}"
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v3
+        with:
+          working-directory: .
