@@ -1,0 +1,14 @@
+name: pipeline
+
+on:
+  push:
+    branches: [workflow/dev]
+  pull_request:
+    branches: [main]
+
+jobs:
+  setup:
+    name: setup
+    runs-on: ubuntu-latest
+    outputs:
+      service: ${{ steps.get_service.outputs.service }}
