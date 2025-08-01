@@ -32,4 +32,4 @@ jobs:
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v3
         with:
-          working-directory: ./services/${{ needs.setup.outputs.service }}
+          working-directory: .
