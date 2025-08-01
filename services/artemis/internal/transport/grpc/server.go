@@ -15,10 +15,14 @@ func NewServer() *Server {
 	return &Server{}
 }
 
-func (s *Server) GetIndicators(ctx context.Context, req *pb.GetIndicatorsRequest) (*pb.GetIndicatorsResponse, error) {
-	return nil, nil
+func (s *Server) ListIndicators(ctx context.Context, req *pb.ListIndicatorsRequest) (*pb.ListIndicatorsResponse, error) {
+	return &pb.ListIndicatorsResponse{}, nil
 }
 
-func (s *Server) GetStrategies(ctx context.Context, req *pb.GetStrategiesRequest) (*pb.GetStrategiesResponse, error) {
-	return nil, nil
+func (s *Server) CalculateIndicator(ctx context.Context, req *pb.CalculateIndicatorRequest) (*pb.CalculateIndicatorResponse, error) {
+	return &pb.CalculateIndicatorResponse{}, nil
+}
+
+func (s *Server) GetIndicatorInfo(ctx context.Context, req *pb.GetIndicatorInfoRequest) (*pb.GetIndicatorInfoResponse, error) {
+	return &pb.GetIndicatorInfoResponse{}, nil
 }

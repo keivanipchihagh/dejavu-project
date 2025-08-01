@@ -31,7 +31,7 @@ service IndicatorService {
             body: "*"
         };
     };
-    rpc GetIndicatorInfo (IndicatorInfoRequest) returns (IndicatorInfoResponse) {
+    rpc GetIndicatorInfo (GetIndicatorInfoRequest) returns (GetIndicatorInfoResponse) {
         option (google.api.http) = {
             get: "/v1/indicators/{indicator_id}"
             body: "*"
@@ -88,11 +88,11 @@ message Value {
 // Messages: GetIndicatorInfo
 //-----------------------------------------------------------------------------
 
-message IndicatorInfoRequest {
+message GetIndicatorInfoRequest {
     string code = 1;
 }
 
-message IndicatorInfoResponse {
+message GetIndicatorInfoResponse {
     IndicatorInfo indicator_info = 1;
 }
 
