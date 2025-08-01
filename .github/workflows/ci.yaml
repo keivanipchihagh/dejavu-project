@@ -2,7 +2,7 @@ name: pipeline
 
 on:
   push:
-    branches: [workflow/dev]
+    branches: [*]
   pull_request:
     branches: [main]
 
