@@ -10,7 +10,7 @@ jobs:
     name: setup
     runs-on: ubuntu-latest
     outputs:
-      service: ${{ steps.get_service.outputs.service }}
+      service: ${{ steps.get_service_name.outputs.service }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
