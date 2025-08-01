@@ -20,3 +20,16 @@ jobs:
         run: |
           SERVICE="$(./scripts/utils/get_service_name.sh "${{ github.event.head_commit.message }}")"
           echo "service=$SERVICE" >> $GITHUB_OUTPUT
+
+  lint:
+    name: Lint “${{ needs.extract-service.outputs.service }}”
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v3
+        with:
+          working-directory: ./services/${{ needs.extract-service.outputs.service }}
