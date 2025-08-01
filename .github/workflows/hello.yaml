@@ -1,0 +1,7 @@
+# .github/workflows/hello.yml
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "🔔 hello world"
