@@ -19,11 +19,10 @@ jobs:
         name: Extract service name
         run: |
           SERVICE="$(./scripts/utils/get_service_name.sh "${{ github.event.head_commit.message }}")"
-          echo $SERVICE
           echo "service=$SERVICE" >> $GITHUB_OUTPUT
 
   lint:
-    name: Lint “${{ needs.extract-service.outputs.service }}”
+    name: Lint "${{ needs.setup.outputs.service }}"
     needs: setup
     runs-on: ubuntu-latest
     steps:
@@ -33,4 +32,4 @@ jobs:
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v3
         with:
-          working-directory: ./services/${{ needs.extract-service.outputs.service }}
+          working-directory: ./services/${{ needs.setup.outputs.service }}
