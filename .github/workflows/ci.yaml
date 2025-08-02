@@ -5,6 +5,9 @@ on:
   push:
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
 jobs:
   setup:
     name: setup
@@ -45,13 +48,14 @@ jobs:
         with:
           working-directory: .
 
+      - name: Run Go Vet
+        working-directory: ./services/${{ needs.setup.outputs.service }}
+        run: go vet ./...
+
   test:
     name: Test “${{ needs.setup.outputs.service }}”
     needs: setup
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        go-version: ['1.24']
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
@@ -69,7 +73,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v4
         with: 
-          go-version: ${{ matrix.go-version }}
+          go-version: '1.24'
 
       - name: Run tests for service
         working-directory: ./services/${{ needs.setup.outputs.service }}
