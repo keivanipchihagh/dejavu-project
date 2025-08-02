@@ -29,7 +29,12 @@ func (os OrderSide) String() string {
 
 // IsValid checks if the OrderSide value is valid
 func (os OrderSide) IsValid() bool {
-	return os >= OrderSideBuy && os <= OrderSideSell
+	switch os {
+	case OrderSideBuy, OrderSideSell:
+		return true
+	default:
+		return false
+	}
 }
 
 // MarshalJSON implements json.Marshaler interface

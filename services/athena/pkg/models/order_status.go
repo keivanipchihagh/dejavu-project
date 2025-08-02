@@ -45,7 +45,17 @@ func (os OrderStatus) String() string {
 
 // IsValid checks if the OrderSide value is valid
 func (os OrderStatus) IsValid() bool {
-	return os >= OrderStatusPending && os <= OrderStatusExpired
+	switch os {
+	case OrderStatusPending,
+		OrderStatusFilled,
+		OrderStatusCancelled,
+		OrderStatusPartiallyFilled,
+		OrderStatusRejected,
+		OrderStatusExpired:
+		return true
+	default:
+		return false
+	}
 }
 
 // MarshalJSON implements json.Marshaler interface

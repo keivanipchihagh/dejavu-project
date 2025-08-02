@@ -18,7 +18,12 @@ const (
 
 // IsValid checks if the SignalType value is valid
 func (st SignalType) IsValid() bool {
-	return st >= SignalTypeBuy && st <= SignalTypeHold
+	switch st {
+	case SignalTypeBuy, SignalTypeSell, SignalTypeHold:
+		return true
+	default:
+		return false
+	}
 }
 
 // IsActionable returns true if the signal requires action (not hold)

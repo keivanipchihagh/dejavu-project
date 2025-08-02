@@ -37,7 +37,15 @@ func (ot OrderType) String() string {
 
 // IsValid checks if the OrderSide value is valid
 func (ot OrderType) IsValid() bool {
-	return ot >= OrderTypeMarket && ot <= OrderTypeStopLimit
+	switch ot {
+	case OrderTypeMarket,
+		OrderTypeLimit,
+		OrderTypeStop,
+		OrderTypeStopLimit:
+		return true
+	default:
+		return false
+	}
 }
 
 // MarshalJSON implements json.Marshaler interface

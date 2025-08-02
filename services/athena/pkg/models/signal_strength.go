@@ -36,7 +36,15 @@ func (ss SignalStrength) String() string {
 
 // IsValid checks if the SignalStrength value is valid
 func (ss SignalStrength) IsValid() bool {
-	return ss >= SignalStrengthWeak && ss <= SignalStrengthVeryStrong
+	switch ss {
+	case SignalStrengthWeak,
+		SignalStrengthModerate,
+		SignalStrengthStrong,
+		SignalStrengthVeryStrong:
+		return true
+	default:
+		return false
+	}
 }
 
 // ParseSignalStrength converts a string to SignalStrength

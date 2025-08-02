@@ -29,7 +29,12 @@ func (ps PositionSide) String() string {
 
 // IsValid checks if the PositionSide value is valid
 func (ps PositionSide) IsValid() bool {
-	return ps >= PositionSideLong && ps <= PositionSideShort
+	switch ps {
+	case PositionSideLong, PositionSideShort:
+		return true
+	default:
+		return false
+	}
 }
 
 // MarshalJSON implements json.Marshaler interface
