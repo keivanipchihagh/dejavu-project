@@ -20,9 +20,6 @@ const (
 // risk limits and constraints to protect against excessive losses and
 // ensure prudent risk management across different dimensions of trading risk.
 type RiskManager struct {
-	// === Position-level risk controls ===
-	// These controls limit individual position exposure
-
 	// MaxPositionSize is the maximum dollar value allowed for any single position.
 	// Must be greater than or equal to 0. A value of 0 means no limit is enforced.
 	// Example: 10000.0 limits any position to $10,000 maximum value.
@@ -37,9 +34,6 @@ type RiskManager struct {
 	// Must be greater than or equal to 0. Useful for controlling physical exposure
 	// in addition to dollar-based limits.
 	MaxPositionQuantity int64 `json:"max_position_quantity" validate:"gte=0"`
-
-	// === Portfolio-level risk controls ===
-	// These controls manage overall portfolio risk and exposure
 
 	// MaxPortfolioRisk is the maximum percentage of portfolio at risk at any time.
 	// Must be between 0 and 1. Represents the maximum percentage of portfolio
@@ -63,9 +57,6 @@ type RiskManager struct {
 	// beyond daily limits.
 	MaxWeeklyLoss float64 `json:"max_weekly_loss" validate:"gte=0"`
 
-	// === Risk per trade controls ===
-	// These controls limit the risk exposure of individual trades
-
 	// RiskPerTrade is the maximum percentage of portfolio that can be risked
 	// on any single trade. Must be between 0 and 1.
 	// Example: 2.0 means no single trade can risk more than 2% of portfolio.
@@ -75,9 +66,6 @@ type RiskManager struct {
 	// risked across all positions in a single symbol. Must be between 0 and 1.
 	// Prevents over-concentration in any single asset.
 	MaxRiskPerSymbol float64 `json:"max_risk_per_symbol" validate:"gte=0,lte=1"`
-
-	// === Correlation and diversification controls ===
-	// These controls manage portfolio diversification and reduce concentration risk
 
 	// MaxCorrelation is the maximum allowed correlation between portfolio positions.
 	// Must be between 0 and 1. Higher values allow more correlated positions,
@@ -90,9 +78,6 @@ type RiskManager struct {
 	// Ensures the portfolio doesn't become too concentrated in few assets.
 	MinDiversification int `json:"min_diversification" validate:"gte=1"`
 
-	// === Volatility controls ===
-	// These controls manage exposure to highly volatile assets
-
 	// MaxVolatility is the maximum allowed volatility for assets in the portfolio.
 	// Must be greater than or equal to 0. Measured as annualized standard deviation.
 	// Example: 0.25 means assets with >25% annual volatility are restricted.
@@ -102,9 +87,6 @@ type RiskManager struct {
 	// Must be at least 1. Determines the time window for volatility calculations.
 	// Example: 20 uses the last 20 trading days for volatility measurement.
 	VolatilityLookback int `json:"volatility_lookback" validate:"gte=1"`
-
-	// === Time-based controls ===
-	// These controls manage the duration of position holdings
 
 	// MaxHoldingPeriod is the maximum time a position can be held.
 	// Positions held longer than this may be automatically closed.
@@ -116,31 +98,14 @@ type RiskManager struct {
 	// Use 0 for no minimum holding period.
 	MinHoldingPeriod time.Duration `json:"min_holding_period"`
 
-	// === Risk level configuration ===
-
 	// RiskLevel defines the overall risk appetite and tolerance level.
 	// This field is required and must be a valid RiskLevel value.
 	// Used to calibrate other risk parameters and set default values.
 	RiskLevel RiskLevel `json:"risk_level" validate:"required"`
-
-	// === Metadata ===
-
-	// CreatedAt is the timestamp when this risk manager configuration was created.
-	CreatedAt time.Time `json:"created_at"`
-
-	// UpdatedAt is the timestamp of the last modification to risk parameters.
-	// Updated whenever any risk control parameter is changed.
-	UpdatedAt time.Time `json:"updated_at"`
-
-	// IsActive indicates whether this risk manager is currently enforcing controls.
-	// When false, risk checks may be bypassed (use with extreme caution).
-	IsActive bool `json:"is_active"`
 }
 
 // NewRiskManager creates a new RiskManager with default values
 func NewRiskManager(riskLevel RiskLevel) *RiskManager {
-	now := time.Now()
-
 	// Set defaults based on risk level
 	var maxPositionSize, maxPortfolioRisk, riskPerTrade float64
 	var maxDrawdown, maxDailyLoss, maxWeeklyLoss float64
@@ -193,9 +158,6 @@ func NewRiskManager(riskLevel RiskLevel) *RiskManager {
 		MaxHoldingPeriod:    30 * 24 * time.Hour, // 30 days
 		MinHoldingPeriod:    1 * time.Hour,       // 1 hour
 		RiskLevel:           riskLevel,
-		CreatedAt:           now,
-		UpdatedAt:           now,
-		IsActive:            true,
 	}
 }
 
@@ -371,7 +333,6 @@ func (rm *RiskManager) CalculatePositionSize(portfolio *Portfolio, entryPrice fl
 
 // UpdateRiskParameters updates risk parameters based on market conditions
 func (rm *RiskManager) UpdateRiskParameters(volatility float64, correlation float64) {
-	rm.UpdatedAt = time.Now()
 
 	// Adjust risk parameters based on volatility
 	if volatility > rm.MaxVolatility {
@@ -399,7 +360,6 @@ func (rm *RiskManager) SetRiskLevel(level RiskLevel) error {
 	}
 
 	rm.RiskLevel = level
-	rm.UpdatedAt = time.Now()
 
 	// Recalculate parameters based on new risk level
 	newManager := NewRiskManager(level)
