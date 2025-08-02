@@ -62,3 +62,23 @@ func ParseOrderType(s string) (OrderType, error) {
 	}
 	return ot, nil
 }
+
+// IsMarket returns true if the order type is market
+func (ot OrderType) IsMarket() bool {
+	return ot == OrderTypeMarket
+}
+
+// IsLimit returns true if the order type is limit
+func (ot OrderType) IsLimit() bool {
+	return ot == OrderTypeLimit
+}
+
+// IsStop returns true if the order type is stop
+func (ot OrderType) IsStop() bool {
+	return ot == OrderTypeStop
+}
+
+// IsStopLimit returns true if the order type is stop-limit
+func (ot OrderType) IsStopLimit() bool {
+	return ot == OrderTypeStopLimit
+}

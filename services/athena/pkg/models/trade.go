@@ -54,10 +54,6 @@ type Trade struct {
 	// Multiple trades can have the same OrderID if the order was partially filled.
 	OrderID string `json:"order_id" validate:"required"`
 
-	// StrategyID is the unique identifier of the trading strategy that created the order.
-	// This field is required and allows tracking of trade performance by strategy.
-	StrategyID string `json:"strategy_id" validate:"required"`
-
 	// PositionID is the unique identifier of the position this trade affects.
 	// This field is optional (omitted from JSON if empty) as some trades
 	// may not be associated with a specific position (e.g., day trading).
@@ -91,22 +87,27 @@ type Trade struct {
 }
 
 // NewTrade creates a new Trade with default values
-func NewTrade(symbol string, side OrderSide, orderType OrderType, quantity float64, price float64, orderID string, strategyID string) *Trade {
+func NewTrade(symbol string, side OrderSide, orderType OrderType, quantity float64, price float64, orderID string, commission float64) *Trade {
 	now := time.Now()
 	return &Trade{
+		ID:         generateTradeID(),
 		Symbol:     symbol,
 		Side:       side,
 		Type:       orderType,
 		Quantity:   quantity,
 		Price:      price,
-		Commission: 0,
+		Commission: commission,
 		Timestamp:  now,
 		OrderID:    orderID,
-		StrategyID: strategyID,
 		PnL:        0,
 		CreatedAt:  now,
 		UpdatedAt:  now,
 	}
+}
+
+// generateTradeID generates a unique trade ID
+func generateTradeID() string {
+	return fmt.Sprintf("trade_%d", time.Now().UnixNano())
 }
 
 // Validate performs validation on the trade
@@ -141,10 +142,6 @@ func (t *Trade) Validate() error {
 
 	if t.OrderID == "" {
 		return errors.New("order ID is required")
-	}
-
-	if t.StrategyID == "" {
-		return errors.New("strategy ID is required")
 	}
 
 	return nil
@@ -194,6 +191,32 @@ func (t *Trade) UpdatePnL(realizedPnL, unrealizedPnL float64) {
 func (t *Trade) SetPositionID(positionID string) {
 	t.PositionID = positionID
 	t.UpdatedAt = time.Now()
+}
+
+// GetPositionSide returns the position side based on the trade side
+func (t *Trade) GetPositionSide() PositionSide {
+	if t.IsBuy() {
+		return PositionSideLong
+	}
+	return PositionSideShort
+}
+
+// IsOpeningTrade returns true if this trade opens a new position
+func (t *Trade) IsOpeningTrade() bool {
+	return t.PositionID == ""
+}
+
+// IsClosingTrade returns true if this trade closes an existing position
+func (t *Trade) IsClosingTrade() bool {
+	return t.PositionID != ""
+}
+
+// GetCommissionPercentage returns the commission as a percentage of trade value
+func (t *Trade) GetCommissionPercentage() float64 {
+	if t.GetTotalValue() == 0 {
+		return 0
+	}
+	return (t.Commission / t.GetTotalValue()) * 100
 }
 
 // String returns a string representation of the trade

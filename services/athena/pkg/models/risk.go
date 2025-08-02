@@ -206,7 +206,7 @@ func (rm *RiskManager) Validate() error {
 	}
 
 	if rm.MaxPortfolioRisk < 0 || rm.MaxPortfolioRisk > 1 {
-		return errors.New("max portfolio risk must be between 0 and 1010")
+		return errors.New("max portfolio risk must be between 0 and 1")
 	}
 
 	if rm.MaxDrawdown < 0 || rm.MaxDrawdown > 1 {

@@ -192,11 +192,6 @@ type Analytics struct {
 	// === Metadata ===
 	// Context information for the analysis scope
 
-	// StrategyID optionally identifies the specific strategy being analyzed.
-	// When present, analytics are specific to that strategy's performance.
-	// Omitted for portfolio-wide or cross-strategy analysis.
-	StrategyID string `json:"strategy_id,omitempty"`
-
 	// Symbol optionally identifies the specific instrument being analyzed.
 	// When present, analytics are specific to trades in that symbol.
 	// Omitted for portfolio-wide or multi-symbol analysis.
@@ -211,7 +206,7 @@ type Analytics struct {
 }
 
 // NewAnalytics creates a new Analytics struct with default values
-func NewAnalytics(strategyID, symbol string, startDate, endDate time.Time) *Analytics {
+func NewAnalytics(symbol string, startDate, endDate time.Time) *Analytics {
 	now := time.Now()
 	return &Analytics{
 		TotalReturn:          0,
@@ -244,7 +239,6 @@ func NewAnalytics(strategyID, symbol string, startDate, endDate time.Time) *Anal
 		StartDate:            startDate,
 		EndDate:              endDate,
 		Period:               "all",
-		StrategyID:           strategyID,
 		Symbol:               symbol,
 		CreatedAt:            now,
 		UpdatedAt:            now,
@@ -264,10 +258,9 @@ func CalculateAnalytics(trades []*Trade, riskFreeRate float64) (*Analytics, erro
 
 	startDate := trades[0].Timestamp
 	endDate := trades[len(trades)-1].Timestamp
-	strategyID := trades[0].StrategyID
 	symbol := trades[0].Symbol
 
-	perf := NewAnalytics(strategyID, symbol, startDate, endDate)
+	perf := NewAnalytics(symbol, startDate, endDate)
 
 	// Calculate basic metrics
 	perf.calculateBasicMetrics(trades)

@@ -2,6 +2,7 @@ package models
 
 import (
 	"errors"
+	"fmt"
 	"time"
 )
 
@@ -76,6 +77,7 @@ type Order struct {
 func NewOrder(symbol string, side OrderSide, orderType OrderType, quantity float64, price float64, signal Signal) *Order {
 	now := time.Now()
 	return &Order{
+		ID:                generateOrderID(),
 		Symbol:            symbol,
 		Side:              side,
 		Type:              orderType,
@@ -88,6 +90,11 @@ func NewOrder(symbol string, side OrderSide, orderType OrderType, quantity float
 		CreatedAt:         now,
 		UpdatedAt:         now,
 	}
+}
+
+// generateOrderID generates a unique order ID
+func generateOrderID() string {
+	return fmt.Sprintf("order_%d", time.Now().UnixNano())
 }
 
 // Validate performs validation on the order
@@ -228,4 +235,30 @@ func (o *Order) GetFilledValue() float64 {
 // GetRemainingValue returns the value of the remaining portion of the order
 func (o *Order) GetRemainingValue() float64 {
 	return o.RemainingQuantity * o.Price
+}
+
+// CreateTrade creates a new trade from this order
+func (o *Order) CreateTrade(quantity float64, price float64, commission float64) *Trade {
+	return NewTrade(o.Symbol, o.Side, o.Type, quantity, price, o.ID, commission)
+}
+
+// IsBuy returns true if the order is a buy order
+func (o *Order) IsBuy() bool {
+	return o.Side == OrderSideBuy
+}
+
+// IsSell returns true if the order is a sell order
+func (o *Order) IsSell() bool {
+	return o.Side == OrderSideSell
+}
+
+// GetSignalType returns the signal type that generated this order
+func (o *Order) GetSignalType() SignalType {
+	return o.Signal.Type
+}
+
+// String returns a string representation of the order
+func (o *Order) String() string {
+	return fmt.Sprintf("Order{ID: %s, Symbol: %s, Side: %s, Type: %s, Status: %s, Quantity: %.8f, Price: %.8f}",
+		o.ID, o.Symbol, o.Side.String(), o.Type.String(), o.Status.String(), o.Quantity, o.Price)
 }

@@ -20,9 +20,6 @@ type Signal struct {
 	// Type indicates the type of signal (buy, sell, hold, etc.)
 	Type SignalType `json:"type" validate:"required"`
 
-	// Strength indicates the strength of the signal
-	Strength SignalStrength `json:"strength" validate:"required"`
-
 	// Price is the price at which the signal was generated
 	Price float64 `json:"price" validate:"required,gt=0"`
 
@@ -43,14 +40,19 @@ type Signal struct {
 func NewSignal(strategyID, symbol string, signalType SignalType, price float64) *Signal {
 	now := time.Now()
 	return &Signal{
+		ID:         generateSignalID(),
 		StrategyID: strategyID,
 		Symbol:     symbol,
 		Type:       signalType,
-		Strength:   SignalStrengthModerate,
 		Price:      price,
 		Confidence: 0.5,
 		Timestamp:  now,
 	}
+}
+
+// generateSignalID generates a unique signal ID
+func generateSignalID() string {
+	return fmt.Sprintf("signal_%d", time.Now().UnixNano())
 }
 
 // Validate performs validation on the signal
@@ -71,10 +73,6 @@ func (s *Signal) Validate() error {
 		return errors.New("invalid signal type")
 	}
 
-	if !s.Strength.IsValid() {
-		return errors.New("invalid signal strength")
-	}
-
 	if s.Price <= 0 {
 		return errors.New("price must be greater than 0")
 	}
@@ -84,11 +82,6 @@ func (s *Signal) Validate() error {
 	}
 
 	return nil
-}
-
-// SetStrength sets the strength of the signal
-func (s *Signal) SetStrength(strength SignalStrength) {
-	s.Strength = strength
 }
 
 // SetConfidence sets the confidence level of the signal
@@ -103,34 +96,52 @@ func (s *Signal) SetReason(reason string) {
 	s.Reason = reason
 }
 
-// GetSignalValue returns a numeric value representing the signal strength and type
-func (s *Signal) GetSignalValue() float64 {
-	baseValue := 0.0
+// IsActionable returns true if the signal requires action (not hold)
+func (s *Signal) IsActionable() bool {
+	return s.Type.IsActionable()
+}
 
+// IsBuy returns true if the signal is a buy signal
+func (s *Signal) IsBuy() bool {
+	return s.Type.IsBuy()
+}
+
+// IsSell returns true if the signal is a sell signal
+func (s *Signal) IsSell() bool {
+	return s.Type.IsSell()
+}
+
+// IsHold returns true if the signal is a hold signal
+func (s *Signal) IsHold() bool {
+	return s.Type == SignalTypeHold
+}
+
+// GetOrderSide returns the corresponding order side for this signal
+func (s *Signal) GetOrderSide() OrderSide {
 	switch s.Type {
-	case SignalTypeHold:
-		baseValue = 0.0
+	case SignalTypeBuy:
+		return OrderSideBuy
 	case SignalTypeSell:
-		baseValue = -1.0
+		return OrderSideSell
+	default:
+		return OrderSideBuy // Default for hold signals
 	}
+}
 
-	strengthMultiplier := 1.0
-	switch s.Strength {
-	case SignalStrengthWeak:
-		strengthMultiplier = 0.5
-	case SignalStrengthModerate:
-		strengthMultiplier = 1.0
-	case SignalStrengthStrong:
-		strengthMultiplier = 1.5
-	case SignalStrengthVeryStrong:
-		strengthMultiplier = 2.0
+// GetPositionSide returns the corresponding position side for this signal
+func (s *Signal) GetPositionSide() PositionSide {
+	switch s.Type {
+	case SignalTypeBuy:
+		return PositionSideLong
+	case SignalTypeSell:
+		return PositionSideShort
+	default:
+		return PositionSideLong // Default for hold signals
 	}
-
-	return baseValue * strengthMultiplier * s.Confidence
 }
 
 // String returns a string representation of the signal
 func (s *Signal) String() string {
-	return fmt.Sprintf("Signal{ID: %s, Symbol: %s, Type: %s, Strength: %s, Price: %.8f, Confidence: %.2f}",
-		s.ID, s.Symbol, s.Type.String(), s.Strength.String(), s.Price, s.Confidence)
+	return fmt.Sprintf("Signal{ID: %s, Symbol: %s, Type: %s, Price: %.8f, Confidence: %.2f}",
+		s.ID, s.Symbol, s.Type.String(), s.Price, s.Confidence)
 }

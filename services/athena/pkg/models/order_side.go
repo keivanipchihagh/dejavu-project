@@ -53,3 +53,29 @@ func ParseOrderSide(s string) (OrderSide, error) {
 	}
 	return os, nil
 }
+
+// IsBuy returns true if the order side is buy
+func (os OrderSide) IsBuy() bool {
+	return os == OrderSideBuy
+}
+
+// IsSell returns true if the order side is sell
+func (os OrderSide) IsSell() bool {
+	return os == OrderSideSell
+}
+
+// GetOpposite returns the opposite order side
+func (os OrderSide) GetOpposite() OrderSide {
+	if os == OrderSideBuy {
+		return OrderSideSell
+	}
+	return OrderSideBuy
+}
+
+// GetPositionSide returns the corresponding position side
+func (os OrderSide) GetPositionSide() PositionSide {
+	if os == OrderSideBuy {
+		return PositionSideLong
+	}
+	return PositionSideShort
+}

@@ -78,15 +78,21 @@ type Position struct {
 func NewPosition(symbol string, side PositionSide, quantity int64, entryPrice float64, signal Signal) *Position {
 	now := time.Now()
 	return &Position{
-		Symbol:       symbol,
-		Side:         side,
-		Quantity:     quantity,
-		EntryPrice:   entryPrice,
+		ID:          generatePositionID(),
+		Symbol:      symbol,
+		Side:        side,
+		Quantity:    quantity,
+		EntryPrice:  entryPrice,
 		CurrentPrice: entryPrice,
-		Signal:       signal,
-		CreatedAt:    now,
-		UpdatedAt:    now,
+		Signal:      signal,
+		CreatedAt:   now,
+		UpdatedAt:   now,
 	}
+}
+
+// generatePositionID generates a unique position ID
+func generatePositionID() string {
+	return fmt.Sprintf("position_%d", time.Now().UnixNano())
 }
 
 // Validate performs validation on the position
@@ -174,4 +180,74 @@ func (p *Position) IsLoss() bool {
 // IsBreakEven returns true if the position is at break-even
 func (p *Position) IsBreakEven() bool {
 	return p.PnL == 0
+}
+
+// AddQuantity adds quantity to the position and recalculates entry price
+func (p *Position) AddQuantity(quantity int64, price float64) {
+	if quantity <= 0 {
+		return
+	}
+
+	totalValue := p.GetEntryValue() + (float64(quantity) * price)
+	totalQuantity := p.Quantity + quantity
+	
+	if totalQuantity > 0 {
+		p.EntryPrice = totalValue / float64(totalQuantity)
+	}
+	
+	p.Quantity = totalQuantity
+	p.UpdatedAt = time.Now()
+}
+
+// ReduceQuantity reduces quantity from the position
+func (p *Position) ReduceQuantity(quantity int64) error {
+	if quantity <= 0 {
+		return fmt.Errorf("quantity must be positive")
+	}
+
+	if quantity > p.Quantity {
+		return fmt.Errorf("cannot reduce more quantity than available")
+	}
+
+	p.Quantity -= quantity
+	p.UpdatedAt = time.Now()
+	return nil
+}
+
+// ClosePosition closes the position by setting quantity to 0
+func (p *Position) ClosePosition() {
+	p.Quantity = 0
+	p.UpdatedAt = time.Now()
+}
+
+// IsClosed returns true if the position is closed (quantity = 0)
+func (p *Position) IsClosed() bool {
+	return p.Quantity == 0
+}
+
+// GetSignalType returns the signal type that generated this position
+func (p *Position) GetSignalType() SignalType {
+	return p.Signal.Type
+}
+
+// GetOrderSide returns the order side that corresponds to this position side
+func (p *Position) GetOrderSide() OrderSide {
+	if p.IsLong() {
+		return OrderSideBuy
+	}
+	return OrderSideSell
+}
+
+// GetOppositeOrderSide returns the opposite order side for closing this position
+func (p *Position) GetOppositeOrderSide() OrderSide {
+	if p.IsLong() {
+		return OrderSideSell
+	}
+	return OrderSideBuy
+}
+
+// String returns a string representation of the position
+func (p *Position) String() string {
+	return fmt.Sprintf("Position{ID: %s, Symbol: %s, Side: %s, Quantity: %d, EntryPrice: %.8f, CurrentPrice: %.8f, PnL: %.8f}",
+		p.ID, p.Symbol, p.Side.String(), p.Quantity, p.EntryPrice, p.CurrentPrice, p.PnL)
 }
