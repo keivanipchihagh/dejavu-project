@@ -26,12 +26,6 @@ type Signal struct {
 	// Quantity is the suggested quantity for the signal (optional)
 	Quantity float64 `json:"quantity,omitempty"`
 
-	// Confidence represents the confidence level of the signal (0.0 to 1.0)
-	Confidence float64 `json:"confidence" validate:"gte=0,lte=1"`
-
-	// Reason provides the reasoning behind the signal
-	Reason string `json:"reason,omitempty"`
-
 	// Timestamp is when the signal was generated
 	Timestamp time.Time `json:"timestamp" validate:"required"`
 }
@@ -45,7 +39,6 @@ func NewSignal(strategyID, symbol string, signalType SignalType, price float64) 
 		Symbol:     symbol,
 		Type:       signalType,
 		Price:      price,
-		Confidence: 0.5,
 		Timestamp:  now,
 	}
 }
@@ -77,23 +70,7 @@ func (s *Signal) Validate() error {
 		return errors.New("price must be greater than 0")
 	}
 
-	if s.Confidence < 0 || s.Confidence > 1 {
-		return errors.New("confidence must be between 0 and 1")
-	}
-
 	return nil
-}
-
-// SetConfidence sets the confidence level of the signal
-func (s *Signal) SetConfidence(confidence float64) {
-	if confidence >= 0 && confidence <= 1 {
-		s.Confidence = confidence
-	}
-}
-
-// SetReason sets the reason for the signal
-func (s *Signal) SetReason(reason string) {
-	s.Reason = reason
 }
 
 // IsActionable returns true if the signal requires action (not hold)
@@ -142,6 +119,6 @@ func (s *Signal) GetPositionSide() PositionSide {
 
 // String returns a string representation of the signal
 func (s *Signal) String() string {
-	return fmt.Sprintf("Signal{ID: %s, Symbol: %s, Type: %s, Price: %.8f, Confidence: %.2f}",
-		s.ID, s.Symbol, s.Type.String(), s.Price, s.Confidence)
+	return fmt.Sprintf("Signal{ID: %s, Symbol: %s, Type: %s, Price: %.8f}",
+		s.ID, s.Symbol, s.Type.String(), s.Price)
 }

@@ -20,18 +20,7 @@ const (
 
 // String returns the string representation of OrderType
 func (ot OrderType) String() string {
-	switch ot {
-	case OrderTypeMarket:
-		return "MARKET"
-	case OrderTypeLimit:
-		return "LIMIT"
-	case OrderTypeStop:
-		return "STOP"
-	case OrderTypeStopLimit:
-		return "STOP_LIMIT"
-	default:
-		return fmt.Sprintf("OrderType(%d)", int(ot))
-	}
+	return [...]string{"MARKET", "LIMIT", "STOP", "STOP_LIMIT"}[ot]
 }
 
 // IsValid checks if the OrderSide value is valid

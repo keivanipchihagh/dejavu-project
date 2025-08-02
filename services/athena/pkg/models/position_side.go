@@ -16,14 +16,7 @@ const (
 
 // String returns the string representation of PositionSide
 func (ps PositionSide) String() string {
-	switch ps {
-	case PositionSideLong:
-		return "LONG"
-	case PositionSideShort:
-		return "SHORT"
-	default:
-		return fmt.Sprintf("PositionSide(%d)", int(ps))
-	}
+	return [...]string{"LONG", "SHORT"}[ps]
 }
 
 // IsValid checks if the PositionSide value is valid

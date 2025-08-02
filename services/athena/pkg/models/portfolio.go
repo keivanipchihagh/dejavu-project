@@ -307,32 +307,6 @@ func (p *Portfolio) SetRiskLevel(level RiskLevel) error {
 	return p.RiskManager.SetRiskLevel(level)
 }
 
-// GetRiskMetrics returns current risk metrics
-func (p *Portfolio) GetRiskMetrics() map[string]float64 {
-	metrics := map[string]float64{
-		"total_value":      p.TotalValue,
-		"cash":             p.Cash,
-		"unrealized_pnl":   p.UnrealizedPnL,
-		"realized_pnl":     p.RealizedPnL,
-		"total_pnl":        p.TotalPnL,
-		"current_drawdown": p.CurrentDrawdown,
-		"max_drawdown":     p.MaxDrawdown,
-		"sharpe_ratio":     p.SharpeRatio,
-		"volatility":       p.Volatility,
-		"daily_pnl":        p.DailyPnL,
-		"weekly_pnl":       p.WeeklyPnL,
-		"monthly_pnl":      p.MonthlyPnL,
-	}
-
-	if p.RiskManager != nil {
-		metrics["max_position_size"] = p.RiskManager.MaxPositionSize * 100
-		metrics["max_portfolio_risk"] = p.RiskManager.MaxPortfolioRisk
-		metrics["risk_per_trade"] = p.RiskManager.RiskPerTrade
-	}
-
-	return metrics
-}
-
 // String returns a string representation of the portfolio
 func (p *Portfolio) String() string {
 	return fmt.Sprintf("Portfolio{ID: %s, Name: %s, TotalValue: %.2f, Cash: %.2f, PnL: %.2f}",

@@ -17,14 +17,7 @@ const (
 
 // String returns the string representation of OrderSide
 func (os OrderSide) String() string {
-	switch os {
-	case OrderSideBuy:
-		return "BUY"
-	case OrderSideSell:
-		return "SELL"
-	default:
-		return fmt.Sprintf("OrderSide(%d)", int(os))
-	}
+	return [...]string{"BUY", "SELL"}[os]
 }
 
 // IsValid checks if the OrderSide value is valid
@@ -40,10 +33,8 @@ func (os OrderSide) IsValid() bool {
 // ParseOrderSide converts a string to OrderSide
 func ParseOrderSide(s string) (OrderSide, error) {
 	var orderSideMap = map[string]OrderSide{
-		"BUY":   OrderSideBuy,
-		"SELL":  OrderSideSell,
-		"LONG":  OrderSideBuy,
-		"SHORT": OrderSideSell,
+		"BUY":  OrderSideBuy,
+		"SELL": OrderSideSell,
 	}
 
 	s = strings.ToUpper(s)

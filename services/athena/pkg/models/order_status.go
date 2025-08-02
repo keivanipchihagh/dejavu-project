@@ -24,22 +24,7 @@ const (
 
 // String returns the string representation of OrderStatus
 func (os OrderStatus) String() string {
-	switch os {
-	case OrderStatusPending:
-		return "PENDING"
-	case OrderStatusFilled:
-		return "FILLED"
-	case OrderStatusCancelled:
-		return "CANCELLED"
-	case OrderStatusPartiallyFilled:
-		return "PARTIALLY_FILLED"
-	case OrderStatusRejected:
-		return "REJECTED"
-	case OrderStatusExpired:
-		return "EXPIRED"
-	default:
-		return fmt.Sprintf("OrderStatus(%d)", int(os))
-	}
+	return [...]string{"PENDING", "FILLED", "CANCELLED", "PARTIALLY_FILLED", "REJECTED", "EXPIRED"}[os]
 }
 
 // IsValid checks if the OrderSide value is valid
