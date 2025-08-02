@@ -6,14 +6,14 @@ x-logging: &logging
       max-file: "3"
 
 x-common-env: &common-env
-  # Common vars
+  # Kafka
   KAFKA_BOOTSTRAP_SERVERS: "localhost:9092"
   KAFKA_SECURITY_PROTOCOL: "PLAINTEXT"
   KAFKA_GROUP_ID: "aggregator"
   KAFKA_TOPIC: "my-topic"
   KAFKA_BATCH_SIZE: "64"
   KAFKA_STATISTICS_INTERVAL_MS: "3000"
-
+  # Postgres
   POSTGRES_HOST: "localhost"
   POSTGRES_PORT: "5432"
   POSTGRES_USER: "dbuser"
@@ -22,9 +22,14 @@ x-common-env: &common-env
   POSTGRES_SSLMODE: "disable"
   POSTGRES_MIN_CONNS: "3"
   POSTGRES_MAX_CONNS: "10"
-
+  # Logging
   LOGGER_LEVEL: "info"
   LOGGER_FORMAT: "json"
+  REDIS_HOST: "localhost"
+  REDIS_PORT: "6379"
+  REDIS_DATABASE: "0"
+  REDIS_POOL_SIZE: "10"
+  REDIS_PASSWORD: ""
 
 services:
   artemis:
@@ -38,6 +43,19 @@ services:
     build:
       context: .
       dockerfile: ./services/artemis/deployment/Dockerfile
+    ports:
+      - 50051:50051 # gRPC
+      - 9090:9090   # Prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: 0.2
+          memory: 256M
+        reservations:
+          cpus: 0.1
+          memory: 128M
+    networks:
+      - dejavu-project
 
   hermes:
     <<: *logging
@@ -50,3 +68,42 @@ services:
     build:
       context: .
       dockerfile: ./services/hermes/deployment/Dockerfile
+    ports:
+      - 9090:9090   # Prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: 0.2
+          memory: 256M
+        reservations:
+          cpus: 0.1
+          memory: 128M
+    networks:
+      - dejavu-project
+
+  athena:
+    <<: *logging
+    image: athena:latest
+    container_name: athena
+    restart: always
+    environment:
+      <<: *common-env
+    build:
+      context: .
+      dockerfile: ./services/athena/deployment/Dockerfile
+    ports:
+      - 9090:9090   # Prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: 0.2
+          memory: 256M
+        reservations:
+          cpus: 0.1
+          memory: 128M
+    networks:
+      - dejavu-project
+
+networks:
+  dejavu-project:
+    driver: bridge
