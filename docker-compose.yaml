@@ -1,0 +1,52 @@
+x-logging: &logging
+  logging:
+    driver: "json-file"
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-common-env: &common-env
+  # Common vars
+  KAFKA_BOOTSTRAP_SERVERS: "localhost:9092"
+  KAFKA_SECURITY_PROTOCOL: "PLAINTEXT"
+  KAFKA_GROUP_ID: "aggregator"
+  KAFKA_TOPIC: "my-topic"
+  KAFKA_BATCH_SIZE: "64"
+  KAFKA_STATISTICS_INTERVAL_MS: "3000"
+
+  POSTGRES_HOST: "localhost"
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: "dbuser"
+  POSTGRES_PASSWORD: "dbpass"
+  POSTGRES_DBNAME: "appdb"
+  POSTGRES_SSLMODE: "disable"
+  POSTGRES_MIN_CONNS: "3"
+  POSTGRES_MAX_CONNS: "10"
+
+  LOGGER_LEVEL: "info"
+  LOGGER_FORMAT: "json"
+
+services:
+  artemis:
+    <<: *logging
+    image: artemis:latest
+    container_name: artemis
+    restart: always
+    environment:
+      <<: *common-env
+      GRPC_ADDRESS: "0.0.0.0:50051"
+    build:
+      context: .
+      dockerfile: ./services/artemis/deployment/Dockerfile
+
+  hermes:
+    <<: *logging
+    image: hermes:latest
+    container_name: hermes
+    restart: always
+    environment:
+      <<: *common-env
+      WEBSOCKET_URL: ws://localhost:8080
+    build:
+      context: .
+      dockerfile: ./services/hermes/deployment/Dockerfile

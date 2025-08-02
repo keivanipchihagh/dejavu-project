@@ -1,4 +1,4 @@
-FROM golang:1.24.1 AS builder
+FROM golang:1.24.4-alpine AS builder
 
 # Set the Current Working Directory inside the container
 WORKDIR /app
@@ -7,16 +7,20 @@ WORKDIR /app
 COPY go.mod go.sum ./
 
 # Download all dependencies
-RUN go mod download
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    go mod download
 
 # Copy the source code into the container
 COPY . .
 
 # Build the Go app
-RUN go build -o main .
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    go build -o main services/artemis/main.go
 
 # Start a new stage from a minimal base image (Alpine)
-FROM alpine:latest
+FROM alpine:3.22
 
 # Install libc6 compatibility (for Alpine)
 RUN apk add --no-cache libc6-compat
@@ -25,7 +29,6 @@ WORKDIR /app
 
 # Copy the compiled binary and required files
 COPY --from=builder /app/main .
-COPY --from=builder /app/.env .
 
 # Run the executable
 RUN chmod +x /app/main
