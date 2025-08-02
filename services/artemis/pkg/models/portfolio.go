@@ -95,7 +95,7 @@ type Portfolio struct {
 }
 
 // NewPortfolio creates a new Portfolio with default values
-func NewPortfolio(accountID, name string, initialCash float64, riskLevel RiskLevel) *Portfolio {
+func NewPortfolio(initialCash float64, riskLevel RiskLevel) *Portfolio {
 	return &Portfolio{
 		ID:              generatePortfolioID(),
 		Cash:            initialCash,
@@ -117,29 +117,6 @@ func NewPortfolio(accountID, name string, initialCash float64, riskLevel RiskLev
 // generatePortfolioID generates a unique portfolio ID
 func generatePortfolioID() string {
 	return fmt.Sprintf("portfolio_%d", time.Now().UnixNano())
-}
-
-// Validate performs validation on the portfolio
-func (p *Portfolio) Validate() error {
-	if p.ID == "" {
-		return errors.New("portfolio ID is required")
-	}
-
-	if p.Cash < 0 {
-		return errors.New("cash cannot be negative")
-	}
-
-	if p.TotalValue < 0 {
-		return errors.New("total value cannot be negative")
-	}
-
-	if p.RiskManager != nil {
-		if err := p.RiskManager.Validate(); err != nil {
-			return fmt.Errorf("invalid risk manager: %w", err)
-		}
-	}
-
-	return nil
 }
 
 // UpdateTotalValue calculates and updates the total portfolio value

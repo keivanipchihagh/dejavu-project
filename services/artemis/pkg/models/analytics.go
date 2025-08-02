@@ -513,39 +513,6 @@ func calculateStandardDeviation(values []float64) float64 {
 	return math.Sqrt(variance)
 }
 
-// Validate performs validation on the performance metrics
-func (p *Analytics) Validate() error {
-	if p.TotalTrades < 0 {
-		return errors.New("total trades cannot be negative")
-	}
-
-	if p.WinningTrades < 0 {
-		return errors.New("winning trades cannot be negative")
-	}
-
-	if p.LosingTrades < 0 {
-		return errors.New("losing trades cannot be negative")
-	}
-
-	if p.WinningTrades+p.LosingTrades > p.TotalTrades {
-		return errors.New("winning and losing trades sum cannot exceed total trades")
-	}
-
-	if p.WinRate < 0 || p.WinRate > 1 {
-		return errors.New("win rate must be between 0 and 1")
-	}
-
-	if p.MaxDrawdown < 0 || p.MaxDrawdown > 1 {
-		return errors.New("max drawdown must be between 0 and 1")
-	}
-
-	if p.CurrentDrawdown < 0 || p.CurrentDrawdown > 1 {
-		return errors.New("current drawdown must be between 0 and 1")
-	}
-
-	return nil
-}
-
 // GetAnalyticsSummary returns a summary string of the performance
 func (p *Analytics) GetAnalyticsSummary() string {
 	return fmt.Sprintf(

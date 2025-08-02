@@ -97,63 +97,6 @@ func generateOrderID() string {
 	return fmt.Sprintf("order_%d", time.Now().UnixNano())
 }
 
-// Validate performs validation on the order
-func (o *Order) Validate() error {
-	if o.ID == "" {
-		return errors.New("order ID is required")
-	}
-
-	if o.Symbol == "" {
-		return errors.New("symbol is required")
-	}
-
-	if !o.Side.IsValid() {
-		return errors.New("invalid order side")
-	}
-
-	if !o.Type.IsValid() {
-		return errors.New("invalid order type")
-	}
-
-	if !o.Status.IsValid() {
-		return errors.New("invalid order status")
-	}
-
-	if o.Quantity <= 0 {
-		return errors.New("quantity must be greater than 0")
-	}
-
-	if o.Price < 0 {
-		return errors.New("price cannot be negative")
-	}
-
-	if o.StopPrice < 0 {
-		return errors.New("stop price cannot be negative")
-	}
-
-	if o.Commission < 0 {
-		return errors.New("commission cannot be negative")
-	}
-
-	if o.FilledQuantity < 0 {
-		return errors.New("filled quantity cannot be negative")
-	}
-
-	if o.RemainingQuantity < 0 {
-		return errors.New("remaining quantity cannot be negative")
-	}
-
-	if o.FilledQuantity > o.Quantity {
-		return errors.New("filled quantity cannot exceed total quantity")
-	}
-
-	if o.FilledQuantity+o.RemainingQuantity != o.Quantity {
-		return errors.New("filled and remaining quantities must sum to total quantity")
-	}
-
-	return nil
-}
-
 // IsFilled returns true if the order is completely filled
 func (o *Order) IsFilled() bool {
 	return o.Status == OrderStatusFilled || o.FilledQuantity >= o.Quantity

@@ -161,51 +161,6 @@ func NewRiskManager(riskLevel RiskLevel) *RiskManager {
 	}
 }
 
-// Validate performs validation on the risk manager
-func (rm *RiskManager) Validate() error {
-	if rm.MaxPositionSize < 0 {
-		return errors.New("max position size cannot be negative")
-	}
-
-	if rm.MaxPortfolioRisk < 0 || rm.MaxPortfolioRisk > 1 {
-		return errors.New("max portfolio risk must be between 0 and 1")
-	}
-
-	if rm.MaxDrawdown < 0 || rm.MaxDrawdown > 1 {
-		return errors.New("max drawdown must be between 0 and 1")
-	}
-
-	if rm.RiskPerTrade < 0 || rm.RiskPerTrade > 1 {
-		return errors.New("risk per trade must be between 0 and 1")
-	}
-
-	if rm.MaxRiskPerSymbol < 0 || rm.MaxRiskPerSymbol > 1 {
-		return errors.New("max risk per symbol must be between 0 and 1")
-	}
-
-	if rm.MaxCorrelation < 0 || rm.MaxCorrelation > 1 {
-		return errors.New("max correlation must be between 0 and 1")
-	}
-
-	if rm.MinDiversification < 1 {
-		return errors.New("min diversification must be at least 1")
-	}
-
-	if rm.MaxVolatility < 0 {
-		return errors.New("max volatility cannot be negative")
-	}
-
-	if rm.VolatilityLookback < 1 {
-		return errors.New("volatility lookback must be at least 1")
-	}
-
-	if !rm.RiskLevel.IsValid() {
-		return errors.New("invalid risk level")
-	}
-
-	return nil
-}
-
 // IsValid checks if the risk level is valid
 func (rl RiskLevel) IsValid() bool {
 	switch rl {

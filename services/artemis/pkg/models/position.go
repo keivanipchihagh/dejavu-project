@@ -78,15 +78,15 @@ type Position struct {
 func NewPosition(symbol string, side PositionSide, quantity int64, entryPrice float64, signal Signal) *Position {
 	now := time.Now()
 	return &Position{
-		ID:          generatePositionID(),
-		Symbol:      symbol,
-		Side:        side,
-		Quantity:    quantity,
-		EntryPrice:  entryPrice,
+		ID:           generatePositionID(),
+		Symbol:       symbol,
+		Side:         side,
+		Quantity:     quantity,
+		EntryPrice:   entryPrice,
 		CurrentPrice: entryPrice,
-		Signal:      signal,
-		CreatedAt:   now,
-		UpdatedAt:   now,
+		Signal:       signal,
+		CreatedAt:    now,
+		UpdatedAt:    now,
 	}
 }
 
@@ -94,34 +94,6 @@ func NewPosition(symbol string, side PositionSide, quantity int64, entryPrice fl
 func generatePositionID() string {
 	return fmt.Sprintf("position_%d", time.Now().UnixNano())
 }
-
-// Validate performs validation on the position
-func (p *Position) Validate() error {
-	if p.ID == "" {
-		return fmt.Errorf("position ID is required")
-	}
-
-	if p.Symbol == "" {
-		return fmt.Errorf("symbol is required")
-	}
-
-	if !p.Side.IsValid() {
-		return fmt.Errorf("invalid position side")
-	}
-
-	if p.Quantity <= 0 {
-		return fmt.Errorf("quantity must be greater than 0")
-	}
-
-	if p.EntryPrice < 0 {
-		return fmt.Errorf("entry price cannot be negative")
-	}
-
-	if p.CurrentPrice < 0 {
-		return fmt.Errorf("current price cannot be negative")
-	}
-
-	return nil
 }
 
 // GetPositionValue calculates the current value of the position
@@ -190,11 +162,11 @@ func (p *Position) AddQuantity(quantity int64, price float64) {
 
 	totalValue := p.GetEntryValue() + (float64(quantity) * price)
 	totalQuantity := p.Quantity + quantity
-	
+
 	if totalQuantity > 0 {
 		p.EntryPrice = totalValue / float64(totalQuantity)
 	}
-	
+
 	p.Quantity = totalQuantity
 	p.UpdatedAt = time.Now()
 }

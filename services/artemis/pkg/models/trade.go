@@ -1,7 +1,6 @@
 package models
 
 import (
-	"errors"
 	"fmt"
 	"time"
 )
@@ -108,43 +107,6 @@ func NewTrade(symbol string, side OrderSide, orderType OrderType, quantity float
 // generateTradeID generates a unique trade ID
 func generateTradeID() string {
 	return fmt.Sprintf("trade_%d", time.Now().UnixNano())
-}
-
-// Validate performs validation on the trade
-func (t *Trade) Validate() error {
-	if t.ID == "" {
-		return errors.New("trade ID is required")
-	}
-
-	if t.Symbol == "" {
-		return errors.New("symbol is required")
-	}
-
-	if !t.Side.IsValid() {
-		return errors.New("invalid trade side")
-	}
-
-	if !t.Type.IsValid() {
-		return errors.New("invalid trade type")
-	}
-
-	if t.Quantity <= 0 {
-		return errors.New("quantity must be greater than 0")
-	}
-
-	if t.Price <= 0 {
-		return errors.New("price must be greater than 0")
-	}
-
-	if t.Commission < 0 {
-		return errors.New("commission cannot be negative")
-	}
-
-	if t.OrderID == "" {
-		return errors.New("order ID is required")
-	}
-
-	return nil
 }
 
 // GetTotalValue returns the total value of the trade (quantity * price)

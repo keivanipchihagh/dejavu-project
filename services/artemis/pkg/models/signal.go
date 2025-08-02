@@ -1,7 +1,6 @@
 package models
 
 import (
-	"errors"
 	"fmt"
 	"time"
 )
@@ -46,31 +45,6 @@ func NewSignal(strategyID, symbol string, signalType SignalType, price float64) 
 // generateSignalID generates a unique signal ID
 func generateSignalID() string {
 	return fmt.Sprintf("signal_%d", time.Now().UnixNano())
-}
-
-// Validate performs validation on the signal
-func (s *Signal) Validate() error {
-	if s.ID == "" {
-		return errors.New("signal ID is required")
-	}
-
-	if s.StrategyID == "" {
-		return errors.New("strategy ID is required")
-	}
-
-	if s.Symbol == "" {
-		return errors.New("symbol is required")
-	}
-
-	if !s.Type.IsValid() {
-		return errors.New("invalid signal type")
-	}
-
-	if s.Price <= 0 {
-		return errors.New("price must be greater than 0")
-	}
-
-	return nil
 }
 
 // IsActionable returns true if the signal requires action (not hold)
