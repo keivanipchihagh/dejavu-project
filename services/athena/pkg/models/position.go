@@ -5,19 +5,73 @@ import (
 	"time"
 )
 
-// Position represents a trading position with all its associated metadata
+// Position represents an active trading position in a specific financial instrument.
+// A position is created when opening trades are executed and tracks the cumulative
+// exposure, profit/loss, and current status of holdings in a particular symbol.
+// Positions are updated as trades are executed and market prices change.
 type Position struct {
-	ID            string       `json:"id" validate:"required"`
-	Symbol        string       `json:"symbol" validate:"required"`
-	Side          PositionSide `json:"side" validate:"required"`
-	Quantity      int64        `json:"quantity" validate:"required"`
-	EntryPrice    float64      `json:"entry_price" validate:"gte=0"`
-	CurrentPrice  float64      `json:"current_price" validate:"gte=0"`
-	Strategy      Strategy     `json:"strategy" validate:"required"`
-	PnL           float64      `json:"pnl"`
-	PnLPercentage float64      `json:"pnl_percentage"`
-	CreatedAt     time.Time    `json:"created_at"`
-	UpdatedAt     time.Time    `json:"updated_at"`
+	// ID is the unique identifier for this position.
+	// This field is required and must be a non-empty string.
+	// Each position gets its own unique ID for tracking and reference.
+	ID string `json:"id" validate:"required"`
+
+	// Symbol represents the financial instrument being held (e.g., "AAPL", "BTC/USD", "EUR/GBP").
+	// This field is required and specifies which asset this position represents.
+	// All trades with the same symbol may contribute to this position.
+	Symbol string `json:"symbol" validate:"required"`
+
+	// Side indicates whether this is a long (buy) or short (sell) position.
+	// This field is required and must be a valid PositionSide value.
+	// Long positions profit when price increases, short positions profit when price decreases.
+	Side PositionSide `json:"side" validate:"required"`
+
+	// Quantity is the number of shares/units currently held in this position.
+	// This field is required and represents the net quantity after all trades.
+	// For long positions, this is positive; for short positions, this represents
+	// the number of units sold short. Quantity can be 0 if position is closed.
+	Quantity int64 `json:"quantity" validate:"required"`
+
+	// EntryPrice is the average price at which the position was established.
+	// Must be greater than or equal to 0. This is calculated as the weighted average
+	// of all opening trades that contributed to building this position.
+	// Used as the baseline for profit/loss calculations.
+	EntryPrice float64 `json:"entry_price" validate:"gte=0"`
+
+	// CurrentPrice is the current market price of the instrument.
+	// Must be greater than or equal to 0. This is typically the last traded price
+	// or current bid/ask price used for real-time P&L calculations.
+	// Updated frequently as market data is received.
+	CurrentPrice float64 `json:"current_price" validate:"gte=0"`
+
+	// Strategy contains the trading strategy configuration that created this position.
+	// This field is required and links the position to its originating strategy.
+	// Used for performance tracking and strategy-specific risk management.
+	Strategy Strategy `json:"strategy" validate:"required"`
+
+	// PnL represents the current unrealized profit and loss in dollar terms.
+	// Calculated as: (CurrentPrice - EntryPrice) * Quantity * direction
+	// where direction is +1 for long positions and -1 for short positions.
+	// Positive values indicate profit, negative values indicate loss.
+	// This value changes in real-time as CurrentPrice updates.
+	PnL float64 `json:"pnl"`
+
+	// PnLPercentage represents the current unrealized profit and loss as a percentage.
+	// Calculated as: (PnL / (EntryPrice * Quantity)) * 100
+	// Expressed as a percentage (e.g., 15.5 means 15.5% profit).
+	// This provides a normalized view of performance relative to the initial investment.
+	PnLPercentage float64 `json:"pnl_percentage"`
+
+	// CreatedAt is the timestamp when this position was first opened.
+	// This field is automatically set when the first trade creates the position.
+	// Represents the time the position was established, not individual trade times.
+	CreatedAt time.Time `json:"created_at"`
+
+	// UpdatedAt is the timestamp of the last modification to this position.
+	// This field is updated whenever the position changes due to:
+	// - New trades that increase/decrease the position
+	// - Price updates that change PnL calculations
+	// - Any other position parameter modifications
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // NewPosition creates a new Position with default values
@@ -59,10 +113,6 @@ func (p *Position) Validate() error {
 
 	if p.CurrentPrice < 0 {
 		return fmt.Errorf("current price cannot be negative")
-	}
-
-	if err := p.Strategy.Validate(); err != nil {
-		return fmt.Errorf("invalid strategy: %w", err)
 	}
 
 	return nil

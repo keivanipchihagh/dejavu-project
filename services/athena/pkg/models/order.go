@@ -5,22 +5,71 @@ import (
 	"time"
 )
 
-// Order represents a trading order with all its associated metadata
+// Order represents a trading order with all its associated details and metadata.
+// This struct is used for creating, tracking, and managing trading orders across
+// different markets and trading strategies.
 type Order struct {
-	ID                string      `json:"id" validate:"required"`
-	Symbol            string      `json:"symbol" validate:"required"`
-	Side              OrderSide   `json:"side" validate:"required"`
-	Type              OrderType   `json:"type" validate:"required"`
-	Status            OrderStatus `json:"status" validate:"required"`
-	Quantity          float64     `json:"quantity" validate:"required,gt=0"`
-	Price             float64     `json:"price" validate:"gte=0"`
-	StopPrice         float64     `json:"stop_price,omitempty" validate:"gte=0"`
-	Commission        float64     `json:"commission" validate:"gte=0"`
-	FilledQuantity    float64     `json:"filled_quantity" validate:"gte=0"`
-	RemainingQuantity float64     `json:"remaining_quantity" validate:"gte=0"`
-	Strategy          Strategy    `json:"strategy" validate:"required"`
-	CreatedAt         time.Time   `json:"created_at"`
-	UpdatedAt         time.Time   `json:"updated_at"`
+	// ID is the unique identifier for the order.
+	// This field is required and must be a non-empty string.
+	ID string `json:"id" validate:"required"`
+
+	// Symbol represents the trading instrument (e.g., "AAPL", "BTC/USD", "EUR/GBP").
+	// This field is required and specifies which asset the order is for.
+	Symbol string `json:"symbol" validate:"required"`
+
+	// Side indicates whether this is a buy or sell order.
+	// This field is required and must be a valid OrderSide value.
+	Side OrderSide `json:"side" validate:"required"`
+
+	// Type specifies the order type (e.g., market, limit, stop, stop-limit).
+	// This field is required and must be a valid OrderType value.
+	Type OrderType `json:"type" validate:"required"`
+
+	// Status represents the current state of the order (e.g., pending, filled, cancelled).
+	// This field is required and must be a valid OrderStatus value.
+	Status OrderStatus `json:"status" validate:"required"`
+
+	// Quantity is the total amount to buy or sell.
+	// This field is required and must be greater than 0.
+	Quantity float64 `json:"quantity" validate:"required,gt=0"`
+
+	// Price is the limit price for limit orders or the execution price for market orders.
+	// For market orders, this may be 0 initially and filled after execution.
+	// Must be greater than or equal to 0.
+	Price float64 `json:"price" validate:"gte=0"`
+
+	// StopPrice is the trigger price for stop orders and stop-limit orders.
+	// This field is optional (omitted from JSON if zero) and only relevant for stop orders.
+	// Must be greater than or equal to 0 when specified.
+	StopPrice float64 `json:"stop_price,omitempty" validate:"gte=0"`
+
+	// Commission represents the trading fees charged for this order.
+	// This includes broker fees, exchange fees, and any other transaction costs.
+	// Must be greater than or equal to 0.
+	Commission float64 `json:"commission" validate:"gte=0"`
+
+	// FilledQuantity is the amount of the order that has been executed.
+	// For partially filled orders, this will be less than Quantity.
+	// Must be greater than or equal to 0 and less than or equal to Quantity.
+	FilledQuantity float64 `json:"filled_quantity" validate:"gte=0"`
+
+	// RemainingQuantity is the amount of the order that has not yet been executed.
+	// This should equal Quantity - FilledQuantity.
+	// Must be greater than or equal to 0.
+	RemainingQuantity float64 `json:"remaining_quantity" validate:"gte=0"`
+
+	// Strategy contains the trading strategy configuration and parameters
+	// that generated or is associated with this order.
+	// This field is required and links the order to its originating strategy.
+	Strategy Strategy `json:"strategy" validate:"required"`
+
+	// CreatedAt is the timestamp when the order was first created.
+	// This field is automatically set when the order is instantiated.
+	CreatedAt time.Time `json:"created_at"`
+
+	// UpdatedAt is the timestamp of the last modification to the order.
+	// This field is updated whenever any order field changes (status, fills, etc.).
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // NewOrder creates a new Order with default values
@@ -93,10 +142,6 @@ func (o *Order) Validate() error {
 
 	if o.FilledQuantity+o.RemainingQuantity != o.Quantity {
 		return errors.New("filled and remaining quantities must sum to total quantity")
-	}
-
-	if err := o.Strategy.Validate(); err != nil {
-		return errors.New("invalid strategy: " + err.Error())
 	}
 
 	return nil

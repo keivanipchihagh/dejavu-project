@@ -15,42 +15,126 @@ const (
 	RiskLevelHigh   RiskLevel = "high"
 )
 
-// RiskManager handles all risk management operations
+// RiskManager defines comprehensive risk management parameters and controls
+// for trading strategies and portfolios. This struct encapsulates various
+// risk limits and constraints to protect against excessive losses and
+// ensure prudent risk management across different dimensions of trading risk.
 type RiskManager struct {
-	// Position-level risk controls
-	MaxPositionSize     float64 `json:"max_position_size" validate:"gte=0"`
-	MaxPositionValue    float64 `json:"max_position_value" validate:"gte=0"`
-	MaxPositionQuantity int64   `json:"max_position_quantity" validate:"gte=0"`
+	// === Position-level risk controls ===
+	// These controls limit individual position exposure
 
-	// Portfolio-level risk controls
-	MaxPortfolioRisk float64 `json:"max_portfolio_risk" validate:"gte=0,lte=100"`
-	MaxDrawdown      float64 `json:"max_drawdown" validate:"gte=0,lte=100"`
-	MaxDailyLoss     float64 `json:"max_daily_loss" validate:"gte=0"`
-	MaxWeeklyLoss    float64 `json:"max_weekly_loss" validate:"gte=0"`
+	// MaxPositionSize is the maximum dollar value allowed for any single position.
+	// Must be greater than or equal to 0. A value of 0 means no limit is enforced.
+	// Example: 10000.0 limits any position to $10,000 maximum value.
+	MaxPositionSize float64 `json:"max_position_size" validate:"gte=0"`
 
-	// Risk per trade controls
-	RiskPerTrade     float64 `json:"risk_per_trade" validate:"gte=0,lte=100"`
-	MaxRiskPerSymbol float64 `json:"max_risk_per_symbol" validate:"gte=0,lte=100"`
+	// MaxPositionValue is an alternative way to limit position size by total market value.
+	// Must be greater than or equal to 0. Used when position sizing needs to account
+	// for the current market value rather than the initial investment.
+	MaxPositionValue float64 `json:"max_position_value" validate:"gte=0"`
 
-	// Correlation and diversification
-	MaxCorrelation     float64 `json:"max_correlation" validate:"gte=0,lte=1"`
-	MinDiversification int     `json:"min_diversification" validate:"gte=1"`
+	// MaxPositionQuantity limits the number of shares/units in any single position.
+	// Must be greater than or equal to 0. Useful for controlling physical exposure
+	// in addition to dollar-based limits.
+	MaxPositionQuantity int64 `json:"max_position_quantity" validate:"gte=0"`
 
-	// Volatility controls
-	MaxVolatility      float64 `json:"max_volatility" validate:"gte=0"`
-	VolatilityLookback int     `json:"volatility_lookback" validate:"gte=1"`
+	// === Portfolio-level risk controls ===
+	// These controls manage overall portfolio risk and exposure
 
-	// Time-based controls
+	// MaxPortfolioRisk is the maximum percentage of portfolio at risk at any time.
+	// Must be between 0 and 1. Represents the maximum percentage of portfolio
+	// value that can be exposed to potential loss simultaneously.
+	// Example: 25.0 means max 25% of portfolio can be at risk.
+	MaxPortfolioRisk float64 `json:"max_portfolio_risk" validate:"gte=0,lte=1"`
+
+	// MaxDrawdown is the maximum allowable decline from portfolio peak value.
+	// Must be between 0 and 1 (percentage). When exceeded, all positions
+	// may be closed or new positions restricted.
+	// Example: 15.0 means stop trading if portfolio drops 15% from peak.
+	MaxDrawdown float64 `json:"max_drawdown" validate:"gte=0,lte=1"`
+
+	// MaxDailyLoss is the maximum dollar loss allowed in a single trading day.
+	// Must be greater than or equal to 0. When reached, trading may be halted
+	// for the remainder of the day.
+	MaxDailyLoss float64 `json:"max_daily_loss" validate:"gte=0"`
+
+	// MaxWeeklyLoss is the maximum dollar loss allowed in a single trading week.
+	// Must be greater than or equal to 0. Provides longer-term loss protection
+	// beyond daily limits.
+	MaxWeeklyLoss float64 `json:"max_weekly_loss" validate:"gte=0"`
+
+	// === Risk per trade controls ===
+	// These controls limit the risk exposure of individual trades
+
+	// RiskPerTrade is the maximum percentage of portfolio that can be risked
+	// on any single trade. Must be between 0 and 1.
+	// Example: 2.0 means no single trade can risk more than 2% of portfolio.
+	RiskPerTrade float64 `json:"risk_per_trade" validate:"gte=0,lte=1"`
+
+	// MaxRiskPerSymbol is the maximum percentage of portfolio that can be
+	// risked across all positions in a single symbol. Must be between 0 and 1.
+	// Prevents over-concentration in any single asset.
+	MaxRiskPerSymbol float64 `json:"max_risk_per_symbol" validate:"gte=0,lte=1"`
+
+	// === Correlation and diversification controls ===
+	// These controls manage portfolio diversification and reduce concentration risk
+
+	// MaxCorrelation is the maximum allowed correlation between portfolio positions.
+	// Must be between 0 and 1. Higher values allow more correlated positions,
+	// lower values enforce greater diversification.
+	// Example: 0.7 means positions with correlation > 0.7 may be restricted.
+	MaxCorrelation float64 `json:"max_correlation" validate:"gte=0,lte=1"`
+
+	// MinDiversification is the minimum number of different assets/positions
+	// required in the portfolio. Must be at least 1.
+	// Ensures the portfolio doesn't become too concentrated in few assets.
+	MinDiversification int `json:"min_diversification" validate:"gte=1"`
+
+	// === Volatility controls ===
+	// These controls manage exposure to highly volatile assets
+
+	// MaxVolatility is the maximum allowed volatility for assets in the portfolio.
+	// Must be greater than or equal to 0. Measured as annualized standard deviation.
+	// Example: 0.25 means assets with >25% annual volatility are restricted.
+	MaxVolatility float64 `json:"max_volatility" validate:"gte=0"`
+
+	// VolatilityLookback is the number of periods used to calculate volatility.
+	// Must be at least 1. Determines the time window for volatility calculations.
+	// Example: 20 uses the last 20 trading days for volatility measurement.
+	VolatilityLookback int `json:"volatility_lookback" validate:"gte=1"`
+
+	// === Time-based controls ===
+	// These controls manage the duration of position holdings
+
+	// MaxHoldingPeriod is the maximum time a position can be held.
+	// Positions held longer than this may be automatically closed.
+	// Use 0 for no time limit.
 	MaxHoldingPeriod time.Duration `json:"max_holding_period"`
+
+	// MinHoldingPeriod is the minimum time a position must be held before closing.
+	// Prevents excessive churning and transaction costs.
+	// Use 0 for no minimum holding period.
 	MinHoldingPeriod time.Duration `json:"min_holding_period"`
 
-	// Risk level configuration
+	// === Risk level configuration ===
+
+	// RiskLevel defines the overall risk appetite and tolerance level.
+	// This field is required and must be a valid RiskLevel value.
+	// Used to calibrate other risk parameters and set default values.
 	RiskLevel RiskLevel `json:"risk_level" validate:"required"`
 
-	// Metadata
+	// === Metadata ===
+
+	// CreatedAt is the timestamp when this risk manager configuration was created.
 	CreatedAt time.Time `json:"created_at"`
+
+	// UpdatedAt is the timestamp of the last modification to risk parameters.
+	// Updated whenever any risk control parameter is changed.
 	UpdatedAt time.Time `json:"updated_at"`
-	IsActive  bool      `json:"is_active"`
+
+	// IsActive indicates whether this risk manager is currently enforcing controls.
+	// When false, risk checks may be bypassed (use with extreme caution).
+	IsActive bool `json:"is_active"`
 }
 
 // NewRiskManager creates a new RiskManager with default values
@@ -121,20 +205,20 @@ func (rm *RiskManager) Validate() error {
 		return errors.New("max position size cannot be negative")
 	}
 
-	if rm.MaxPortfolioRisk < 0 || rm.MaxPortfolioRisk > 100 {
-		return errors.New("max portfolio risk must be between 0 and 100")
+	if rm.MaxPortfolioRisk < 0 || rm.MaxPortfolioRisk > 1 {
+		return errors.New("max portfolio risk must be between 0 and 1010")
 	}
 
-	if rm.MaxDrawdown < 0 || rm.MaxDrawdown > 100 {
-		return errors.New("max drawdown must be between 0 and 100")
+	if rm.MaxDrawdown < 0 || rm.MaxDrawdown > 1 {
+		return errors.New("max drawdown must be between 0 and 1")
 	}
 
-	if rm.RiskPerTrade < 0 || rm.RiskPerTrade > 100 {
-		return errors.New("risk per trade must be between 0 and 100")
+	if rm.RiskPerTrade < 0 || rm.RiskPerTrade > 1 {
+		return errors.New("risk per trade must be between 0 and 1")
 	}
 
-	if rm.MaxRiskPerSymbol < 0 || rm.MaxRiskPerSymbol > 100 {
-		return errors.New("max risk per symbol must be between 0 and 100")
+	if rm.MaxRiskPerSymbol < 0 || rm.MaxRiskPerSymbol > 1 {
+		return errors.New("max risk per symbol must be between 0 and 1")
 	}
 
 	if rm.MaxCorrelation < 0 || rm.MaxCorrelation > 1 {
