@@ -13,9 +13,6 @@ type Signal struct {
 	// StrategyID is the unique identifier of the strategy that generated this signal
 	StrategyID string `json:"strategy_id" validate:"required"`
 
-	// Symbol represents the trading instrument (e.g., "BTC/USD", "AAPL")
-	Symbol string `json:"symbol" validate:"required"`
-
 	// Type indicates the type of signal (buy, sell, hold, etc.)
 	Type SignalType `json:"type" validate:"required"`
 
@@ -30,15 +27,13 @@ type Signal struct {
 }
 
 // NewSignal creates a new Signal with default values
-func NewSignal(strategyID, symbol string, signalType SignalType, price float64) *Signal {
+func NewSignal(signalType SignalType, price float64) *Signal {
 	now := time.Now()
 	return &Signal{
-		ID:         generateSignalID(),
-		StrategyID: strategyID,
-		Symbol:     symbol,
-		Type:       signalType,
-		Price:      price,
-		Timestamp:  now,
+		ID:        generateSignalID(),
+		Type:      signalType,
+		Price:     price,
+		Timestamp: now,
 	}
 }
 
@@ -93,6 +88,6 @@ func (s *Signal) GetPositionSide() PositionSide {
 
 // String returns a string representation of the signal
 func (s *Signal) String() string {
-	return fmt.Sprintf("Signal{ID: %s, Symbol: %s, Type: %s, Price: %.8f}",
-		s.ID, s.Symbol, s.Type.String(), s.Price)
+	return fmt.Sprintf("Signal{ID: %s, Type: %s, Price: %.8f}",
+		s.ID, s.Type.String(), s.Price)
 }

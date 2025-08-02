@@ -15,11 +15,6 @@ type Position struct {
 	// Each position gets its own unique ID for tracking and reference.
 	ID string `json:"id" validate:"required"`
 
-	// Symbol represents the financial instrument being held (e.g., "AAPL", "BTC/USD", "EUR/GBP").
-	// This field is required and specifies which asset this position represents.
-	// All trades with the same symbol may contribute to this position.
-	Symbol string `json:"symbol" validate:"required"`
-
 	// Side indicates whether this is a long (buy) or short (sell) position.
 	// This field is required and must be a valid PositionSide value.
 	// Long positions profit when price increases, short positions profit when price decreases.
@@ -75,11 +70,10 @@ type Position struct {
 }
 
 // NewPosition creates a new Position with default values
-func NewPosition(symbol string, side PositionSide, quantity int64, entryPrice float64, signal Signal) *Position {
+func NewPosition(side PositionSide, quantity int64, entryPrice float64, signal Signal) *Position {
 	now := time.Now()
 	return &Position{
 		ID:           generatePositionID(),
-		Symbol:       symbol,
 		Side:         side,
 		Quantity:     quantity,
 		EntryPrice:   entryPrice,
@@ -93,7 +87,6 @@ func NewPosition(symbol string, side PositionSide, quantity int64, entryPrice fl
 // generatePositionID generates a unique position ID
 func generatePositionID() string {
 	return fmt.Sprintf("position_%d", time.Now().UnixNano())
-}
 }
 
 // GetPositionValue calculates the current value of the position
@@ -220,6 +213,6 @@ func (p *Position) GetOppositeOrderSide() OrderSide {
 
 // String returns a string representation of the position
 func (p *Position) String() string {
-	return fmt.Sprintf("Position{ID: %s, Symbol: %s, Side: %s, Quantity: %d, EntryPrice: %.8f, CurrentPrice: %.8f, PnL: %.8f}",
-		p.ID, p.Symbol, p.Side.String(), p.Quantity, p.EntryPrice, p.CurrentPrice, p.PnL)
+	return fmt.Sprintf("Position{ID: %s, Side: %s, Quantity: %d, EntryPrice: %.8f, CurrentPrice: %.8f, PnL: %.8f}",
+		p.ID, p.Side.String(), p.Quantity, p.EntryPrice, p.CurrentPrice, p.PnL)
 }

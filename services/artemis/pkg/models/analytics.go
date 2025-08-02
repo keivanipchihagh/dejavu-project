@@ -13,9 +13,6 @@ import (
 // a wide range of performance indicators, risk metrics, and behavioral statistics
 // to enable thorough evaluation of trading performance over specified time periods.
 type Analytics struct {
-	// === Basic metrics ===
-	// Fundamental performance and trade statistics
-
 	// TotalReturn is the overall percentage return for the analyzed period.
 	// Calculated as: ((Final Value - Initial Value) / Initial Value) * 100
 	// Positive values indicate profit, negative values indicate loss.
@@ -62,9 +59,6 @@ type Analytics struct {
 	// Critical for risk assessment and maximum loss evaluation.
 	LargestLoss float64 `json:"largest_loss"`
 
-	// === Risk-adjusted metrics ===
-	// Advanced statistical measures that account for risk in performance evaluation
-
 	// SharpeRatio measures risk-adjusted returns relative to volatility.
 	// Calculated as: (Return - Risk-Free Rate) / Standard Deviation of Returns
 	// Higher values indicate better risk-adjusted performance.
@@ -105,9 +99,6 @@ type Analytics struct {
 	// Generally lower than overall volatility as it excludes upside moves.
 	DownsideDeviation float64 `json:"downside_deviation"`
 
-	// === Profit factor and expectancy ===
-	// Metrics that assess the mathematical edge and expected profitability
-
 	// ProfitFactor is the ratio of gross profits to gross losses.
 	// Calculated as: Total Winning Trade PnL / Absolute(Total Losing Trade PnL)
 	// Values >1.0 indicate profitable strategy, >2.0 is considered strong.
@@ -125,9 +116,6 @@ type Analytics struct {
 	// Higher values indicate larger average wins relative to losses.
 	// Example: 2.0 means average wins are twice the size of average losses.
 	RiskRewardRatio float64 `json:"risk_reward_ratio"`
-
-	// === Time-based metrics ===
-	// Performance statistics related to time periods and holding duration
 
 	// AvgHoldingPeriod is the average time positions are held.
 	// Calculated across all completed trades. Useful for understanding
@@ -153,9 +141,6 @@ type Analytics struct {
 	// Used as denominator for monthly statistics and consistency metrics.
 	TotalMonths int `json:"total_months"`
 
-	// === Consecutive metrics ===
-	// Statistics about winning and losing streaks
-
 	// MaxConsecutiveWins is the longest streak of consecutive winning trades.
 	// Indicates the best run of successful trades.
 	// Higher values may indicate periods of strong market alignment.
@@ -172,9 +157,6 @@ type Analytics struct {
 	// Zero indicates the last trade broke a streak.
 	CurrentStreak int `json:"current_streak"`
 
-	// === Time period context ===
-	// Defines the scope and timeframe of the analysis
-
 	// StartDate is the beginning of the analysis period.
 	// All trades and performance calculations are from this date forward.
 	StartDate time.Time `json:"start_date"`
@@ -189,14 +171,6 @@ type Analytics struct {
 	// Determines how returns are calculated and time-based metrics are computed.
 	Period string `json:"period"`
 
-	// === Metadata ===
-	// Context information for the analysis scope
-
-	// Symbol optionally identifies the specific instrument being analyzed.
-	// When present, analytics are specific to trades in that symbol.
-	// Omitted for portfolio-wide or multi-symbol analysis.
-	Symbol string `json:"symbol,omitempty"`
-
 	// CreatedAt is the timestamp when this analysis was first generated.
 	CreatedAt time.Time `json:"created_at"`
 
@@ -206,7 +180,7 @@ type Analytics struct {
 }
 
 // NewAnalytics creates a new Analytics struct with default values
-func NewAnalytics(symbol string, startDate, endDate time.Time) *Analytics {
+func NewAnalytics(startDate, endDate time.Time) *Analytics {
 	now := time.Now()
 	return &Analytics{
 		TotalReturn:          0,
@@ -239,7 +213,6 @@ func NewAnalytics(symbol string, startDate, endDate time.Time) *Analytics {
 		StartDate:            startDate,
 		EndDate:              endDate,
 		Period:               "all",
-		Symbol:               symbol,
 		CreatedAt:            now,
 		UpdatedAt:            now,
 	}
@@ -258,9 +231,8 @@ func CalculateAnalytics(trades []*Trade, riskFreeRate float64) (*Analytics, erro
 
 	startDate := trades[0].Timestamp
 	endDate := trades[len(trades)-1].Timestamp
-	symbol := trades[0].Symbol
 
-	perf := NewAnalytics(symbol, startDate, endDate)
+	perf := NewAnalytics(startDate, endDate)
 
 	// Calculate basic metrics
 	perf.calculateBasicMetrics(trades)

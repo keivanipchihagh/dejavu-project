@@ -14,10 +14,6 @@ type Order struct {
 	// This field is required and must be a non-empty string.
 	ID string `json:"id" validate:"required"`
 
-	// Symbol represents the trading instrument (e.g., "AAPL", "BTC/USD", "EUR/GBP").
-	// This field is required and specifies which asset the order is for.
-	Symbol string `json:"symbol" validate:"required"`
-
 	// Side indicates whether this is a buy or sell order.
 	// This field is required and must be a valid OrderSide value.
 	Side OrderSide `json:"side" validate:"required"`
@@ -74,11 +70,10 @@ type Order struct {
 }
 
 // NewOrder creates a new Order with default values
-func NewOrder(symbol string, side OrderSide, orderType OrderType, quantity float64, price float64, signal Signal) *Order {
+func NewOrder(side OrderSide, orderType OrderType, quantity float64, price float64, signal Signal) *Order {
 	now := time.Now()
 	return &Order{
 		ID:                generateOrderID(),
-		Symbol:            symbol,
 		Side:              side,
 		Type:              orderType,
 		Status:            OrderStatusPending,
@@ -182,7 +177,7 @@ func (o *Order) GetRemainingValue() float64 {
 
 // CreateTrade creates a new trade from this order
 func (o *Order) CreateTrade(quantity float64, price float64, commission float64) *Trade {
-	return NewTrade(o.Symbol, o.Side, o.Type, quantity, price, o.ID, commission)
+	return NewTrade(o.Side, o.Type, quantity, price, o.ID, commission)
 }
 
 // IsBuy returns true if the order is a buy order
@@ -202,6 +197,6 @@ func (o *Order) GetSignalType() SignalType {
 
 // String returns a string representation of the order
 func (o *Order) String() string {
-	return fmt.Sprintf("Order{ID: %s, Symbol: %s, Side: %s, Type: %s, Status: %s, Quantity: %.8f, Price: %.8f}",
-		o.ID, o.Symbol, o.Side.String(), o.Type.String(), o.Status.String(), o.Quantity, o.Price)
+	return fmt.Sprintf("Order{ID: %s, Side: %s, Type: %s, Status: %s, Quantity: %.8f, Price: %.8f}",
+		o.ID, o.Side.String(), o.Type.String(), o.Status.String(), o.Quantity, o.Price)
 }

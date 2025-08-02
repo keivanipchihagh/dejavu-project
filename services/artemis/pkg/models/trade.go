@@ -15,10 +15,6 @@ type Trade struct {
 	// Each trade gets its own unique ID, separate from the order ID.
 	ID string `json:"id" validate:"required"`
 
-	// Symbol represents the trading instrument that was traded (e.g., "AAPL", "BTC/USD", "EUR/GBP").
-	// This field is required and should match the symbol from the originating order.
-	Symbol string `json:"symbol" validate:"required"`
-
 	// Side indicates whether this was a buy or sell trade execution.
 	// This field is required and must match the side from the originating order.
 	Side OrderSide `json:"side" validate:"required"`
@@ -86,11 +82,10 @@ type Trade struct {
 }
 
 // NewTrade creates a new Trade with default values
-func NewTrade(symbol string, side OrderSide, orderType OrderType, quantity float64, price float64, orderID string, commission float64) *Trade {
+func NewTrade(side OrderSide, orderType OrderType, quantity float64, price float64, orderID string, commission float64) *Trade {
 	now := time.Now()
 	return &Trade{
 		ID:         generateTradeID(),
-		Symbol:     symbol,
 		Side:       side,
 		Type:       orderType,
 		Quantity:   quantity,
@@ -183,6 +178,6 @@ func (t *Trade) GetCommissionPercentage() float64 {
 
 // String returns a string representation of the trade
 func (t *Trade) String() string {
-	return fmt.Sprintf("Trade{ID: %s, Symbol: %s, Side: %s, Quantity: %.8f, Price: %.8f, PnL: %.8f}",
-		t.ID, t.Symbol, t.Side.String(), t.Quantity, t.Price, t.PnL)
+	return fmt.Sprintf("Trade{ID: %s, Side: %s, Quantity: %.8f, Price: %.8f, PnL: %.8f}",
+		t.ID, t.Side.String(), t.Quantity, t.Price, t.PnL)
 }

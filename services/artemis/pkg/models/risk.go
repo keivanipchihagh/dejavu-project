@@ -73,11 +73,6 @@ type RiskManager struct {
 	// Example: 0.7 means positions with correlation > 0.7 may be restricted.
 	MaxCorrelation float64 `json:"max_correlation" validate:"gte=0,lte=1"`
 
-	// MinDiversification is the minimum number of different assets/positions
-	// required in the portfolio. Must be at least 1.
-	// Ensures the portfolio doesn't become too concentrated in few assets.
-	MinDiversification int `json:"min_diversification" validate:"gte=1"`
-
 	// MaxVolatility is the maximum allowed volatility for assets in the portfolio.
 	// Must be greater than or equal to 0. Measured as annualized standard deviation.
 	// Example: 0.25 means assets with >25% annual volatility are restricted.
@@ -152,7 +147,6 @@ func NewRiskManager(riskLevel RiskLevel) *RiskManager {
 		RiskPerTrade:        riskPerTrade,
 		MaxRiskPerSymbol:    0.05,                // 5% max risk per symbol
 		MaxCorrelation:      0.7,                 // 70% max correlation
-		MinDiversification:  3,                   // Minimum 3 different symbols
 		MaxVolatility:       0.5,                 // 50% max volatility
 		VolatilityLookback:  30,                  // 30 days lookback
 		MaxHoldingPeriod:    30 * 24 * time.Hour, // 30 days
@@ -231,19 +225,6 @@ func (rm *RiskManager) CheckPortfolioRisk(portfolio *Portfolio, positions []*Pos
 		if totalRisk > rm.MaxPortfolioRisk {
 			return fmt.Errorf("portfolio risk %.2f%% exceeds maximum %.2f%%",
 				totalRisk*100, rm.MaxPortfolioRisk*100)
-		}
-	}
-
-	// Check diversification
-	if rm.MinDiversification > 0 {
-		uniqueSymbols := make(map[string]bool)
-		for _, pos := range positions {
-			uniqueSymbols[pos.Symbol] = true
-		}
-
-		if len(uniqueSymbols) < rm.MinDiversification {
-			return fmt.Errorf("portfolio has %d unique symbols, minimum required is %d",
-				len(uniqueSymbols), rm.MinDiversification)
 		}
 	}
 
