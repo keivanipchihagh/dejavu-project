@@ -197,52 +197,6 @@ func (t *Trade) SetPositionID(positionID string) {
 	t.UpdatedAt = time.Now()
 }
 
-// MarshalJSON implements json.Marshaler interface
-func (t *Trade) MarshalJSON() ([]byte, error) {
-	type Alias Trade
-	return json.Marshal(&struct {
-		*Alias
-		Side string `json:"side"`
-		Type string `json:"type"`
-	}{
-		Alias: (*Alias)(t),
-		Side:  t.Side.String(),
-		Type:  t.Type.String(),
-	})
-}
-
-// UnmarshalJSON implements json.Unmarshaler interface
-func (t *Trade) UnmarshalJSON(data []byte) error {
-	type Alias Trade
-	aux := &struct {
-		*Alias
-		Side string `json:"side"`
-		Type string `json:"type"`
-	}{
-		Alias: (*Alias)(t),
-	}
-
-	if err := json.Unmarshal(data, &aux); err != nil {
-		return err
-	}
-
-	// Parse side
-	side, err := ParseOrderSide(aux.Side)
-	if err != nil {
-		return fmt.Errorf("invalid side: %w", err)
-	}
-	t.Side = side
-
-	// Parse type
-	orderType, err := ParseOrderType(aux.Type)
-	if err != nil {
-		return fmt.Errorf("invalid type: %w", err)
-	}
-	t.Type = orderType
-
-	return nil
-}
-
 // String returns a string representation of the trade
 func (t *Trade) String() string {
 	return fmt.Sprintf("Trade{ID: %s, Symbol: %s, Side: %s, Quantity: %.8f, Price: %.8f, PnL: %.8f}",

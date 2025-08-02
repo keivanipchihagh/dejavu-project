@@ -58,40 +58,6 @@ func (os OrderStatus) IsValid() bool {
 	}
 }
 
-// MarshalJSON implements json.Marshaler interface
-func (os OrderStatus) MarshalJSON() ([]byte, error) {
-	if !os.IsValid() {
-		return nil, fmt.Errorf("invalid OrderStatus: %d", int(os))
-	}
-	return json.Marshal(os.String())
-}
-
-// UnmarshalJSON implements json.Unmarshaler interface
-func (os *OrderStatus) UnmarshalJSON(data []byte) error {
-	var s string
-	if err := json.Unmarshal(data, &s); err != nil {
-		return err
-	}
-
-	switch s {
-	case "PENDING":
-		*os = OrderStatusPending
-	case "FILLED":
-		*os = OrderStatusFilled
-	case "CANCELLED":
-		*os = OrderStatusCancelled
-	case "PARTIALLY_FILLED":
-		*os = OrderStatusPartiallyFilled
-	case "REJECTED":
-		*os = OrderStatusRejected
-	case "EXPIRED":
-		*os = OrderStatusExpired
-	default:
-		return fmt.Errorf("invalid OrderStatus string: %s", s)
-	}
-	return nil
-}
-
 // ParseOrderStatus converts a string to OrderStatus
 func ParseOrderStatus(s string) (OrderStatus, error) {
 	statuses := map[string]OrderStatus{

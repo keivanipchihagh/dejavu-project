@@ -37,32 +37,6 @@ func (ps PositionSide) IsValid() bool {
 	}
 }
 
-// MarshalJSON implements json.Marshaler interface
-func (ps PositionSide) MarshalJSON() ([]byte, error) {
-	if !ps.IsValid() {
-		return nil, fmt.Errorf("invalid PositionSide: %d", int(ps))
-	}
-	return json.Marshal(ps.String())
-}
-
-// UnmarshalJSON implements json.Unmarshaler interface
-func (ps *PositionSide) UnmarshalJSON(data []byte) error {
-	var s string
-	if err := json.Unmarshal(data, &s); err != nil {
-		return err
-	}
-
-	switch s {
-	case "LONG":
-		*ps = PositionSideLong
-	case "SHORT":
-		*ps = PositionSideShort
-	default:
-		return fmt.Errorf("invalid PositionSide string: %s", s)
-	}
-	return nil
-}
-
 // ParsePositionSide converts a string to PositionSide
 func ParsePositionSide(s string) (PositionSide, error) {
 	sides := map[string]PositionSide{

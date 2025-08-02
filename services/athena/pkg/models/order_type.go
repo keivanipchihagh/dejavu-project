@@ -48,36 +48,6 @@ func (ot OrderType) IsValid() bool {
 	}
 }
 
-// MarshalJSON implements json.Marshaler interface
-func (ot OrderType) MarshalJSON() ([]byte, error) {
-	if !ot.IsValid() {
-		return nil, fmt.Errorf("invalid OrderType: %d", int(ot))
-	}
-	return json.Marshal(ot.String())
-}
-
-// UnmarshalJSON implements json.Unmarshaler interface
-func (ot *OrderType) UnmarshalJSON(data []byte) error {
-	var s string
-	if err := json.Unmarshal(data, &s); err != nil {
-		return err
-	}
-
-	switch s {
-	case "MARKET":
-		*ot = OrderTypeMarket
-	case "LIMIT":
-		*ot = OrderTypeLimit
-	case "STOP":
-		*ot = OrderTypeStop
-	case "STOP_LIMIT":
-		*ot = OrderTypeStopLimit
-	default:
-		return fmt.Errorf("invalid OrderType string: %s", s)
-	}
-	return nil
-}
-
 // ParseOrderType converts a string to OrderType
 func ParseOrderType(s string) (OrderType, error) {
 	orderTypes := map[string]OrderType{

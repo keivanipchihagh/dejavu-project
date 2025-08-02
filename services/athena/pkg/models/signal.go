@@ -130,66 +130,6 @@ func (s *Signal) GetSignalValue() float64 {
 	return baseValue * strengthMultiplier * s.Confidence
 }
 
-// MarshalJSON implements json.Marshaler interface
-func (s *Signal) MarshalJSON() ([]byte, error) {
-	type Alias Signal
-	return json.Marshal(&struct {
-		*Alias
-		Type     string `json:"type"`
-		Strength string `json:"strength"`
-		Status   string `json:"status"`
-	}{
-		Alias:    (*Alias)(s),
-		Type:     s.Type.String(),
-		Strength: s.Strength.String(),
-	})
-}
-
-// UnmarshalJSON implements json.Unmarshaler interface
-func (s *Signal) UnmarshalJSON(data []byte) error {
-	type Alias Signal
-	aux := &struct {
-		*Alias
-		Type     string `json:"type"`
-		Strength string `json:"strength"`
-		Status   string `json:"status"`
-	}{
-		Alias: (*Alias)(s),
-	}
-
-	if err := json.Unmarshal(data, &aux); err != nil {
-		return err
-	}
-
-	// Parse type
-	switch aux.Type {
-	case "BUY":
-		s.Type = SignalTypeBuy
-	case "SELL":
-		s.Type = SignalTypeSell
-	case "HOLD":
-		s.Type = SignalTypeHold
-	default:
-		return fmt.Errorf("invalid signal type: %s", aux.Type)
-	}
-
-	// Parse strength
-	switch aux.Strength {
-	case "WEAK":
-		s.Strength = SignalStrengthWeak
-	case "MODERATE":
-		s.Strength = SignalStrengthModerate
-	case "STRONG":
-		s.Strength = SignalStrengthStrong
-	case "VERY_STRONG":
-		s.Strength = SignalStrengthVeryStrong
-	default:
-		return fmt.Errorf("invalid signal strength: %s", aux.Strength)
-	}
-
-	return nil
-}
-
 // String returns a string representation of the signal
 func (s *Signal) String() string {
 	return fmt.Sprintf("Signal{ID: %s, Symbol: %s, Type: %s, Strength: %s, Price: %.8f, Confidence: %.2f}",

@@ -1,7 +1,6 @@
 package models
 
 import (
-	"encoding/json"
 	"fmt"
 	"strings"
 )
@@ -36,32 +35,6 @@ func (os OrderSide) IsValid() bool {
 	default:
 		return false
 	}
-}
-
-// MarshalJSON implements json.Marshaler interface
-func (os OrderSide) MarshalJSON() ([]byte, error) {
-	if !os.IsValid() {
-		return nil, fmt.Errorf("invalid OrderSide: %d", int(os))
-	}
-	return json.Marshal(os.String())
-}
-
-// UnmarshalJSON implements json.Unmarshaler interface
-func (os *OrderSide) UnmarshalJSON(data []byte) error {
-	var s string
-	if err := json.Unmarshal(data, &s); err != nil {
-		return err
-	}
-
-	switch s {
-	case "BUY":
-		*os = OrderSideBuy
-	case "SELL":
-		*os = OrderSideSell
-	default:
-		return fmt.Errorf("invalid OrderSide string: %s", s)
-	}
-	return nil
 }
 
 // ParseOrderSide converts a string to OrderSide
