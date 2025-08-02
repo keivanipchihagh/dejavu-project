@@ -3,6 +3,7 @@ package models
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 // OrderSide represents the side of an order (buy or sell)
@@ -65,17 +66,17 @@ func (os *OrderSide) UnmarshalJSON(data []byte) error {
 
 // ParseOrderSide converts a string to OrderSide
 func ParseOrderSide(s string) (OrderSide, error) {
-	switch s {
-	case "BUY":
-		return OrderSideBuy, nil
-	case "SELL":
-		return OrderSideSell, nil
-	default:
+	var orderSideMap = map[string]OrderSide{
+		"BUY":   OrderSideBuy,
+		"SELL":  OrderSideSell,
+		"LONG":  OrderSideBuy,
+		"SHORT": OrderSideSell,
+	}
+
+	s = strings.ToUpper(s)
+	os, ok := orderSideMap[s]
+	if !ok {
 		return OrderSideBuy, fmt.Errorf("invalid OrderSide string: %s", s)
 	}
-}
-
-// ToInt converts OrderSide to integer
-func (os OrderSide) ToInt() int {
-	return int(os)
+	return os, nil
 }

@@ -94,25 +94,18 @@ func (os *OrderStatus) UnmarshalJSON(data []byte) error {
 
 // ParseOrderStatus converts a string to OrderStatus
 func ParseOrderStatus(s string) (OrderStatus, error) {
-	switch s {
-	case "PENDING":
-		return OrderStatusPending, nil
-	case "FILLED":
-		return OrderStatusFilled, nil
-	case "CANCELLED":
-		return OrderStatusCancelled, nil
-	case "PARTIALLY_FILLED":
-		return OrderStatusPartiallyFilled, nil
-	case "REJECTED":
-		return OrderStatusRejected, nil
-	case "EXPIRED":
-		return OrderStatusExpired, nil
-	default:
+	statuses := map[string]OrderStatus{
+		"PENDING":          OrderStatusPending,
+		"FILLED":           OrderStatusFilled,
+		"CANCELLED":        OrderStatusCancelled,
+		"PARTIALLY_FILLED": OrderStatusPartiallyFilled,
+		"REJECTED":         OrderStatusRejected,
+		"EXPIRED":          OrderStatusExpired,
+	}
+
+	os, ok := statuses[s]
+	if !ok {
 		return OrderStatusPending, fmt.Errorf("invalid OrderStatus string: %s", s)
 	}
-}
-
-// ToInt converts OrderStatus to integer
-func (os OrderStatus) ToInt() int {
-	return int(os)
+	return os, nil
 }

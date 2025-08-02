@@ -49,16 +49,16 @@ func (ss SignalStrength) IsValid() bool {
 
 // ParseSignalStrength converts a string to SignalStrength
 func ParseSignalStrength(s string) (SignalStrength, error) {
-	switch s {
-	case "WEAK":
-		return SignalStrengthWeak, nil
-	case "MODERATE":
-		return SignalStrengthModerate, nil
-	case "STRONG":
-		return SignalStrengthStrong, nil
-	case "VERY_STRONG":
-		return SignalStrengthVeryStrong, nil
-	default:
+	strengths := map[string]SignalStrength{
+		"WEAK":        SignalStrengthWeak,
+		"MODERATE":    SignalStrengthModerate,
+		"STRONG":      SignalStrengthStrong,
+		"VERY_STRONG": SignalStrengthVeryStrong,
+	}
+
+	ss, ok := strengths[s]
+	if !ok {
 		return SignalStrengthModerate, fmt.Errorf("invalid signal strength: %s", s)
 	}
+	return ss, nil
 }

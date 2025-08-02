@@ -2,6 +2,7 @@ package models
 
 import (
 	"fmt"
+	"strings"
 )
 
 // SignalType represents the type of trading signal
@@ -43,27 +44,21 @@ func (st SignalType) IsSell() bool {
 
 // ParseSignalType converts a string to SignalType
 func ParseSignalType(s string) (SignalType, error) {
-	switch s {
-	case "BUY":
-		return SignalTypeBuy, nil
-	case "SELL":
-		return SignalTypeSell, nil
-	case "HOLD":
-		return SignalTypeHold, nil
-	default:
+	signalTypes := map[string]SignalType{
+		"BUY":  SignalTypeBuy,
+		"SELL": SignalTypeSell,
+		"HOLD": SignalTypeHold,
+	}
+
+	s = strings.ToUpper(s)
+	st, ok := signalTypes[s]
+	if !ok {
 		return SignalTypeHold, fmt.Errorf("invalid signal type: %s", s)
 	}
+	return st, nil
 }
 
+// String returns a string representation of the SignalType
 func (st SignalType) String() string {
-	switch st {
-	case SignalTypeBuy:
-		return "BUY"
-	case SignalTypeSell:
-		return "SELL"
-	case SignalTypeHold:
-		return "HOLD"
-	default:
-		return fmt.Sprintf("SignalType(%d)", int(st))
-	}
+	return [...]string{"BUY", "SELL", "HOLD"}[st]
 }

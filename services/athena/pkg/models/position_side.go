@@ -65,17 +65,14 @@ func (ps *PositionSide) UnmarshalJSON(data []byte) error {
 
 // ParsePositionSide converts a string to PositionSide
 func ParsePositionSide(s string) (PositionSide, error) {
-	switch s {
-	case "LONG":
-		return PositionSideLong, nil
-	case "SHORT":
-		return PositionSideShort, nil
-	default:
+	sides := map[string]PositionSide{
+		"LONG":  PositionSideLong,
+		"SHORT": PositionSideShort,
+	}
+
+	side, ok := sides[s]
+	if !ok {
 		return PositionSideLong, fmt.Errorf("invalid PositionSide string: %s", s)
 	}
-}
-
-// ToInt converts PositionSide to integer
-func (ps PositionSide) ToInt() int {
-	return int(ps)
+	return side, nil
 }

@@ -80,21 +80,16 @@ func (ot *OrderType) UnmarshalJSON(data []byte) error {
 
 // ParseOrderType converts a string to OrderType
 func ParseOrderType(s string) (OrderType, error) {
-	switch s {
-	case "MARKET":
-		return OrderTypeMarket, nil
-	case "LIMIT":
-		return OrderTypeLimit, nil
-	case "STOP":
-		return OrderTypeStop, nil
-	case "STOP_LIMIT":
-		return OrderTypeStopLimit, nil
-	default:
+	orderTypes := map[string]OrderType{
+		"MARKET":     OrderTypeMarket,
+		"LIMIT":      OrderTypeLimit,
+		"STOP":       OrderTypeStop,
+		"STOP_LIMIT": OrderTypeStopLimit,
+	}
+
+	ot, ok := orderTypes[s]
+	if !ok {
 		return OrderTypeMarket, fmt.Errorf("invalid OrderType string: %s", s)
 	}
-}
-
-// ToInt converts OrderType to integer
-func (ot OrderType) ToInt() int {
-	return int(ot)
+	return ot, nil
 }
