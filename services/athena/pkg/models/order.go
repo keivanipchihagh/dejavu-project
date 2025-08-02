@@ -58,10 +58,10 @@ type Order struct {
 	// Must be greater than or equal to 0.
 	RemainingQuantity float64 `json:"remaining_quantity" validate:"gte=0"`
 
-	// Strategy contains the trading strategy configuration and parameters
-	// that generated or is associated with this order.
-	// This field is required and links the order to its originating strategy.
-	Strategy Strategy `json:"strategy" validate:"required"`
+	// Signal contains the original signal that generated this position.
+	// This field is required and provides context for why this position was opened.
+	// The signal is used for tracking and analysis, but not for updating the position.
+	Signal Signal `json:"signal" validate:"required"`
 
 	// CreatedAt is the timestamp when the order was first created.
 	// This field is automatically set when the order is instantiated.
@@ -73,7 +73,7 @@ type Order struct {
 }
 
 // NewOrder creates a new Order with default values
-func NewOrder(symbol string, side OrderSide, orderType OrderType, quantity float64, price float64, strategy Strategy) *Order {
+func NewOrder(symbol string, side OrderSide, orderType OrderType, quantity float64, price float64, signal Signal) *Order {
 	now := time.Now()
 	return &Order{
 		Symbol:            symbol,
@@ -84,7 +84,7 @@ func NewOrder(symbol string, side OrderSide, orderType OrderType, quantity float
 		Price:             price,
 		FilledQuantity:    0,
 		RemainingQuantity: quantity,
-		Strategy:          strategy,
+		Signal:            signal,
 		CreatedAt:         now,
 		UpdatedAt:         now,
 	}

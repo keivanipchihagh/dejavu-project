@@ -43,10 +43,10 @@ type Position struct {
 	// Updated frequently as market data is received.
 	CurrentPrice float64 `json:"current_price" validate:"gte=0"`
 
-	// Strategy contains the trading strategy configuration that created this position.
-	// This field is required and links the position to its originating strategy.
-	// Used for performance tracking and strategy-specific risk management.
-	Strategy Strategy `json:"strategy" validate:"required"`
+	// Signal contains the original signal that generated this position.
+	// This field is required and provides context for why this position was opened.
+	// The signal is used for tracking and analysis, but not for updating the position.
+	Signal Signal `json:"signal" validate:"required"`
 
 	// PnL represents the current unrealized profit and loss in dollar terms.
 	// Calculated as: (CurrentPrice - EntryPrice) * Quantity * direction
@@ -75,7 +75,7 @@ type Position struct {
 }
 
 // NewPosition creates a new Position with default values
-func NewPosition(symbol string, side PositionSide, quantity int64, entryPrice float64, strategy Strategy) *Position {
+func NewPosition(symbol string, side PositionSide, quantity int64, entryPrice float64, signal Signal) *Position {
 	now := time.Now()
 	return &Position{
 		Symbol:       symbol,
@@ -83,7 +83,7 @@ func NewPosition(symbol string, side PositionSide, quantity int64, entryPrice fl
 		Quantity:     quantity,
 		EntryPrice:   entryPrice,
 		CurrentPrice: entryPrice,
-		Strategy:     strategy,
+		Signal:       signal,
 		CreatedAt:    now,
 		UpdatedAt:    now,
 	}
