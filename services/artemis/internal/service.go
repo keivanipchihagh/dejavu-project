@@ -12,7 +12,6 @@ type Service struct {
 }
 
 func (s *Service) Start(service *service.Service) {
-
 	// Load all configurations
 	cfg, _ := configs.NewConfig[config.Config]()
 
