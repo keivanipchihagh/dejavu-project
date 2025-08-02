@@ -26,3 +26,7 @@ func (s *Server) CalculateIndicator(ctx context.Context, req *pb.CalculateIndica
 func (s *Server) GetIndicatorInfo(ctx context.Context, req *pb.GetIndicatorInfoRequest) (*pb.GetIndicatorInfoResponse, error) {
 	return &pb.GetIndicatorInfoResponse{}, nil
 }
+
+func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
+	return &pb.RunBacktestResponse{}, nil
+}
