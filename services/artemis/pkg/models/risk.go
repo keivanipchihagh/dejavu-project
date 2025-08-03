@@ -20,20 +20,11 @@ const (
 // risk limits and constraints to protect against excessive losses and
 // ensure prudent risk management across different dimensions of trading risk.
 type RiskManager struct {
-	// MaxPositionSize is the maximum dollar value allowed for any single position.
-	// Must be greater than or equal to 0. A value of 0 means no limit is enforced.
-	// Example: 10000.0 limits any position to $10,000 maximum value.
-	MaxPositionSize float64 `json:"max_position_size" validate:"gte=0"`
-
-	// MaxPositionValue is an alternative way to limit position size by total market value.
-	// Must be greater than or equal to 0. Used when position sizing needs to account
-	// for the current market value rather than the initial investment.
-	MaxPositionValue float64 `json:"max_position_value" validate:"gte=0"`
-
-	// MaxPositionQuantity limits the number of shares/units in any single position.
-	// Must be greater than or equal to 0. Useful for controlling physical exposure
-	// in addition to dollar-based limits.
-	MaxPositionQuantity float64 `json:"max_position_quantity" validate:"gte=0"`
+	// MaxPositionSize is the maximum position size as a percentage of current capital.
+	// Prevents over-concentration in any single position during the backtest.
+	// Expressed as floating point percentage (e.g., 0.1 means max 10% of capital per position).
+	// Dynamically calculated based on current portfolio value, not initial capital.
+	MaxPositionSize float64 `json:"max_position_size" validate:"gte=0,lte=1"`
 
 	// MaxPortfolioRisk is the maximum percentage of portfolio at risk at any time.
 	// Must be between 0 and 1. Represents the maximum percentage of portfolio
@@ -137,21 +128,19 @@ func NewRiskManager(riskLevel RiskLevel) *RiskManager {
 	}
 
 	return &RiskManager{
-		MaxPositionSize:     maxPositionSize,
-		MaxPositionValue:    0, // Will be calculated based on portfolio
-		MaxPositionQuantity: 0, // Will be calculated based on price
-		MaxPortfolioRisk:    maxPortfolioRisk,
-		MaxDrawdown:         maxDrawdown,
-		MaxDailyLoss:        maxDailyLoss,
-		MaxWeeklyLoss:       maxWeeklyLoss,
-		RiskPerTrade:        riskPerTrade,
-		MaxRiskPerSymbol:    0.05,                // 5% max risk per symbol
-		MaxCorrelation:      0.7,                 // 70% max correlation
-		MaxVolatility:       0.5,                 // 50% max volatility
-		VolatilityLookback:  30,                  // 30 days lookback
-		MaxHoldingPeriod:    30 * 24 * time.Hour, // 30 days
-		MinHoldingPeriod:    1 * time.Hour,       // 1 hour
-		RiskLevel:           riskLevel,
+		MaxPositionSize:    maxPositionSize,
+		MaxPortfolioRisk:   maxPortfolioRisk,
+		MaxDrawdown:        maxDrawdown,
+		MaxDailyLoss:       maxDailyLoss,
+		MaxWeeklyLoss:      maxWeeklyLoss,
+		RiskPerTrade:       riskPerTrade,
+		MaxRiskPerSymbol:   0.05,                // 5% max risk per symbol
+		MaxCorrelation:     0.7,                 // 70% max correlation
+		MaxVolatility:      0.5,                 // 50% max volatility
+		VolatilityLookback: 30,                  // 30 days lookback
+		MaxHoldingPeriod:   30 * 24 * time.Hour, // 30 days
+		MinHoldingPeriod:   1 * time.Hour,       // 1 hour
+		RiskLevel:          riskLevel,
 	}
 }
 
@@ -185,18 +174,6 @@ func (rm *RiskManager) CheckPositionRisk(position *Position, portfolio *Portfoli
 			return fmt.Errorf("position size %.2f%% exceeds maximum %.2f%%",
 				positionSizeRatio*100, rm.MaxPositionSize*100)
 		}
-	}
-
-	// Check position value limit
-	if rm.MaxPositionValue > 0 && positionValue > rm.MaxPositionValue {
-		return fmt.Errorf("position value %.2f exceeds maximum %.2f",
-			positionValue, rm.MaxPositionValue)
-	}
-
-	// Check position quantity limit
-	if rm.MaxPositionQuantity > 0 && position.Quantity > rm.MaxPositionQuantity {
-		return fmt.Errorf("position quantity %d exceeds maximum %d",
-			position.Quantity, rm.MaxPositionQuantity)
 	}
 
 	return nil

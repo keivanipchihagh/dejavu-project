@@ -138,10 +138,10 @@ func (o *Order) UpdateStatus(status OrderStatus) {
 
 // Fill updates the filled quantity and recalculates remaining quantity
 func (o *Order) Fill(fillQuantity float64) error {
+	// Validate
 	if fillQuantity <= 0 {
 		return errors.New("fill quantity must be greater than 0")
 	}
-
 	if o.FilledQuantity+fillQuantity > o.Quantity {
 		return errors.New("fill quantity would exceed total order quantity")
 	}
@@ -151,7 +151,7 @@ func (o *Order) Fill(fillQuantity float64) error {
 	o.UpdatedAt = time.Now()
 
 	// Update status based on fill
-	if o.FilledQuantity >= o.Quantity {
+	if o.FilledQuantity >= o.Quantity { // TODO: Can't fill more thatn position quantity
 		o.Status = OrderStatusFilled
 	} else if o.FilledQuantity > 0 {
 		o.Status = OrderStatusPartiallyFilled
