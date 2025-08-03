@@ -7,82 +7,59 @@ import (
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/sirupsen/logrus"
 )
 
-// BacktestResult represents the result of a backtest run
-type BacktestResult struct {
-	// Basic information
-	StartDate   time.Time     `json:"start_date"`
-	EndDate     time.Time     `json:"end_date"`
-	Duration    time.Duration `json:"duration"`
-	TotalTrades int           `json:"total_trades"`
-
-	// Performance metrics
-	InitialCapital float64 `json:"initial_capital"`
-	FinalCapital   float64 `json:"final_capital"`
-	TotalReturn    float64 `json:"total_return"`
-	TotalPnL       float64 `json:"total_pnl"`
-
-	// Risk metrics
-	MaxDrawdown  float64 `json:"max_drawdown"`
-	SharpeRatio  float64 `json:"sharpe_ratio"`
-	SortinoRatio float64 `json:"sortino_ratio"`
-	Volatility   float64 `json:"volatility"`
-
-	// Trade statistics
-	WinRate      float64 `json:"win_rate"`
-	ProfitFactor float64 `json:"profit_factor"`
-	AvgWin       float64 `json:"avg_win"`
-	AvgLoss      float64 `json:"avg_loss"`
-	LargestWin   float64 `json:"largest_win"`
-	LargestLoss  float64 `json:"largest_loss"`
-
-	// Position tracking
-	OpenPositions   []*models.Position `json:"open_positions"`
-	ClosedPositions []*models.Position `json:"closed_positions"`
-
-	// Trade history
-	Trades []*models.Trade `json:"trades"`
-	Orders []*models.Order `json:"orders"`
-
-	// Analytics
-	Analytics *models.Analytics `json:"analytics"`
-
-	// Metadata
-	StrategyName string    `json:"strategy_name"`
-	Symbol       string    `json:"symbol"`
-	CreatedAt    time.Time `json:"created_at"`
-}
-
-// BacktestConfig holds configuration for the backtest
+// BacktestConfig defines the configuration parameters for running historical
+// strategy backtests. This struct encapsulates all the settings needed to
+// simulate trading strategy performance using historical market data, including
+// capital constraints, transaction costs, risk management rules, and time periods.
 type BacktestConfig struct {
-	// Basic settings
+	// InitialCapital is the starting capital amount for the backtest.
+	// Represents the total funds available at the beginning of the simulation.
+	// All position sizing and performance calculations are based on this amount.
+	// Example: 100000.0 starts the backtest with $100,000.
 	InitialCapital float64 `json:"initial_capital"`
-	Commission     float64 `json:"commission"` // Commission as percentage (e.g., 0.1 for 0.1%)
-	Slippage       float64 `json:"slippage"`   // Slippage as percentage
 
-	// Risk management
-	MaxPositionSize float64 `json:"max_position_size"` // As percentage of capital
-	StopLoss        float64 `json:"stop_loss"`         // As percentage
-	TakeProfit      float64 `json:"take_profit"`       // As percentage
+	// Commission is the transaction cost charged per trade as a percentage.
+	// Applied to both buy and sell trades to simulate realistic trading costs.
+	// Expressed as percentage (e.g., 0.1 means 0.1% commission per trade).
+	// Example: 0.1 means $100 commission on a $100,000 trade.
+	Commission float64 `json:"commission"`
 
-	// Time settings
-	StartDate time.Time `json:"start_date"`
-	EndDate   time.Time `json:"end_date"`
+	// Slippage is the difference between expected and actual execution price.
+	// Represents the cost of market impact and timing delays in execution.
+	// Expressed as percentage of trade value (e.g., 0.05 means 0.05% slippage).
+	// Applied against the trader (increases buy prices, decreases sell prices).
+	// Example: 0.05 means 0.05% worse execution than the theoretical price.
+	Slippage float64 `json:"slippage"`
 
-	// Strategy settings
-	StrategyName string `json:"strategy_name"`
-	Symbol       string `json:"symbol"`
+	// MaxPositionSize is the maximum position size as a percentage of current capital.
+	// Prevents over-concentration in any single position during the backtest.
+	// Expressed as floating point percentage (e.g., 0.1 means max 10% of capital per position).
+	// Dynamically calculated based on current portfolio value, not initial capital.
+	MaxPositionSize float64 `json:"max_position_size"`
+
+	// StopLoss is the automatic exit threshold for losing positions.
+	// Expressed as percentage loss from entry price (e.g., 0.05 means 5% stop loss).
+	// When a position moves against the trader by this amount, it's automatically closed.
+	// Helps limit maximum loss per trade and prevents catastrophic losses.
+	StopLoss float64 `json:"stop_loss"`
+
+	// TakeProfit is the automatic exit threshold for winning positions.
+	// Expressed as percentage gain from entry price (e.g., 0.15 means 15% take profit).
+	// When a position moves in favor of the trader by this amount, it's automatically closed.
+	// Helps lock in profits and prevent giving back gains.
+	TakeProfit float64 `json:"take_profit"`
 }
 
 // Backtest represents a backtesting engine
 type Backtest struct {
 	config    *BacktestConfig
 	portfolio *models.Portfolio
-	positions map[string]*models.Position // symbol -> position
+	position  *models.Position
 	trades    []*models.Trade
 	orders    []*models.Order
-	signals   []*models.Signal
 	equity    []float64 // Portfolio value over time
 	drawdown  []float64 // Drawdown over time
 	peak      float64   // Peak portfolio value
@@ -100,32 +77,25 @@ type Backtest struct {
 
 // NewBacktest creates a new backtest instance
 func NewBacktest(config *BacktestConfig) *Backtest {
-	// Create portfolio with initial capital
-	portfolio := models.NewPortfolio("backtest", "Backtest Portfolio", config.InitialCapital, models.RiskLevelMedium)
+	// Create portfolio
+	portfolio := models.NewPortfolio(config.InitialCapital, models.RiskLevelMedium)
 
 	return &Backtest{
-		config:      config,
-		portfolio:   portfolio,
-		positions:   make(map[string]*models.Position),
-		trades:      make([]*models.Trade, 0),
-		orders:      make([]*models.Order, 0),
-		signals:     make([]*models.Signal, 0),
-		equity:      make([]float64, 0),
-		drawdown:    make([]float64, 0),
-		peak:        config.InitialCapital,
-		currentDate: config.StartDate,
+		config:    config,
+		portfolio: portfolio,
+		position:  nil,
+		trades:    make([]*models.Trade, 0),
+		orders:    make([]*models.Order, 0),
+		equity:    make([]float64, 0),
+		drawdown:  make([]float64, 0),
+		peak:      config.InitialCapital,
 	}
-}
-
-// AddSignal adds a trading signal to the backtest
-func (b *Backtest) AddSignal(signal *models.Signal) {
-	b.signals = append(b.signals, signal)
 }
 
 // SetCurrentPrice sets the current market price for the symbol
 func (b *Backtest) SetCurrentPrice(price float64) {
 	b.currentPrice = price
-	b.updatePositions()
+	b.updatePosition()
 	b.updateEquity()
 }
 
@@ -134,47 +104,32 @@ func (b *Backtest) SetCurrentDate(date time.Time) {
 	b.currentDate = date
 }
 
-// updatePositions updates all open positions with current price
-func (b *Backtest) updatePositions() {
-	for _, position := range b.positions {
-		if !position.IsClosed() {
-			position.UpdateCurrentPrice(b.currentPrice)
-		}
+// updatePosition updates open position with current price
+func (b *Backtest) updatePosition() {
+	if !b.position.IsClosed() {
+		b.position.UpdateCurrentPrice(b.currentPrice)
 	}
 }
 
 // updateEquity updates the equity curve and drawdown
 func (b *Backtest) updateEquity() {
+	// Update total value
 	totalValue := b.portfolio.Cash
-	for _, position := range b.positions {
-		if !position.IsClosed() {
-			totalValue += position.GetPositionValue()
-		}
+	if !b.position.IsClosed() {
+		totalValue += b.position.GetPositionValue()
 	}
 
-	b.portfolio.UpdateTotalValue([]*models.Position{})
-	b.portfolio.UpdatePnL([]*models.Position{})
+	// Update portfolio
+	b.portfolio.UpdateTotalValue([]*models.Position{b.position})
+	b.portfolio.UpdatePnL([]*models.Position{b.position})
 
-	// Update peak and drawdown
-	if totalValue > b.peak {
-		b.peak = totalValue
-	}
-
+	// Update peak
+	b.peak = max(b.peak, totalValue)
+	// Update drawdown
 	currentDrawdown := (b.peak - totalValue) / b.peak
 	b.drawdown = append(b.drawdown, currentDrawdown)
+	// Update equity
 	b.equity = append(b.equity, totalValue)
-}
-
-// ProcessSignals processes all signals for the current date
-func (b *Backtest) ProcessSignals() error {
-	for _, signal := range b.signals {
-		if signal.Timestamp.Equal(b.currentDate) || signal.Timestamp.Before(b.currentDate) {
-			if err := b.processSignal(signal); err != nil {
-				return fmt.Errorf("failed to process signal: %w", err)
-			}
-		}
-	}
-	return nil
 }
 
 // processSignal processes a single signal
@@ -183,29 +138,26 @@ func (b *Backtest) processSignal(signal *models.Signal) error {
 		return nil // Skip hold signals
 	}
 
-	// Check if we already have a position for this symbol
-	position, exists := b.positions[signal.Symbol]
-
 	switch signal.Type {
 	case models.SignalTypeBuy:
-		if !exists || position.IsClosed() {
+		if b.position.IsClosed() {
 			// Open new long position
 			return b.openPosition(signal, models.PositionSideLong)
-		} else if position.IsShort() {
+		} else if b.position.IsShort() {
 			// Close short position and open long
-			if err := b.closePosition(position); err != nil {
+			if err := b.closePosition(b.position); err != nil {
 				return err
 			}
 			return b.openPosition(signal, models.PositionSideLong)
 		}
 
 	case models.SignalTypeSell:
-		if !exists || position.IsClosed() {
+		if b.position.IsClosed() {
 			// Open new short position
 			return b.openPosition(signal, models.PositionSideShort)
-		} else if position.IsLong() {
+		} else if b.position.IsLong() {
 			// Close long position and open short
-			if err := b.closePosition(position); err != nil {
+			if err := b.closePosition(b.position); err != nil {
 				return err
 			}
 			return b.openPosition(signal, models.PositionSideShort)
@@ -227,9 +179,8 @@ func (b *Backtest) openPosition(signal *models.Signal, side models.PositionSide)
 
 	// Create position
 	position := models.NewPosition(
-		signal.Symbol,
 		side,
-		int64(positionSize),
+		positionSize,
 		signal.Price,
 		*signal,
 	)
@@ -241,7 +192,6 @@ func (b *Backtest) openPosition(signal *models.Signal, side models.PositionSide)
 	}
 
 	order := models.NewOrder(
-		signal.Symbol,
 		orderSide,
 		models.OrderTypeMarket,
 		positionSize,
@@ -256,7 +206,7 @@ func (b *Backtest) openPosition(signal *models.Signal, side models.PositionSide)
 	b.portfolio.DeductCash(positionSize * signal.Price)
 
 	// Store position and trade
-	b.positions[signal.Symbol] = position
+	b.position = position
 	b.trades = append(b.trades, trade)
 	b.orders = append(b.orders, order)
 
@@ -272,7 +222,6 @@ func (b *Backtest) closePosition(position *models.Position) error {
 	// Create closing order
 	orderSide := position.GetOppositeOrderSide()
 	order := models.NewOrder(
-		position.Symbol,
 		orderSide,
 		models.OrderTypeMarket,
 		float64(position.Quantity),
@@ -323,7 +272,6 @@ func (b *Backtest) executeTrade(order *models.Order, quantity float64, price flo
 
 	// Create trade
 	trade := models.NewTrade(
-		order.Symbol,
 		order.Side,
 		order.Type,
 		quantity,
@@ -346,10 +294,10 @@ func (b *Backtest) calculatePositionSize(price float64) float64 {
 }
 
 // RunBacktest runs the complete backtest
-func (b *Backtest) RunBacktest() (*BacktestResult, error) {
+func (b *Backtest) RunBacktest(signals []*models.Signal) error {
 	// Sort signals by timestamp
-	sort.Slice(b.signals, func(i, j int) bool {
-		return b.signals[i].Timestamp.Before(b.signals[j].Timestamp)
+	sort.Slice(signals, func(i, j int) bool {
+		return signals[i].Timestamp.Before(signals[j].Timestamp)
 	})
 
 	// Initialize equity curve
@@ -357,118 +305,25 @@ func (b *Backtest) RunBacktest() (*BacktestResult, error) {
 	b.drawdown = append(b.drawdown, 0)
 
 	// Process each signal
-	for _, signal := range b.signals {
-		if signal.Timestamp.Before(b.config.StartDate) || signal.Timestamp.After(b.config.EndDate) {
-			continue
-		}
-
+	for _, signal := range signals {
 		b.SetCurrentDate(signal.Timestamp)
 		b.SetCurrentPrice(signal.Price)
 
 		if err := b.processSignal(signal); err != nil {
-			return nil, fmt.Errorf("error processing signal at %v: %w", signal.Timestamp, err)
+			return fmt.Errorf("error processing signal at %v: %w", signal.Timestamp, err)
 		}
 
 		b.updateEquity()
 	}
 
-	// Close all remaining positions at the end
-	for _, position := range b.positions {
-		if !position.IsClosed() {
-			if err := b.closePosition(position); err != nil {
-				return nil, fmt.Errorf("error closing position: %w", err)
-			}
+	// Close the position at the end
+	if !b.position.IsClosed() {
+		if err := b.closePosition(b.position); err != nil {
+			logrus.WithError(err).Errorf("error closing position")
+			return err
 		}
 	}
-
-	return b.generateResult()
-}
-
-// generateResult generates the final backtest result
-func (b *Backtest) generateResult() (*BacktestResult, error) {
-	// Calculate final portfolio value
-	finalValue := b.portfolio.Cash
-	for _, position := range b.positions {
-		if !position.IsClosed() {
-			finalValue += position.GetPositionValue()
-		}
-	}
-
-	// Calculate analytics
-	analytics, err := models.CalculateAnalytics(b.trades, 0.02) // 2% risk-free rate
-	if err != nil {
-		return nil, fmt.Errorf("error calculating analytics: %w", err)
-	}
-
-	// Calculate max drawdown
-	maxDrawdown := 0.0
-	for _, dd := range b.drawdown {
-		if dd > maxDrawdown {
-			maxDrawdown = dd
-		}
-	}
-
-	// Calculate Sharpe ratio (simplified)
-	sharpeRatio := 0.0
-	if len(b.equity) > 1 {
-		returns := make([]float64, len(b.equity)-1)
-		for i := 1; i < len(b.equity); i++ {
-			returns[i-1] = (b.equity[i] - b.equity[i-1]) / b.equity[i-1]
-		}
-
-		// Calculate average return and volatility
-		var sumReturn, sumSquaredReturn float64
-		for _, r := range returns {
-			sumReturn += r
-			sumSquaredReturn += r * r
-		}
-
-		avgReturn := sumReturn / float64(len(returns))
-		variance := (sumSquaredReturn / float64(len(returns))) - (avgReturn * avgReturn)
-		volatility := variance
-		if volatility > 0 {
-			sharpeRatio = (avgReturn - 0.02) / volatility // 2% risk-free rate
-		}
-	}
-
-	// Separate open and closed positions
-	var openPositions, closedPositions []*models.Position
-	for _, position := range b.positions {
-		if position.IsClosed() {
-			closedPositions = append(closedPositions, position)
-		} else {
-			openPositions = append(openPositions, position)
-		}
-	}
-
-	return &BacktestResult{
-		StartDate:       b.config.StartDate,
-		EndDate:         b.config.EndDate,
-		Duration:        b.config.EndDate.Sub(b.config.StartDate),
-		TotalTrades:     b.totalTrades,
-		InitialCapital:  b.config.InitialCapital,
-		FinalCapital:    finalValue,
-		TotalReturn:     (finalValue - b.config.InitialCapital) / b.config.InitialCapital,
-		TotalPnL:        b.totalPnL,
-		MaxDrawdown:     maxDrawdown,
-		SharpeRatio:     sharpeRatio,
-		SortinoRatio:    analytics.SortinoRatio,
-		Volatility:      analytics.Volatility,
-		WinRate:         float64(b.winningTrades) / float64(b.totalTrades),
-		ProfitFactor:    analytics.ProfitFactor,
-		AvgWin:          analytics.AvgWin,
-		AvgLoss:         analytics.AvgLoss,
-		LargestWin:      analytics.LargestWin,
-		LargestLoss:     analytics.LargestLoss,
-		OpenPositions:   openPositions,
-		ClosedPositions: closedPositions,
-		Trades:          b.trades,
-		Orders:          b.orders,
-		Analytics:       analytics,
-		StrategyName:    b.config.StrategyName,
-		Symbol:          b.config.Symbol,
-		CreatedAt:       time.Now(),
-	}, nil
+	return nil
 }
 
 // GetEquityCurve returns the equity curve data
@@ -481,9 +336,9 @@ func (b *Backtest) GetDrawdownCurve() []float64 {
 	return b.drawdown
 }
 
-// GetPositions returns all positions
-func (b *Backtest) GetPositions() map[string]*models.Position {
-	return b.positions
+// GetPositions returns position
+func (b *Backtest) GetPosition() *models.Position {
+	return b.position
 }
 
 // GetTrades returns all trades

@@ -33,7 +33,7 @@ type RiskManager struct {
 	// MaxPositionQuantity limits the number of shares/units in any single position.
 	// Must be greater than or equal to 0. Useful for controlling physical exposure
 	// in addition to dollar-based limits.
-	MaxPositionQuantity int64 `json:"max_position_quantity" validate:"gte=0"`
+	MaxPositionQuantity float64 `json:"max_position_quantity" validate:"gte=0"`
 
 	// MaxPortfolioRisk is the maximum percentage of portfolio at risk at any time.
 	// Must be between 0 and 1. Represents the maximum percentage of portfolio

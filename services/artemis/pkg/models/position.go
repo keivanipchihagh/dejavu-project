@@ -24,7 +24,7 @@ type Position struct {
 	// This field is required and represents the net quantity after all trades.
 	// For long positions, this is positive; for short positions, this represents
 	// the number of units sold short. Quantity can be 0 if position is closed.
-	Quantity int64 `json:"quantity" validate:"required"`
+	Quantity float64 `json:"quantity" validate:"required"`
 
 	// EntryPrice is the average price at which the position was established.
 	// Must be greater than or equal to 0. This is calculated as the weighted average
@@ -70,7 +70,7 @@ type Position struct {
 }
 
 // NewPosition creates a new Position with default values
-func NewPosition(side PositionSide, quantity int64, entryPrice float64, signal Signal) *Position {
+func NewPosition(side PositionSide, quantity float64, entryPrice float64, signal Signal) *Position {
 	now := time.Now()
 	return &Position{
 		ID:           generatePositionID(),
@@ -148,7 +148,7 @@ func (p *Position) IsBreakEven() bool {
 }
 
 // AddQuantity adds quantity to the position and recalculates entry price
-func (p *Position) AddQuantity(quantity int64, price float64) {
+func (p *Position) AddQuantity(quantity float64, price float64) {
 	if quantity <= 0 {
 		return
 	}
@@ -165,7 +165,7 @@ func (p *Position) AddQuantity(quantity int64, price float64) {
 }
 
 // ReduceQuantity reduces quantity from the position
-func (p *Position) ReduceQuantity(quantity int64) error {
+func (p *Position) ReduceQuantity(quantity float64) error {
 	if quantity <= 0 {
 		return fmt.Errorf("quantity must be positive")
 	}
