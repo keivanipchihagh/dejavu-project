@@ -178,6 +178,6 @@ func (t *Trade) GetCommissionPercentage() float64 {
 
 // String returns a string representation of the trade
 func (t *Trade) String() string {
-	return fmt.Sprintf("Trade{ID: %s, Side: %s, Quantity: %.8f, Price: %.8f, PnL: %.8f}",
-		t.ID, t.Side.String(), t.Quantity, t.Price, t.PnL)
+	return fmt.Sprintf("Trade{ID: %s, Side: %v, Quantity: %.8f, Price: %.8f, PnL: %.8f}",
+		t.ID, t.Side, t.Quantity, t.Price, t.PnL)
 }

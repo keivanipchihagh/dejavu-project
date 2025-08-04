@@ -5,6 +5,16 @@ import (
 	"time"
 )
 
+// PositionSide represents the side of a position (long or short)
+type PositionSide int
+
+const (
+	// PositionSideLong represents a long position
+	PositionSideLong PositionSide = iota
+	// PositionSideShort represents a short position
+	PositionSideShort
+)
+
 // Position represents an active trading position in a specific financial instrument.
 // A position is created when opening trades are executed and tracks the cumulative
 // exposure, profit/loss, and current status of holdings in a particular symbol.
@@ -213,6 +223,32 @@ func (p *Position) GetOppositeOrderSide() OrderSide {
 
 // String returns a string representation of the position
 func (p *Position) String() string {
-	return fmt.Sprintf("Position{ID: %s, Side: %s, Quantity: %d, EntryPrice: %.8f, CurrentPrice: %.8f, PnL: %.8f}",
-		p.ID, p.Side.String(), p.Quantity, p.EntryPrice, p.CurrentPrice, p.PnL)
+	return fmt.Sprintf("Position{ID: %s, Side: %v, Quantity: %d, EntryPrice: %.8f, CurrentPrice: %.8f, PnL: %.8f}",
+		p.ID, p.Side, p.Quantity, p.EntryPrice, p.CurrentPrice, p.PnL)
+}
+
+// IsLong returns true if the position side is long
+func (ps PositionSide) IsLong() bool {
+	return ps == PositionSideLong
+}
+
+// IsShort returns true if the position side is short
+func (ps PositionSide) IsShort() bool {
+	return ps == PositionSideShort
+}
+
+// GetOpposite returns the opposite position side
+func (ps PositionSide) GetOpposite() PositionSide {
+	if ps == PositionSideLong {
+		return PositionSideShort
+	}
+	return PositionSideLong
+}
+
+// GetOrderSide returns the corresponding order side
+func (ps PositionSide) GetOrderSide() OrderSide {
+	if ps == PositionSideLong {
+		return OrderSideBuy
+	}
+	return OrderSideSell
 }

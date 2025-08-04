@@ -6,6 +6,45 @@ import (
 	"time"
 )
 
+type (
+	OrderType   int // OrderType represents the type of an order
+	OrderSide   int // OrderSide represents the side of an order (buy or sell)
+	OrderStatus int // OrderStatus represents the status of an order
+)
+
+const (
+	// OrderTypeMarket represents a market order
+	OrderTypeMarket OrderType = iota
+	// OrderTypeLimit represents a limit order
+	OrderTypeLimit
+	// OrderTypeStop represents a stop order
+	OrderTypeStop
+	// OrderTypeStopLimit represents a stop-limit order
+	OrderTypeStopLimit
+)
+
+const (
+	// OrderSideBuy represents a buy order
+	OrderSideBuy OrderSide = iota
+	// OrderSideSell represents a sell order
+	OrderSideSell
+)
+
+const (
+	// OrderStatusPending represents a pending order
+	OrderStatusPending OrderStatus = iota
+	// OrderStatusFilled represents a filled order
+	OrderStatusFilled
+	// OrderStatusCancelled represents a cancelled order
+	OrderStatusCancelled
+	// OrderStatusPartiallyFilled represents a partially filled order
+	OrderStatusPartiallyFilled
+	// OrderStatusRejected represents a rejected order
+	OrderStatusRejected
+	// OrderStatusExpired represents an expired order
+	OrderStatusExpired
+)
+
 // Order represents a trading order with all its associated details and metadata.
 // This struct is used for creating, tracking, and managing trading orders across
 // different markets and trading strategies.
@@ -192,6 +231,97 @@ func (o *Order) GetSignalType() SignalType {
 
 // String returns a string representation of the order
 func (o *Order) String() string {
-	return fmt.Sprintf("Order{ID: %s, Side: %s, Type: %s, Status: %s, Quantity: %.8f, Price: %.8f}",
-		o.ID, o.Side.String(), o.Type.String(), o.Status.String(), o.Quantity, o.Price)
+	return fmt.Sprintf("Order{ID: %s, Side: %v, Type: %v, Status: %v, Quantity: %.8f, Price: %.8f}",
+		o.ID, o.Side, o.Type, o.Status, o.Quantity, o.Price)
+}
+
+// IsMarket returns true if the order type is market
+func (ot OrderType) IsMarket() bool {
+	return ot == OrderTypeMarket
+}
+
+// IsLimit returns true if the order type is limit
+func (ot OrderType) IsLimit() bool {
+	return ot == OrderTypeLimit
+}
+
+// IsStop returns true if the order type is stop
+func (ot OrderType) IsStop() bool {
+	return ot == OrderTypeStop
+}
+
+// IsStopLimit returns true if the order type is stop-limit
+func (ot OrderType) IsStopLimit() bool {
+	return ot == OrderTypeStopLimit
+}
+
+// IsBuy returns true if the order side is buy
+func (os OrderSide) IsBuy() bool {
+	return os == OrderSideBuy
+}
+
+// IsSell returns true if the order side is sell
+func (os OrderSide) IsSell() bool {
+	return os == OrderSideSell
+}
+
+// GetOpposite returns the opposite order side
+func (os OrderSide) GetOpposite() OrderSide {
+	if os == OrderSideBuy {
+		return OrderSideSell
+	}
+	return OrderSideBuy
+}
+
+// GetPositionSide returns the corresponding position side
+func (os OrderSide) GetPositionSide() PositionSide {
+	if os == OrderSideBuy {
+		return PositionSideLong
+	}
+	return PositionSideShort
+}
+
+// IsPending returns true if the order status is pending
+func (os OrderStatus) IsPending() bool {
+	return os == OrderStatusPending
+}
+
+// IsFilled returns true if the order status is filled
+func (os OrderStatus) IsFilled() bool {
+	return os == OrderStatusFilled
+}
+
+// IsCancelled returns true if the order status is cancelled
+func (os OrderStatus) IsCancelled() bool {
+	return os == OrderStatusCancelled
+}
+
+// IsPartiallyFilled returns true if the order status is partially filled
+func (os OrderStatus) IsPartiallyFilled() bool {
+	return os == OrderStatusPartiallyFilled
+}
+
+// IsRejected returns true if the order status is rejected
+func (os OrderStatus) IsRejected() bool {
+	return os == OrderStatusRejected
+}
+
+// IsExpired returns true if the order status is expired
+func (os OrderStatus) IsExpired() bool {
+	return os == OrderStatusExpired
+}
+
+// IsActive returns true if the order is still active (pending or partially filled)
+func (os OrderStatus) IsActive() bool {
+	return os == OrderStatusPending || os == OrderStatusPartiallyFilled
+}
+
+// IsFinal returns true if the order status is final (filled, cancelled, rejected, expired)
+func (os OrderStatus) IsFinal() bool {
+	return os == OrderStatusFilled || os == OrderStatusCancelled || os == OrderStatusRejected || os == OrderStatusExpired
+}
+
+// IsExecuted returns true if the order has been executed (filled or partially filled)
+func (os OrderStatus) IsExecuted() bool {
+	return os == OrderStatusFilled || os == OrderStatusPartiallyFilled
 }
