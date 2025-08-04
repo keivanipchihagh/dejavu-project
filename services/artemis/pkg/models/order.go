@@ -40,11 +40,6 @@ type Order struct {
 	// Must be greater than or equal to 0 when specified.
 	StopPrice float64 `json:"stop_price,omitempty" validate:"gte=0"`
 
-	// Commission represents the trading fees charged for this order.
-	// This includes broker fees, exchange fees, and any other transaction costs.
-	// Must be greater than or equal to 0.
-	Commission float64 `json:"commission" validate:"gte=0"`
-
 	// FilledQuantity is the amount of the order that has been executed.
 	// For partially filled orders, this will be less than Quantity.
 	// Must be greater than or equal to 0 and less than or equal to Quantity.
