@@ -1,6 +1,9 @@
 package indicators
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // ===========================================================================
 // Exponential Moving Average (EMA)
@@ -145,4 +148,358 @@ func (i *WMA) Calculate(values []float64) ([]float64, error) {
 	}
 
 	return wma, nil
+}
+
+// ===========================================================================
+// Hull Moving Average (HMA)
+// ===========================================================================
+
+type HMA struct {
+	Indicator
+}
+
+func NewHMA(parameters map[string]any) *HMA {
+	return &HMA{
+		Indicator: Indicator{
+			code:        "HMA",
+			title:       "Hull Moving Average",
+			description: "The Hull Moving Average (HMA) reduces lag while maintaining smoothness by using weighted moving averages and square root calculations.",
+			category:    "trend",
+			tags:        []string{"trend", "moving average", "hull"},
+			parameters:  parameters,
+		},
+	}
+}
+
+func (i *HMA) Calculate(values []float64) ([]float64, error) {
+	// Unpack parameters
+	window := i.parameters["window"].(int)
+
+	n := len(values)
+	if n < window {
+		return nil, fmt.Errorf("not enough values to calculate HMA: have %d, need %d", n, window)
+	}
+
+	// Calculate WMA for half the window
+	halfWindow := window / 2
+	if halfWindow < 1 {
+		halfWindow = 1
+	}
+
+	// Calculate WMA for full window
+	fullWindow := window
+
+	// Calculate WMA for sqrt of window
+	sqrtWindow := int(float64(window) * 0.5)
+	if sqrtWindow < 1 {
+		sqrtWindow = 1
+	}
+
+	// Get WMA values for half window
+	halfWMA := make([]float64, n-halfWindow+1)
+	for i := 0; i <= n-halfWindow; i++ {
+		sum := 0.0
+		weightSum := 0.0
+		for j := 0; j < halfWindow; j++ {
+			weight := float64(j + 1)
+			sum += weight * values[i+j]
+			weightSum += weight
+		}
+		halfWMA[i] = sum / weightSum
+	}
+
+	// Get WMA values for full window
+	fullWMA := make([]float64, n-fullWindow+1)
+	for i := 0; i <= n-fullWindow; i++ {
+		sum := 0.0
+		weightSum := 0.0
+		for j := 0; j < fullWindow; j++ {
+			weight := float64(j + 1)
+			sum += weight * values[i+j]
+			weightSum += weight
+		}
+		fullWMA[i] = sum / weightSum
+	}
+
+	// Calculate raw HMA: 2 * halfWMA - fullWMA
+	rawHMA := make([]float64, len(fullWMA))
+	for i := range fullWMA {
+		rawHMA[i] = 2*halfWMA[i] - fullWMA[i]
+	}
+
+	// Apply WMA to raw HMA with sqrt window
+	hma := make([]float64, len(rawHMA)-sqrtWindow+1)
+	for i := 0; i <= len(rawHMA)-sqrtWindow; i++ {
+		sum := 0.0
+		weightSum := 0.0
+		for j := 0; j < sqrtWindow; j++ {
+			weight := float64(j + 1)
+			sum += weight * rawHMA[i+j]
+			weightSum += weight
+		}
+		hma[i] = sum / weightSum
+	}
+
+	return hma, nil
+}
+
+// ===========================================================================
+// Double Exponential Moving Average (DEMA)
+// ===========================================================================
+
+type DEMA struct {
+	Indicator
+}
+
+func NewDEMA(parameters map[string]any) *DEMA {
+	return &DEMA{
+		Indicator: Indicator{
+			code:        "DEMA",
+			title:       "Double Exponential Moving Average",
+			description: "The Double Exponential Moving Average (DEMA) reduces lag by applying EMA twice and subtracting the lag, providing faster response to price changes.",
+			category:    "trend",
+			tags:        []string{"trend", "moving average", "double exponential"},
+			parameters:  parameters,
+		},
+	}
+}
+
+func (i *DEMA) Calculate(values []float64) ([]float64, error) {
+	// Unpack parameters
+	window := i.parameters["window"].(int)
+
+	n := len(values)
+	if n < window {
+		return nil, fmt.Errorf("not enough values to calculate DEMA: have %d, need %d", n, window)
+	}
+
+	// Calculate first EMA
+	alpha := 2.0 / (float64(window) + 1.0)
+	ema1 := make([]float64, n-window+1)
+
+	// Initialize first EMA
+	sum := 0.0
+	for j := 0; j < window; j++ {
+		sum += values[j]
+	}
+	ema1[0] = sum / float64(window)
+
+	// Calculate first EMA
+	for i := window; i < n; i++ {
+		idx := i - window + 1
+		ema1[idx] = alpha*values[i] + (1.0-alpha)*ema1[idx-1]
+	}
+
+	// Calculate second EMA (EMA of EMA)
+	ema2 := make([]float64, len(ema1))
+	ema2[0] = ema1[0] // Initialize with first EMA value
+
+	for i := 1; i < len(ema1); i++ {
+		ema2[i] = alpha*ema1[i] + (1.0-alpha)*ema2[i-1]
+	}
+
+	// Calculate DEMA: 2*EMA1 - EMA2
+	dema := make([]float64, len(ema1))
+	for i := range ema1 {
+		dema[i] = 2*ema1[i] - ema2[i]
+	}
+
+	return dema, nil
+}
+
+// ===========================================================================
+// Triple Exponential Moving Average (TEMA)
+// ===========================================================================
+
+type TEMA struct {
+	Indicator
+}
+
+func NewTEMA(parameters map[string]any) *TEMA {
+	return &TEMA{
+		Indicator: Indicator{
+			code:        "TEMA",
+			title:       "Triple Exponential Moving Average",
+			description: "The Triple Exponential Moving Average (TEMA) applies EMA three times to further reduce lag, providing even faster response to price changes than DEMA.",
+			category:    "trend",
+			tags:        []string{"trend", "moving average", "triple exponential"},
+			parameters:  parameters,
+		},
+	}
+}
+
+func (i *TEMA) Calculate(values []float64) ([]float64, error) {
+	// Unpack parameters
+	window := i.parameters["window"].(int)
+
+	n := len(values)
+	if n < window {
+		return nil, fmt.Errorf("not enough values to calculate TEMA: have %d, need %d", n, window)
+	}
+
+	// Calculate first EMA
+	alpha := 2.0 / (float64(window) + 1.0)
+	ema1 := make([]float64, n-window+1)
+
+	// Initialize first EMA
+	sum := 0.0
+	for j := 0; j < window; j++ {
+		sum += values[j]
+	}
+	ema1[0] = sum / float64(window)
+
+	// Calculate first EMA
+	for i := window; i < n; i++ {
+		idx := i - window + 1
+		ema1[idx] = alpha*values[i] + (1.0-alpha)*ema1[idx-1]
+	}
+
+	// Calculate second EMA (EMA of EMA)
+	ema2 := make([]float64, len(ema1))
+	ema2[0] = ema1[0]
+
+	for i := 1; i < len(ema1); i++ {
+		ema2[i] = alpha*ema1[i] + (1.0-alpha)*ema2[i-1]
+	}
+
+	// Calculate third EMA (EMA of EMA of EMA)
+	ema3 := make([]float64, len(ema1))
+	ema3[0] = ema2[0]
+
+	for i := 1; i < len(ema1); i++ {
+		ema3[i] = alpha*ema2[i] + (1.0-alpha)*ema3[i-1]
+	}
+
+	// Calculate TEMA: 3*EMA1 - 3*EMA2 + EMA3
+	tema := make([]float64, len(ema1))
+	for i := range ema1 {
+		tema[i] = 3*ema1[i] - 3*ema2[i] + ema3[i]
+	}
+
+	return tema, nil
+}
+
+// ===========================================================================
+// Kaufman Adaptive Moving Average (KAMA)
+// ===========================================================================
+
+type KAMA struct {
+	Indicator
+}
+
+func NewKAMA(parameters map[string]any) *KAMA {
+	return &KAMA{
+		Indicator: Indicator{
+			code:        "KAMA",
+			title:       "Kaufman Adaptive Moving Average",
+			description: "The Kaufman Adaptive Moving Average (KAMA) adapts to market volatility, using a fast EMA during trending periods and a slow EMA during sideways markets.",
+			category:    "trend",
+			tags:        []string{"trend", "moving average", "adaptive", "kaufman"},
+			parameters:  parameters,
+		},
+	}
+}
+
+func (i *KAMA) Calculate(values []float64) ([]float64, error) {
+	// Unpack parameters
+	window := i.parameters["window"].(int)
+
+	n := len(values)
+	if n < window {
+		return nil, fmt.Errorf("not enough values to calculate KAMA: have %d, need %d", n, window)
+	}
+
+	// Default parameters for KAMA
+	fastEMA := 2.0
+	slowEMA := 30.0
+
+	kama := make([]float64, n-window+1)
+
+	// Initialize KAMA with the first value
+	kama[0] = values[window-1]
+
+	// Calculate KAMA for the rest of the values
+	for i := window; i < n; i++ {
+		idx := i - window + 1
+
+		// Calculate efficiency ratio
+		change := math.Abs(values[i] - values[i-window])
+		volatility := 0.0
+		for j := 0; j < window; j++ {
+			volatility += math.Abs(values[i-j] - values[i-j-1])
+		}
+
+		var er float64
+		if volatility != 0 {
+			er = change / volatility
+		}
+
+		// Calculate smoothing constant
+		fastSC := 2.0 / (fastEMA + 1.0)
+		slowSC := 2.0 / (slowEMA + 1.0)
+		sc := er*(fastSC-slowSC) + slowSC
+
+		// Calculate KAMA
+		kama[idx] = kama[idx-1] + sc*sc*(values[i]-kama[idx-1])
+	}
+
+	return kama, nil
+}
+
+// ===========================================================================
+// Triangular Moving Average (TMA)
+// ===========================================================================
+
+type TMA struct {
+	Indicator
+}
+
+func NewTMA(parameters map[string]any) *TMA {
+	return &TMA{
+		Indicator: Indicator{
+			code:        "TMA",
+			title:       "Triangular Moving Average",
+			description: "The Triangular Moving Average (TMA) applies a triangular weighting function to the data, giving more weight to the middle values in the window.",
+			category:    "trend",
+			tags:        []string{"trend", "moving average", "triangular"},
+			parameters:  parameters,
+		},
+	}
+}
+
+func (i *TMA) Calculate(values []float64) ([]float64, error) {
+	// Unpack parameters
+	window := i.parameters["window"].(int)
+
+	n := len(values)
+	if n < window {
+		return nil, fmt.Errorf("not enough values to calculate TMA: have %d, need %d", n, window)
+	}
+
+	// Calculate triangular weights
+	weights := make([]float64, window)
+	totalWeight := 0.0
+
+	// Create triangular weights (1, 2, 3, ..., window/2, window/2, ..., 3, 2, 1)
+	mid := window / 2
+	for i := 0; i < window; i++ {
+		if i < mid {
+			weights[i] = float64(i + 1)
+		} else {
+			weights[i] = float64(window - i)
+		}
+		totalWeight += weights[i]
+	}
+
+	// Calculate TMA
+	tma := make([]float64, n-window+1)
+	for i := 0; i <= n-window; i++ {
+		sum := 0.0
+		for j := 0; j < window; j++ {
+			sum += weights[j] * values[i+j]
+		}
+		tma[i] = sum / totalWeight
+	}
+
+	return tma, nil
 }
