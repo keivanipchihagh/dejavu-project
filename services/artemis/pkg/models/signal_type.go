@@ -1,33 +1,65 @@
 package models
 
-// SignalType represents the type of trading signal
+import (
+	"errors"
+	"fmt"
+)
+
+// SignalType represents the recommended trading action for a given signal.
+// It indicates whether to buy, sell, or hold (no action).
 type SignalType int
 
+// Supported SignalType values.
 const (
-	// SignalTypeBuy represents a buy signal
+	// SignalTypeBuy indicates a buy signal: enter or increase a long position.
 	SignalTypeBuy SignalType = iota
-	// SignalTypeSell represents a sell signal
+
+	// SignalTypeSell indicates a sell signal: exit or reduce a long position,
+	// or enter/increase a short position.
 	SignalTypeSell
-	// SignalTypeHold represents a hold signal (no action)
+
+	// SignalTypeHold indicates a hold signal: maintain current positions,
+	// no trading action required.
 	SignalTypeHold
 )
 
-// IsActionable returns true if the signal requires action (not hold)
+var (
+	ErrInvalidSignalType = errors.New("invalid signal type")
+	ErrUnknownSignalType = errors.New("unknown signal type value")
+)
+
+// IsActionable reports whether st requires trading action.
+// It returns true for Buy or Sell, false for Hold.
 func (st SignalType) IsActionable() bool {
 	return st != SignalTypeHold
 }
 
-// IsBuy returns true if the signal is a buy signal
+// IsBuy reports whether st is a buy signal.
 func (st SignalType) IsBuy() bool {
 	return st == SignalTypeBuy
 }
 
-// IsSell returns true if the signal is a sell signal
+// IsSell reports whether st is a sell signal.
 func (st SignalType) IsSell() bool {
 	return st == SignalTypeSell
 }
 
-// IsHold returns true if the signal is a hold signal
+// IsHold reports whether st is a hold signal.
 func (st SignalType) IsHold() bool {
 	return st == SignalTypeHold
+}
+
+// String returns the human-readable name of the SignalType.
+// It panics if st is not one of the defined constants.
+func (st SignalType) String() string {
+	switch st {
+	case SignalTypeBuy:
+		return "Buy"
+	case SignalTypeSell:
+		return "Sell"
+	case SignalTypeHold:
+		return "Hold"
+	default:
+		panic(fmt.Sprintf("%w: %d", ErrInvalidSignalType, int(st)))
+	}
 }

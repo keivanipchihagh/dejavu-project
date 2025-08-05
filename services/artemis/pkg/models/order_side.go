@@ -1,39 +1,75 @@
 package models
 
-type OrderSide int // OrderSide represents the side of an order (buy or sell)
-
-// Order Side
-const (
-	OrderSideBuy  OrderSide = iota // OrderSideBuy represents a buy order
-	OrderSideSell                  // OrderSideSell represents a sell order
+import (
+	"errors"
+	"fmt"
 )
 
-// IsBuy returns true if the order side is buy
+// OrderSide represents the direction of a trading order.
+// It indicates whether the order is intended to open or close
+// a long (buy) or short (sell) position.
+type OrderSide int
+
+// Supported OrderSide values.
+const (
+	// OrderSideBuy indicates the order will purchase the underlying asset.
+	// This typically opens or increases a long position.
+	OrderSideBuy OrderSide = iota
+
+	// OrderSideSell indicates the order will sell the underlying asset.
+	// This typically opens or increases a short position, or closes a long.
+	OrderSideSell
+)
+
+var (
+	ErrInvalidOrderSide = errors.New("invalid order side")
+	ErrUnknownOrderSide = errors.New("unknown order side value")
+)
+
+// IsBuy reports whether os is OrderSideBuy.
 func (os OrderSide) IsBuy() bool {
 	return os == OrderSideBuy
 }
 
-// IsSell returns true if the order side is sell
+// IsSell reports whether os is OrderSideSell.
 func (os OrderSide) IsSell() bool {
 	return os == OrderSideSell
 }
 
-// GetOpposite returns the opposite order side
+// GetOpposite returns the inverse side of the order:
+// Buy ↔ Sell.
+//
+// It panics if os is not a valid OrderSide.
 func (os OrderSide) GetOpposite() OrderSide {
-	if os == OrderSideBuy {
+	switch os {
+	case OrderSideBuy:
 		return OrderSideSell
+	case OrderSideSell:
+		return OrderSideBuy
+	default:
+		panic(fmt.Sprintf("%w: %d", ErrUnknownOrderSide, int(os)))
 	}
-	return OrderSideBuy
 }
 
-// GetPositionSide returns the corresponding position side
+// GetPositionSide maps the order side to a PositionSide value.
+// A buy order corresponds to a long position; a sell order corresponds
+// to a short position.
+//
+// It panics if os is not a valid OrderSide.
 func (os OrderSide) GetPositionSide() PositionSide {
-	if os == OrderSideBuy {
+	switch os {
+	case OrderSideBuy:
 		return PositionSideLong
+	case OrderSideSell:
+		return PositionSideShort
+	default:
+		panic(fmt.Sprintf("%w: %d", ErrUnknownOrderSide, int(os)))
 	}
-	return PositionSideShort
 }
 
+// String returns the human-readable name of the OrderSide.
+//
+// It panics if os is not one of the defined constants.
 func (os OrderSide) String() string {
 	switch os {
 	case OrderSideBuy:
@@ -41,6 +77,6 @@ func (os OrderSide) String() string {
 	case OrderSideSell:
 		return "Sell"
 	default:
-		return "Unknown"
+		panic(fmt.Sprintf("%w: %d", ErrInvalidOrderSide, int(os)))
 	}
 }

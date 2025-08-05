@@ -1,62 +1,115 @@
 package models
 
-type OrderStatus int // OrderStatus represents the status of an order
-
-// Order Status
-const (
-	OrderStatusPending         OrderStatus = iota // OrderStatusPending represents a pending order
-	OrderStatusFilled                             // OrderStatusFilled represents a filled order
-	OrderStatusCancelled                          // OrderStatusCancelled represents a cancelled order
-	OrderStatusPartiallyFilled                    // OrderStatusPartiallyFilled represents a partially filled order
-	OrderStatusRejected                           // OrderStatusRejected represents a rejected order
-	OrderStatusExpired                            // OrderStatusExpired represents an expired order
+import (
+	"errors"
+	"fmt"
 )
 
-// IsPending returns true if the order status is pending
+// OrderStatus represents the current state of a trading order.
+// It tracks the order’s lifecycle from creation through execution, cancellation,
+// rejection, or expiration.
+type OrderStatus int
+
+// Valid OrderStatus values.
+const (
+	// OrderStatusPending indicates the order has been received by the system
+	// and is awaiting matching or execution.
+	//
+	// A pending order remains active until it is either (partially) filled,
+	// cancelled, rejected, or expires.
+	OrderStatusPending OrderStatus = iota
+
+	// OrderStatusFilled indicates the order has been completely executed
+	// at the desired price(s) and quantity.
+	//
+	// This is a terminal state: no further transitions occur.
+	OrderStatusFilled
+
+	// OrderStatusCancelled indicates the order was explicitly cancelled
+	// by the user or the system before it could be fully executed.
+	//
+	// Cancellation is a terminal state.
+	OrderStatusCancelled
+
+	// OrderStatusPartiallyFilled indicates that some, but not all, of the
+	// order’s quantity has been executed.
+	//
+	// A partially filled order remains active; it may fill again,
+	// be cancelled, or expire.
+	OrderStatusPartiallyFilled
+
+	// OrderStatusRejected indicates the order failed validation or was
+	// refused by the exchange/broker.
+	//
+	// Rejection is a terminal state.
+	OrderStatusRejected
+
+	// OrderStatusExpired indicates the order reached its time-in-force limit
+	// (e.g., GTC, IOC, FOK) without full execution and was removed.
+	//
+	// Expiration is a terminal state.
+	OrderStatusExpired
+)
+
+var (
+	ErrInvalidOrderStatus = errors.New("invalid order status")
+)
+
+// IsPending reports whether os is OrderStatusPending.
 func (os OrderStatus) IsPending() bool {
 	return os == OrderStatusPending
 }
 
-// IsFilled returns true if the order status is filled
+// IsFilled reports whether os is OrderStatusFilled.
 func (os OrderStatus) IsFilled() bool {
 	return os == OrderStatusFilled
 }
 
-// IsCancelled returns true if the order status is cancelled
+// IsCancelled reports whether os is OrderStatusCancelled.
 func (os OrderStatus) IsCancelled() bool {
 	return os == OrderStatusCancelled
 }
 
-// IsPartiallyFilled returns true if the order status is partially filled
+// IsPartiallyFilled reports whether os is OrderStatusPartiallyFilled.
 func (os OrderStatus) IsPartiallyFilled() bool {
 	return os == OrderStatusPartiallyFilled
 }
 
-// IsRejected returns true if the order status is rejected
+// IsRejected reports whether os is OrderStatusRejected.
 func (os OrderStatus) IsRejected() bool {
 	return os == OrderStatusRejected
 }
 
-// IsExpired returns true if the order status is expired
+// IsExpired reports whether os is OrderStatusExpired.
 func (os OrderStatus) IsExpired() bool {
 	return os == OrderStatusExpired
 }
 
-// IsActive returns true if the order is still active (pending or partially filled)
+// IsActive reports whether the order is still active (open for further execution).
+//
+// Active statuses are Pending or PartiallyFilled.
 func (os OrderStatus) IsActive() bool {
-	return os == OrderStatusPending || os == OrderStatusPartiallyFilled
+	return os.IsPending() || os.IsPartiallyFilled()
 }
 
-// IsFinal returns true if the order status is final (filled, cancelled, rejected, expired)
+// IsFinal reports whether the order is in a terminal state: it can no longer
+// transition to any other status.
+//
+// Final statuses are Filled, Cancelled, Rejected, or Expired.
 func (os OrderStatus) IsFinal() bool {
-	return os == OrderStatusFilled || os == OrderStatusCancelled || os == OrderStatusRejected || os == OrderStatusExpired
+	return os.IsFilled() || os.IsCancelled() || os.IsRejected() || os.IsExpired()
 }
 
-// IsExecuted returns true if the order has been executed (filled or partially filled)
+// IsExecuted reports whether the order has had any execution against it.
+//
+// Executed statuses include Filled or PartiallyFilled.
 func (os OrderStatus) IsExecuted() bool {
 	return os == OrderStatusFilled || os == OrderStatusPartiallyFilled
 }
 
+// String returns the human-readable name of the OrderStatus.
+//
+// It panics if os is not one of the defined constants.
 func (os OrderStatus) String() string {
 	switch os {
 	case OrderStatusPending:
@@ -72,6 +125,7 @@ func (os OrderStatus) String() string {
 	case OrderStatusExpired:
 		return "Expired"
 	default:
-		return "Unknown"
+		// Defensive: catch any out-of-range values during development.
+		panic(fmt.Sprintf("%w: %d", ErrInvalidOrderStatus, int(os)))
 	}
 }
