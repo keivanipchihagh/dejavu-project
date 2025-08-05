@@ -65,7 +65,7 @@ type Portfolio struct {
 
 	// Volatility measures the standard deviation of portfolio returns.
 	// Expressed as annualized percentage (e.g., 0.20 means 20% annual volatility).
-	// Higher values indicate more variable returns and higher risk.
+	// Higher values indicate more variable returns and higher
 	// Used for risk assessment and position sizing.
 	Volatility float64 `json:"volatility"`
 
@@ -100,9 +100,6 @@ func NewPortfolio(initialCash float64, riskLevel RiskLevel) *Portfolio {
 		ID:              generatePortfolioID(),
 		Cash:            initialCash,
 		TotalValue:      initialCash,
-		UnrealizedPnL:   0,
-		RealizedPnL:     0,
-		TotalPnL:        0,
 		CurrentDrawdown: 0,
 		MaxDrawdown:     0,
 		SharpeRatio:     0,
@@ -124,7 +121,7 @@ func (p *Portfolio) UpdateTotalValue(positions []*Position) {
 	p.TotalValue = p.Cash
 
 	for _, position := range positions {
-		p.TotalValue += position.GetPositionValue()
+		p.TotalValue += GetPositionValue()
 	}
 }
 
@@ -134,7 +131,7 @@ func (p *Portfolio) UpdatePnL(positions []*Position) {
 	p.TotalPnL = p.RealizedPnL
 
 	for _, position := range positions {
-		p.UnrealizedPnL += position.PnL
+		p.UnrealizedPnL += PnL
 	}
 
 	p.TotalPnL += p.UnrealizedPnL
@@ -170,7 +167,7 @@ func (p *Portfolio) GetPortfolioWeight(position *Position) float64 {
 	if p.TotalValue <= 0 {
 		return 0
 	}
-	return position.GetPositionValue() / p.TotalValue
+	return GetPositionValue() / p.TotalValue
 }
 
 // CanAffordPosition checks if the portfolio can afford a new position

@@ -3,47 +3,17 @@ package models
 import (
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 )
 
-type (
-	OrderType   int // OrderType represents the type of an order
-	OrderSide   int // OrderSide represents the side of an order (buy or sell)
-	OrderStatus int // OrderStatus represents the status of an order
-)
-
-const (
-	// OrderTypeMarket represents a market order
-	OrderTypeMarket OrderType = iota
-	// OrderTypeLimit represents a limit order
-	OrderTypeLimit
-	// OrderTypeStop represents a stop order
-	OrderTypeStop
-	// OrderTypeStopLimit represents a stop-limit order
-	OrderTypeStopLimit
-)
-
-const (
-	// OrderSideBuy represents a buy order
-	OrderSideBuy OrderSide = iota
-	// OrderSideSell represents a sell order
-	OrderSideSell
-)
-
-const (
-	// OrderStatusPending represents a pending order
-	OrderStatusPending OrderStatus = iota
-	// OrderStatusFilled represents a filled order
-	OrderStatusFilled
-	// OrderStatusCancelled represents a cancelled order
-	OrderStatusCancelled
-	// OrderStatusPartiallyFilled represents a partially filled order
-	OrderStatusPartiallyFilled
-	// OrderStatusRejected represents a rejected order
-	OrderStatusRejected
-	// OrderStatusExpired represents an expired order
-	OrderStatusExpired
-)
+type OrderEvent struct {
+	Timestamp time.Time   `json:"timestamp"`
+	Event     string      `json:"event"`
+	OldStatus OrderStatus `json:"old_status,omitempty"`
+	NewStatus OrderStatus `json:"new_status,omitempty"`
+	Details   string      `json:"details,omitempty"`
+}
 
 // Order represents a trading order with all its associated details and metadata.
 // This struct is used for creating, tracking, and managing trading orders across
@@ -101,6 +71,12 @@ type Order struct {
 	// UpdatedAt is the timestamp of the last modification to the order.
 	// This field is updated whenever any order field changes (status, fills, etc.).
 	UpdatedAt time.Time `json:"updated_at"`
+
+	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+
+	Events []OrderEvent `json:"events,omitempty"`
+
+	mu sync.RWMutex
 }
 
 // NewOrder creates a new Order with default values
@@ -119,6 +95,20 @@ func NewOrder(side OrderSide, orderType OrderType, quantity float64, price float
 		CreatedAt:         now,
 		UpdatedAt:         now,
 	}
+}
+
+func NewMarketOrder(side OrderSide, quantity float64, signal Signal) *Order {
+	return NewOrder(side, OrderTypeMarket, quantity, 0, signal)
+}
+
+func NewLimitOrder(side OrderSide, quantity, price float64, signal Signal) *Order {
+	return NewOrder(side, OrderTypeLimit, quantity, price, signal)
+}
+
+func NewStopOrder(side OrderSide, quantity, stopPrice float64, signal Signal) *Order {
+	order := NewOrder(side, OrderTypeStop, quantity, 0, signal)
+	order.StopPrice = stopPrice
+	return order
 }
 
 // generateOrderID generates a unique order ID
@@ -171,7 +161,10 @@ func (o *Order) UpdateStatus(status OrderStatus) {
 }
 
 // Fill updates the filled quantity and recalculates remaining quantity
-func (o *Order) Fill(fillQuantity float64) error {
+func (o *Order) Fill(fillQuantity float64, fillPrice float64) error {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+
 	// Validate
 	if fillQuantity <= 0 {
 		return errors.New("fill quantity must be greater than 0")
@@ -179,15 +172,23 @@ func (o *Order) Fill(fillQuantity float64) error {
 	if o.FilledQuantity+fillQuantity > o.Quantity {
 		return errors.New("fill quantity would exceed total order quantity")
 	}
+	if !o.Status.IsActive() {
+		return errors.New("cannot fill inactive order")
+	}
 
 	o.FilledQuantity += fillQuantity
 	o.RemainingQuantity = o.Quantity - o.FilledQuantity
 	o.UpdatedAt = time.Now()
 
-	// Update status based on fill
-	if o.FilledQuantity >= o.Quantity { // TODO: Can't fill more thatn position quantity
+	// Update average fill price
+	if o.Type == OrderTypeMarket {
+		o.Price = fillPrice
+	}
+
+	// Update status
+	if o.RemainingQuantity == 0 {
 		o.Status = OrderStatusFilled
-	} else if o.FilledQuantity > 0 {
+	} else {
 		o.Status = OrderStatusPartiallyFilled
 	}
 
@@ -235,93 +236,50 @@ func (o *Order) String() string {
 		o.ID, o.Side, o.Type, o.Status, o.Quantity, o.Price)
 }
 
-// IsMarket returns true if the order type is market
-func (ot OrderType) IsMarket() bool {
-	return ot == OrderTypeMarket
+func (o *Order) IsExpiredAt(t time.Time) bool {
+	return o.ExpiresAt != nil && t.After(*o.ExpiresAt)
 }
 
-// IsLimit returns true if the order type is limit
-func (ot OrderType) IsLimit() bool {
-	return ot == OrderTypeLimit
-}
+// Cancel order functionality
+func (o *Order) Cancel(reason string) error {
+	o.mu.Lock()
+	defer o.mu.Unlock()
 
-// IsStop returns true if the order type is stop
-func (ot OrderType) IsStop() bool {
-	return ot == OrderTypeStop
-}
-
-// IsStopLimit returns true if the order type is stop-limit
-func (ot OrderType) IsStopLimit() bool {
-	return ot == OrderTypeStopLimit
-}
-
-// IsBuy returns true if the order side is buy
-func (os OrderSide) IsBuy() bool {
-	return os == OrderSideBuy
-}
-
-// IsSell returns true if the order side is sell
-func (os OrderSide) IsSell() bool {
-	return os == OrderSideSell
-}
-
-// GetOpposite returns the opposite order side
-func (os OrderSide) GetOpposite() OrderSide {
-	if os == OrderSideBuy {
-		return OrderSideSell
+	if !o.Status.IsActive() {
+		return errors.New("cannot cancel inactive order")
 	}
-	return OrderSideBuy
+
+	o.Status = OrderStatusCancelled
+	o.UpdatedAt = time.Now()
+	o.AddEvent("CANCEL", reason)
+	return nil
 }
 
-// GetPositionSide returns the corresponding position side
-func (os OrderSide) GetPositionSide() PositionSide {
-	if os == OrderSideBuy {
-		return PositionSideLong
+// Reject order functionality
+func (o *Order) Reject(reason string) error {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+
+	if o.Status != OrderStatusPending {
+		return errors.New("can only reject pending orders")
 	}
-	return PositionSideShort
+
+	o.Status = OrderStatusRejected
+	o.UpdatedAt = time.Now()
+	o.AddEvent("REJECT", reason)
+	return nil
 }
 
-// IsPending returns true if the order status is pending
-func (os OrderStatus) IsPending() bool {
-	return os == OrderStatusPending
-}
+func (o *Order) AddEvent(event string, details string) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
 
-// IsFilled returns true if the order status is filled
-func (os OrderStatus) IsFilled() bool {
-	return os == OrderStatusFilled
-}
-
-// IsCancelled returns true if the order status is cancelled
-func (os OrderStatus) IsCancelled() bool {
-	return os == OrderStatusCancelled
-}
-
-// IsPartiallyFilled returns true if the order status is partially filled
-func (os OrderStatus) IsPartiallyFilled() bool {
-	return os == OrderStatusPartiallyFilled
-}
-
-// IsRejected returns true if the order status is rejected
-func (os OrderStatus) IsRejected() bool {
-	return os == OrderStatusRejected
-}
-
-// IsExpired returns true if the order status is expired
-func (os OrderStatus) IsExpired() bool {
-	return os == OrderStatusExpired
-}
-
-// IsActive returns true if the order is still active (pending or partially filled)
-func (os OrderStatus) IsActive() bool {
-	return os == OrderStatusPending || os == OrderStatusPartiallyFilled
-}
-
-// IsFinal returns true if the order status is final (filled, cancelled, rejected, expired)
-func (os OrderStatus) IsFinal() bool {
-	return os == OrderStatusFilled || os == OrderStatusCancelled || os == OrderStatusRejected || os == OrderStatusExpired
-}
-
-// IsExecuted returns true if the order has been executed (filled or partially filled)
-func (os OrderStatus) IsExecuted() bool {
-	return os == OrderStatusFilled || os == OrderStatusPartiallyFilled
+	oldStatus := o.Status
+	o.Events = append(o.Events, OrderEvent{
+		Timestamp: time.Now(),
+		Event:     event,
+		OldStatus: oldStatus,
+		NewStatus: o.Status,
+		Details:   details,
+	})
 }

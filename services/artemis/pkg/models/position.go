@@ -3,16 +3,10 @@ package models
 import (
 	"fmt"
 	"time"
-)
 
-// PositionSide represents the side of a position (long or short)
-type PositionSide int
+	"sync"
 
-const (
-	// PositionSideLong represents a long position
-	PositionSideLong PositionSide = iota
-	// PositionSideShort represents a short position
-	PositionSideShort
+	"github.com/google/uuid"
 )
 
 // Position represents an active trading position in a specific financial instrument.
@@ -53,18 +47,23 @@ type Position struct {
 	// The signal is used for tracking and analysis, but not for updating the position.
 	Signal Signal `json:"signal" validate:"required"`
 
-	// PnL represents the current unrealized profit and loss in dollar terms.
-	// Calculated as: (CurrentPrice - EntryPrice) * Quantity * direction
-	// where direction is +1 for long positions and -1 for short positions.
-	// Positive values indicate profit, negative values indicate loss.
-	// This value changes in real-time as CurrentPrice updates.
-	PnL float64 `json:"pnl"`
+	// Status represents the current status of the position
+	Status PositionStatus `json:"status" validate:"required"`
 
-	// PnLPercentage represents the current unrealized profit and loss as a percentage.
-	// Calculated as: (PnL / (EntryPrice * Quantity)) * 100
-	// Expressed as a percentage (e.g., 15.5 means 15.5% profit).
-	// This provides a normalized view of performance relative to the initial investment.
-	PnLPercentage float64 `json:"pnl_percentage"`
+	// StopLoss is the stop loss price for this position (optional)
+	StopLoss *float64 `json:"stop_loss,omitempty" validate:"omitempty,gte=0"`
+
+	// TakeProfit is the take profit price for this position (optional)
+	TakeProfit *float64 `json:"take_profit,omitempty" validate:"omitempty,gte=0"`
+
+	// MaxDrawdown tracks the maximum drawdown this position has experienced
+	MaxDrawdown float64 `json:"max_drawdown"`
+
+	// PeakValue tracks the highest value this position has reached
+	PeakValue float64 `json:"peak_value"`
+
+	// RealizedPnL tracks the realized profit/loss from closed portions
+	RealizedPnL float64 `json:"realized_pnl"`
 
 	// CreatedAt is the timestamp when this position was first opened.
 	// This field is automatically set when the first trade creates the position.
@@ -77,10 +76,29 @@ type Position struct {
 	// - Price updates that change PnL calculations
 	// - Any other position parameter modifications
 	UpdatedAt time.Time `json:"updated_at"`
+
+	// mutex for thread safety
+	mu sync.RWMutex `json:"-"`
 }
 
 // NewPosition creates a new Position with default values
-func NewPosition(side PositionSide, quantity float64, entryPrice float64, signal Signal) *Position {
+func NewPosition(side PositionSide, quantity float64, entryPrice float64, signal Signal) (*Position, error) {
+	if quantity <= 0 {
+		return nil, fmt.Errorf("quantity must be positive")
+	}
+	if entryPrice < 0 {
+		return nil, fmt.Errorf("entry price cannot be negative")
+	}
+	if !signal.IsActionable() {
+		return nil, fmt.Errorf("signal must be actionable")
+	}
+
+	// Validate signal type matches position side
+	expectedSide := signal.GetPositionSide()
+	if side != expectedSide {
+		return nil, fmt.Errorf("position side %v does not match signal type %v", side, signal.Type)
+	}
+
 	now := time.Now()
 	return &Position{
 		ID:           generatePositionID(),
@@ -89,14 +107,15 @@ func NewPosition(side PositionSide, quantity float64, entryPrice float64, signal
 		EntryPrice:   entryPrice,
 		CurrentPrice: entryPrice,
 		Signal:       signal,
+		Status:       PositionStatusOpen,
 		CreatedAt:    now,
 		UpdatedAt:    now,
-	}
+	}, nil
 }
 
 // generatePositionID generates a unique position ID
 func generatePositionID() string {
-	return fmt.Sprintf("position_%d", time.Now().UnixNano())
+	return fmt.Sprintf("position_%s", uuid.NewString())
 }
 
 // GetPositionValue calculates the current value of the position
@@ -110,25 +129,75 @@ func (p *Position) GetEntryValue() float64 {
 }
 
 // UpdateCurrentPrice updates the current price and recalculates P&L
-func (p *Position) UpdateCurrentPrice(currentPrice float64) {
-	p.CurrentPrice = currentPrice
-	p.calculatePnL()
-	p.UpdatedAt = time.Now()
-}
+func (p *Position) UpdateCurrentPrice(currentPrice float64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 
-// calculatePnL calculates the profit/loss for the position
-func (p *Position) calculatePnL() {
-	entryValue := p.GetEntryValue()
-	currentValue := p.GetPositionValue()
-
-	if p.Side == PositionSideLong {
-		p.PnL = currentValue - entryValue
-	} else {
-		p.PnL = entryValue - currentValue
+	if currentPrice < 0 {
+		return fmt.Errorf("current price cannot be negative")
+	}
+	if p.IsClosed() {
+		return fmt.Errorf("cannot update price for closed position")
 	}
 
-	if entryValue > 0 {
-		p.PnLPercentage = (p.PnL / entryValue) * 100
+	p.CurrentPrice = currentPrice
+	p.updateDrawdown()
+	p.UpdatedAt = time.Now()
+	return nil
+}
+
+// UnrealizedPnL returns the current unrealized profit/loss of the position
+func (p *Position) UnrealizedPnL() float64 {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.calculateUnrealizedPnL()
+}
+
+// TotalPnL returns the total profit/loss (realized + unrealized)
+func (p *Position) TotalPnL() float64 {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+
+	unrealizedPnL := p.calculateUnrealizedPnL()
+	return p.RealizedPnL + unrealizedPnL
+}
+
+// PnLPercent returns the profit/loss percentage of the position
+func (p *Position) PnLPercent() float64 {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+
+	entryValue := p.Quantity * p.EntryPrice
+	if entryValue <= 0 {
+		return 0
+	}
+
+	unrealizedPnL := p.calculateUnrealizedPnL()
+	return (unrealizedPnL / entryValue) * 100
+}
+
+// calculateUnrealizedPnL calculates the unrealized PnL for the position
+// This method should only be called from methods that already hold the lock
+func (p *Position) calculateUnrealizedPnL() float64 {
+	if p.Side == PositionSideLong {
+		return (p.CurrentPrice - p.EntryPrice) * p.Quantity
+	}
+	return (p.EntryPrice - p.CurrentPrice) * p.Quantity
+}
+
+// updateDrawdown updates the drawdown and peak value for the position
+// This method should only be called from methods that already hold the lock
+func (p *Position) updateDrawdown() {
+	currentValue := p.Quantity * p.CurrentPrice
+	if currentValue > p.PeakValue {
+		p.PeakValue = currentValue
+	}
+
+	if p.PeakValue > 0 {
+		drawdown := (p.PeakValue - currentValue) / p.PeakValue
+		if drawdown > p.MaxDrawdown {
+			p.MaxDrawdown = drawdown
+		}
 	}
 }
 
@@ -144,26 +213,42 @@ func (p *Position) IsShort() bool {
 
 // IsProfitable returns true if the position is profitable
 func (p *Position) IsProfitable() bool {
-	return p.PnL > 0
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.calculateUnrealizedPnL() > 0
 }
 
 // IsLoss returns true if the position is at a loss
 func (p *Position) IsLoss() bool {
-	return p.PnL < 0
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.calculateUnrealizedPnL() < 0
 }
 
 // IsBreakEven returns true if the position is at break-even
 func (p *Position) IsBreakEven() bool {
-	return p.PnL == 0
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.calculateUnrealizedPnL() == 0
 }
 
 // AddQuantity adds quantity to the position and recalculates entry price
-func (p *Position) AddQuantity(quantity float64, price float64) {
+// This method is used for averaging down/up positions of the same side
+func (p *Position) AddQuantity(quantity float64, price float64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
 	if quantity <= 0 {
-		return
+		return fmt.Errorf("quantity must be positive")
+	}
+	if price < 0 {
+		return fmt.Errorf("price must be non-negative")
+	}
+	if p.IsClosed() {
+		return fmt.Errorf("cannot add quantity to closed position")
 	}
 
-	totalValue := p.GetEntryValue() + (float64(quantity) * price)
+	totalValue := p.GetEntryValue() + (quantity * price)
 	totalQuantity := p.Quantity + quantity
 
 	if totalQuantity > 0 {
@@ -172,10 +257,14 @@ func (p *Position) AddQuantity(quantity float64, price float64) {
 
 	p.Quantity = totalQuantity
 	p.UpdatedAt = time.Now()
+	return nil
 }
 
 // ReduceQuantity reduces quantity from the position
 func (p *Position) ReduceQuantity(quantity float64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
 	if quantity <= 0 {
 		return fmt.Errorf("quantity must be positive")
 	}
@@ -184,20 +273,127 @@ func (p *Position) ReduceQuantity(quantity float64) error {
 		return fmt.Errorf("cannot reduce more quantity than available")
 	}
 
+	// Calculate realized PnL for the reduced quantity
+	reducedValue := quantity * p.CurrentPrice
+	entryValue := quantity * p.EntryPrice
+
+	var realizedPnL float64
+	if p.Side == PositionSideLong {
+		realizedPnL = reducedValue - entryValue
+	} else {
+		realizedPnL = entryValue - reducedValue
+	}
+
+	// Update realized PnL
+	p.RealizedPnL += realizedPnL
+
 	p.Quantity -= quantity
+
+	if p.Quantity == 0 {
+		p.Status = PositionStatusClosed
+	} else {
+		p.Status = PositionStatusPartiallyClosed
+	}
+
 	p.UpdatedAt = time.Now()
 	return nil
 }
 
 // ClosePosition closes the position by setting quantity to 0
-func (p *Position) ClosePosition() {
+func (p *Position) ClosePosition() error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	if p.IsClosed() {
+		return fmt.Errorf("position is already closed")
+	}
+
+	// Calculate final realized PnL if position has quantity
+	if p.Quantity > 0 {
+		reducedValue := p.Quantity * p.CurrentPrice
+		entryValue := p.Quantity * p.EntryPrice
+
+		var realizedPnL float64
+		if p.Side == PositionSideLong {
+			realizedPnL = reducedValue - entryValue
+		} else {
+			realizedPnL = entryValue - reducedValue
+		}
+
+		p.RealizedPnL += realizedPnL
+	}
+
 	p.Quantity = 0
+	p.Status = PositionStatusClosed
 	p.UpdatedAt = time.Now()
+	return nil
 }
 
 // IsClosed returns true if the position is closed (quantity = 0)
 func (p *Position) IsClosed() bool {
-	return p.Quantity == 0
+	return p.Status == PositionStatusClosed
+}
+
+// IsOpen returns true if the position is open
+func (p *Position) IsOpen() bool {
+	return p.Status == PositionStatusOpen
+}
+
+// IsPartiallyClosed returns true if the position is partially closed
+func (p *Position) IsPartiallyClosed() bool {
+	return p.Status == PositionStatusPartiallyClosed
+}
+
+// SetStopLoss sets the stop loss price for the position
+func (p *Position) SetStopLoss(price float64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if price < 0 {
+		return fmt.Errorf("stop loss price cannot be negative")
+	}
+	p.StopLoss = &price
+	p.UpdatedAt = time.Now()
+	return nil
+}
+
+// SetTakeProfit sets the take profit price for the position
+func (p *Position) SetTakeProfit(price float64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if price < 0 {
+		return fmt.Errorf("take profit price cannot be negative")
+	}
+	p.TakeProfit = &price
+	p.UpdatedAt = time.Now()
+	return nil
+}
+
+// GetDrawdown returns the current drawdown of the position
+func (p *Position) GetDrawdown() float64 {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	if p.PeakValue == 0 {
+		return 0
+	}
+	currentValue := p.Quantity * p.CurrentPrice
+	return (p.PeakValue - currentValue) / p.PeakValue
+}
+
+// GetRiskRewardRatio returns the risk-reward ratio of the position
+func (p *Position) GetRiskRewardRatio() float64 {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	if p.TakeProfit == nil || p.StopLoss == nil {
+		return 0
+	}
+
+	risk := p.EntryPrice - *p.StopLoss
+	reward := *p.TakeProfit - p.EntryPrice
+
+	if risk == 0 {
+		return 0
+	}
+	return reward / risk
 }
 
 // GetSignalType returns the signal type that generated this position
@@ -223,32 +419,11 @@ func (p *Position) GetOppositeOrderSide() OrderSide {
 
 // String returns a string representation of the position
 func (p *Position) String() string {
-	return fmt.Sprintf("Position{ID: %s, Side: %v, Quantity: %d, EntryPrice: %.8f, CurrentPrice: %.8f, PnL: %.8f}",
-		p.ID, p.Side, p.Quantity, p.EntryPrice, p.CurrentPrice, p.PnL)
-}
+	p.mu.RLock()
+	defer p.mu.RUnlock()
 
-// IsLong returns true if the position side is long
-func (ps PositionSide) IsLong() bool {
-	return ps == PositionSideLong
-}
+	unrealizedPnL := p.calculateUnrealizedPnL()
 
-// IsShort returns true if the position side is short
-func (ps PositionSide) IsShort() bool {
-	return ps == PositionSideShort
-}
-
-// GetOpposite returns the opposite position side
-func (ps PositionSide) GetOpposite() PositionSide {
-	if ps == PositionSideLong {
-		return PositionSideShort
-	}
-	return PositionSideLong
-}
-
-// GetOrderSide returns the corresponding order side
-func (ps PositionSide) GetOrderSide() OrderSide {
-	if ps == PositionSideLong {
-		return OrderSideBuy
-	}
-	return OrderSideSell
+	return fmt.Sprintf("Position{ID: %s, Side: %v, Quantity: %.8f, EntryPrice: %.8f, CurrentPrice: %.8f, PnL: %.8f}",
+		p.ID, p.Side, p.Quantity, p.EntryPrice, p.CurrentPrice, unrealizedPnL)
 }
