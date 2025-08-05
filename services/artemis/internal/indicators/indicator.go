@@ -1,6 +1,6 @@
 package indicators
 
-type Indicator struct {
+type BaseIndicator struct {
 	code        string
 	title       string
 	description string
@@ -9,30 +9,40 @@ type Indicator struct {
 	parameters  map[string]any
 }
 
-func (i *Indicator) GetCode() string {
+type Indicator interface {
+	Code() string
+	Title() string
+	Description() string
+	Category() string
+	Tags() []string
+	Parameters() map[string]any
+	Calculate(values []float64) ([]float64, error)
+}
+
+func (i *BaseIndicator) GetCode() string {
 	return i.code
 }
 
-func (i *Indicator) GetTitle() string {
+func (i *BaseIndicator) GetTitle() string {
 	return i.title
 }
 
-func (i *Indicator) GetDescription() string {
+func (i *BaseIndicator) GetDescription() string {
 	return i.description
 }
 
-func (i *Indicator) GetCategory() string {
+func (i *BaseIndicator) GetCategory() string {
 	return i.category
 }
 
-func (i *Indicator) GetTags() []string {
+func (i *BaseIndicator) GetTags() []string {
 	return i.tags
 }
 
-func (i *Indicator) GetParameters() map[string]any {
+func (i *BaseIndicator) GetParameters() map[string]any {
 	return i.parameters
 }
 
-func (i *Indicator) Calculate(values []float64) ([]float64, error) {
+func (i *BaseIndicator) Calculate(values []float64) ([]float64, error) {
 	panic("not implemented")
 }
