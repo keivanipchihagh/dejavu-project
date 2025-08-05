@@ -27,6 +27,9 @@ type Portfolio struct {
 	// This represents the portfolio's current net worth.
 	TotalValue float64 `json:"total_value" validate:"gte=0"`
 
+	// PeakValue tracks the highest portfolio value achieved historically
+	PeakValue float64 `json:"peak_value"`
+
 	// UnrealizedPnL is the total unrealized profit/loss across all open positions.
 	// Calculated as the sum of all position PnL values. Represents potential
 	// profit/loss that would be realized if all positions were closed at current prices.
@@ -65,7 +68,7 @@ type Portfolio struct {
 
 	// Volatility measures the standard deviation of portfolio returns.
 	// Expressed as annualized percentage (e.g., 0.20 means 20% annual volatility).
-	// Higher values indicate more variable returns and higher
+	// Higher values indicate more variable returns and higher risk.
 	// Used for risk assessment and position sizing.
 	Volatility float64 `json:"volatility"`
 
@@ -87,7 +90,9 @@ type Portfolio struct {
 	// Can be positive (monthly profit) or negative (monthly loss).
 	MonthlyPnL float64 `json:"monthly_pnl"`
 
-	positions []Position `json:positions`
+	// These three fields track profit/loss performance over different time periods.
+	// Used for performance reporting, analytics, and strategy evaluation.
+	Positions []*Position `json:"positions"`
 }
 
 // NewPortfolio creates a new Portfolio with default values
@@ -96,6 +101,7 @@ func NewPortfolio(initialCash float64) *Portfolio {
 		ID:              generatePortfolioID(),
 		Cash:            initialCash,
 		TotalValue:      initialCash,
+		PeakValue:       initialCash,
 		CurrentDrawdown: 0,
 		MaxDrawdown:     0,
 		SharpeRatio:     0,
@@ -103,6 +109,7 @@ func NewPortfolio(initialCash float64) *Portfolio {
 		DailyPnL:        0,
 		WeeklyPnL:       0,
 		MonthlyPnL:      0,
+		Positions:       make([]*Position, 0),
 	}
 }
 
@@ -111,43 +118,37 @@ func generatePortfolioID() string {
 	return fmt.Sprintf("portfolio_%d", time.Now().UnixNano())
 }
 
-// UpdateTotalValue calculates and updates the total portfolio value
-func (p *Portfolio) UpdateTotalValue(positions []*Position) {
+// UpdateMetrics calculates and updates all portfolio metrics in one pass
+func (p *Portfolio) UpdateMetrics() {
+	// Calculate total value and unrealized PnL in single loop
 	p.TotalValue = p.Cash
-
-	for _, position := range p.positions {
-		p.TotalValue += GetPositionValue()
-	}
-}
-
-// UpdatePnL calculates and updates all P&L metrics
-func (p *Portfolio) UpdatePnL(positions []*Position) {
 	p.UnrealizedPnL = 0
-	p.TotalPnL = p.RealizedPnL
 
-	for _, position := range p.positions {
-		p.UnrealizedPnL += PnL
+	for _, position := range p.Positions {
+		p.TotalValue += position.GetPositionValue()
+		p.UnrealizedPnL += position.GetPnL()
 	}
 
-	p.TotalPnL += p.UnrealizedPnL
+	// Update total PnL
+	p.TotalPnL = p.RealizedPnL + p.UnrealizedPnL
+
+	// Update peak value and drawdown
+	p.updateDrawdown()
 }
 
-// UpdateDrawdown calculates and updates drawdown metrics
-func (p *Portfolio) UpdateDrawdown(peakValue float64) {
-	if peakValue <= 0 {
-		return
-	}
-
-	if p.TotalValue > peakValue {
-		// New peak reached
+// updateDrawdown calculates and updates drawdown metrics
+func (p *Portfolio) updateDrawdown() {
+	// Update peak value if current value is higher
+	if p.TotalValue > p.PeakValue {
+		p.PeakValue = p.TotalValue
 		p.CurrentDrawdown = 0
-	} else {
-		// Calculate current drawdown
-		p.CurrentDrawdown = (peakValue - p.TotalValue) / peakValue * 100
+	} else if p.PeakValue > 0 {
+		// Calculate current drawdown as negative percentage
+		p.CurrentDrawdown = ((p.PeakValue - p.TotalValue) / p.PeakValue) * -100
 	}
 
-	// Update max drawdown if current is higher
-	if p.CurrentDrawdown > p.MaxDrawdown {
+	// Update max drawdown if current drawdown is worse (more negative)
+	if p.CurrentDrawdown < p.MaxDrawdown {
 		p.MaxDrawdown = p.CurrentDrawdown
 	}
 }
@@ -162,7 +163,7 @@ func (p *Portfolio) GetPortfolioWeight(position *Position) float64 {
 	if p.TotalValue <= 0 {
 		return 0
 	}
-	return GetPositionValue() / p.TotalValue
+	return position.GetPositionValue() / p.TotalValue // Fixed method call
 }
 
 // CanAffordPosition checks if the portfolio can afford a new position
@@ -194,8 +195,13 @@ func (p *Portfolio) AddCash(amount float64) error {
 	return nil
 }
 
+// AddPosition adds a position to the portfolio
+func (p *Portfolio) AddPosition(position *Position) {
+	p.Positions = append(p.Positions, position)
+}
+
 // String returns a string representation of the portfolio
 func (p *Portfolio) String() string {
-	return fmt.Sprintf("Portfolio{ID: %s, TotalValue: %.2f, Cash: %.2f, PnL: %.2f}",
-		p.ID, p.TotalValue, p.Cash, p.TotalPnL)
+	return fmt.Sprintf("Portfolio{ID: %s, TotalValue: %.2f, Cash: %.2f, PnL: %.2f, Positions: %d}",
+		p.ID, p.TotalValue, p.Cash, p.TotalPnL, len(p.Positions))
 }

@@ -49,35 +49,11 @@ type Trade struct {
 	// Multiple trades can have the same OrderID if the order was partially filled.
 	OrderID string `json:"order_id" validate:"required"`
 
-	// PositionID is the unique identifier of the position this trade affects.
-	// This field is optional (omitted from JSON if empty) as some trades
-	// may not be associated with a specific position (e.g., day trading).
-	PositionID string `json:"position_id,omitempty"`
-
-	// PnL represents the total profit and loss for this trade.
-	// This is calculated as (sell_price - buy_price) * quantity - commission.
-	// Positive values indicate profit, negative values indicate loss.
-	// Can be positive, negative, or zero.
-	PnL float64 `json:"pnl"`
-
-	// RealizedPnL is the portion of PnL that has been locked in through this trade.
-	// For closing trades, this represents the actual profit/loss realized.
-	// For opening trades, this is typically 0 or reflects partial position closes.
-	// Can be positive, negative, or zero.
-	RealizedPnL float64 `json:"realized_pnl"`
-
-	// UnrealizedPnL is the theoretical profit/loss based on current market prices.
-	// This represents the potential gain/loss if the position were closed at current prices.
-	// This value changes with market movements and is updated in real-time.
-	// Can be positive, negative, or zero.
-	UnrealizedPnL float64 `json:"unrealized_pnl"`
-
 	// CreatedAt is the timestamp when this trade record was first created in the system.
 	// This field is automatically set when the trade is recorded.
 	CreatedAt time.Time `json:"created_at"`
 
 	// UpdatedAt is the timestamp of the last modification to this trade record.
-	// This field is updated when PnL calculations are refreshed or other fields change.
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -93,7 +69,6 @@ func NewTrade(side OrderSide, orderType OrderType, quantity float64, price float
 		Commission: commission,
 		Timestamp:  now,
 		OrderID:    orderID,
-		PnL:        0,
 		CreatedAt:  now,
 		UpdatedAt:  now,
 	}
@@ -116,38 +91,12 @@ func (t *Trade) GetNetValue() float64 {
 
 // IsBuy returns true if the trade is a buy
 func (t *Trade) IsBuy() bool {
-	return t.Side == OrderSideBuy
+	return t.Side.IsBuy()
 }
 
 // IsSell returns true if the trade is a sell
 func (t *Trade) IsSell() bool {
-	return t.Side == OrderSideSell
-}
-
-// CalculatePnL calculates the profit/loss for this trade
-func (t *Trade) CalculatePnL(entryPrice float64) {
-	if t.IsBuy() {
-		// For buy trades, PnL is calculated when selling
-		t.UnrealizedPnL = 0
-	} else {
-		// For sell trades, calculate realized PnL
-		t.RealizedPnL = (t.Price-entryPrice)*t.Quantity - t.Commission
-		t.PnL = t.RealizedPnL
-	}
-}
-
-// UpdatePnL updates the PnL values
-func (t *Trade) UpdatePnL(realizedPnL, unrealizedPnL float64) {
-	t.RealizedPnL = realizedPnL
-	t.UnrealizedPnL = unrealizedPnL
-	t.PnL = realizedPnL + unrealizedPnL
-	t.UpdatedAt = time.Now()
-}
-
-// SetPositionID sets the position ID for this trade
-func (t *Trade) SetPositionID(positionID string) {
-	t.PositionID = positionID
-	t.UpdatedAt = time.Now()
+	return t.Side.IsSell()
 }
 
 // GetPositionSide returns the position side based on the trade side
@@ -156,16 +105,6 @@ func (t *Trade) GetPositionSide() PositionSide {
 		return PositionSideLong
 	}
 	return PositionSideShort
-}
-
-// IsOpeningTrade returns true if this trade opens a new position
-func (t *Trade) IsOpeningTrade() bool {
-	return t.PositionID == ""
-}
-
-// IsClosingTrade returns true if this trade closes an existing position
-func (t *Trade) IsClosingTrade() bool {
-	return t.PositionID != ""
 }
 
 // GetCommissionPercentage returns the commission as a percentage of trade value
@@ -178,6 +117,6 @@ func (t *Trade) GetCommissionPercentage() float64 {
 
 // String returns a string representation of the trade
 func (t *Trade) String() string {
-	return fmt.Sprintf("Trade{ID: %s, Side: %v, Quantity: %.8f, Price: %.8f, PnL: %.8f}",
-		t.ID, t.Side, t.Quantity, t.Price, t.PnL)
+	return fmt.Sprintf("Trade{ID: %s, Side: %v, Quantity: %.8f, Price: %.8f}",
+		t.ID, t.Side, t.Quantity, t.Price)
 }
