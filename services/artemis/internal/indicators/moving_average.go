@@ -11,10 +11,11 @@ import (
 
 type EMA struct {
 	BaseIndicator
+	window int
 }
 
 func NewEMA(parameters map[string]any) *EMA {
-	return &EMA{
+	ema := &EMA{
 		BaseIndicator: BaseIndicator{
 			code:        "EMA",
 			title:       "Exponential Moving Average",
@@ -22,13 +23,28 @@ func NewEMA(parameters map[string]any) *EMA {
 			category:    "trend",
 			tags:        []string{"trend", "moving average", "exponential"},
 			parameters:  parameters,
+			paramDefs: []ParameterDefinition{
+				{
+					Name:        "period",
+					Type:        ParamInt,
+					Title:       "Period",
+					Description: "Number of bars for EMA calculation",
+					Default:     9,
+					Min:         1,
+					Max:         500,
+					Step:        1,
+				},
+			},
 		},
 	}
+
+	ema.window = parameters["period"].(int)
+	return ema
 }
 
 func (i *EMA) Calculate(values []float64) ([]float64, error) {
 	// Unpack parameters
-	window := i.parameters["window"].(int)
+	window := i.window
 
 	n := len(values)
 	if n < window {
@@ -38,7 +54,7 @@ func (i *EMA) Calculate(values []float64) ([]float64, error) {
 	// Preallocate result slice: one EMA per position after the initial window.
 	ema := make([]float64, n-window+1)
 
-	// Initialize the first EMA value as a simple average of the first window
+	// Initialize the first EMA value as a simple average of the first window.
 	sum := 0.0
 	for j := 0; j < window; j++ {
 		sum += values[j]
@@ -63,10 +79,11 @@ func (i *EMA) Calculate(values []float64) ([]float64, error) {
 
 type SMA struct {
 	BaseIndicator
+	window int
 }
 
 func NewSMA(parameters map[string]any) *SMA {
-	return &SMA{
+	sma := &SMA{
 		BaseIndicator: BaseIndicator{
 			code:        "SMA",
 			title:       "Simple Moving Average",
@@ -74,13 +91,28 @@ func NewSMA(parameters map[string]any) *SMA {
 			category:    "trend",
 			tags:        []string{"trend", "moving average"},
 			parameters:  parameters,
+			paramDefs: []ParameterDefinition{
+				{
+					Name:        "window",
+					Type:        ParamInt,
+					Title:       "Window",
+					Description: "Number of bars for SMA calculation",
+					Default:     20,
+					Min:         1,
+					Max:         500,
+					Step:        1,
+				},
+			},
 		},
 	}
+
+	sma.window = parameters["window"].(int)
+	return sma
 }
 
 func (i *SMA) Calculate(values []float64) ([]float64, error) {
 	// Unpack parameters
-	window := i.parameters["window"].(int)
+	window := i.window
 
 	// Preallocate result slice: one average per full window.
 	sma := make([]float64, len(values)-window+1)
@@ -107,10 +139,11 @@ func (i *SMA) Calculate(values []float64) ([]float64, error) {
 
 type WMA struct {
 	BaseIndicator
+	window int
 }
 
 func NewWMA(parameters map[string]any) *WMA {
-	return &WMA{
+	wma := &WMA{
 		BaseIndicator: BaseIndicator{
 			code:        "WMA",
 			title:       "Weighted Moving Average",
@@ -118,13 +151,28 @@ func NewWMA(parameters map[string]any) *WMA {
 			category:    "trend",
 			tags:        []string{"trend", "moving average", "weighted"},
 			parameters:  parameters,
+			paramDefs: []ParameterDefinition{
+				{
+					Name:        "window",
+					Type:        ParamInt,
+					Title:       "Window",
+					Description: "Number of bars for WMA calculation",
+					Default:     20,
+					Min:         1,
+					Max:         500,
+					Step:        1,
+				},
+			},
 		},
 	}
+
+	wma.window = parameters["window"].(int)
+	return wma
 }
 
 func (i *WMA) Calculate(values []float64) ([]float64, error) {
 	// Unpack parameters
-	window := i.parameters["window"].(int)
+	window := i.window
 
 	n := len(values)
 	if n < window {
@@ -156,10 +204,11 @@ func (i *WMA) Calculate(values []float64) ([]float64, error) {
 
 type HMA struct {
 	BaseIndicator
+	window int
 }
 
 func NewHMA(parameters map[string]any) *HMA {
-	return &HMA{
+	hma := &HMA{
 		BaseIndicator: BaseIndicator{
 			code:        "HMA",
 			title:       "Hull Moving Average",
@@ -167,13 +216,28 @@ func NewHMA(parameters map[string]any) *HMA {
 			category:    "trend",
 			tags:        []string{"trend", "moving average", "hull"},
 			parameters:  parameters,
+			paramDefs: []ParameterDefinition{
+				{
+					Name:        "window",
+					Type:        ParamInt,
+					Title:       "Window",
+					Description: "Number of bars for HMA calculation",
+					Default:     20,
+					Min:         1,
+					Max:         500,
+					Step:        1,
+				},
+			},
 		},
 	}
+
+	hma.window = parameters["window"].(int)
+	return hma
 }
 
 func (i *HMA) Calculate(values []float64) ([]float64, error) {
 	// Unpack parameters
-	window := i.parameters["window"].(int)
+	window := i.window
 
 	n := len(values)
 	if n < window {
@@ -249,10 +313,11 @@ func (i *HMA) Calculate(values []float64) ([]float64, error) {
 
 type DEMA struct {
 	BaseIndicator
+	window int
 }
 
 func NewDEMA(parameters map[string]any) *DEMA {
-	return &DEMA{
+	dema := &DEMA{
 		BaseIndicator: BaseIndicator{
 			code:        "DEMA",
 			title:       "Double Exponential Moving Average",
@@ -260,13 +325,28 @@ func NewDEMA(parameters map[string]any) *DEMA {
 			category:    "trend",
 			tags:        []string{"trend", "moving average", "double exponential"},
 			parameters:  parameters,
+			paramDefs: []ParameterDefinition{
+				{
+					Name:        "window",
+					Type:        ParamInt,
+					Title:       "Window",
+					Description: "Number of bars for DEMA calculation",
+					Default:     20,
+					Min:         1,
+					Max:         500,
+					Step:        1,
+				},
+			},
 		},
 	}
+
+	dema.window = parameters["window"].(int)
+	return dema
 }
 
 func (i *DEMA) Calculate(values []float64) ([]float64, error) {
 	// Unpack parameters
-	window := i.parameters["window"].(int)
+	window := i.window
 
 	n := len(values)
 	if n < window {
@@ -313,10 +393,11 @@ func (i *DEMA) Calculate(values []float64) ([]float64, error) {
 
 type TEMA struct {
 	BaseIndicator
+	window int
 }
 
 func NewTEMA(parameters map[string]any) *TEMA {
-	return &TEMA{
+	tema := &TEMA{
 		BaseIndicator: BaseIndicator{
 			code:        "TEMA",
 			title:       "Triple Exponential Moving Average",
@@ -324,13 +405,28 @@ func NewTEMA(parameters map[string]any) *TEMA {
 			category:    "trend",
 			tags:        []string{"trend", "moving average", "triple exponential"},
 			parameters:  parameters,
+			paramDefs: []ParameterDefinition{
+				{
+					Name:        "window",
+					Type:        ParamInt,
+					Title:       "Window",
+					Description: "Number of bars for TEMA calculation",
+					Default:     20,
+					Min:         1,
+					Max:         500,
+					Step:        1,
+				},
+			},
 		},
 	}
+
+	tema.window = parameters["window"].(int)
+	return tema
 }
 
 func (i *TEMA) Calculate(values []float64) ([]float64, error) {
 	// Unpack parameters
-	window := i.parameters["window"].(int)
+	window := i.window
 
 	n := len(values)
 	if n < window {
@@ -385,10 +481,11 @@ func (i *TEMA) Calculate(values []float64) ([]float64, error) {
 
 type KAMA struct {
 	BaseIndicator
+	window int
 }
 
 func NewKAMA(parameters map[string]any) *KAMA {
-	return &KAMA{
+	kama := &KAMA{
 		BaseIndicator: BaseIndicator{
 			code:        "KAMA",
 			title:       "Kaufman Adaptive Moving Average",
@@ -396,13 +493,28 @@ func NewKAMA(parameters map[string]any) *KAMA {
 			category:    "trend",
 			tags:        []string{"trend", "moving average", "adaptive", "kaufman"},
 			parameters:  parameters,
+			paramDefs: []ParameterDefinition{
+				{
+					Name:        "window",
+					Type:        ParamInt,
+					Title:       "Window",
+					Description: "Number of bars for KAMA calculation",
+					Default:     20,
+					Min:         1,
+					Max:         500,
+					Step:        1,
+				},
+			},
 		},
 	}
+
+	kama.window = parameters["window"].(int)
+	return kama
 }
 
 func (i *KAMA) Calculate(values []float64) ([]float64, error) {
 	// Unpack parameters
-	window := i.parameters["window"].(int)
+	window := i.window
 
 	n := len(values)
 	if n < window {
@@ -452,10 +564,11 @@ func (i *KAMA) Calculate(values []float64) ([]float64, error) {
 
 type TMA struct {
 	BaseIndicator
+	window int
 }
 
 func NewTMA(parameters map[string]any) *TMA {
-	return &TMA{
+	tma := &TMA{
 		BaseIndicator: BaseIndicator{
 			code:        "TMA",
 			title:       "Triangular Moving Average",
@@ -463,13 +576,28 @@ func NewTMA(parameters map[string]any) *TMA {
 			category:    "trend",
 			tags:        []string{"trend", "moving average", "triangular"},
 			parameters:  parameters,
+			paramDefs: []ParameterDefinition{
+				{
+					Name:        "window",
+					Type:        ParamInt,
+					Title:       "Window",
+					Description: "Number of bars for TMA calculation",
+					Default:     20,
+					Min:         1,
+					Max:         500,
+					Step:        1,
+				},
+			},
 		},
 	}
+
+	tma.window = parameters["window"].(int)
+	return tma
 }
 
 func (i *TMA) Calculate(values []float64) ([]float64, error) {
 	// Unpack parameters
-	window := i.parameters["window"].(int)
+	window := i.window
 
 	n := len(values)
 	if n < window {
