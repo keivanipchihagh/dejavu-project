@@ -87,15 +87,11 @@ type Portfolio struct {
 	// Can be positive (monthly profit) or negative (monthly loss).
 	MonthlyPnL float64 `json:"monthly_pnl"`
 
-	// RiskManager contains the risk management configuration and controls
-	// applied to this portfolio. Can be nil if no specific risk management
-	// is configured. When present, defines limits and constraints for
-	// position sizing, drawdown limits, and other risk controls.
-	RiskManager *RiskManager `json:"risk_manager"`
+	positions []Position `json:positions`
 }
 
 // NewPortfolio creates a new Portfolio with default values
-func NewPortfolio(initialCash float64, riskLevel RiskLevel) *Portfolio {
+func NewPortfolio(initialCash float64) *Portfolio {
 	return &Portfolio{
 		ID:              generatePortfolioID(),
 		Cash:            initialCash,
@@ -107,7 +103,6 @@ func NewPortfolio(initialCash float64, riskLevel RiskLevel) *Portfolio {
 		DailyPnL:        0,
 		WeeklyPnL:       0,
 		MonthlyPnL:      0,
-		RiskManager:     NewRiskManager(riskLevel),
 	}
 }
 
@@ -120,7 +115,7 @@ func generatePortfolioID() string {
 func (p *Portfolio) UpdateTotalValue(positions []*Position) {
 	p.TotalValue = p.Cash
 
-	for _, position := range positions {
+	for _, position := range p.positions {
 		p.TotalValue += GetPositionValue()
 	}
 }
@@ -130,7 +125,7 @@ func (p *Portfolio) UpdatePnL(positions []*Position) {
 	p.UnrealizedPnL = 0
 	p.TotalPnL = p.RealizedPnL
 
-	for _, position := range positions {
+	for _, position := range p.positions {
 		p.UnrealizedPnL += PnL
 	}
 
@@ -197,24 +192,6 @@ func (p *Portfolio) AddCash(amount float64) error {
 
 	p.Cash += amount
 	return nil
-}
-
-// GetRiskLevel returns the current risk level
-func (p *Portfolio) GetRiskLevel() RiskLevel {
-	if p.RiskManager == nil {
-		return RiskLevelMedium // Default risk level
-	}
-	return p.RiskManager.GetRiskLevel()
-}
-
-// SetRiskLevel updates the risk level of the portfolio
-func (p *Portfolio) SetRiskLevel(level RiskLevel) error {
-	if p.RiskManager == nil {
-		p.RiskManager = NewRiskManager(level)
-		return nil
-	}
-
-	return p.RiskManager.SetRiskLevel(level)
 }
 
 // String returns a string representation of the portfolio
