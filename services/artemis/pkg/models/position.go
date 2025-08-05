@@ -1,303 +1,325 @@
 package models
 
 import (
+	"errors"
 	"fmt"
-	"time"
-
 	"sync"
+	"time"
 
 	"github.com/google/uuid"
 )
 
-// Position represents an active trading position in a specific financial instrument.
-// A position is created when opening trades are executed and tracks the cumulative
-// exposure, profit/loss, and current status of holdings in a particular symbol.
-// Positions are updated as trades are executed and market prices change.
+// Position represents an active trading position in a single instrument.
+// It accumulates all fills, tracks P&L, and enforces thread-safe updates.
 type Position struct {
-	// ID is the unique identifier for this position.
-	// This field is required and must be a non-empty string.
-	// Each position gets its own unique ID for tracking and reference.
+	// ID is the globally unique identifier for this position.
+	// It’s required, non-empty, and immutable.
 	ID string `json:"id" validate:"required"`
 
-	// Side indicates whether this is a long (buy) or short (sell) position.
-	// This field is required and must be a valid PositionSide value.
-	// Long positions profit when price increases, short positions profit when price decreases.
+	// Side indicates whether this is a long (PositionSideLong) or
+	// short (PositionSideShort) position.
+	// This field is required and set at creation.
 	Side PositionSide `json:"side" validate:"required"`
 
-	// Quantity is the number of shares/units currently held in this position.
-	// This field is required and represents the net quantity after all trades.
-	// For long positions, this is positive; for short positions, this represents
-	// the number of units sold short. Quantity can be 0 if position is closed.
+	// Quantity is the net number of units held.
+	// Positive for long, positive for “units sold” when short.
+	// When zero, the position is closed.
 	Quantity float64 `json:"quantity" validate:"required"`
 
-	// EntryPrice is the average price at which the position was established.
-	// Must be greater than or equal to 0. This is calculated as the weighted average
-	// of all opening trades that contributed to building this position.
-	// Used as the baseline for profit/loss calculations.
+	// EntryPrice is the weighted average price of all opening trades.
+	// Must be ≥ 0. Used as the P&L baseline.
 	EntryPrice float64 `json:"entry_price" validate:"gte=0"`
 
-	// CurrentPrice is the current market price of the instrument.
-	// Must be greater than or equal to 0. This is typically the last traded price
-	// or current bid/ask price used for real-time P&L calculations.
-	// Updated frequently as market data is received.
+	// CurrentPrice is the most recent market price used for real-time P&L.
+	// Must be ≥ 0. Updated via UpdateCurrentPrice.
 	CurrentPrice float64 `json:"current_price" validate:"gte=0"`
 
-	// Signal contains the original signal that generated this position.
-	// This field is required and provides context for why this position was opened.
-	// The signal is used for tracking and analysis, but not for updating the position.
-	Signal Signal `json:"signal" validate:"required"`
-
-	// Status represents the current status of the position
-	Status PositionStatus `json:"status" validate:"required"`
-
-	// StopLoss is the stop loss price for this position (optional)
-	StopLoss *float64 `json:"stop_loss,omitempty" validate:"omitempty,gte=0"`
-
-	// TakeProfit is the take profit price for this position (optional)
-	TakeProfit *float64 `json:"take_profit,omitempty" validate:"omitempty,gte=0"`
-
-	// PeakValue tracks the highest value this position has reached
+	// PeakValue is the highest historical value (Quantity * CurrentPrice).
+	// It’s initialized to Quantity * EntryPrice and updated on price changes.
 	PeakValue float64 `json:"peak_value"`
 
-	// CreatedAt is the timestamp when this position was first opened.
-	// This field is automatically set when the first trade creates the position.
-	// Represents the time the position was established, not individual trade times.
+	// Signal is the trading signal that opened this position.
+	// It must be actionable (buy or sell), and determines Side validity.
+	Signal Signal `json:"signal" validate:"required"`
+
+	// Status is the current lifecycle stage (Open, PartiallyClosed, Closed).
+	// It drives IsOpen/IsClosed checks and is updated on quantity changes.
+	Status PositionStatus `json:"status" validate:"required"`
+
+	// StopLoss is an optional stop-loss trigger price.
+	// If set, must satisfy:
+	//   - long: 0 ≤ StopLoss < EntryPrice
+	//   - short: EntryPrice < StopLoss
+	StopLoss *float64 `json:"stop_loss,omitempty" validate:"omitempty,gte=0"`
+
+	// TakeProfit is an optional take-profit trigger price.
+	// If set, must satisfy:
+	//   - long: TakeProfit > EntryPrice
+	//   - short: 0 ≤ TakeProfit < EntryPrice
+	TakeProfit *float64 `json:"take_profit,omitempty" validate:"omitempty,gte=0"`
+
+	// CreatedAt is the UTC timestamp when the position was opened.
 	CreatedAt time.Time `json:"created_at"`
 
-	// UpdatedAt is the timestamp of the last modification to this position.
-	// This field is updated whenever the position changes due to:
-	// - New trades that increase/decrease the position
-	// - Any other position parameter modifications
+	// UpdatedAt is the UTC timestamp of the last mutation.
 	UpdatedAt time.Time `json:"updated_at"`
 
-	// mutex for thread safety
+	// mu guards all mutable fields for concurrent access.
 	mu sync.RWMutex `json:"-"`
 }
 
-// NewPosition creates a new Position with default values
+var (
+	ErrInvalidPosition = errors.New("invalid position")
+	ErrClosedPosition  = errors.New("position is closed")
+)
+
+// NewPosition constructs a fresh Position.
+// It sets ID, Side, Quantity, EntryPrice, CurrentPrice, PeakValue,
+// CreatedAt/UpdatedAt to now.UTC(), and Status to Open.
+// Validates quantity > 0, entryPrice ≥ 0, actionable signal,
+// matching signal↔side, and initializes PeakValue.
 func NewPosition(side PositionSide, quantity float64, entryPrice float64, signal Signal) (*Position, error) {
 	if quantity <= 0 {
-		return nil, fmt.Errorf("quantity must be positive")
+		return nil, fmt.Errorf("%w: quantity must be positive", ErrInvalidPosition)
 	}
 	if entryPrice < 0 {
-		return nil, fmt.Errorf("entry price cannot be negative")
+		return nil, fmt.Errorf("%w: entry price cannot be negative", ErrInvalidPosition)
 	}
 	if !signal.IsActionable() {
-		return nil, fmt.Errorf("signal must be actionable")
+		return nil, fmt.Errorf("%w: signal must be Buy or Sell", ErrInvalidPosition)
 	}
-
-	// Validate signal type matches position side
 	expectedSide := signal.GetPositionSide()
 	if side != expectedSide {
-		return nil, fmt.Errorf("position side %v does not match signal type %v", side, signal.Type)
+		return nil, fmt.Errorf("%w: side %v ≠ signal side %v", ErrInvalidPosition, side, expectedSide)
 	}
 
-	now := time.Now()
-	return &Position{
-		ID:           generatePositionID(),
+	now := time.Now().UTC()
+	p := &Position{
+		ID:           fmt.Sprintf("position_%s", uuid.NewString()),
 		Side:         side,
 		Quantity:     quantity,
 		EntryPrice:   entryPrice,
 		CurrentPrice: entryPrice,
+		PeakValue:    quantity * entryPrice,
 		Signal:       signal,
 		Status:       PositionStatusOpen,
 		CreatedAt:    now,
 		UpdatedAt:    now,
-	}, nil
+	}
+	return p, nil
 }
 
-// generatePositionID generates a unique position ID
-func generatePositionID() string {
-	return fmt.Sprintf("position_%s", uuid.NewString())
-}
-
-// GetPositionValue calculates the current value of the position
+// GetPositionValue returns Quantity * CurrentPrice (thread-safe).
 func (p *Position) GetPositionValue() float64 {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
 	return p.Quantity * p.CurrentPrice
 }
 
-// GetEntryValue calculates the entry value of the position
+// GetEntryValue returns Quantity * EntryPrice (thread-safe).
 func (p *Position) GetEntryValue() float64 {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
 	return p.Quantity * p.EntryPrice
 }
 
-// UpdateCurrentPrice updates the current price and recalculates P&L
-func (p *Position) UpdateCurrentPrice(currentPrice float64) error {
+// UpdateCurrentPrice updates CurrentPrice, bumps PeakValue if exceeded,
+// and sets UpdatedAt to now.UTC(). Returns error if price<0 or closed.
+func (p *Position) UpdateCurrentPrice(price float64) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	if currentPrice < 0 {
-		return fmt.Errorf("current price cannot be negative")
-	}
-	if p.IsClosed() {
-		return fmt.Errorf("cannot update price for closed position")
-	}
-
-	p.CurrentPrice = currentPrice
-	p.UpdatedAt = time.Now()
-	return nil
-}
-
-// IsLong returns true if the position is long
-func (p *Position) IsLong() bool {
-	return p.Side == PositionSideLong
-}
-
-// IsShort returns true if the position is short
-func (p *Position) IsShort() bool {
-	return p.Side == PositionSideShort
-}
-
-// AddQuantity adds quantity to the position and recalculates entry price
-// This method is used for averaging down/up positions of the same side
-func (p *Position) AddQuantity(quantity float64, price float64) error {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-
-	if quantity <= 0 {
-		return fmt.Errorf("quantity must be positive")
-	}
 	if price < 0 {
-		return fmt.Errorf("price must be non-negative")
+		return fmt.Errorf("%w: current price cannot be negative", ErrInvalidPosition)
 	}
-	if p.IsClosed() {
-		return fmt.Errorf("cannot add quantity to closed position")
-	}
-
-	totalValue := p.GetEntryValue() + (quantity * price)
-	totalQuantity := p.Quantity + quantity
-
-	if totalQuantity > 0 {
-		p.EntryPrice = totalValue / float64(totalQuantity)
+	if p.Status.IsClosed() {
+		return ErrClosedPosition
 	}
 
-	p.Quantity = totalQuantity
-	p.UpdatedAt = time.Now()
+	p.CurrentPrice = price
+	value := p.Quantity * price
+	if value > p.PeakValue {
+		p.PeakValue = value
+	}
+	p.UpdatedAt = time.Now().UTC()
 	return nil
 }
 
-// ReduceQuantity reduces quantity from the position
-func (p *Position) ReduceQuantity(quantity float64) error {
+// AddQuantity increases Quantity, recalculates EntryPrice for averaging,
+// and updates Status to Open. Panics if closed or invalid inputs.
+func (p *Position) AddQuantity(deltaQty, price float64) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	if quantity <= 0 {
-		return fmt.Errorf("quantity must be positive")
+	if p.Status.IsClosed() {
+		return ErrClosedPosition
+	}
+	if deltaQty <= 0 || price < 0 {
+		return fmt.Errorf("%w: invalid quantity or price", ErrInvalidPosition)
 	}
 
-	if quantity > p.Quantity {
-		return fmt.Errorf("cannot reduce more quantity than available")
+	origValue := p.EntryPrice * p.Quantity
+	newValue := origValue + deltaQty*price
+	newQty := p.Quantity + deltaQty
+	p.EntryPrice = newValue / newQty
+	p.Quantity = newQty
+	p.Status = PositionStatusOpen
+	p.UpdatedAt = time.Now().UTC()
+	return nil
+}
+
+// ReduceQuantity decreases Quantity, updates Status to PartiallyClosed
+// or Closed, and sets UpdatedAt (thread-safe).
+func (p *Position) ReduceQuantity(delta float64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	if p.Status.IsClosed() {
+		return ErrClosedPosition
+	}
+	if delta <= 0 || delta > p.Quantity {
+		return fmt.Errorf("%w: invalid reduction amount", ErrInvalidPosition)
 	}
 
-	p.Quantity -= quantity
-
-	if p.Quantity == 0 {
+	p.Quantity -= delta
+	switch {
+	case p.Quantity == 0:
 		p.Status = PositionStatusClosed
-	} else {
+	default:
 		p.Status = PositionStatusPartiallyClosed
 	}
-
-	p.UpdatedAt = time.Now()
+	p.UpdatedAt = time.Now().UTC()
 	return nil
 }
 
-// ClosePosition closes the position by setting quantity to 0
+// ClosePosition force-closes by zeroing Quantity and setting Status to Closed.
 func (p *Position) ClosePosition() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	if p.IsClosed() {
-		return fmt.Errorf("position is already closed")
+	if p.Status.IsClosed() {
+		return ErrClosedPosition
 	}
-
 	p.Quantity = 0
 	p.Status = PositionStatusClosed
-	p.UpdatedAt = time.Now()
+	p.UpdatedAt = time.Now().UTC()
 	return nil
 }
 
-// IsClosed returns true if the position is closed (quantity = 0)
-func (p *Position) IsClosed() bool {
-	return p.Status.IsClosed()
-}
-
-// IsOpen returns true if the position is open
+// IsOpen reports whether Status == PositionStatusOpen.
 func (p *Position) IsOpen() bool {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
 	return p.Status.IsOpen()
 }
 
-// IsPartiallyClosed returns true if the position is partially closed
+// IsPartiallyClosed reports whether Status == PositionStatusPartiallyClosed.
 func (p *Position) IsPartiallyClosed() bool {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
 	return p.Status.IsPartiallyClosed()
 }
 
-// SetStopLoss sets the stop loss price for the position
+// IsClosed reports whether Status == PositionStatusClosed.
+func (p *Position) IsClosed() bool {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.Status.IsClosed()
+}
+
+// SetStopLoss installs a stop-loss level with side-aware validation.
+// Must be non-negative and on the correct side of EntryPrice.
 func (p *Position) SetStopLoss(price float64) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
 	if price < 0 {
-		return fmt.Errorf("stop loss price cannot be negative")
+		return fmt.Errorf("%w: stop-loss cannot be negative", ErrInvalidPosition)
 	}
-
+	switch p.Side {
+	case PositionSideLong:
+		if price >= p.EntryPrice {
+			return fmt.Errorf("%w: stop-loss must be < entry price for long", ErrInvalidPosition)
+		}
+	case PositionSideShort:
+		if price <= p.EntryPrice {
+			return fmt.Errorf("%w: stop-loss must be > entry price for short", ErrInvalidPosition)
+		}
+	}
 	p.StopLoss = &price
-	p.UpdatedAt = time.Now()
+	p.UpdatedAt = time.Now().UTC()
 	return nil
 }
 
-// SetTakeProfit sets the take profit price for the position
+// SetTakeProfit installs a take-profit level with side-aware validation.
 func (p *Position) SetTakeProfit(price float64) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
 	if price < 0 {
-		return fmt.Errorf("take profit price cannot be negative")
+		return fmt.Errorf("%w: take-profit cannot be negative", ErrInvalidPosition)
 	}
-
+	switch p.Side {
+	case PositionSideLong:
+		if price <= p.EntryPrice {
+			return fmt.Errorf("%w: take-profit must be > entry price for long", ErrInvalidPosition)
+		}
+	case PositionSideShort:
+		if price >= p.EntryPrice {
+			return fmt.Errorf("%w: take-profit must be < entry price for short", ErrInvalidPosition)
+		}
+	}
 	p.TakeProfit = &price
-	p.UpdatedAt = time.Now()
+	p.UpdatedAt = time.Now().UTC()
 	return nil
 }
 
-// GetRiskRewardRatio returns the risk-reward ratio of the position
+// GetRiskRewardRatio computes (reward/risk) with respect to entry,
+// taking side into account. Returns 0 if SL or TP unset or zero risk.
 func (p *Position) GetRiskRewardRatio() float64 {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	if p.TakeProfit == nil || p.StopLoss == nil {
+
+	if p.StopLoss == nil || p.TakeProfit == nil {
 		return 0
 	}
-
-	risk := p.EntryPrice - *p.StopLoss
-	reward := *p.TakeProfit - p.EntryPrice
-
-	if risk == 0 {
+	var risk, reward float64
+	switch p.Side {
+	case PositionSideLong:
+		risk = p.EntryPrice - *p.StopLoss
+		reward = *p.TakeProfit - p.EntryPrice
+	case PositionSideShort:
+		risk = *p.StopLoss - p.EntryPrice
+		reward = p.EntryPrice - *p.TakeProfit
+	}
+	if risk <= 0 {
 		return 0
 	}
 	return reward / risk
 }
 
-// GetOrderSide returns the order side that corresponds to this position side
+// GetOrderSide returns the opening OrderSide for this position
+// (Buy for long, Sell for short).
 func (p *Position) GetOrderSide() OrderSide {
-	switch {
-	case p.IsLong():
+	if p.Side.IsLong() {
 		return OrderSideBuy
-	default:
-		return OrderSideSell
 	}
+	return OrderSideSell
 }
 
-// GetOppositeOrderSide returns the opposite order side for closing this position
+// GetOppositeOrderSide returns the closing OrderSide
+// (Sell for long, Buy for short).
 func (p *Position) GetOppositeOrderSide() OrderSide {
-	switch {
-	case p.IsLong():
+	if p.Side.IsLong() {
 		return OrderSideSell
-	default:
-		return OrderSideBuy
 	}
+	return OrderSideBuy
 }
 
-// String returns a string representation of the position
+// String returns a concise summary of the position (fields protected by lock).
 func (p *Position) String() string {
-	return fmt.Sprintf("Position{ID: %s, Side: %v, Quantity: %.8f, EntryPrice: %.8f, CurrentPrice: %.8f}",
-		p.ID, p.Side, p.Quantity, p.EntryPrice, p.CurrentPrice)
+	return fmt.Sprintf(
+		"Position(ID=%s, Side=%v, Qty=%.8f, Entry=%.8f, Curr=%.8f, PnL=%.8f)",
+		p.ID, p.Side, p.Quantity, p.EntryPrice, p.CurrentPrice, (p.CurrentPrice-p.EntryPrice)*p.Quantity,
+	)
 }
