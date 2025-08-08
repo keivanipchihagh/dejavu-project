@@ -1,8 +1,9 @@
 package models
 
 import (
-	"errors"
 	"fmt"
+
+	"github.com/dejavu-project/services/artemis/pkg"
 )
 
 // PositionSide represents the direction of a trading position.
@@ -16,11 +17,6 @@ const (
 
 	// PositionSideShort indicates a short position, which profits from price falls.
 	PositionSideShort
-)
-
-var (
-	ErrInvalidPositionSide = errors.New("invalid position side")
-	ErrUnknownPositionSide = errors.New("unknown position side value")
 )
 
 // IsLong reports whether ps is PositionSideLong.
@@ -42,7 +38,7 @@ func (ps PositionSide) GetOpposite() PositionSide {
 	case PositionSideShort:
 		return PositionSideLong
 	default:
-		panic(fmt.Errorf("%w: %d", ErrUnknownPositionSide, int(ps)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrUnknownPositionSide, int(ps)))
 	}
 }
 
@@ -56,7 +52,7 @@ func (ps PositionSide) GetOrderSide() OrderSide {
 	case PositionSideShort:
 		return OrderSideSell
 	default:
-		panic(fmt.Errorf("%w: %d", ErrUnknownPositionSide, int(ps)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrUnknownPositionSide, int(ps)))
 	}
 }
 
@@ -69,6 +65,6 @@ func (ps PositionSide) String() string {
 	case PositionSideShort:
 		return "Short"
 	default:
-		panic(fmt.Errorf("%w: %d", ErrInvalidPositionSide, int(ps)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidPositionSide, int(ps)))
 	}
 }

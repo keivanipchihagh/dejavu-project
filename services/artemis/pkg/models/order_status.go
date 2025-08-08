@@ -1,8 +1,9 @@
 package models
 
 import (
-	"errors"
 	"fmt"
+
+	"github.com/dejavu-project/services/artemis/pkg"
 )
 
 // OrderStatus represents the current state of a trading order.
@@ -49,10 +50,6 @@ const (
 	//
 	// Expiration is a terminal state.
 	OrderStatusExpired
-)
-
-var (
-	ErrInvalidOrderStatus = errors.New("invalid order status")
 )
 
 // IsPending reports whether os is OrderStatusPending.
@@ -126,6 +123,6 @@ func (os OrderStatus) String() string {
 		return "Expired"
 	default:
 		// Defensive: catch any out-of-range values during development.
-		panic(fmt.Errorf("%w: %d", ErrInvalidOrderStatus, int(os)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidOrderStatus, int(os)))
 	}
 }

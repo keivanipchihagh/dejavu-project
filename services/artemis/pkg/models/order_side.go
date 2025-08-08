@@ -1,8 +1,9 @@
 package models
 
 import (
-	"errors"
 	"fmt"
+
+	"github.com/dejavu-project/services/artemis/pkg"
 )
 
 // OrderSide represents the direction of a trading order.
@@ -19,11 +20,6 @@ const (
 	// OrderSideSell indicates the order will sell the underlying asset.
 	// This typically opens or increases a short position, or closes a long.
 	OrderSideSell
-)
-
-var (
-	ErrInvalidOrderSide = errors.New("invalid order side")
-	ErrUnknownOrderSide = errors.New("unknown order side value")
 )
 
 // IsBuy reports whether os is OrderSideBuy.
@@ -47,7 +43,7 @@ func (os OrderSide) GetOpposite() OrderSide {
 	case OrderSideSell:
 		return OrderSideBuy
 	default:
-		panic(fmt.Errorf("%w: %d", ErrUnknownOrderSide, int(os)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrUnknownOrderSide, int(os)))
 	}
 }
 
@@ -63,7 +59,7 @@ func (os OrderSide) GetPositionSide() PositionSide {
 	case OrderSideSell:
 		return PositionSideShort
 	default:
-		panic(fmt.Errorf("%w: %d", ErrUnknownOrderSide, int(os)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrUnknownOrderSide, int(os)))
 	}
 }
 
@@ -77,6 +73,6 @@ func (os OrderSide) String() string {
 	case OrderSideSell:
 		return "Sell"
 	default:
-		panic(fmt.Errorf("%w: %d", ErrInvalidOrderSide, int(os)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidOrderSide, int(os)))
 	}
 }

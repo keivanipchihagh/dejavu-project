@@ -1,8 +1,9 @@
 package models
 
 import (
-	"errors"
 	"fmt"
+
+	"github.com/dejavu-project/services/artemis/pkg"
 )
 
 // PositionStatus represents the current lifecycle stage of a trading position.
@@ -22,16 +23,6 @@ const (
 	// of the position’s quantity has been closed.
 	// A partially closed position remains active until fully closed.
 	PositionStatusPartiallyClosed
-)
-
-var (
-	// ErrInvalidPositionStatus is returned when a PositionStatus value
-	// falls outside the defined constants (e.g. in String()).
-	ErrInvalidPositionStatus = errors.New("invalid position status")
-
-	// ErrUnknownPositionStatus is used when mapping from external
-	// representations (e.g. numeric codes or strings) to PositionStatus fails.
-	ErrUnknownPositionStatus = errors.New("unknown position status value")
 )
 
 // IsOpen reports whether ps is PositionStatusOpen.
@@ -72,6 +63,6 @@ func (ps PositionStatus) String() string {
 	case PositionStatusPartiallyClosed:
 		return "PartiallyClosed"
 	default:
-		panic(fmt.Errorf("%w: %d", ErrInvalidPositionStatus, int(ps)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidPositionStatus, int(ps)))
 	}
 }

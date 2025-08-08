@@ -1,0 +1,23 @@
+package pkg
+
+import "errors"
+
+var (
+	// Order Status
+	ErrInvalidOrderStatus = errors.New("invalid order status")
+	// Order Side
+	ErrInvalidOrderSide = errors.New("invalid order side")
+	ErrUnknownOrderSide = errors.New("unknown order side value")
+	// Order Type
+	ErrInvalidOrderType = errors.New("invalid order type")
+	ErrUnknownOrderType = errors.New("unknown order type value")
+	// Position Side
+	ErrInvalidPositionSide = errors.New("invalid position side")
+	ErrUnknownPositionSide = errors.New("unknown position side value")
+	// Position Status
+	ErrInvalidPositionStatus = errors.New("invalid position status")
+	ErrUnknownPositionStatus = errors.New("unknown position status value")
+	// Signal Type
+	ErrInvalidSignalType = errors.New("invalid signal type")
+	ErrUnknownSignalType = errors.New("unknown signal type value")
+)

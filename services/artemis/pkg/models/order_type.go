@@ -1,8 +1,9 @@
 package models
 
 import (
-	"errors"
 	"fmt"
+
+	"github.com/dejavu-project/services/artemis/pkg"
 )
 
 // OrderType represents the mechanism by which an order will be executed.
@@ -26,16 +27,6 @@ const (
 	// OrderTypeStopLimit indicates the order will convert to a limit order
 	// with a specified limit price once the stop price is reached.
 	OrderTypeStopLimit
-)
-
-var (
-	// ErrInvalidOrderType is returned when formatting or inspecting an OrderType
-	// that falls outside the defined constants.
-	ErrInvalidOrderType = errors.New("invalid order type")
-
-	// ErrUnknownOrderType is reserved for future use when mapping from external
-	// representations (e.g., numeric codes or strings) to OrderType.
-	ErrUnknownOrderType = errors.New("unknown order type value")
 )
 
 // IsMarket reports whether ot is OrderTypeMarket.
@@ -72,6 +63,6 @@ func (ot OrderType) String() string {
 	case OrderTypeStopLimit:
 		return "StopLimit"
 	default:
-		panic(fmt.Errorf("%w: %d", ErrInvalidOrderType, int(ot)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidOrderType, int(ot)))
 	}
 }

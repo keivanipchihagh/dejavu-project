@@ -1,8 +1,9 @@
 package models
 
 import (
-	"errors"
 	"fmt"
+
+	"github.com/dejavu-project/services/artemis/pkg"
 )
 
 // SignalType represents the recommended trading action for a given signal.
@@ -21,11 +22,6 @@ const (
 	// SignalTypeHold indicates a hold signal: maintain current positions,
 	// no trading action required.
 	SignalTypeHold
-)
-
-var (
-	ErrInvalidSignalType = errors.New("invalid signal type")
-	ErrUnknownSignalType = errors.New("unknown signal type value")
 )
 
 // IsActionable reports whether st requires trading action.
@@ -60,6 +56,6 @@ func (st SignalType) String() string {
 	case SignalTypeHold:
 		return "Hold"
 	default:
-		panic(fmt.Errorf("%w: %d", ErrInvalidSignalType, int(st)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidSignalType, int(st)))
 	}
 }
