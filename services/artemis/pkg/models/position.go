@@ -345,6 +345,16 @@ func (p *Position) GetOppositeOrderSide() OrderSide {
 	return OrderSideBuy
 }
 
+// IsLong reports whether the position is a long position.
+func (p *Position) IsLong() bool {
+	return p.Side.IsLong()
+}
+
+// IsShort reports whether the position is a short position.
+func (p *Position) IsShort() bool {
+	return p.Side.IsShort()
+}
+
 // String returns a concise summary of the position.
 func (p *Position) String() string {
 	p.mu.RLock()

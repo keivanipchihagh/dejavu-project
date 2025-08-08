@@ -2,8 +2,8 @@ package models
 
 import (
 	"fmt"
+	"time"
 
-	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
 )
 
@@ -18,16 +18,18 @@ type Signal struct {
 	// Quantity is the suggested quantity for the signal (optional)
 	Quantity float64 `json:"quantity,omitempty"`
 
-	// The candle stick associated with this signal
-	CandleStick models.CandleStick `json:"candle_stick" validate:"required"`
+	Timestamp time.Time `json:"timestamp"`
+
+	Price float64 `json:"price"`
 }
 
 // NewSignal creates a new Signal with default values
-func NewSignal(signalType SignalType, candleStick models.CandleStick) *Signal {
+func NewSignal(signalType SignalType, timestamp time.Time, price float64) *Signal {
 	return &Signal{
-		ID:          fmt.Sprintf("signal_%s", uuid.NewString()),
-		Type:        signalType,
-		CandleStick: candleStick,
+		ID:        fmt.Sprintf("signal_%s", uuid.NewString()),
+		Type:      signalType,
+		Timestamp: timestamp,
+		Price:     price,
 	}
 }
 
@@ -86,6 +88,6 @@ func (s *Signal) GetPositionSide() PositionSide {
 
 // String returns a string representation of the signal
 func (s *Signal) String() string {
-	return fmt.Sprintf("Signal{ID: %s, Type: %v, Quantity: %.8f, CandleStick: %v}",
-		s.ID, s.Type, s.Quantity, s.CandleStick)
+	return fmt.Sprintf("Signal{ID: %s, Type: %v, Quantity: %.8f, Timestamp: %d, Price: %f}",
+		s.ID, s.Type, s.Quantity, s.Timestamp, s.Price)
 }

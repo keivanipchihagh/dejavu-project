@@ -170,28 +170,28 @@ func (o *Order) UpdateStatus(status OrderStatus) {
 }
 
 // Fill updates the filled quantity and recalculates remaining quantity
-func (o *Order) Fill(fillQuantity float64, fillPrice float64) error {
+func (o *Order) Fill(quantity float64, price float64) error {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 
 	// Validate
-	if fillQuantity <= 0 {
+	if quantity <= 0 {
 		return errors.New("fill quantity must be greater than 0")
 	}
-	if o.FilledQuantity+fillQuantity > o.Quantity {
+	if o.FilledQuantity+quantity > o.Quantity {
 		return errors.New("fill quantity would exceed total order quantity")
 	}
 	if !o.Status.IsActive() {
 		return errors.New("cannot fill inactive order")
 	}
 
-	o.FilledQuantity += fillQuantity
+	o.FilledQuantity += quantity
 	o.RemainingQuantity = o.Quantity - o.FilledQuantity
 	o.UpdatedAt = time.Now()
 
 	// Update average fill price
 	if o.Type == OrderTypeMarket {
-		o.Price = fillPrice
+		o.Price = price
 	}
 
 	// Update status

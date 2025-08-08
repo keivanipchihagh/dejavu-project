@@ -24,13 +24,13 @@ type BacktestConfig struct {
 	// CommissionPtc is the transaction cost charged per trade as a percentage.
 	// Applied to both buy and sell trades to simulate realistic trading costs.
 	// Expressed as percentage (e.g., 0.1 means 10% commission per trade).
-	CommissionPtc float64 `json:"commission"`
+	CommissionPercentage float64 `json:"commission"`
 
-	// SlippagePtc is the difference between expected and actual execution price.
+	// SlippagePercentage is the difference between expected and actual execution price.
 	// Represents the cost of market impact and timing delays in execution.
 	// Expressed as percentage of trade value (e.g., 0.05 means 0.5% slippage).
 	// Applied against the trader (increases buy prices, decreases sell prices).
-	SlippagePtc float64 `json:"slippage_ptc"`
+	SlippagePercentage float64 `json:"slippage_ptc"`
 
 	// StopLoss is the automatic exit threshold for losing positions.
 	// Expressed as percentage loss from entry price (e.g., 0.05 means 5% stop loss).
@@ -68,9 +68,12 @@ type Backtest struct {
 }
 
 // NewBacktest creates a new backtest instance
-func NewBacktest(config *BacktestConfig) *Backtest {
+func NewBacktest(config *BacktestConfig) (*Backtest, error) {
 	// Create portfolio
-	portfolio := models.NewPortfolio(config.InitialCapital, models.RiskLevelMedium)
+	portfolio, err := models.NewPortfolio(config.InitialCapital)
+	if err != nil {
+		return nil, err
+	}
 
 	return &Backtest{
 		config:    config,
@@ -81,7 +84,7 @@ func NewBacktest(config *BacktestConfig) *Backtest {
 		equity:    make([]float64, 0),
 		drawdown:  make([]float64, 0),
 		peak:      config.InitialCapital,
-	}
+	}, nil
 }
 
 // SetCurrentPrice sets the current market price for the symbol
@@ -111,9 +114,7 @@ func (b *Backtest) updateEquity() {
 		totalValue += b.position.GetPositionValue()
 	}
 
-	// Update portfolio
-	b.portfolio.UpdateTotalValue([]*models.Position{b.position})
-	b.portfolio.UpdatePnL([]*models.Position{b.position})
+	// TODO: Update portfolio
 
 	// Update peak
 	b.peak = max(b.peak, totalValue)
@@ -170,26 +171,35 @@ func (b *Backtest) openPosition(signal *models.Signal, side models.PositionSide)
 	}
 
 	// Create position
-	position := models.NewPosition(
+	position, err := models.NewPosition(
 		side,
 		positionSize,
 		signal.Price,
 		*signal,
 	)
+	if err != nil {
+		return err
+	}
 
 	// Create order
 	orderSide := side.GetOrderSide()
 
-	order := models.NewOrder(
+	order, err := models.NewOrder(
 		orderSide,
 		models.OrderTypeMarket,
 		positionSize,
 		signal.Price,
 		*signal,
 	)
+	if err != nil {
+		return err
+	}
 
 	// Execute order
-	trade := b.executeOrder(order, order.Quantity, signal.Price)
+	trade, err := b.executeOrder(order, order.Quantity, signal.Price)
+	if err != nil {
+		return err
+	}
 
 	// Update portfolio
 	b.portfolio.DeductCash(positionSize * signal.Price)
@@ -211,19 +221,25 @@ func (b *Backtest) closePosition(position *models.Position) error {
 
 	// Create closing order
 	orderSide := position.GetOppositeOrderSide()
-	order := models.NewOrder(
+	order, err := models.NewOrder(
 		orderSide,
 		models.OrderTypeMarket,
 		position.Quantity,
 		b.currentPrice,
 		position.Signal,
 	)
+	if err != nil {
+		return err
+	}
 
 	// Execute order
-	trade := b.executeOrder(order, order.Quantity, b.currentPrice)
+	trade, err := b.executeOrder(order, order.Quantity, b.currentPrice)
+	if err != nil {
+		return err
+	}
 
 	// Calculate PnL
-	pnl := position.PnL
+	pnl := position.GetPnL()
 	b.totalPnL += pnl
 
 	// Update portfolio
@@ -248,20 +264,20 @@ func (b *Backtest) closePosition(position *models.Position) error {
 }
 
 // executeOrder executes a trade and returns the trade object
-func (b *Backtest) executeOrder(order *models.Order, quantity float64, price float64) *models.Trade {
+func (b *Backtest) executeOrder(order *models.Order, quantity float64, price float64) (*models.Trade, error) {
 	// Apply slippage
 	executionPrice := price
 	if order.IsBuy() {
-		executionPrice = price * (1 + b.config.SlippagePtc)
+		executionPrice = price * (1 + b.config.SlippagePercentage)
 	} else {
-		executionPrice = price * (1 - b.config.SlippagePtc)
+		executionPrice = price * (1 - b.config.SlippagePercentage)
 	}
 
 	// Calculate commission
-	commission := quantity * executionPrice * b.config.CommissionPtc
+	commission := quantity * executionPrice * (b.config.CommissionPercentage / 100)
 
 	// Create trade
-	trade := models.NewTrade(
+	trade, err := models.NewTrade(
 		order.Side,
 		order.Type,
 		quantity,
@@ -269,18 +285,19 @@ func (b *Backtest) executeOrder(order *models.Order, quantity float64, price flo
 		order.ID,
 		commission,
 	)
+	if err != nil {
+		return nil, err
+	}
 
 	// Update order
-	order.Fill(quantity)
+	order.Fill(quantity, price)
 
-	return trade
+	return trade, nil
 }
 
 // calculatePositionSize calculates the position size based on risk management
 func (b *Backtest) calculatePositionSize(price float64) float64 {
-	// Maximum position value to risk for the position
-	maxPositionValue := b.portfolio.Cash * b.portfolio.RiskManager.MaxPositionSize
-	return maxPositionValue / price
+	return b.portfolio.Cash / price
 }
 
 // RunBacktest runs the complete backtest
