@@ -126,7 +126,7 @@ func (p *Portfolio) UpdateMetrics() {
 
 	for _, position := range p.Positions {
 		p.TotalValue += position.GetPositionValue()
-		p.UnrealizedPnL += position.GetPnL()
+		p.UnrealizedPnL += position.GetUnrealizedPnL()
 	}
 
 	// Update total PnL

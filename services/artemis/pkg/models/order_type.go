@@ -2,8 +2,6 @@ package models
 
 import (
 	"fmt"
-
-	"github.com/dejavu-project/services/artemis/pkg"
 )
 
 // OrderType represents the mechanism by which an order will be executed.
@@ -51,7 +49,7 @@ func (ot OrderType) IsStopLimit() bool {
 
 // String returns the human-readable name of the OrderType.
 //
-// It panics if ot is not one of the defined constants.
+// It returns an error string if ot is not one of the defined constants.
 func (ot OrderType) String() string {
 	switch ot {
 	case OrderTypeMarket:
@@ -63,6 +61,6 @@ func (ot OrderType) String() string {
 	case OrderTypeStopLimit:
 		return "StopLimit"
 	default:
-		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidOrderType, int(ot)))
+		return fmt.Sprintf("UnknownOrderType(%d)", int(ot))
 	}
 }

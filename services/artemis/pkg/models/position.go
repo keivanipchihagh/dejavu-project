@@ -126,11 +126,6 @@ func (p *Position) GetUnrealizedPnL() float64 {
 	return (p.EntryPrice - p.CurrentPrice) * p.Quantity
 }
 
-// CalculatePnL computes the profit or loss of the position.
-func (p *Position) GetPnL() float64 {
-	return p.GetUnrealizedPnL()
-}
-
 // UpdateCurrentPrice updates CurrentPrice.
 func (p *Position) UpdateCurrentPrice(price float64) (stopLossHit, takeProfitHit bool, err error) {
 	p.mu.Lock()
@@ -349,6 +344,6 @@ func (p *Position) GetOppositeOrderSide() OrderSide {
 func (p *Position) String() string {
 	return fmt.Sprintf(
 		"Position(ID=%s, Side=%v, Qty=%.8f, Entry=%.8f, Curr=%.8f, PnL=%.8f)",
-		p.ID, p.Side, p.Quantity, p.EntryPrice, p.CurrentPrice, p.GetPnL(),
+		p.ID, p.Side, p.Quantity, p.EntryPrice, p.CurrentPrice, p.GetUnrealizedPnL(),
 	)
 }
