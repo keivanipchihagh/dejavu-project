@@ -42,7 +42,7 @@ func (ps PositionSide) GetOpposite() PositionSide {
 	case PositionSideShort:
 		return PositionSideLong
 	default:
-		panic(fmt.Sprintf("%w: %d", ErrUnknownPositionSide, int(ps)))
+		panic(fmt.Errorf("%w: %d", ErrUnknownPositionSide, int(ps)))
 	}
 }
 

@@ -47,7 +47,7 @@ func (os OrderSide) GetOpposite() OrderSide {
 	case OrderSideSell:
 		return OrderSideBuy
 	default:
-		panic(fmt.Sprintf("%w: %d", ErrUnknownOrderSide, int(os)))
+		panic(fmt.Errorf("%w: %d", ErrUnknownOrderSide, int(os)))
 	}
 }
 
