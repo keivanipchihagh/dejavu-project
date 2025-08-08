@@ -527,7 +527,9 @@ func (i *TEMA) Calculate(values []float64) ([]float64, error) {
 
 type KAMA struct {
 	BaseIndicator
-	window int
+	window     int
+	fastPeriod int
+	slowPeriod int
 }
 
 func NewKAMA(parameters map[string]any) (*KAMA, error) {
@@ -550,6 +552,26 @@ func NewKAMA(parameters map[string]any) (*KAMA, error) {
 					Max:         500,
 					Step:        1,
 				},
+				{
+					Name:        "fastPeriod",
+					Type:        ParamInt,
+					Title:       "Fast Period",
+					Description: "Number of bars for fast EMA calculation in KAMA",
+					Default:     2,
+					Min:         1,
+					Max:         500,
+					Step:        1,
+				},
+				{
+					Name:        "slowPeriod",
+					Type:        ParamInt,
+					Title:       "Slow Period",
+					Description: "Number of bars for slow EMA calculation in KAMA",
+					Default:     30,
+					Min:         1,
+					Max:         500,
+					Step:        1,
+				},
 			},
 		},
 	}
@@ -560,8 +582,9 @@ func NewKAMA(parameters map[string]any) (*KAMA, error) {
 		return nil, err
 	}
 
-	// Unpack parameters
 	kama.window = parameters["window"].(int)
+	kama.fastPeriod = parameters["fastPeriod"].(int)
+	kama.slowPeriod = parameters["slowPeriod"].(int)
 
 	return kama, nil
 }
@@ -569,15 +592,13 @@ func NewKAMA(parameters map[string]any) (*KAMA, error) {
 func (i *KAMA) Calculate(values []float64) ([]float64, error) {
 	// Unpack parameters
 	window := i.window
+	fastEMA := float64(i.fastPeriod)
+	slowEMA := float64(i.slowPeriod)
 
 	n := len(values)
 	if n < window {
 		return nil, fmt.Errorf("not enough values to calculate KAMA: have %d, need %d", n, window)
 	}
-
-	// Default parameters for KAMA
-	fastEMA := 2.0
-	slowEMA := 30.0
 
 	kama := make([]float64, n-window+1)
 

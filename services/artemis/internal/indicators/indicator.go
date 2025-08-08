@@ -23,8 +23,8 @@ type ParameterDefinition struct {
 	Title       string        `json:"title" validate:"required"`
 	Description string        `json:"description" validate:"required"`
 	Default     any           `json:"default" validate:"required"`
-	Min         int           `json:"min"`
-	Max         int           `json:"max"`
+	Min         float64       `json:"min"`
+	Max         float64       `json:"max"`
 	Step        int           `json:"step"`
 	Options     []string      `json:"options"`
 }
@@ -49,12 +49,12 @@ type Indicator interface {
 	Calculate(values []float64) ([]float64, error)
 }
 
-func (i *BaseIndicator) Code() string                  { return i.code }
-func (i *BaseIndicator) Title() string                 { return i.title }
-func (i *BaseIndicator) Description() string           { return i.description }
-func (i *BaseIndicator) Category() string              { return i.category }
-func (i *BaseIndicator) Tags() []string                { return i.tags }
-func (i *BaseIndicator) GetParameters() map[string]any { return i.parameters }
+func (i *BaseIndicator) Code() string               { return i.code }
+func (i *BaseIndicator) Title() string              { return i.title }
+func (i *BaseIndicator) Description() string        { return i.description }
+func (i *BaseIndicator) Category() string           { return i.category }
+func (i *BaseIndicator) Tags() []string             { return i.tags }
+func (i *BaseIndicator) Parameters() map[string]any { return i.parameters }
 
 func (i *BaseIndicator) Calculate(values []float64) ([]float64, error) {
 	panic("not implemented")
@@ -85,13 +85,13 @@ func (i *BaseIndicator) ValidateAndFillParameters(paramDefs []ParameterDefinitio
 				return nil, fmt.Errorf("parameter %q must be integer but got %T", paramDef.Name, raw)
 			}
 
-			min := int(paramDef.Min)
-			max := int(paramDef.Max)
-			if vInt < min {
-				return nil, fmt.Errorf("parameter %q = %d < minimum %d", paramDef.Name, vInt, min)
+			min := paramDef.Min
+			max := paramDef.Max
+			if vInt < int(min) {
+				return nil, fmt.Errorf("parameter %q = %d < minimum %d", paramDef.Name, vInt, int(min))
 			}
-			if vInt > max {
-				return nil, fmt.Errorf("parameter %q = %d > maximum %d", paramDef.Name, vInt, max)
+			if vInt > int(max) {
+				return nil, fmt.Errorf("parameter %q = %d > maximum %d", paramDef.Name, vInt, int(max))
 			}
 			filled[paramDef.Name] = vInt
 
@@ -107,8 +107,8 @@ func (i *BaseIndicator) ValidateAndFillParameters(paramDefs []ParameterDefinitio
 				return nil, fmt.Errorf("parameter %q must be float but got %T", paramDef.Name, raw)
 			}
 
-			min := float64(paramDef.Min)
-			max := float64(paramDef.Max)
+			min := paramDef.Min
+			max := paramDef.Max
 			if vFloat < min {
 				return nil, fmt.Errorf("parameter %q = %v < minimum %v", paramDef.Name, vFloat, min)
 			}
