@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/sirupsen/logrus"
 )
 
 // BacktestConfig defines the configuration parameters for running historical
@@ -91,7 +90,6 @@ func NewBacktest(config *BacktestConfig) (*Backtest, error) {
 func (b *Backtest) SetCurrentPrice(price float64) {
 	b.currentPrice = price
 	b.updatePosition()
-	b.updateEquity()
 }
 
 // SetCurrentDate sets the current date for the backtest
@@ -101,8 +99,11 @@ func (b *Backtest) SetCurrentDate(date time.Time) {
 
 // updatePosition updates open position with current price
 func (b *Backtest) updatePosition() {
-	if !b.position.IsClosed() {
-		b.position.UpdateCurrentPrice(b.currentPrice)
+	if b.hasPosition() && !b.position.IsClosed() {
+		stopLossHit, takeProfitHit, _ := b.position.UpdateCurrentPrice(b.currentPrice)
+		if stopLossHit || takeProfitHit {
+			_ = b.closePosition(b.position)
+		}
 	}
 }
 
@@ -110,18 +111,14 @@ func (b *Backtest) updatePosition() {
 func (b *Backtest) updateEquity() {
 	// Update total value
 	totalValue := b.portfolio.Cash
-	if !b.position.IsClosed() {
+	if b.hasPosition() && !b.position.IsClosed() {
 		totalValue += b.position.GetPositionValue()
 	}
 
-	// TODO: Update portfolio
-
-	// Update peak
+	// Update peak and metrics
 	b.peak = max(b.peak, totalValue)
-	// Update drawdown
 	currentDrawdown := (b.peak - totalValue) / b.peak
 	b.drawdown = append(b.drawdown, currentDrawdown)
-	// Update equity
 	b.equity = append(b.equity, totalValue)
 }
 
@@ -133,7 +130,7 @@ func (b *Backtest) processSignal(signal *models.Signal) error {
 
 	switch signal.Type {
 	case models.SignalTypeBuy:
-		if b.position.IsClosed() {
+		if !b.hasPosition() || b.position.IsClosed() {
 			// Open new long position
 			return b.openPosition(signal, models.PositionSideLong)
 		} else if b.position.IsShort() {
@@ -145,7 +142,7 @@ func (b *Backtest) processSignal(signal *models.Signal) error {
 		}
 
 	case models.SignalTypeSell:
-		if b.position.IsClosed() {
+		if !b.hasPosition() || b.position.IsClosed() {
 			// Open new short position
 			return b.openPosition(signal, models.PositionSideShort)
 		} else if b.position.IsLong() {
@@ -162,49 +159,64 @@ func (b *Backtest) processSignal(signal *models.Signal) error {
 
 // openPosition opens a new position
 func (b *Backtest) openPosition(signal *models.Signal, side models.PositionSide) error {
-	// Calculate position size based on risk management
+	// Determine position size (currently uses all available cash)
 	positionSize := b.calculatePositionSize(signal.Price)
-
-	// Check if we have enough capital
-	if b.portfolio.Cash < positionSize*signal.Price {
-		return errors.New("insufficient capital to open position")
+	if positionSize <= 0 {
+		return errors.New("position size cannot be zero")
 	}
 
-	// Create position
-	position, err := models.NewPosition(
-		side,
-		positionSize,
-		signal.Price,
-		*signal,
-	)
-	if err != nil {
-		return err
-	}
-
-	// Create order
+	// Build a market order using the raw signal price (pre-slippage)
 	orderSide := side.GetOrderSide()
-
-	order, err := models.NewOrder(
-		orderSide,
-		models.OrderTypeMarket,
-		positionSize,
-		signal.Price,
-		*signal,
-	)
+	order, err := models.NewMarketOrder(orderSide, positionSize, *signal)
 	if err != nil {
 		return err
 	}
 
-	// Execute order
+	// Execute order to obtain actual fill price and commission
 	trade, err := b.executeOrder(order, order.Quantity, signal.Price)
 	if err != nil {
 		return err
 	}
 
-	// Update portfolio
-	b.portfolio.DeductCash(positionSize * signal.Price)
+	execPrice := trade.Price
+	commission := trade.Commission
 
-	// Store position and trade
+	// Cash adjustments based on side
+	if side.IsShort() {
+		// Short: cash increases by proceeds minus commission
+		if err := b.portfolio.AddCash(positionSize*execPrice - commission); err != nil {
+			return err
+		}
+	} else {
+		// Long: cash decreases by cost plus commission
+		if err := b.portfolio.DeductCash(positionSize*execPrice + commission); err != nil {
+			return err
+		}
+	}
+
+	// Create position with executed price
+	position, err := models.NewPosition(side, positionSize, execPrice, *signal)
+	if err != nil {
+		return err
+	}
+
+	// Apply stop-loss / take-profit
+	if b.config.StopLoss > 0 {
+		if side.IsLong() {
+			_ = position.SetStopLoss(execPrice * (1 - b.config.StopLoss))
+		} else {
+			_ = position.SetStopLoss(execPrice * (1 + b.config.StopLoss))
+		}
+	}
+	if b.config.TakeProfit > 0 {
+		if side.IsLong() {
+			_ = position.SetTakeProfit(execPrice * (1 + b.config.TakeProfit))
+		} else {
+			_ = position.SetTakeProfit(execPrice * (1 - b.config.TakeProfit))
+		}
+	}
+
+	// Book-keeping
 	b.position = position
 	b.trades = append(b.trades, trade)
 	b.orders = append(b.orders, order)
@@ -214,20 +226,14 @@ func (b *Backtest) openPosition(signal *models.Signal, side models.PositionSide)
 
 // closePosition closes an existing position
 func (b *Backtest) closePosition(position *models.Position) error {
-	// Check if position is already closed
+	// Validate
 	if position.IsClosed() {
 		return errors.New("position is already closed")
 	}
 
-	// Create closing order
+	// Build market order to close
 	orderSide := position.GetOppositeOrderSide()
-	order, err := models.NewOrder(
-		orderSide,
-		models.OrderTypeMarket,
-		position.Quantity,
-		b.currentPrice,
-		position.Signal,
-	)
+	order, err := models.NewMarketOrder(orderSide, position.Quantity, position.Signal)
 	if err != nil {
 		return err
 	}
@@ -238,25 +244,37 @@ func (b *Backtest) closePosition(position *models.Position) error {
 		return err
 	}
 
-	// Calculate PnL
-	pnl := position.GetPnL()
+	execPrice := trade.Price
+	commission := trade.Commission
+
+	// Cash impact opposite to opening logic
+	switch position.Side {
+	case models.PositionSideLong:
+		// Sell to close long -> receive proceeds minus commission
+		if err := b.portfolio.AddCash(position.Quantity*execPrice - commission); err != nil {
+			return err
+		}
+	case models.PositionSideShort:
+		// Buy back to close short -> pay cost plus commission
+		if err := b.portfolio.DeductCash(position.Quantity*execPrice + commission); err != nil {
+			return err
+		}
+	}
+
+	// Calculate realized PnL (unrealized already reflects execPrice) minus commission
+	pnl := position.GetPnL() - commission
 	b.totalPnL += pnl
 
-	// Update portfolio
-	b.portfolio.AddCash(position.GetPositionValue())
-
-	// Update statistics
-	b.totalTrades++
 	if pnl > 0 {
 		b.winningTrades++
 	} else if pnl < 0 {
 		b.losingTrades++
 	}
 
-	// Close position
-	position.ClosePosition()
+	// Mark as closed
+	_ = position.ClosePosition()
 
-	// Store trade and order
+	// Book keeping
 	b.trades = append(b.trades, trade)
 	b.orders = append(b.orders, order)
 
@@ -265,6 +283,13 @@ func (b *Backtest) closePosition(position *models.Position) error {
 
 // executeOrder executes a trade and returns the trade object
 func (b *Backtest) executeOrder(order *models.Order, quantity float64, price float64) (*models.Trade, error) {
+	if quantity <= 0 {
+		return nil, errors.New("invalid order quantity: must be positive")
+	}
+	if price <= 0 {
+		return nil, errors.New("invalid order price: must be positive")
+	}
+
 	// Apply slippage
 	executionPrice := price
 	if order.IsBuy() {
@@ -286,11 +311,17 @@ func (b *Backtest) executeOrder(order *models.Order, quantity float64, price flo
 		commission,
 	)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to create trade: %w", err)
 	}
 
-	// Update order
-	order.Fill(quantity, price)
+	// Update order status
+	err = order.Fill(quantity, executionPrice)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fill order: %w", err)
+	}
+
+	// Statistics
+	b.totalTrades++
 
 	return trade, nil
 }
@@ -302,6 +333,10 @@ func (b *Backtest) calculatePositionSize(price float64) float64 {
 
 // RunBacktest runs the complete backtest
 func (b *Backtest) RunBacktest(signals []*models.Signal) error {
+	if len(signals) == 0 {
+		return errors.New("no signals provided")
+	}
+
 	// Sort signals by timestamp
 	sort.Slice(signals, func(i, j int) bool {
 		return signals[i].Timestamp.Before(signals[j].Timestamp)
@@ -313,23 +348,26 @@ func (b *Backtest) RunBacktest(signals []*models.Signal) error {
 
 	// Process each signal
 	for _, signal := range signals {
+		// Update current state
 		b.SetCurrentDate(signal.Timestamp)
 		b.SetCurrentPrice(signal.Price)
 
+		// Process signal
 		if err := b.processSignal(signal); err != nil {
 			return fmt.Errorf("error processing signal at %v: %w", signal.Timestamp, err)
 		}
 
+		// Update metrics
 		b.updateEquity()
 	}
 
-	// Close the position at the end
-	if !b.position.IsClosed() {
+	// Close any remaining position at the end
+	if b.hasPosition() && !b.position.IsClosed() {
 		if err := b.closePosition(b.position); err != nil {
-			logrus.WithError(err).Errorf("error closing position")
-			return err
+			return fmt.Errorf("error closing final position: %w", err)
 		}
 	}
+
 	return nil
 }
 
@@ -356,4 +394,9 @@ func (b *Backtest) GetTrades() []*models.Trade {
 // GetOrders returns all orders
 func (b *Backtest) GetOrders() []*models.Order {
 	return b.orders
+}
+
+// hasPosition checks if there is an active position
+func (b *Backtest) hasPosition() bool {
+	return b.position != nil
 }

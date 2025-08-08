@@ -1,11 +1,11 @@
 package models
 
 import (
-	"errors"
 	"fmt"
 	"sync"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
 )
 
@@ -63,25 +63,20 @@ type Position struct {
 	mu sync.RWMutex `json:"-"`
 }
 
-var (
-	ErrInvalidPosition = errors.New("invalid position")
-	ErrClosedPosition  = errors.New("position is closed")
-)
-
 // NewPosition constructs a fresh Position.
 func NewPosition(side PositionSide, quantity float64, entryPrice float64, signal Signal) (*Position, error) {
 	if quantity <= 0 {
-		return nil, fmt.Errorf("%w: quantity must be positive", ErrInvalidPosition)
+		return nil, fmt.Errorf("%w: quantity must be positive", pkg.ErrInvalidPosition)
 	}
 	if entryPrice < 0 {
-		return nil, fmt.Errorf("%w: entry price cannot be negative", ErrInvalidPosition)
+		return nil, fmt.Errorf("%w: entry price cannot be negative", pkg.ErrInvalidPosition)
 	}
 	if !signal.IsActionable() {
-		return nil, fmt.Errorf("%w: signal must be Buy or Sell", ErrInvalidPosition)
+		return nil, fmt.Errorf("%w: signal must be Buy or Sell", pkg.ErrInvalidPosition)
 	}
 	expectedSide := signal.GetPositionSide()
 	if side != expectedSide {
-		return nil, fmt.Errorf("%w: side %v ≠ signal side %v", ErrInvalidPosition, side, expectedSide)
+		return nil, fmt.Errorf("%w: side %v ≠ signal side %v", pkg.ErrInvalidPosition, side, expectedSide)
 	}
 
 	now := time.Now().UTC()
@@ -137,10 +132,10 @@ func (p *Position) UpdateCurrentPrice(price float64) (stopLossHit, takeProfitHit
 	defer p.mu.Unlock()
 
 	if price < 0 {
-		return false, false, fmt.Errorf("%w: current price cannot be negative", ErrInvalidPosition)
+		return false, false, fmt.Errorf("%w: current price cannot be negative", pkg.ErrInvalidPosition)
 	}
 	if p.Status.IsClosed() {
-		return false, false, ErrClosedPosition
+		return false, false, pkg.ErrClosedPosition
 	}
 
 	// Check triggers
@@ -174,10 +169,10 @@ func (p *Position) AddQuantity(deltaQty, price float64) error {
 	defer p.mu.Unlock()
 
 	if p.Status.IsClosed() {
-		return ErrClosedPosition
+		return pkg.ErrClosedPosition
 	}
 	if deltaQty <= 0 || price < 0 {
-		return fmt.Errorf("%w: invalid quantity or price", ErrInvalidPosition)
+		return fmt.Errorf("%w: invalid quantity or price", pkg.ErrInvalidPosition)
 	}
 
 	origValue := p.EntryPrice * p.Quantity
@@ -197,10 +192,10 @@ func (p *Position) ReduceQuantity(delta float64) error {
 	defer p.mu.Unlock()
 
 	if p.Status.IsClosed() {
-		return ErrClosedPosition
+		return pkg.ErrClosedPosition
 	}
 	if delta <= 0 || delta > p.Quantity {
-		return fmt.Errorf("%w: invalid reduction amount", ErrInvalidPosition)
+		return fmt.Errorf("%w: invalid reduction amount", pkg.ErrInvalidPosition)
 	}
 
 	p.Quantity -= delta
@@ -220,7 +215,7 @@ func (p *Position) ClosePosition() error {
 	defer p.mu.Unlock()
 
 	if p.Status.IsClosed() {
-		return ErrClosedPosition
+		return pkg.ErrClosedPosition
 	}
 	p.Quantity = 0
 	p.Status = PositionStatusClosed
@@ -256,19 +251,19 @@ func (p *Position) SetStopLoss(price float64) error {
 	defer p.mu.Unlock()
 
 	if p.Status.IsClosed() {
-		return ErrClosedPosition
+		return pkg.ErrClosedPosition
 	}
 	if price < 0 {
-		return fmt.Errorf("%w: stop-loss cannot be negative", ErrInvalidPosition)
+		return fmt.Errorf("%w: stop-loss cannot be negative", pkg.ErrInvalidPosition)
 	}
 	switch p.Side {
 	case PositionSideLong:
 		if price >= p.EntryPrice {
-			return fmt.Errorf("%w: stop-loss must be < entry price for long", ErrInvalidPosition)
+			return fmt.Errorf("%w: stop-loss must be < entry price for long", pkg.ErrInvalidPosition)
 		}
 	case PositionSideShort:
 		if price <= p.EntryPrice {
-			return fmt.Errorf("%w: stop-loss must be > entry price for short", ErrInvalidPosition)
+			return fmt.Errorf("%w: stop-loss must be > entry price for short", pkg.ErrInvalidPosition)
 		}
 	}
 	p.StopLoss = &price
@@ -283,19 +278,19 @@ func (p *Position) SetTakeProfit(price float64) error {
 	defer p.mu.Unlock()
 
 	if p.Status.IsClosed() {
-		return ErrClosedPosition
+		return pkg.ErrClosedPosition
 	}
 	if price < 0 {
-		return fmt.Errorf("%w: take-profit cannot be negative", ErrInvalidPosition)
+		return fmt.Errorf("%w: take-profit cannot be negative", pkg.ErrInvalidPosition)
 	}
 	switch p.Side {
 	case PositionSideLong:
 		if price <= p.EntryPrice {
-			return fmt.Errorf("%w: take-profit must be > entry price for long", ErrInvalidPosition)
+			return fmt.Errorf("%w: take-profit must be > entry price for long", pkg.ErrInvalidPosition)
 		}
 	case PositionSideShort:
 		if price >= p.EntryPrice {
-			return fmt.Errorf("%w: take-profit must be < entry price for short", ErrInvalidPosition)
+			return fmt.Errorf("%w: take-profit must be < entry price for short", pkg.ErrInvalidPosition)
 		}
 	}
 	p.TakeProfit = &price

@@ -72,8 +72,8 @@ type Order struct {
 	mu sync.RWMutex
 }
 
-// NewOrder creates a new Order with default values
-func NewOrder(side OrderSide, orderType OrderType, quantity float64, price float64, signal Signal) (*Order, error) {
+// newOrder creates a new Order with default values
+func newOrder(side OrderSide, orderType OrderType, quantity float64, price float64, signal Signal) (*Order, error) {
 	if quantity <= 0 {
 		return nil, fmt.Errorf("quantity must be greater than 0")
 	}
@@ -109,15 +109,15 @@ func NewOrder(side OrderSide, orderType OrderType, quantity float64, price float
 }
 
 func NewMarketOrder(side OrderSide, quantity float64, signal Signal) (*Order, error) {
-	return NewOrder(side, OrderTypeMarket, quantity, 0, signal)
+	return newOrder(side, OrderTypeMarket, quantity, 0, signal)
 }
 
 func NewLimitOrder(side OrderSide, quantity, price float64, signal Signal) (*Order, error) {
-	return NewOrder(side, OrderTypeLimit, quantity, price, signal)
+	return newOrder(side, OrderTypeLimit, quantity, price, signal)
 }
 
 func NewStopOrder(side OrderSide, quantity, stopPrice float64, signal Signal) (*Order, error) {
-	order, err := NewOrder(side, OrderTypeStop, quantity, 0, signal)
+	order, err := newOrder(side, OrderTypeStop, quantity, 0, signal)
 	if err != nil {
 		return nil, err
 	}
