@@ -94,14 +94,20 @@ type Portfolio struct {
 
 	// These three fields track profit/loss performance over different time periods.
 	// Used for performance reporting, analytics, and strategy evaluation.
-	Positions []*Position `json:"positions"`
+	ActivePositions []*Position `json:"active_positions,omitempty"`
+
+	// ClosedPositions is a slice of positions that have been fully closed.
+	ClosedPositions []*Position `json:"closed_positions,omitempty"`
 
 	// mu guards all mutable fields for concurrent access.
 	mu sync.RWMutex `json:"-"`
 }
 
 // NewPortfolio creates a new Portfolio with default values
-func NewPortfolio(initialCash float64) *Portfolio {
+func NewPortfolio(initialCash float64) (*Portfolio, error) {
+	if initialCash < 0 {
+		return nil, errors.New("initial cash cannot be negative")
+	}
 	return &Portfolio{
 		ID:              fmt.Sprintf("portfolio_%s", uuid.NewString()),
 		Cash:            initialCash,
@@ -114,8 +120,9 @@ func NewPortfolio(initialCash float64) *Portfolio {
 		DailyPnL:        0,
 		WeeklyPnL:       0,
 		MonthlyPnL:      0,
-		Positions:       make([]*Position, 0),
-	}
+		ActivePositions: make([]*Position, 0),
+		ClosedPositions: make([]*Position, 0),
+	}, nil
 }
 
 // UpdateMetrics calculates and updates all portfolio metrics in one pass
@@ -127,7 +134,7 @@ func (p *Portfolio) UpdateMetrics() {
 	p.TotalValue = p.Cash
 	p.UnrealizedPnL = 0
 
-	for _, position := range p.Positions {
+	for _, position := range p.ActivePositions {
 		p.TotalValue += position.GetPositionValue()
 		p.UnrealizedPnL += position.GetUnrealizedPnL()
 	}
@@ -137,6 +144,9 @@ func (p *Portfolio) UpdateMetrics() {
 
 	// Update peak value and drawdown
 	p.updateDrawdown()
+
+	// Clean up closed positions after updating metrics
+	p.cleanUpClosedPositions()
 }
 
 // updateDrawdown calculates and updates drawdown metrics
@@ -215,8 +225,7 @@ func (p *Portfolio) AddCash(amount float64) error {
 func (p *Portfolio) AddPosition(position *Position) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-
-	p.Positions = append(p.Positions, position)
+	p.ActivePositions = append(p.ActivePositions, position)
 }
 
 // String returns a string representation of the portfolio
@@ -224,5 +233,22 @@ func (p *Portfolio) String() string {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	return fmt.Sprintf("Portfolio{ID: %s, TotalValue: %.2f, Cash: %.2f, PnL: %.2f, Positions: %d}",
-		p.ID, p.TotalValue, p.Cash, p.TotalPnL, len(p.Positions))
+		p.ID, p.TotalValue, p.Cash, p.TotalPnL, len(p.ActivePositions))
+}
+
+// cleanUpClosedPositions iterates through active positions, moves closed ones
+// to ClosedPositions, and compacts the active slice.
+func (p *Portfolio) cleanUpClosedPositions() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	var activePositions []*Position
+	for _, pos := range p.ActivePositions {
+		if pos.IsClosed() {
+			p.RealizedPnL += pos.GetUnrealizedPnL() // Realize PnL for closed position
+			p.ClosedPositions = append(p.ClosedPositions, pos)
+		} else {
+			p.ActivePositions = append(activePositions, pos)
+		}
+	}
 }

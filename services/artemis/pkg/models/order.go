@@ -9,14 +9,6 @@ import (
 	"github.com/google/uuid"
 )
 
-type OrderEvent struct {
-	Timestamp time.Time   `json:"timestamp"`
-	Event     string      `json:"event"`
-	OldStatus OrderStatus `json:"old_status,omitempty"`
-	NewStatus OrderStatus `json:"new_status,omitempty"`
-	Details   string      `json:"details,omitempty"`
-}
-
 // Order represents a trading order with all its associated details and metadata.
 // This struct is used for creating, tracking, and managing trading orders across
 // different markets and trading strategies.
@@ -42,7 +34,8 @@ type Order struct {
 	Quantity float64 `json:"quantity" validate:"required,gt=0"`
 
 	// Price is the limit price for limit orders or the execution price for market orders.
-	// For market orders, this may be 0 initially and filled after execution.
+	// For market orders, this field will be 0 initially and updated with the average executed price
+	// upon partial or full fill. For limit and stop-limit orders, it represents the target price.
 	// Must be greater than or equal to 0.
 	Price float64 `json:"price" validate:"gte=0"`
 
@@ -75,8 +68,6 @@ type Order struct {
 	UpdatedAt time.Time `json:"updated_at"`
 
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
-
-	Events []OrderEvent `json:"events,omitempty"`
 
 	mu sync.RWMutex
 }
@@ -269,7 +260,6 @@ func (o *Order) Cancel(reason string) error {
 
 	o.Status = OrderStatusCancelled
 	o.UpdatedAt = time.Now()
-	o.AddEvent("CANCEL", reason)
 	return nil
 }
 
@@ -284,20 +274,5 @@ func (o *Order) Reject(reason string) error {
 
 	o.Status = OrderStatusRejected
 	o.UpdatedAt = time.Now()
-	o.AddEvent("REJECT", reason)
 	return nil
-}
-
-func (o *Order) AddEvent(event string, details string) {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-
-	oldStatus := o.Status
-	o.Events = append(o.Events, OrderEvent{
-		Timestamp: time.Now(),
-		Event:     event,
-		OldStatus: oldStatus,
-		NewStatus: o.Status,
-		Details:   details,
-	})
 }
