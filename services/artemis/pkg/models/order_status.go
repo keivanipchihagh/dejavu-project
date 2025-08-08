@@ -126,6 +126,6 @@ func (os OrderStatus) String() string {
 		return "Expired"
 	default:
 		// Defensive: catch any out-of-range values during development.
-		panic(fmt.Sprintf("%w: %d", ErrInvalidOrderStatus, int(os)))
+		panic(fmt.Errorf("%w: %d", ErrInvalidOrderStatus, int(os)))
 	}
 }

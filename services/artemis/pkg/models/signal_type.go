@@ -60,6 +60,6 @@ func (st SignalType) String() string {
 	case SignalTypeHold:
 		return "Hold"
 	default:
-		panic(fmt.Sprintf("%w: %d", ErrInvalidSignalType, int(st)))
+		panic(fmt.Errorf("%w: %d", ErrInvalidSignalType, int(st)))
 	}
 }

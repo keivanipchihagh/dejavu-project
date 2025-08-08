@@ -72,6 +72,6 @@ func (ot OrderType) String() string {
 	case OrderTypeStopLimit:
 		return "StopLimit"
 	default:
-		panic(fmt.Sprintf("%w: %d", ErrInvalidOrderType, int(ot)))
+		panic(fmt.Errorf("%w: %d", ErrInvalidOrderType, int(ot)))
 	}
 }

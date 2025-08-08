@@ -56,7 +56,7 @@ func (ps PositionSide) GetOrderSide() OrderSide {
 	case PositionSideShort:
 		return OrderSideSell
 	default:
-		panic(fmt.Sprintf("%w: %d", ErrUnknownPositionSide, int(ps)))
+		panic(fmt.Errorf("%w: %d", ErrUnknownPositionSide, int(ps)))
 	}
 }
 
@@ -69,6 +69,6 @@ func (ps PositionSide) String() string {
 	case PositionSideShort:
 		return "Short"
 	default:
-		panic(fmt.Sprintf("%w: %d", ErrInvalidPositionSide, int(ps)))
+		panic(fmt.Errorf("%w: %d", ErrInvalidPositionSide, int(ps)))
 	}
 }

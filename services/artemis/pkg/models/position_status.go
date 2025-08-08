@@ -72,6 +72,6 @@ func (ps PositionStatus) String() string {
 	case PositionStatusPartiallyClosed:
 		return "PartiallyClosed"
 	default:
-		panic(fmt.Sprintf("%w: %d", ErrInvalidPositionStatus, int(ps)))
+		panic(fmt.Errorf("%w: %d", ErrInvalidPositionStatus, int(ps)))
 	}
 }
