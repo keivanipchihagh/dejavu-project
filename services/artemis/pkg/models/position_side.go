@@ -30,34 +30,34 @@ func (ps PositionSide) IsShort() bool {
 }
 
 // GetOpposite returns the inverse position side: Long ↔ Short.
-// It returns an error if ps is not a valid PositionSide.
-func (ps PositionSide) GetOpposite() (PositionSide, error) {
+// It panics if ps is not a valid PositionSide.
+func (ps PositionSide) GetOpposite() PositionSide {
 	switch ps {
 	case PositionSideLong:
-		return PositionSideShort, nil
+		return PositionSideShort
 	case PositionSideShort:
-		return PositionSideLong, nil
+		return PositionSideLong
 	default:
-		return 0, fmt.Errorf("%w: %d", pkg.ErrUnknownPositionSide, int(ps))
+		panic(fmt.Errorf("%w: %d", pkg.ErrUnknownPositionSide, int(ps)))
 	}
 }
 
 // GetOrderSide maps the position side to an OrderSide:
 // Long → Buy, Short → Sell.
-// It returns an error if ps is not a valid PositionSide.
-func (ps PositionSide) GetOrderSide() (OrderSide, error) {
+// It panics if ps is not a valid PositionSide.
+func (ps PositionSide) GetOrderSide() OrderSide {
 	switch ps {
 	case PositionSideLong:
-		return OrderSideBuy, nil
+		return OrderSideBuy
 	case PositionSideShort:
-		return OrderSideSell, nil
+		return OrderSideSell
 	default:
-		return 0, fmt.Errorf("%w: %d", pkg.ErrUnknownPositionSide, int(ps))
+		panic(fmt.Errorf("%w: %d", pkg.ErrUnknownPositionSide, int(ps)))
 	}
 }
 
 // String returns the human-readable name of the PositionSide.
-// It returns an error string if ps is not one of the defined constants.
+// It panics if ps is not one of the defined constants.
 func (ps PositionSide) String() string {
 	switch ps {
 	case PositionSideLong:
@@ -65,6 +65,6 @@ func (ps PositionSide) String() string {
 	case PositionSideShort:
 		return "Short"
 	default:
-		return fmt.Sprintf("UnknownPositionSide(%d)", int(ps))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidPositionSide, int(ps)))
 	}
 }

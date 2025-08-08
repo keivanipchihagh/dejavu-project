@@ -2,6 +2,8 @@ package models
 
 import (
 	"fmt"
+
+	"github.com/dejavu-project/services/artemis/pkg"
 )
 
 // OrderStatus represents the current state of a trading order.
@@ -104,7 +106,7 @@ func (os OrderStatus) IsExecuted() bool {
 
 // String returns the human-readable name of the OrderStatus.
 //
-// It returns an error string if os is not one of the defined constants.
+// It panics if os is not one of the defined constants.
 func (os OrderStatus) String() string {
 	switch os {
 	case OrderStatusPending:
@@ -120,6 +122,7 @@ func (os OrderStatus) String() string {
 	case OrderStatusExpired:
 		return "Expired"
 	default:
-		return fmt.Sprintf("UnknownOrderStatus(%d)", int(os))
+		// Defensive: catch any out-of-range values during development.
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidOrderStatus, int(os)))
 	}
 }

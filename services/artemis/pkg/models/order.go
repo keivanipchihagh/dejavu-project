@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"sync"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 type OrderEvent struct {
@@ -80,10 +82,28 @@ type Order struct {
 }
 
 // NewOrder creates a new Order with default values
-func NewOrder(side OrderSide, orderType OrderType, quantity float64, price float64, signal Signal) *Order {
+func NewOrder(side OrderSide, orderType OrderType, quantity float64, price float64, signal Signal) (*Order, error) {
+	if quantity <= 0 {
+		return nil, fmt.Errorf("quantity must be greater than 0")
+	}
+
+	switch orderType {
+	case OrderTypeMarket:
+		// Price can be 0 for market orders initially, as it's filled at market price.
+	case OrderTypeLimit, OrderTypeStopLimit:
+		if price <= 0 {
+			return nil, fmt.Errorf("limit and stop-limit orders require a price greater than 0")
+		}
+	case OrderTypeStop:
+		// Stop orders might have a price of 0 initially, and stopPrice set later.
+		// Validation for StopPrice will happen when it's set.
+	default:
+		return nil, fmt.Errorf("invalid order type: %v", orderType)
+	}
+
 	now := time.Now()
 	return &Order{
-		ID:                generateOrderID(),
+		ID:                fmt.Sprintf("order_%s", uuid.NewString()),
 		Side:              side,
 		Type:              orderType,
 		Status:            OrderStatusPending,
@@ -94,26 +114,24 @@ func NewOrder(side OrderSide, orderType OrderType, quantity float64, price float
 		Signal:            signal,
 		CreatedAt:         now,
 		UpdatedAt:         now,
-	}
+	}, nil
 }
 
-func NewMarketOrder(side OrderSide, quantity float64, signal Signal) *Order {
+func NewMarketOrder(side OrderSide, quantity float64, signal Signal) (*Order, error) {
 	return NewOrder(side, OrderTypeMarket, quantity, 0, signal)
 }
 
-func NewLimitOrder(side OrderSide, quantity, price float64, signal Signal) *Order {
+func NewLimitOrder(side OrderSide, quantity, price float64, signal Signal) (*Order, error) {
 	return NewOrder(side, OrderTypeLimit, quantity, price, signal)
 }
 
-func NewStopOrder(side OrderSide, quantity, stopPrice float64, signal Signal) *Order {
-	order := NewOrder(side, OrderTypeStop, quantity, 0, signal)
+func NewStopOrder(side OrderSide, quantity, stopPrice float64, signal Signal) (*Order, error) {
+	order, err := NewOrder(side, OrderTypeStop, quantity, 0, signal)
+	if err != nil {
+		return nil, err
+	}
 	order.StopPrice = stopPrice
-	return order
-}
-
-// generateOrderID generates a unique order ID
-func generateOrderID() string {
-	return fmt.Sprintf("order_%d", time.Now().UnixNano())
+	return order, nil
 }
 
 // IsFilled returns true if the order is completely filled
@@ -211,7 +229,7 @@ func (o *Order) GetRemainingValue() float64 {
 }
 
 // CreateTrade creates a new trade from this order
-func (o *Order) CreateTrade(quantity float64, price float64, commission float64) *Trade {
+func (o *Order) CreateTrade(quantity float64, price float64, commission float64) (*Trade, error) {
 	return NewTrade(o.Side, o.Type, quantity, price, o.ID, commission)
 }
 

@@ -35,15 +35,15 @@ func (os OrderSide) IsSell() bool {
 // GetOpposite returns the inverse side of the order:
 // Buy ↔ Sell.
 //
-// It returns an error if os is not a valid OrderSide.
-func (os OrderSide) GetOpposite() (OrderSide, error) {
+// It panics if os is not a valid OrderSide.
+func (os OrderSide) GetOpposite() OrderSide {
 	switch os {
 	case OrderSideBuy:
-		return OrderSideSell, nil
+		return OrderSideSell
 	case OrderSideSell:
-		return OrderSideBuy, nil
+		return OrderSideBuy
 	default:
-		return os, fmt.Errorf("%w: %d", pkg.ErrUnknownOrderSide, int(os))
+		panic(fmt.Errorf("%w: %d", pkg.ErrUnknownOrderSide, int(os)))
 	}
 }
 
@@ -51,21 +51,21 @@ func (os OrderSide) GetOpposite() (OrderSide, error) {
 // A buy order corresponds to a long position; a sell order corresponds
 // to a short position.
 //
-// It returns an error if os is not a valid OrderSide.
-func (os OrderSide) GetPositionSide() (PositionSide, error) {
+// It panics if os is not a valid OrderSide.
+func (os OrderSide) GetPositionSide() PositionSide {
 	switch os {
 	case OrderSideBuy:
-		return PositionSideLong, nil
+		return PositionSideLong
 	case OrderSideSell:
-		return PositionSideShort, nil
+		return PositionSideShort
 	default:
-		return 0, fmt.Errorf("%w: %d", pkg.ErrUnknownOrderSide, int(os))
+		panic(fmt.Errorf("%w: %d", pkg.ErrUnknownOrderSide, int(os)))
 	}
 }
 
 // String returns the human-readable name of the OrderSide.
 //
-// It returns an error string if os is not one of the defined constants.
+// It panics if os is not one of the defined constants.
 func (os OrderSide) String() string {
 	switch os {
 	case OrderSideBuy:
@@ -73,6 +73,6 @@ func (os OrderSide) String() string {
 	case OrderSideSell:
 		return "Sell"
 	default:
-		return fmt.Sprintf("UnknownOrderSide(%d)", int(os))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidOrderSide, int(os)))
 	}
 }

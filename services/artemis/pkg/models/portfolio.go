@@ -3,7 +3,9 @@ package models
 import (
 	"errors"
 	"fmt"
-	"time"
+	"sync"
+
+	"github.com/google/uuid"
 )
 
 // Portfolio represents a collection of positions, cash, and associated trading activities
@@ -93,12 +95,15 @@ type Portfolio struct {
 	// These three fields track profit/loss performance over different time periods.
 	// Used for performance reporting, analytics, and strategy evaluation.
 	Positions []*Position `json:"positions"`
+
+	// mu guards all mutable fields for concurrent access.
+	mu sync.RWMutex `json:"-"`
 }
 
 // NewPortfolio creates a new Portfolio with default values
 func NewPortfolio(initialCash float64) *Portfolio {
 	return &Portfolio{
-		ID:              generatePortfolioID(),
+		ID:              fmt.Sprintf("portfolio_%s", uuid.NewString()),
 		Cash:            initialCash,
 		TotalValue:      initialCash,
 		PeakValue:       initialCash,
@@ -113,13 +118,11 @@ func NewPortfolio(initialCash float64) *Portfolio {
 	}
 }
 
-// generatePortfolioID generates a unique portfolio ID
-func generatePortfolioID() string {
-	return fmt.Sprintf("portfolio_%d", time.Now().UnixNano())
-}
-
 // UpdateMetrics calculates and updates all portfolio metrics in one pass
 func (p *Portfolio) UpdateMetrics() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
 	// Calculate total value and unrealized PnL in single loop
 	p.TotalValue = p.Cash
 	p.UnrealizedPnL = 0
@@ -138,6 +141,9 @@ func (p *Portfolio) UpdateMetrics() {
 
 // updateDrawdown calculates and updates drawdown metrics
 func (p *Portfolio) updateDrawdown() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
 	// Update peak value if current value is higher
 	if p.TotalValue > p.PeakValue {
 		p.PeakValue = p.TotalValue
@@ -155,11 +161,15 @@ func (p *Portfolio) updateDrawdown() {
 
 // GetAvailableCash returns the available cash for trading
 func (p *Portfolio) GetAvailableCash() float64 {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
 	return p.Cash
 }
 
 // GetPortfolioWeight returns the weight of a position in the portfolio
 func (p *Portfolio) GetPortfolioWeight(position *Position) float64 {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
 	if p.TotalValue <= 0 {
 		return 0
 	}
@@ -168,11 +178,15 @@ func (p *Portfolio) GetPortfolioWeight(position *Position) float64 {
 
 // CanAffordPosition checks if the portfolio can afford a new position
 func (p *Portfolio) CanAffordPosition(positionValue float64) bool {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
 	return p.Cash >= positionValue
 }
 
 // DeductCash deducts cash from the portfolio
 func (p *Portfolio) DeductCash(amount float64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	if amount < 0 {
 		return errors.New("amount cannot be negative")
 	}
@@ -187,6 +201,8 @@ func (p *Portfolio) DeductCash(amount float64) error {
 
 // AddCash adds cash to the portfolio
 func (p *Portfolio) AddCash(amount float64) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	if amount < 0 {
 		return errors.New("amount cannot be negative")
 	}
@@ -197,11 +213,16 @@ func (p *Portfolio) AddCash(amount float64) error {
 
 // AddPosition adds a position to the portfolio
 func (p *Portfolio) AddPosition(position *Position) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
 	p.Positions = append(p.Positions, position)
 }
 
 // String returns a string representation of the portfolio
 func (p *Portfolio) String() string {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
 	return fmt.Sprintf("Portfolio{ID: %s, TotalValue: %.2f, Cash: %.2f, PnL: %.2f, Positions: %d}",
 		p.ID, p.TotalValue, p.Cash, p.TotalPnL, len(p.Positions))
 }

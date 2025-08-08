@@ -3,6 +3,8 @@ package models
 import (
 	"fmt"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 // Trade represents a completed trading transaction that results from order execution.
@@ -58,10 +60,23 @@ type Trade struct {
 }
 
 // NewTrade creates a new Trade with default values
-func NewTrade(side OrderSide, orderType OrderType, quantity float64, price float64, orderID string, commission float64) *Trade {
+func NewTrade(side OrderSide, orderType OrderType, quantity float64, price float64, orderID string, commission float64) (*Trade, error) {
+	if quantity <= 0 {
+		return nil, fmt.Errorf("quantity must be greater than 0")
+	}
+	if price <= 0 {
+		return nil, fmt.Errorf("price must be greater than 0")
+	}
+	if commission < 0 {
+		return nil, fmt.Errorf("commission cannot be negative")
+	}
+	if orderID == "" {
+		return nil, fmt.Errorf("orderID cannot be empty")
+	}
+
 	now := time.Now()
 	return &Trade{
-		ID:         generateTradeID(),
+		ID:         fmt.Sprintf("trade_%s", uuid.NewString()),
 		Side:       side,
 		Type:       orderType,
 		Quantity:   quantity,
@@ -71,12 +86,7 @@ func NewTrade(side OrderSide, orderType OrderType, quantity float64, price float
 		OrderID:    orderID,
 		CreatedAt:  now,
 		UpdatedAt:  now,
-	}
-}
-
-// generateTradeID generates a unique trade ID
-func generateTradeID() string {
-	return fmt.Sprintf("trade_%d", time.Now().UnixNano())
+	}, nil
 }
 
 // GetTotalValue returns the total value of the trade (quantity * price)

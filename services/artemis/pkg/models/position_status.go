@@ -2,6 +2,8 @@ package models
 
 import (
 	"fmt"
+
+	"github.com/dejavu-project/services/artemis/pkg"
 )
 
 // PositionStatus represents the current lifecycle stage of a trading position.
@@ -51,7 +53,7 @@ func (ps PositionStatus) IsFinal() bool {
 }
 
 // String returns the human-readable name of the PositionStatus.
-// It returns an error string if ps is not one of the defined constants.
+// It panics if ps is not one of the defined constants.
 func (ps PositionStatus) String() string {
 	switch ps {
 	case PositionStatusOpen:
@@ -61,6 +63,6 @@ func (ps PositionStatus) String() string {
 	case PositionStatusPartiallyClosed:
 		return "PartiallyClosed"
 	default:
-		return fmt.Sprintf("UnknownPositionStatus(%d)", int(ps))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidPositionStatus, int(ps)))
 	}
 }

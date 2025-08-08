@@ -2,6 +2,8 @@ package models
 
 import (
 	"fmt"
+
+	"github.com/dejavu-project/services/artemis/pkg"
 )
 
 // SignalType represents the recommended trading action for a given signal.
@@ -44,7 +46,7 @@ func (st SignalType) IsHold() bool {
 }
 
 // String returns the human-readable name of the SignalType.
-// It returns an error string if st is not one of the defined constants.
+// It panics if st is not one of the defined constants.
 func (st SignalType) String() string {
 	switch st {
 	case SignalTypeBuy:
@@ -54,6 +56,6 @@ func (st SignalType) String() string {
 	case SignalTypeHold:
 		return "Hold"
 	default:
-		return fmt.Sprintf("UnknownSignalType(%d)", int(st))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidSignalType, int(st)))
 	}
 }
