@@ -14,7 +14,7 @@ type EMA struct {
 	window int
 }
 
-func NewEMA(parameters map[string]any) *EMA {
+func NewEMA(parameters map[string]any) (*EMA, error) {
 	ema := &EMA{
 		BaseIndicator: BaseIndicator{
 			code:        "EMA",
@@ -38,8 +38,14 @@ func NewEMA(parameters map[string]any) *EMA {
 		},
 	}
 
+	// Validate parameters and fill in defaults
+	parameters, err := ema.ValidateAndFillParameters(ema.paramDefs, parameters)
+	if err != nil {
+		return nil, err
+	}
+
 	ema.window = parameters["period"].(int)
-	return ema
+	return ema, nil
 }
 
 func (i *EMA) Calculate(values []float64) ([]float64, error) {
@@ -82,7 +88,7 @@ type SMA struct {
 	window int
 }
 
-func NewSMA(parameters map[string]any) *SMA {
+func NewSMA(parameters map[string]any) (*SMA, error) {
 	sma := &SMA{
 		BaseIndicator: BaseIndicator{
 			code:        "SMA",
@@ -106,8 +112,16 @@ func NewSMA(parameters map[string]any) *SMA {
 		},
 	}
 
+	// Validate parameters and fill in defaults
+	parameters, err := sma.ValidateAndFillParameters(sma.paramDefs, parameters)
+	if err != nil {
+		return nil, err
+	}
+
+	// Unpack parameters
 	sma.window = parameters["window"].(int)
-	return sma
+
+	return sma, nil
 }
 
 func (i *SMA) Calculate(values []float64) ([]float64, error) {
@@ -142,7 +156,7 @@ type WMA struct {
 	window int
 }
 
-func NewWMA(parameters map[string]any) *WMA {
+func NewWMA(parameters map[string]any) (*WMA, error) {
 	wma := &WMA{
 		BaseIndicator: BaseIndicator{
 			code:        "WMA",
@@ -166,8 +180,16 @@ func NewWMA(parameters map[string]any) *WMA {
 		},
 	}
 
+	// Validate parameters and fill in defaults
+	parameters, err := wma.ValidateAndFillParameters(wma.paramDefs, parameters)
+	if err != nil {
+		return nil, err
+	}
+
+	// Unpack parameters
 	wma.window = parameters["window"].(int)
-	return wma
+
+	return wma, nil
 }
 
 func (i *WMA) Calculate(values []float64) ([]float64, error) {
@@ -207,7 +229,7 @@ type HMA struct {
 	window int
 }
 
-func NewHMA(parameters map[string]any) *HMA {
+func NewHMA(parameters map[string]any) (*HMA, error) {
 	hma := &HMA{
 		BaseIndicator: BaseIndicator{
 			code:        "HMA",
@@ -231,8 +253,16 @@ func NewHMA(parameters map[string]any) *HMA {
 		},
 	}
 
+	// Validate parameters and fill in defaults
+	parameters, err := hma.ValidateAndFillParameters(hma.paramDefs, parameters)
+	if err != nil {
+		return nil, err
+	}
+
+	// Unpack parameters
 	hma.window = parameters["window"].(int)
-	return hma
+
+	return hma, nil
 }
 
 func (i *HMA) Calculate(values []float64) ([]float64, error) {
@@ -316,7 +346,7 @@ type DEMA struct {
 	window int
 }
 
-func NewDEMA(parameters map[string]any) *DEMA {
+func NewDEMA(parameters map[string]any) (*DEMA, error) {
 	dema := &DEMA{
 		BaseIndicator: BaseIndicator{
 			code:        "DEMA",
@@ -340,8 +370,16 @@ func NewDEMA(parameters map[string]any) *DEMA {
 		},
 	}
 
+	// Validate parameters and fill in defaults
+	parameters, err := dema.ValidateAndFillParameters(dema.paramDefs, parameters)
+	if err != nil {
+		return nil, err
+	}
+
+	// Unpack parameters
 	dema.window = parameters["window"].(int)
-	return dema
+
+	return dema, nil
 }
 
 func (i *DEMA) Calculate(values []float64) ([]float64, error) {
@@ -396,7 +434,7 @@ type TEMA struct {
 	window int
 }
 
-func NewTEMA(parameters map[string]any) *TEMA {
+func NewTEMA(parameters map[string]any) (*TEMA, error) {
 	tema := &TEMA{
 		BaseIndicator: BaseIndicator{
 			code:        "TEMA",
@@ -420,8 +458,16 @@ func NewTEMA(parameters map[string]any) *TEMA {
 		},
 	}
 
+	// Validate parameters and fill in defaults
+	parameters, err := tema.ValidateAndFillParameters(tema.paramDefs, parameters)
+	if err != nil {
+		return nil, err
+	}
+
+	// Unpack parameters
 	tema.window = parameters["window"].(int)
-	return tema
+
+	return tema, nil
 }
 
 func (i *TEMA) Calculate(values []float64) ([]float64, error) {
@@ -484,7 +530,7 @@ type KAMA struct {
 	window int
 }
 
-func NewKAMA(parameters map[string]any) *KAMA {
+func NewKAMA(parameters map[string]any) (*KAMA, error) {
 	kama := &KAMA{
 		BaseIndicator: BaseIndicator{
 			code:        "KAMA",
@@ -508,8 +554,16 @@ func NewKAMA(parameters map[string]any) *KAMA {
 		},
 	}
 
+	// Validate parameters and fill in defaults
+	parameters, err := kama.ValidateAndFillParameters(kama.paramDefs, parameters)
+	if err != nil {
+		return nil, err
+	}
+
+	// Unpack parameters
 	kama.window = parameters["window"].(int)
-	return kama
+
+	return kama, nil
 }
 
 func (i *KAMA) Calculate(values []float64) ([]float64, error) {
@@ -567,7 +621,7 @@ type TMA struct {
 	window int
 }
 
-func NewTMA(parameters map[string]any) *TMA {
+func NewTMA(parameters map[string]any) (*TMA, error) {
 	tma := &TMA{
 		BaseIndicator: BaseIndicator{
 			code:        "TMA",
@@ -591,8 +645,16 @@ func NewTMA(parameters map[string]any) *TMA {
 		},
 	}
 
+	// Validate parameters and fill in defaults
+	parameters, err := tma.ValidateAndFillParameters(tma.paramDefs, parameters)
+	if err != nil {
+		return nil, err
+	}
+
+	// Unpack parameters
 	tma.window = parameters["window"].(int)
-	return tma
+
+	return tma, nil
 }
 
 func (i *TMA) Calculate(values []float64) ([]float64, error) {
