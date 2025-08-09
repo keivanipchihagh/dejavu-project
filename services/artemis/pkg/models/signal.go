@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
 )
 
@@ -21,6 +22,12 @@ type Signal struct {
 	Timestamp time.Time `json:"timestamp"`
 
 	Price float64 `json:"price"`
+
+	// StopLoss is the stop-loss percentage from entry price
+	StopLoss *float64 `json:"stop_loss_ptc,omitempty" validate:"omitempty,gte=0,lte=1"`
+
+	// TakeProfit is the take-profit percentage from entry price
+	TakeProfit *float64 `json:"take_profit_ptc,omitempty" validate:"omitempty,gte=0"`
 }
 
 // NewSignal creates a new Signal with default values
@@ -88,6 +95,46 @@ func (s *Signal) GetPositionSide() PositionSide {
 
 // String returns a string representation of the signal
 func (s *Signal) String() string {
-	return fmt.Sprintf("Signal{ID: %s, Type: %v, Quantity: %.8f, Timestamp: %d, Price: %f}",
+	return fmt.Sprintf("Signal{ID: %s, Type: %v, Quantity: %.8f, Timestamp: %v, Price: %f}",
 		s.ID, s.Type, s.Quantity, s.Timestamp, s.Price)
+}
+
+// SetStopLoss sets the stop-loss price for this order
+func (s *Signal) SetStopLoss(price float64) error {
+	if price < 0 {
+		return pkg.ErrInvalidStopLoss
+	}
+
+	s.StopLoss = &price
+	return nil
+}
+
+// SetTakeProfit sets the take-profit price for this signal
+func (s *Signal) SetTakeProfit(price float64) error {
+	if price < 0 {
+		return pkg.ErrInvalidTakeProfit
+	}
+
+	s.TakeProfit = &price
+	return nil
+}
+
+// HasStopLoss returns true if the signal has a stop-loss price set
+func (s *Signal) HasStopLoss() bool {
+	return s.StopLoss != nil
+}
+
+// HasTakeProfit returns true if the signal has a take-profit price set
+func (s *Signal) HasTakeProfit() bool {
+	return s.TakeProfit != nil
+}
+
+// GetStopLoss returns the stop-loss price if set, otherwise nil
+func (s *Signal) GetStopLoss() *float64 {
+	return s.StopLoss
+}
+
+// GetTakeProfit returns the take-profit price if set, otherwise nil
+func (s *Signal) GetTakeProfit() *float64 {
+	return s.TakeProfit
 }

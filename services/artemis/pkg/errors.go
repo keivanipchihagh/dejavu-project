@@ -23,4 +23,10 @@ var (
 	// Position
 	ErrInvalidPosition = errors.New("invalid position")
 	ErrClosedPosition  = errors.New("position is closed")
+	// Stop-loss
+	ErrInvalidStopLoss      = errors.New("invalid stop-loss")
+	ErrInvalidStopLossPrice = errors.New("invalid stop-loss price")
+	// Take-profit
+	ErrInvalidTakeProfit      = errors.New("invalid take-profit")
+	ErrInvalidTakeProfitPrice = errors.New("invalid take-profit price")
 )

@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
 )
 
@@ -43,6 +44,16 @@ type Order struct {
 	// This field is optional (omitted from JSON if zero) and only relevant for stop orders.
 	// Must be greater than or equal to 0 when specified.
 	StopPrice float64 `json:"stop_price,omitempty" validate:"gte=0"`
+
+	// StopLoss is the stop-loss trigger price for this order.
+	// This field is optional and represents the price at which the position should be closed to limit losses.
+	// Must be greater than or equal to 0 when specified.
+	StopLoss *float64 `json:"stop_loss_price,omitempty" validate:"omitempty,gte=0"`
+
+	// TakeProfit is the take-profit trigger price for this order.
+	// This field is optional and represents the price at which the position should be closed to lock in profits.
+	// Must be greater than or equal to 0 when specified.
+	TakeProfit *float64 `json:"take_profit_price,omitempty" validate:"omitempty,gte=0"`
 
 	// FilledQuantity is the amount of the order that has been executed.
 	// For partially filled orders, this will be less than Quantity.
@@ -263,5 +274,67 @@ func (o *Order) Reject(reason string) error {
 
 	o.Status = OrderStatusRejected
 	o.UpdatedAt = time.Now()
+	return nil
+}
+
+// SetStopLoss sets the stop-loss price for this order
+func (o *Order) SetStopLoss(price float64) error {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+
+	if price < 0 {
+		return pkg.ErrInvalidStopLoss
+	}
+
+	o.StopLoss = &price
+	o.UpdatedAt = time.Now()
+	return nil
+}
+
+// SetTakeProfit sets the take-profit price for this order
+func (o *Order) SetTakeProfit(price float64) error {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+
+	if price < 0 {
+		return pkg.ErrInvalidTakeProfit
+	}
+
+	o.TakeProfit = &price
+	o.UpdatedAt = time.Now()
+	return nil
+}
+
+// HasStopLoss returns true if the order has a stop-loss price set
+func (o *Order) HasStopLoss() bool {
+	o.mu.RLock()
+	defer o.mu.RUnlock()
+	return o.StopLoss != nil
+}
+
+// HasTakeProfit returns true if the order has a take-profit price set
+func (o *Order) HasTakeProfit() bool {
+	o.mu.RLock()
+	defer o.mu.RUnlock()
+	return o.TakeProfit != nil
+}
+
+// GetStopLoss returns the stop-loss price if set, otherwise 0
+func (o *Order) GetStopLoss() *float64 {
+	o.mu.RLock()
+	defer o.mu.RUnlock()
+	if o.StopLoss != nil {
+		return o.StopLoss
+	}
+	return nil
+}
+
+// GetTakeProfit returns the take-profit price if set, otherwise 0
+func (o *Order) GetTakeProfit() *float64 {
+	o.mu.RLock()
+	defer o.mu.RUnlock()
+	if o.TakeProfit != nil {
+		return o.TakeProfit
+	}
 	return nil
 }
