@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"sync"
 	"time"
 
 	kafka1 "github.com/confluentinc/confluent-kafka-go/v2/kafka"
@@ -20,26 +21,31 @@ type KlineWebsocket struct {
 	topic     string
 	conn      *websocket.Conn
 	ctx       context.Context
+	cancel    context.CancelFunc
 	reconnect chan struct{}
+	mu        sync.RWMutex
 }
 
 func NewKlineWebsocket(kline kline.Kline, kafkaPub kafka.Producer, topic string) *KlineWebsocket {
+	ctx, cancel := context.WithCancel(context.Background())
 	return &KlineWebsocket{
 		kline:     kline,
 		kafkaPub:  kafkaPub,
 		topic:     topic,
 		reconnect: make(chan struct{}, 1),
-		ctx:       context.Background(),
+		ctx:       ctx,
+		cancel:    cancel,
 	}
 }
 
 // ProduceTick sends a candlestick tick message to the specified Kafka topic asynchronously.
 // It marshals the tick into JSON format and constructs a message key using the broker and symbol.
-func (kw *KlineWebsocket) ProduceTick(topic string, candle models.CandleStick) {
+func (kw *KlineWebsocket) ProduceTick(candle models.CandleStick) {
 	// Marshal the candlestick tick into JSON payload
 	payload, err := json.Marshal(candle)
 	if err != nil {
 		logrus.WithError(err).Errorf("failed to marshal candlestick")
+		return // Return early on marshaling error
 	}
 
 	// create redis key
@@ -48,7 +54,7 @@ func (kw *KlineWebsocket) ProduceTick(topic string, candle models.CandleStick) {
 	// Produce the message asynchronously to the Kafka topic
 	if err := kw.kafkaPub.ProduceAsync(&kafka1.Message{
 		TopicPartition: kafka1.TopicPartition{
-			Topic:     &topic,
+			Topic:     &kw.topic,
 			Partition: kafka1.PartitionAny,
 		},
 		Key:       []byte(key),
@@ -92,7 +98,7 @@ func (kw *KlineWebsocket) readMessages() {
 				continue
 			}
 			// Produce to Kafka
-			kw.ProduceTick("topic", *candleStick)
+			kw.ProduceTick(*candleStick)
 			logrus.Info("produced tick")
 		}
 	}
@@ -160,6 +166,7 @@ func (kw *KlineWebsocket) Start() {
 func (kw *KlineWebsocket) disconnect() {
 	if kw.conn != nil {
 		kw.conn.Close()
+		kw.conn = nil
 		logrus.Info("disconnected")
 	}
 }

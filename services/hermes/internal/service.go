@@ -71,11 +71,16 @@ func (s *Service) Start(service *service.Service) {
 		{Duration: 24 * time.Hour, Name: "kline_1d"},
 	}
 
-	agg, err := aggregator.NewAggregator(kafkaSub, candleRepo, stateStore, intervals, "kline_1m")
-	go agg.Start()
+	aggregator, err := aggregator.NewAggregator(kafkaSub, candleRepo, stateStore, intervals, "kline_1m")
+	if err != nil {
+		logrus.Fatalf("failed to create aggregator: %v", err)
+	}
+	go aggregator.Start()
 }
 
 // Shutdown the service
 func (s *Service) Close() {
+
+	// Close kafka producer
 	s.kafkaPub.Close(time.Second * 1)
 }

@@ -1,12 +1,15 @@
 package config
 
+import "time"
+
 type Config struct {
-	brokerConfig brokerConfig `yaml:"broker_config"`
+	binance BinanceConfig `yaml:"binance"`
 }
 
-type brokerConfig struct {
-	Name         string   `yaml:"name"`
-	Symbols      []string `yaml:"symbols"`
-	Interval     []string `yaml:"interval"`
-	WebsocketUrl string   `yaml:"websocket_url"`
+type BinanceConfig struct {
+	Symbols          []string      `yaml:"symbols"`
+	Intervals        []string      `yaml:"intervals"`
+	Host             string        `yaml:"host"`
+	Scheme           string        `yaml:"scheme"`
+	HandshakeTimeout time.Duration `yaml:"handshake_timeout"`
 }
