@@ -55,8 +55,15 @@ func (s *Service) Start(service *service.Service) {
 	postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
 
 	// Initialize Redis client
-	redisClient, err := redis.NewRedisClient(configs.RedisConfig{})
-	stateStore := aggregator.NewRedisStateStore(redisClient)
+	redisClient, err := redis.NewRedisClient(cfg.Redis)
+	if err != nil {
+		logrus.Fatalf("failed to create redis client: %v", err)
+	}
+
+	stateStore, err := aggregator.NewStateStore(redisClient)
+	if err != nil {
+		logrus.Fatalf("failed to create state store: %v", err)
+	}
 
 	// Initialize repositories
 	candleRepo := repositories.NewCandleStickRepo(postgresClient)
@@ -71,7 +78,7 @@ func (s *Service) Start(service *service.Service) {
 		{Duration: 24 * time.Hour, Name: "kline_1d"},
 	}
 
-	aggregator, err := aggregator.NewAggregator(kafkaSub, candleRepo, stateStore, intervals, "kline_1m")
+	aggregator, err := aggregator.NewAggregator(kafkaSub, kafkaPub, candleRepo, stateStore, intervals, "kline_1m", "aggregated_klines")
 	if err != nil {
 		logrus.Fatalf("failed to create aggregator: %v", err)
 	}

@@ -106,7 +106,6 @@ func (kw *KlineWebsocket) readMessages() {
 
 			// Produce to Kafka
 			kw.ProduceTick(*candleStick)
-			logrus.Info("produced tick")
 		}
 	}
 }
