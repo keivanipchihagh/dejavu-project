@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"time"
 
 	"github.com/dejavu-project/pkg/redis"
 	"github.com/dejavu-project/services/hermes/pkg/models"
@@ -43,14 +42,14 @@ func (ss *StateStore) Get(ctx context.Context, key string) (*models.CandleStick,
 }
 
 // Set saves a candle stick state to Redis with the specified TTL.
-func (ss *StateStore) Set(ctx context.Context, key string, candleStick models.CandleStick, ttl time.Duration) error {
+func (ss *StateStore) Set(ctx context.Context, key string, candleStick models.CandleStick) error {
 	data, err := json.Marshal(candleStick)
 	if err != nil {
 		return fmt.Errorf("failed to marshal candle stick data: %w", err)
 	}
 
-	// Save to Redis with TTL
-	if err := ss.client.SetEx(ctx, key, data, ttl).Err(); err != nil {
+	// Save to Redis without TTL
+	if err := ss.client.Set(ctx, key, data, 0).Err(); err != nil {
 		return fmt.Errorf("failed to store candle stick data for key %q: %w", key, err)
 	}
 
