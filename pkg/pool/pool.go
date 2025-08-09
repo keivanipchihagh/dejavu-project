@@ -3,6 +3,7 @@ package pool
 import (
 	"context"
 	"fmt"
+	"runtime"
 	"sync"
 	"time"
 
@@ -47,7 +48,10 @@ func NewWorkPool[T any](poolSize int, expiryDuration time.Duration, handler func
 		ants.WithNonblocking(false),             // block when pool is full instead of returning an error
 		ants.WithLogger(logrus.StandardLogger()),
 		ants.WithPanicHandler(func(e any) {
-			logrus.Errorf("workerpool panic: %v", e)
+			// Dump stack trace on panic
+			stack := make([]byte, 1024)
+			stackSize := runtime.Stack(stack, true)
+			logrus.Errorf("workerpool panic: %v\n%s", e, stack[:stackSize])
 		}))
 	if err != nil {
 		cancel()

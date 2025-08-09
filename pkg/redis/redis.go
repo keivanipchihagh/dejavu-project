@@ -14,6 +14,8 @@ var (
 	// RedisHealthCheckInterval defines how often the health check goroutine
 	// will ping the Redis server.
 	RedisHealthCheckInterval = 30 * time.Second
+	// Nil is a sentinel value used to indicate that a key does not exist in Redis.
+	Nil = redis.Nil
 )
 
 // RedisClient wraps the go-redis client and provides additional functionality
