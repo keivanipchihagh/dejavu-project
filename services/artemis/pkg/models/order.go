@@ -54,11 +54,6 @@ type Order struct {
 	// Must be greater than or equal to 0.
 	RemainingQuantity float64 `json:"remaining_quantity" validate:"gte=0"`
 
-	// Signal contains the original signal that generated this position.
-	// This field is required and provides context for why this position was opened.
-	// The signal is used for tracking and analysis, but not for updating the position.
-	Signal Signal `json:"signal" validate:"required"`
-
 	// CreatedAt is the timestamp when the order was first created.
 	// This field is automatically set when the order is instantiated.
 	CreatedAt time.Time `json:"created_at"`
@@ -73,7 +68,7 @@ type Order struct {
 }
 
 // newOrder creates a new Order with default values
-func newOrder(side OrderSide, orderType OrderType, quantity float64, price float64, signal Signal) (*Order, error) {
+func newOrder(side OrderSide, orderType OrderType, quantity float64, price float64) (*Order, error) {
 	if quantity <= 0 {
 		return nil, fmt.Errorf("quantity must be greater than 0")
 	}
@@ -102,22 +97,21 @@ func newOrder(side OrderSide, orderType OrderType, quantity float64, price float
 		Price:             price,
 		FilledQuantity:    0,
 		RemainingQuantity: quantity,
-		Signal:            signal,
 		CreatedAt:         now,
 		UpdatedAt:         now,
 	}, nil
 }
 
-func NewMarketOrder(side OrderSide, quantity float64, signal Signal) (*Order, error) {
-	return newOrder(side, OrderTypeMarket, quantity, 0, signal)
+func NewMarketOrder(side OrderSide, quantity float64) (*Order, error) {
+	return newOrder(side, OrderTypeMarket, quantity, 0)
 }
 
-func NewLimitOrder(side OrderSide, quantity, price float64, signal Signal) (*Order, error) {
-	return newOrder(side, OrderTypeLimit, quantity, price, signal)
+func NewLimitOrder(side OrderSide, quantity, price float64) (*Order, error) {
+	return newOrder(side, OrderTypeLimit, quantity, price)
 }
 
-func NewStopOrder(side OrderSide, quantity, stopPrice float64, signal Signal) (*Order, error) {
-	order, err := newOrder(side, OrderTypeStop, quantity, 0, signal)
+func NewStopOrder(side OrderSide, quantity, stopPrice float64) (*Order, error) {
+	order, err := newOrder(side, OrderTypeStop, quantity, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -232,11 +226,6 @@ func (o *Order) IsBuy() bool {
 // IsSell returns true if the order is a sell order
 func (o *Order) IsSell() bool {
 	return o.Side == OrderSideSell
-}
-
-// GetSignalType returns the signal type that generated this order
-func (o *Order) GetSignalType() SignalType {
-	return o.Signal.Type
 }
 
 // String returns a string representation of the order

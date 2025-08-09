@@ -115,7 +115,7 @@ func (p *Position) GetUnrealizedPnL() float64 {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 
-	if p.Side.IsLong() {
+	if p.IsLong() {
 		return (p.CurrentPrice - p.EntryPrice) * p.Quantity
 	}
 	return (p.EntryPrice - p.CurrentPrice) * p.Quantity
@@ -141,17 +141,17 @@ func (p *Position) UpdateCurrentPrice(price float64) (stopLossHit, takeProfitHit
 	// Check triggers
 	if p.StopLoss != nil {
 		switch {
-		case p.Side.IsLong() && price <= *p.StopLoss:
+		case p.IsLong() && price <= *p.StopLoss:
 			stopLossHit = true
-		case p.Side.IsShort() && price >= *p.StopLoss:
+		case p.IsShort() && price >= *p.StopLoss:
 			stopLossHit = true
 		}
 	}
 	if p.TakeProfit != nil {
 		switch {
-		case p.Side.IsLong() && price >= *p.TakeProfit:
+		case p.IsLong() && price >= *p.TakeProfit:
 			takeProfitHit = true
-		case p.Side.IsShort() && price <= *p.TakeProfit:
+		case p.IsShort() && price <= *p.TakeProfit:
 			takeProfitHit = true
 		}
 	}
@@ -199,8 +199,8 @@ func (p *Position) ReduceQuantity(delta float64) error {
 	}
 
 	p.Quantity -= delta
-	switch {
-	case p.Quantity == 0:
+	switch p.Quantity {
+	case 0:
 		p.Status = PositionStatusClosed
 	default:
 		p.Status = PositionStatusPartiallyClosed
@@ -325,7 +325,7 @@ func (p *Position) GetRiskRewardRatio() float64 {
 // GetOrderSide returns the opening OrderSide for this position
 // (Buy for long, Sell for short).
 func (p *Position) GetOrderSide() OrderSide {
-	if p.Side.IsLong() {
+	if p.IsLong() {
 		return OrderSideBuy
 	}
 	return OrderSideSell
@@ -334,7 +334,7 @@ func (p *Position) GetOrderSide() OrderSide {
 // GetOppositeOrderSide returns the closing OrderSide
 // (Sell for long, Buy for short).
 func (p *Position) GetOppositeOrderSide() OrderSide {
-	if p.Side.IsLong() {
+	if p.IsLong() {
 		return OrderSideSell
 	}
 	return OrderSideBuy

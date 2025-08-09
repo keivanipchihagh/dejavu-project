@@ -23,13 +23,13 @@ type BacktestConfig struct {
 	// CommissionPtc is the transaction cost charged per trade as a percentage.
 	// Applied to both buy and sell trades to simulate realistic trading costs.
 	// Expressed as percentage (e.g., 0.1 means 10% commission per trade).
-	CommissionPercentage float64 `json:"commission"`
+	CommissionPtc float64 `json:"commission"`
 
-	// SlippagePercentage is the difference between expected and actual execution price.
+	// SlippagePtc is the difference between expected and actual execution price.
 	// Represents the cost of market impact and timing delays in execution.
 	// Expressed as percentage of trade value (e.g., 0.05 means 0.5% slippage).
 	// Applied against the trader (increases buy prices, decreases sell prices).
-	SlippagePercentage float64 `json:"slippage_ptc"`
+	SlippagePtc float64 `json:"slippage_ptc"`
 
 	// StopLoss is the automatic exit threshold for losing positions.
 	// Expressed as percentage loss from entry price (e.g., 0.05 means 5% stop loss).
@@ -140,7 +140,7 @@ func (b *Backtest) openPosition(signal *models.Signal, side models.PositionSide)
 
 	// Build a market order using the raw signal price (pre-slippage)
 	orderSide := side.GetOrderSide()
-	order, err := models.NewMarketOrder(orderSide, positionSize, *signal)
+	order, err := models.NewMarketOrder(orderSide, positionSize)
 	if err != nil {
 		return err
 	}
@@ -206,7 +206,7 @@ func (b *Backtest) closePosition(position *models.Position) error {
 
 	// Build market order to close
 	orderSide := position.GetOppositeOrderSide()
-	order, err := models.NewMarketOrder(orderSide, position.Quantity, position.Signal)
+	order, err := models.NewMarketOrder(orderSide, position.Quantity)
 	if err != nil {
 		return err
 	}
@@ -221,13 +221,12 @@ func (b *Backtest) closePosition(position *models.Position) error {
 	commission := trade.Commission
 
 	// Cash impact opposite to opening logic
-	switch position.Side {
-	case models.PositionSideLong:
+	if position.IsLong() {
 		// Sell to close long -> receive proceeds minus commission
 		if err := b.portfolio.AddCash(position.Quantity*execPrice - commission); err != nil {
 			return err
 		}
-	case models.PositionSideShort:
+	} else {
 		// Buy back to close short -> pay cost plus commission
 		if err := b.portfolio.DeductCash(position.Quantity*execPrice + commission); err != nil {
 			return err
@@ -256,23 +255,16 @@ func (b *Backtest) executeOrder(order *models.Order, quantity float64, price flo
 	// Apply slippage
 	executionPrice := price
 	if order.IsBuy() {
-		executionPrice = price * (1 + b.config.SlippagePercentage)
+		executionPrice = price * (1 + b.config.SlippagePtc)
 	} else {
-		executionPrice = price * (1 - b.config.SlippagePercentage)
+		executionPrice = price * (1 - b.config.SlippagePtc)
 	}
 
 	// Calculate commission
-	commission := quantity * executionPrice * (b.config.CommissionPercentage / 100)
+	commission := quantity * executionPrice * (b.config.CommissionPtc / 100)
 
 	// Create trade
-	trade, err := models.NewTrade(
-		order.Side,
-		order.Type,
-		quantity,
-		executionPrice,
-		order.ID,
-		commission,
-	)
+	trade, err := models.NewTrade(order.Side, order.Type, quantity, executionPrice, order.ID, commission)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create trade: %w", err)
 	}
