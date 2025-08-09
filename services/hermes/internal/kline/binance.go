@@ -11,11 +11,21 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+const (
+	// BinanceWebsocketHost is the default Binance WebSocket host
+	BinanceWebsocketHost = "stream.binance.com:9443"
+	// BinanceWebsocketScheme is the default WebSocket scheme
+	BinanceWebsocketScheme = "wss"
+	// BinanceHandshakeTimeout is the default WebSocket handshake timeout
+	BinanceHandshakeTimeout = 10 * time.Second
+	// BinanceProviderName is the name identifier for Binance provider
+	BinanceProviderName = "binance"
+)
+
 // BinanceKline encapsulates configuration and logging
 // for connecting to Binance's kline (candlestick) WebSocket streams.
 type BinanceKline struct {
-	url              url.URL
-	HandshakeTimeout time.Duration
+	url url.URL
 }
 
 // Kline interface defines the contract for kline data providers
@@ -29,11 +39,10 @@ type Kline interface {
 func NewBinanceKline(symbol string) Kline {
 	return &BinanceKline{
 		url: url.URL{
-			Scheme: "wss",
-			Host:   "stream.binance.com:9443",
+			Scheme: BinanceWebsocketScheme,
+			Host:   BinanceWebsocketHost,
 			Path:   "/ws/" + symbol + "@kline_1m",
 		},
-		HandshakeTimeout: 10 * time.Second,
 	}
 }
 
@@ -42,10 +51,14 @@ func NewBinanceKline(symbol string) Kline {
 // and returns the WebSocket connection and any error encountered.
 func (b *BinanceKline) Connect(ctx context.Context) (*websocket.Conn, error) {
 	// Create a dialer with timeout
-	dialer := websocket.Dialer{HandshakeTimeout: b.HandshakeTimeout}
+	dialer := websocket.Dialer{HandshakeTimeout: BinanceHandshakeTimeout}
 
-	conn, _, err := dialer.DialContext(ctx, b.url.String(), nil)
+	// Attempt to establish the WebSocket connection
+	conn, resp, err := dialer.DialContext(ctx, b.url.String(), nil)
 	if err != nil {
+		if resp != nil {
+			return nil, fmt.Errorf("failed to connect to Binance WebSocket (HTTP %d): %w", resp.StatusCode, err)
+		}
 		return nil, fmt.Errorf("failed to connect to Binance WebSocket: %w", err)
 	}
 
@@ -65,5 +78,5 @@ func (b *BinanceKline) ParseMessage(msg []byte) (*models.CandleStick, error) {
 
 // GetName returns the name of the BinanceKline instance.
 func (b *BinanceKline) GetName() string {
-	return "binance"
+	return BinanceProviderName
 }
