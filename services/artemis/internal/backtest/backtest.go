@@ -51,19 +51,10 @@ type Backtest struct {
 	position  *models.Position
 	trades    []*models.Trade
 	orders    []*models.Order
-	equity    []float64 // Portfolio value over time
-	drawdown  []float64 // Drawdown over time
-	peak      float64   // Peak portfolio value
 
 	// Current state
 	currentDate  time.Time
 	currentPrice float64
-
-	// Statistics
-	totalTrades   int
-	winningTrades int
-	losingTrades  int
-	totalPnL      float64
 }
 
 // NewBacktest creates a new backtest instance
@@ -80,9 +71,6 @@ func NewBacktest(config *BacktestConfig) (*Backtest, error) {
 		position:  nil,
 		trades:    make([]*models.Trade, 0),
 		orders:    make([]*models.Order, 0),
-		equity:    make([]float64, 0),
-		drawdown:  make([]float64, 0),
-		peak:      config.InitialCapital,
 	}, nil
 }
 
@@ -105,21 +93,6 @@ func (b *Backtest) updatePosition() {
 			_ = b.closePosition(b.position)
 		}
 	}
-}
-
-// updateEquity updates the equity curve and drawdown
-func (b *Backtest) updateEquity() {
-	// Update total value
-	totalValue := b.portfolio.Cash
-	if b.hasPosition() && !b.position.IsClosed() {
-		totalValue += b.position.GetPositionValue()
-	}
-
-	// Update peak and metrics
-	b.peak = max(b.peak, totalValue)
-	currentDrawdown := (b.peak - totalValue) / b.peak
-	b.drawdown = append(b.drawdown, currentDrawdown)
-	b.equity = append(b.equity, totalValue)
 }
 
 // processSignal processes a single signal
@@ -261,16 +234,6 @@ func (b *Backtest) closePosition(position *models.Position) error {
 		}
 	}
 
-	// Calculate realized PnL (unrealized already reflects execPrice) minus commission
-	pnl := position.GetPnL() - commission
-	b.totalPnL += pnl
-
-	if pnl > 0 {
-		b.winningTrades++
-	} else if pnl < 0 {
-		b.losingTrades++
-	}
-
 	// Mark as closed
 	_ = position.ClosePosition()
 
@@ -320,9 +283,6 @@ func (b *Backtest) executeOrder(order *models.Order, quantity float64, price flo
 		return nil, fmt.Errorf("failed to fill order: %w", err)
 	}
 
-	// Statistics
-	b.totalTrades++
-
 	return trade, nil
 }
 
@@ -342,10 +302,6 @@ func (b *Backtest) RunBacktest(signals []*models.Signal) error {
 		return signals[i].Timestamp.Before(signals[j].Timestamp)
 	})
 
-	// Initialize equity curve
-	b.equity = append(b.equity, b.config.InitialCapital)
-	b.drawdown = append(b.drawdown, 0)
-
 	// Process each signal
 	for _, signal := range signals {
 		// Update current state
@@ -356,9 +312,6 @@ func (b *Backtest) RunBacktest(signals []*models.Signal) error {
 		if err := b.processSignal(signal); err != nil {
 			return fmt.Errorf("error processing signal at %v: %w", signal.Timestamp, err)
 		}
-
-		// Update metrics
-		b.updateEquity()
 	}
 
 	// Close any remaining position at the end
@@ -369,16 +322,6 @@ func (b *Backtest) RunBacktest(signals []*models.Signal) error {
 	}
 
 	return nil
-}
-
-// GetEquityCurve returns the equity curve data
-func (b *Backtest) GetEquityCurve() []float64 {
-	return b.equity
-}
-
-// GetDrawdownCurve returns the drawdown curve data
-func (b *Backtest) GetDrawdownCurve() []float64 {
-	return b.drawdown
 }
 
 // GetPositions returns position
