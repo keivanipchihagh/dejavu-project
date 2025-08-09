@@ -64,7 +64,7 @@ services:
     restart: always
     environment:
       <<: *common-env
-      WEBSOCKET_URL: ws://localhost:8080
+      SYMBOLS: "btcusdt,ethusdt"
     build:
       context: .
       dockerfile: ./services/hermes/deployment/Dockerfile
