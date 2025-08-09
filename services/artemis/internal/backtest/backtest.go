@@ -17,31 +17,20 @@ type BacktestConfig struct {
 	// InitialCapital is the starting capital amount for the backtest.
 	// Represents the total funds available at the beginning of the simulation.
 	// All position sizing and performance calculations are based on this amount.
-	// Example: 100000.0 starts the backtest with $100,000.
 	InitialCapital float64 `json:"initial_capital"`
 
-	// CommissionPtc is the transaction cost charged per trade as a percentage.
-	// Applied to both buy and sell trades to simulate realistic trading costs.
-	// Expressed as percentage (e.g., 0.1 means 10% commission per trade).
+	// CommissionPtc is the transaction cost charged per trade as a percentage,
+	// expressed as a decimal. Applied to both buy and sell trades to simulate
+	// realistic trading costs.
+	// Example: A value of 0.001 represents a 0.1% commission per trade.
 	CommissionPtc float64 `json:"commission"`
 
-	// SlippagePtc is the difference between expected and actual execution price.
-	// Represents the cost of market impact and timing delays in execution.
-	// Expressed as percentage of trade value (e.g., 0.05 means 0.5% slippage).
+	// SlippagePtc is the simulated difference between the expected and actual
+	// execution price, expressed as a decimal. It represents the cost of market
+	// impact and timing delays.
 	// Applied against the trader (increases buy prices, decreases sell prices).
+	// Example: A value of 0.0005 represents 0.05% slippage.
 	SlippagePtc float64 `json:"slippage_ptc"`
-
-	// StopLoss is the automatic exit threshold for losing positions.
-	// Expressed as percentage loss from entry price (e.g., 0.05 means 5% stop loss).
-	// When a position moves against the trader by this amount, it's automatically closed.
-	// Helps limit maximum loss per trade and prevents catastrophic losses.
-	StopLoss float64 `json:"stop_loss"`
-
-	// TakeProfit is the automatic exit threshold for winning positions.
-	// Expressed as percentage gain from entry price (e.g., 0.15 means 15% take profit).
-	// When a position moves in favor of the trader by this amount, it's automatically closed.
-	// Helps lock in profits and prevent giving back gains.
-	TakeProfit float64 `json:"take_profit"`
 }
 
 // Backtest represents a backtesting engine
@@ -88,7 +77,10 @@ func (b *Backtest) SetCurrentDate(date time.Time) {
 // updatePosition updates open position with current price
 func (b *Backtest) updatePosition() {
 	if b.hasPosition() && !b.position.IsClosed() {
+		// Update position with current price
 		stopLossHit, takeProfitHit, _ := b.position.UpdateCurrentPrice(b.currentPrice)
+
+		// Check if we need to close the position due to stop-loss or take-profit
 		if stopLossHit || takeProfitHit {
 			_ = b.closePosition(b.position)
 		}
@@ -113,6 +105,7 @@ func (b *Backtest) processSignal(signal *models.Signal) error {
 			}
 			return b.openPosition(signal, models.PositionSideLong)
 		}
+		// If already long, the signal is ignored (no pyramiding).
 
 	case models.SignalTypeSell:
 		if !b.hasPosition() || b.position.IsClosed() {
@@ -125,6 +118,7 @@ func (b *Backtest) processSignal(signal *models.Signal) error {
 			}
 			return b.openPosition(signal, models.PositionSideShort)
 		}
+		// If already short, the signal is ignored (no pyramiding).
 	}
 
 	return nil
@@ -173,20 +167,17 @@ func (b *Backtest) openPosition(signal *models.Signal, side models.PositionSide)
 		return err
 	}
 
-	// Apply stop-loss / take-profit
-	if b.config.StopLoss > 0 {
-		if side.IsLong() {
-			_ = position.SetStopLoss(execPrice * (1 - b.config.StopLoss))
-		} else {
-			_ = position.SetStopLoss(execPrice * (1 + b.config.StopLoss))
-		}
+	// Apply stop-loss / take-profit from signal values
+	// The signal's StopLoss and TakeProfit are actual price values (not percentages).
+	if signal.HasStopLoss() {
+		stopLossPrice := *signal.GetStopLoss()
+		_ = position.SetStopLoss(stopLossPrice)
+		_ = order.SetStopLoss(stopLossPrice)
 	}
-	if b.config.TakeProfit > 0 {
-		if side.IsLong() {
-			_ = position.SetTakeProfit(execPrice * (1 + b.config.TakeProfit))
-		} else {
-			_ = position.SetTakeProfit(execPrice * (1 - b.config.TakeProfit))
-		}
+	if signal.HasTakeProfit() {
+		takeProfitPrice := *signal.GetTakeProfit()
+		_ = position.SetTakeProfit(takeProfitPrice)
+		_ = order.SetTakeProfit(takeProfitPrice)
 	}
 
 	// Book-keeping
@@ -261,7 +252,7 @@ func (b *Backtest) executeOrder(order *models.Order, quantity float64, price flo
 	}
 
 	// Calculate commission
-	commission := quantity * executionPrice * (b.config.CommissionPtc / 100)
+	commission := quantity * executionPrice * b.config.CommissionPtc
 
 	// Create trade
 	trade, err := models.NewTrade(order.Side, order.Type, quantity, executionPrice, order.ID, commission)
@@ -289,24 +280,36 @@ func (b *Backtest) RunBacktest(signals []*models.Signal) error {
 		return errors.New("no signals provided")
 	}
 
-	// Sort signals by timestamp
+	// Sort signals by timestamp to ensure chronological processing.
 	sort.Slice(signals, func(i, j int) bool {
 		return signals[i].Timestamp.Before(signals[j].Timestamp)
 	})
 
-	// Process each signal
+	// The backtest processes signals sequentially. For each signal, it first updates
+	// the current market price and checks if any open positions should be closed due
+	// to stop-loss or take-profit triggers. This check happens *before* processing
+	// the signal itself.
+	//
+	// IMPORTANT: This approach uses the price from the current signal to evaluate
+	// the state of a position opened by a *previous* signal. This implies that the
+	// price data is point-in-time and can lead to look-ahead bias if not handled
+	// carefully. The model assumes that the price remains constant between signals,
+	// and the SL/TP check is only performed at the moment a new signal arrives.
+	// For a more accurate backtest that avoids this bias, high/low price data
+	// for the interval between signals would be required.
 	for _, signal := range signals {
-		// Update current state
+		// Update current state with data from the new signal.
 		b.SetCurrentDate(signal.Timestamp)
-		b.SetCurrentPrice(signal.Price)
+		b.SetCurrentPrice(signal.Price) // This triggers SL/TP checks.
 
-		// Process signal
+		// Process the signal for potential trading actions.
 		if err := b.processSignal(signal); err != nil {
 			return fmt.Errorf("error processing signal at %v: %w", signal.Timestamp, err)
 		}
 	}
 
-	// Close any remaining position at the end
+	// After processing all signals, close any remaining open position at the last
+	// known price.
 	if b.hasPosition() && !b.position.IsClosed() {
 		if err := b.closePosition(b.position); err != nil {
 			return fmt.Errorf("error closing final position: %w", err)
