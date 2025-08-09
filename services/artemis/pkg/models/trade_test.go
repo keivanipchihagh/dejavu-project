@@ -2,6 +2,8 @@ package models
 
 import (
 	"testing"
+
+	"github.com/shopspring/decimal"
 )
 
 func TestNewTrade(t *testing.T) {
@@ -9,80 +11,80 @@ func TestNewTrade(t *testing.T) {
 		name       string
 		side       OrderSide
 		orderType  OrderType
-		quantity   float64
-		price      float64
+		quantity   decimal.Decimal
+		price      decimal.Decimal
 		orderID    string
-		commission float64
+		commission decimal.Decimal
 		expectErr  bool
 	}{
 		{
 			name:       "Valid trade",
 			side:       OrderSideBuy,
 			orderType:  OrderTypeMarket,
-			quantity:   100.0,
-			price:      50.25,
+			quantity:   decimal.NewFromFloat(100.0),
+			price:      decimal.NewFromFloat(50.25),
 			orderID:    "order_123",
-			commission: 2.50,
+			commission: decimal.NewFromFloat(2.50),
 			expectErr:  false,
 		},
 		{
 			name:       "Invalid quantity (zero)",
 			side:       OrderSideBuy,
 			orderType:  OrderTypeMarket,
-			quantity:   0,
-			price:      50.25,
+			quantity:   decimal.Zero,
+			price:      decimal.NewFromFloat(50.25),
 			orderID:    "order_123",
-			commission: 2.50,
+			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
 		{
 			name:       "Invalid quantity (negative)",
 			side:       OrderSideBuy,
 			orderType:  OrderTypeMarket,
-			quantity:   -100.0,
-			price:      50.25,
+			quantity:   decimal.NewFromFloat(-100.0),
+			price:      decimal.NewFromFloat(50.25),
 			orderID:    "order_123",
-			commission: 2.50,
+			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
 		{
 			name:       "Invalid price (zero)",
 			side:       OrderSideBuy,
 			orderType:  OrderTypeMarket,
-			quantity:   100.0,
-			price:      0,
+			quantity:   decimal.NewFromFloat(100.0),
+			price:      decimal.Zero,
 			orderID:    "order_123",
-			commission: 2.50,
+			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
 		{
 			name:       "Invalid price (negative)",
 			side:       OrderSideBuy,
 			orderType:  OrderTypeMarket,
-			quantity:   100.0,
-			price:      -50.25,
+			quantity:   decimal.NewFromFloat(100.0),
+			price:      decimal.NewFromFloat(-50.25),
 			orderID:    "order_123",
-			commission: 2.50,
+			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
 		{
 			name:       "Invalid commission (negative)",
 			side:       OrderSideBuy,
 			orderType:  OrderTypeMarket,
-			quantity:   100.0,
-			price:      50.25,
+			quantity:   decimal.NewFromFloat(100.0),
+			price:      decimal.NewFromFloat(50.25),
 			orderID:    "order_123",
-			commission: -2.50,
+			commission: decimal.NewFromFloat(-2.50),
 			expectErr:  true,
 		},
 		{
 			name:       "Empty order ID",
 			side:       OrderSideBuy,
 			orderType:  OrderTypeMarket,
-			quantity:   100.0,
-			price:      50.25,
+			quantity:   decimal.NewFromFloat(100.0),
+			price:      decimal.NewFromFloat(50.25),
 			orderID:    "",
-			commission: 2.50,
+			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
 	}
@@ -112,13 +114,13 @@ func TestNewTrade(t *testing.T) {
 			if trade.Type != tt.orderType {
 				t.Errorf("Expected type to be %v, got %v", tt.orderType, trade.Type)
 			}
-			if trade.Quantity != tt.quantity {
+			if !trade.Quantity.Equal(tt.quantity) {
 				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, trade.Quantity)
 			}
-			if trade.Price != tt.price {
+			if !trade.Price.Equal(tt.price) {
 				t.Errorf("Expected price to be %v, got %v", tt.price, trade.Price)
 			}
-			if trade.Commission != tt.commission {
+			if !trade.Commission.Equal(tt.commission) {
 				t.Errorf("Expected commission to be %v, got %v", tt.commission, trade.Commission)
 			}
 			if trade.OrderID != tt.orderID {
@@ -136,29 +138,29 @@ func TestNewTrade(t *testing.T) {
 
 func TestTrade_GetTotalValue(t *testing.T) {
 	trade := &Trade{
-		Quantity: 100.0,
-		Price:    50.25,
+		Quantity: decimal.NewFromFloat(100.0),
+		Price:    decimal.NewFromFloat(50.25),
 	}
 
-	expected := 100.0 * 50.25
+	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))
 	result := trade.GetTotalValue()
 
-	if result != expected {
+	if !result.Equal(expected) {
 		t.Errorf("GetTotalValue() = %v, want %v", result, expected)
 	}
 }
 
 func TestTrade_GetNetValue(t *testing.T) {
 	trade := &Trade{
-		Quantity:   100.0,
-		Price:      50.25,
-		Commission: 2.50,
+		Quantity:   decimal.NewFromFloat(100.0),
+		Price:      decimal.NewFromFloat(50.25),
+		Commission: decimal.NewFromFloat(2.50),
 	}
 
-	expected := (100.0 * 50.25) - 2.50
+	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25)).Sub(decimal.NewFromFloat(2.50))
 	result := trade.GetNetValue()
 
-	if result != expected {
+	if !result.Equal(expected) {
 		t.Errorf("GetNetValue() = %v, want %v", result, expected)
 	}
 }
@@ -251,32 +253,32 @@ func TestTrade_GetCommissionPercentage(t *testing.T) {
 	tests := []struct {
 		name     string
 		trade    *Trade
-		expected float64
+		expected decimal.Decimal
 	}{
 		{
 			name: "Trade with commission",
 			trade: &Trade{
-				Quantity:   100.0,
-				Price:      50.25,
-				Commission: 2.50,
+				Quantity:   decimal.NewFromFloat(100.0),
+				Price:      decimal.NewFromFloat(50.25),
+				Commission: decimal.NewFromFloat(2.50),
 			},
-			expected: (2.50 / (100.0 * 50.25)) * 100,
+			expected: decimal.NewFromFloat(2.50).Div(decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))).Mul(decimal.NewFromInt(100)),
 		},
 		{
 			name: "Trade with zero total value",
 			trade: &Trade{
-				Quantity:   0,
-				Price:      50.25,
-				Commission: 2.50,
+				Quantity:   decimal.Zero,
+				Price:      decimal.NewFromFloat(50.25),
+				Commission: decimal.NewFromFloat(2.50),
 			},
-			expected: 0,
+			expected: decimal.Zero,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := tt.trade.GetCommissionPercentage()
-			if result != tt.expected {
+			if !result.Equal(tt.expected) {
 				t.Errorf("GetCommissionPercentage() = %v, want %v", result, tt.expected)
 			}
 		})
@@ -285,13 +287,15 @@ func TestTrade_GetCommissionPercentage(t *testing.T) {
 
 func TestTrade_String(t *testing.T) {
 	trade := &Trade{
-		ID:       "trade_123",
-		Side:     OrderSideBuy,
-		Quantity: 100.0,
-		Price:    50.25,
+		ID:         "trade_123",
+		Side:       OrderSideBuy,
+		Type:       OrderTypeMarket,
+		Quantity:   decimal.NewFromFloat(100.0),
+		Price:      decimal.NewFromFloat(50.25),
+		Commission: decimal.NewFromFloat(2.50),
 	}
 
-	expected := "Trade{ID: trade_123, Side: Buy, Quantity: 100.00000000, Price: 50.25000000}"
+	expected := "Trade{ID: trade_123, Side: Buy, Type: Market, Quantity: 100.00000000, Price: 50.25000000, Commission: 2.50000000}"
 	result := trade.String()
 
 	if result != expected {

@@ -37,10 +37,10 @@ func (k BinanceKlineMessage) ToCandleStick() CandleStick {
 		Symbol:    k.Symbol,
 		Timestamp: k.Kline.OpenTime * 1000, // ms
 		Timeframe: "1m",
-		Open:      utils.ParseFloat(k.Kline.OpenPrice),
-		High:      utils.ParseFloat(k.Kline.HighPrice),
-		Low:       utils.ParseFloat(k.Kline.LowPrice),
-		Close:     utils.ParseFloat(k.Kline.ClosePrice),
-		Volume:    utils.ParseFloat(k.Kline.Volume),
+		Open:      utils.ParseDecimal(k.Kline.OpenPrice),
+		High:      utils.ParseDecimal(k.Kline.HighPrice),
+		Low:       utils.ParseDecimal(k.Kline.LowPrice),
+		Close:     utils.ParseDecimal(k.Kline.ClosePrice),
+		Volume:    utils.ParseDecimal(k.Kline.Volume),
 	}
 }

@@ -2,6 +2,8 @@ package utils
 
 import (
 	"strconv"
+
+	"github.com/shopspring/decimal"
 )
 
 // ParseFloat converts a string to a float64.
@@ -12,4 +14,14 @@ func ParseFloat(s string) float64 {
 		return 0
 	}
 	return f
+}
+
+// ParseDecimal converts a string to a decimal.Decimal.
+// It returns decimal.Zero if the conversion fails.
+func ParseDecimal(s string) decimal.Decimal {
+	d, err := decimal.NewFromString(s)
+	if err != nil {
+		return decimal.Zero
+	}
+	return d
 }

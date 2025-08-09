@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
 )
 
 // Portfolio represents a collection of positions, cash, and associated trading activities
@@ -34,21 +35,21 @@ type Portfolio struct {
 	// Represents investment power available for new positions. Updated when trades are executed or cash is deposited/withdrawn.
 	// Used for position sizing calculations and risk management.
 	// Should be monitored to ensure sufficient liquidity for trading.
-	Cash float64 `json:"cash" validate:"gte=0"`
+	Cash decimal.Decimal `json:"cash" validate:"gte=0"`
 
 	// TotalValue is the current total market value of the entire portfolio.
 	// Calculated as: Cash + Sum(Position Market Values) where Position Market Value = Quantity * CurrentPrice
 	// This represents the portfolio's current net worth.
 	// Updated in real-time as market prices change and trades are executed.
 	// Used for performance tracking and portfolio valuation.
-	TotalValue float64 `json:"total_value" validate:"gte=0"`
+	TotalValue decimal.Decimal `json:"total_value" validate:"gte=0"`
 
 	// PeakValue tracks the highest portfolio value achieved historically.
 	// Used to calculate drawdown metrics and track peak performance.
 	// Updated whenever TotalValue exceeds the current PeakValue.
 	// Helps identify the best historical performance of the portfolio.
 	// Used for drawdown calculations and performance analysis.
-	PeakValue float64 `json:"peak_value"`
+	PeakValue decimal.Decimal `json:"peak_value"`
 
 	// UnrealizedPnL is the total unrealized profit/loss across all open positions.
 	// Calculated as the sum of all position PnL values. Represents potential
@@ -56,21 +57,21 @@ type Portfolio struct {
 	// Can be positive (profit) or negative (loss).
 	// Updated in real-time as market prices change.
 	// Used for performance monitoring and risk assessment.
-	UnrealizedPnL float64 `json:"unrealized_pnl"`
+	UnrealizedPnL decimal.Decimal `json:"unrealized_pnl"`
 
 	// RealizedPnL is the total realized profit/loss from all closed trades.
 	// Represents actual profits/losses that have been locked in through trade execution.
 	// This value only changes when positions are closed or partially closed.
 	// Can be positive (profit) or negative (loss).
 	// Used for performance analysis and tax reporting.
-	RealizedPnL float64 `json:"realized_pnl"`
+	RealizedPnL decimal.Decimal `json:"realized_pnl"`
 
 	// TotalPnL is the combined realized and unrealized profit/loss.
 	// Calculated as: RealizedPnL + UnrealizedPnL
 	// Represents the total portfolio performance since inception.
 	// Can be positive (overall profit) or negative (overall loss).
 	// Used for overall performance evaluation and reporting.
-	TotalPnL float64 `json:"total_pnl"`
+	TotalPnL decimal.Decimal `json:"total_pnl"`
 
 	// CurrentDrawdown is the current decline from the portfolio's peak value.
 	// Expressed as a percentage (e.g., -15.5 means 15.5% below peak).
@@ -78,7 +79,7 @@ type Portfolio struct {
 	// Always negative or zero. Used to monitor current risk exposure.
 	// Updated whenever TotalValue or PeakValue changes.
 	// Critical metric for risk management and performance evaluation.
-	CurrentDrawdown float64 `json:"current_drawdown"`
+	CurrentDrawdown decimal.Decimal `json:"current_drawdown"`
 
 	// MaxDrawdown is the maximum decline from peak value experienced historically.
 	// Expressed as a percentage. Represents the worst-case historical performance.
@@ -86,7 +87,7 @@ type Portfolio struct {
 	// Always negative or zero.
 	// Updated only when CurrentDrawdown exceeds the previous MaxDrawdown.
 	// Important for risk assessment and strategy validation.
-	MaxDrawdown float64 `json:"max_drawdown"`
+	MaxDrawdown decimal.Decimal `json:"max_drawdown"`
 
 	// SharpeRatio measures risk-adjusted returns of the portfolio.
 	// Calculated as: (Portfolio Return - Risk-Free Rate) / Portfolio Volatility
@@ -94,15 +95,14 @@ type Portfolio struct {
 	// Typical range: -3.0 to +3.0, with >1.0 considered good.
 	// Updated periodically based on historical return data.
 	// Used for performance evaluation and strategy comparison.
-	SharpeRatio float64 `json:"sharpe_ratio"`
+	SharpeRatio decimal.Decimal `json:"sharpe_ratio"`
 
 	// Volatility measures the standard deviation of portfolio returns.
 	// Expressed as annualized percentage (e.g., 0.20 means 20% annual volatility).
-	// Higher values indicate more variable returns and higher risk.
 	// Used for risk assessment and position sizing.
 	// Calculated from historical return data over a specified period.
 	// Critical for risk management and portfolio optimization.
-	Volatility float64 `json:"volatility"`
+	Volatility decimal.Decimal `json:"volatility"`
 
 	// DailyPnL is the profit/loss for the current trading day.
 	// Reset at the start of each trading day. Includes both realized
@@ -110,7 +110,7 @@ type Portfolio struct {
 	// Can be positive (daily profit) or negative (daily loss).
 	// Used for daily performance tracking and intraday risk management.
 	// Helps identify daily trading patterns and performance trends.
-	DailyPnL float64 `json:"daily_pnl"`
+	DailyPnL decimal.Decimal `json:"daily_pnl"`
 
 	// WeeklyPnL is the profit/loss for the current trading week.
 	// Reset at the start of each trading week. Provides intermediate-term
@@ -118,7 +118,7 @@ type Portfolio struct {
 	// Can be positive (weekly profit) or negative (weekly loss).
 	// Used for weekly performance analysis and trend identification.
 	// Helps evaluate weekly trading strategies and performance consistency.
-	WeeklyPnL float64 `json:"weekly_pnl"`
+	WeeklyPnL decimal.Decimal `json:"weekly_pnl"`
 
 	// MonthlyPnL is the profit/loss for the current calendar month.
 	// Reset at the start of each month. Used for monthly performance
@@ -126,7 +126,7 @@ type Portfolio struct {
 	// Can be positive (monthly profit) or negative (monthly loss).
 	// Used for monthly performance reporting and strategy evaluation.
 	// Important for long-term performance tracking and reporting.
-	MonthlyPnL float64 `json:"monthly_pnl"`
+	MonthlyPnL decimal.Decimal `json:"monthly_pnl"`
 
 	// Position represents the current position for the symbol.
 	// Since we're trading a single symbol, we only need one position.
@@ -142,207 +142,156 @@ type Portfolio struct {
 	mu sync.RWMutex `json:"-"`
 }
 
-// NewPortfolio creates a new Portfolio with default values and validation.
-// Initializes a portfolio with the specified starting cash amount.
-// All performance metrics are initialized to zero or appropriate default values.
-//
-// Parameters:
-//   - initialCash: The starting cash amount (must be non-negative)
-//
-// Returns:
-//   - *Portfolio: A new portfolio instance with generated ID and initialized metrics
-//   - error: Validation error if initialCash is negative
-func NewPortfolio(initialCash float64) (*Portfolio, error) {
-	if initialCash < 0 {
+// NewPortfolio creates a new portfolio with the specified initial cash amount.
+// Initializes all metrics to zero and sets the portfolio ID.
+func NewPortfolio(initialCash decimal.Decimal) (*Portfolio, error) {
+	if initialCash.LessThan(decimal.Zero) {
 		return nil, errors.New("initial cash cannot be negative")
 	}
+
 	return &Portfolio{
 		ID:              fmt.Sprintf("portfolio_%s", uuid.NewString()),
 		Cash:            initialCash,
 		TotalValue:      initialCash,
 		PeakValue:       initialCash,
-		CurrentDrawdown: 0,
-		MaxDrawdown:     0,
-		SharpeRatio:     0,
-		Volatility:      0,
-		DailyPnL:        0,
-		WeeklyPnL:       0,
-		MonthlyPnL:      0,
-		Position:        nil,
+		UnrealizedPnL:   decimal.Zero,
+		RealizedPnL:     decimal.Zero,
+		TotalPnL:        decimal.Zero,
+		CurrentDrawdown: decimal.Zero,
+		MaxDrawdown:     decimal.Zero,
+		SharpeRatio:     decimal.Zero,
+		Volatility:      decimal.Zero,
+		DailyPnL:        decimal.Zero,
+		WeeklyPnL:       decimal.Zero,
+		MonthlyPnL:      decimal.Zero,
 	}, nil
 }
 
-// UpdateMetrics calculates and updates all portfolio metrics in one pass.
-// This method performs a comprehensive update of all portfolio calculations
-// including total value, P&L metrics, drawdown calculations, and position updates.
-// Should be called after any significant portfolio changes (trades, price updates).
-//
-// Thread Safety: This method is thread-safe and can be called concurrently.
+// UpdateMetrics recalculates all portfolio metrics based on current state.
+// This method should be called whenever positions or cash changes.
 func (p *Portfolio) UpdateMetrics() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	// Calculate total value and unrealized PnL for the position
+	// Calculate total value
 	p.TotalValue = p.Cash
-	p.UnrealizedPnL = 0
-
-	if p.Position != nil {
-		p.TotalValue += p.Position.GetPositionValue()
-		p.UnrealizedPnL += p.Position.GetUnrealizedPnL()
-
-		// If position is closed, update realized PnL
-		if p.Position.IsClosed() {
-			p.RealizedPnL += p.Position.GetUnrealizedPnL()
-		}
+	if p.Position != nil && p.Position.IsOpen() {
+		p.TotalValue = p.TotalValue.Add(p.Position.GetPositionValue())
 	}
 
-	// Update total PnL
-	p.TotalPnL = p.RealizedPnL + p.UnrealizedPnL
+	// Update peak value if current value exceeds it
+	if p.TotalValue.GreaterThan(p.PeakValue) {
+		p.PeakValue = p.TotalValue
+	}
 
-	// Update peak value and drawdown
+	// Calculate unrealized PnL
+	if p.Position != nil && p.Position.IsOpen() {
+		p.UnrealizedPnL = p.Position.GetUnrealizedPnL()
+	} else {
+		p.UnrealizedPnL = decimal.Zero
+	}
+
+	// Calculate total PnL
+	p.TotalPnL = p.RealizedPnL.Add(p.UnrealizedPnL)
+
+	// Update drawdown metrics
 	p.updateDrawdown()
 }
 
 // updateDrawdown calculates and updates drawdown metrics.
-// Updates PeakValue if current value exceeds it, and calculates
-// CurrentDrawdown and MaxDrawdown based on peak performance.
-//
-// This is an internal method called by UpdateMetrics().
-// Thread Safety: This method is thread-safe.
 func (p *Portfolio) updateDrawdown() {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-
-	// Update peak value if current value is higher
-	if p.TotalValue > p.PeakValue {
-		p.PeakValue = p.TotalValue
-		p.CurrentDrawdown = 0
-	} else if p.PeakValue > 0 {
-		// Calculate current drawdown as negative percentage
-		p.CurrentDrawdown = ((p.PeakValue - p.TotalValue) / p.PeakValue) * -100
+	if p.PeakValue.Equal(decimal.Zero) {
+		p.CurrentDrawdown = decimal.Zero
+		return
 	}
 
-	// Update max drawdown if current drawdown is worse (more negative)
-	if p.CurrentDrawdown < p.MaxDrawdown {
+	// Calculate current drawdown as percentage
+	drawdown := p.PeakValue.Sub(p.TotalValue).Div(p.PeakValue).Mul(decimal.NewFromInt(100))
+	p.CurrentDrawdown = drawdown.Neg() // Make it negative
+
+	// Update max drawdown if current drawdown is worse
+	if p.CurrentDrawdown.LessThan(p.MaxDrawdown) {
 		p.MaxDrawdown = p.CurrentDrawdown
 	}
 }
 
-// GetAvailableCash returns the available cash for trading.
-// Thread-safe method to access current cash balance.
-//
-// Returns:
-//   - float64: The current available cash amount
-func (p *Portfolio) GetAvailableCash() float64 {
+// GetAvailableCash returns the current available cash (thread-safe).
+func (p *Portfolio) GetAvailableCash() decimal.Decimal {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	return p.Cash
 }
 
-// GetPortfolioWeight returns the weight of a position in the portfolio.
-// Calculated as: Position Value / Total Portfolio Value
-// Returns 0 if total value is zero to avoid division by zero.
-//
-// Parameters:
-//   - position: The position to calculate weight for
-//
-// Returns:
-//   - float64: The position weight as a percentage (0.0 to 1.0)
-func (p *Portfolio) GetPortfolioWeight(position *Position) float64 {
+// GetPortfolioWeight calculates the weight of a position in the portfolio.
+// Returns the percentage of total portfolio value represented by the position.
+func (p *Portfolio) GetPortfolioWeight(position *Position) decimal.Decimal {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	if p.TotalValue <= 0 {
-		return 0
+
+	if p.TotalValue.Equal(decimal.Zero) {
+		return decimal.Zero
 	}
-	return position.GetPositionValue() / p.TotalValue // Fixed method call
+
+	positionValue := position.GetPositionValue()
+	return positionValue.Div(p.TotalValue).Mul(decimal.NewFromInt(100))
 }
 
-// CanAffordPosition checks if the portfolio can afford a new position.
-// Compares available cash against the required position value.
-//
-// Parameters:
-//   - positionValue: The value of the position to check affordability for
-//
-// Returns:
-//   - bool: True if portfolio has sufficient cash, false otherwise
-func (p *Portfolio) CanAffordPosition(positionValue float64) bool {
+// CanAffordPosition checks if the portfolio has enough cash to afford a position.
+// Returns true if available cash is sufficient for the position value.
+func (p *Portfolio) CanAffordPosition(positionValue decimal.Decimal) bool {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	return p.Cash >= positionValue
+	return p.Cash.GreaterThanOrEqual(positionValue)
 }
 
-// DeductCash deducts cash from the portfolio.
-// Validates the amount and ensures sufficient cash is available.
-// Thread-safe operation that updates cash balance.
-//
-// Parameters:
-//   - amount: The amount to deduct (must be non-negative)
-//
-// Returns:
-//   - error: Error if amount is negative or insufficient cash available
-func (p *Portfolio) DeductCash(amount float64) error {
+// DeductCash reduces the available cash by the specified amount.
+// Returns an error if the deduction would result in negative cash.
+func (p *Portfolio) DeductCash(amount decimal.Decimal) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if amount < 0 {
-		return errors.New("amount cannot be negative")
+
+	if amount.LessThan(decimal.Zero) {
+		return errors.New("deduction amount cannot be negative")
 	}
 
-	if p.Cash < amount {
-		return errors.New("insufficient cash")
+	if p.Cash.LessThan(amount) {
+		return errors.New("insufficient cash for deduction")
 	}
 
-	p.Cash -= amount
+	p.Cash = p.Cash.Sub(amount)
 	return nil
 }
 
-// AddCash adds cash to the portfolio.
-// Validates the amount and updates cash balance.
-// Thread-safe operation for cash management.
-//
-// Parameters:
-//   - amount: The amount to add (must be non-negative)
-//
-// Returns:
-//   - error: Error if amount is negative
-func (p *Portfolio) AddCash(amount float64) error {
+// AddCash increases the available cash by the specified amount.
+// Returns an error if the amount is negative.
+func (p *Portfolio) AddCash(amount decimal.Decimal) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if amount < 0 {
-		return errors.New("amount cannot be negative")
+
+	if amount.LessThan(decimal.Zero) {
+		return errors.New("cash addition amount cannot be negative")
 	}
 
-	p.Cash += amount
+	p.Cash = p.Cash.Add(amount)
 	return nil
 }
 
-// AddPosition adds or updates the position in the portfolio.
-// Validates that only one position can be open at a time.
-// Thread-safe operation for position management.
-//
-// Parameters:
-//   - position: The position to add or update
-//
-// Returns:
-//   - error: Error if portfolio already has an open position
+// AddPosition adds a position to the portfolio.
+// Replaces any existing position for the same symbol.
 func (p *Portfolio) AddPosition(position *Position) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	if p.Position != nil && !p.Position.IsClosed() {
-		return errors.New("portfolio already has an open position")
+	if position == nil {
+		return errors.New("position cannot be nil")
 	}
+
 	p.Position = position
 	return nil
 }
 
-// String returns a string representation of the portfolio for debugging and logging.
-// Includes key portfolio metrics in a readable format.
-//
-// Returns:
-//   - string: Formatted string representation of the portfolio
+// String returns a string representation of the portfolio.
 func (p *Portfolio) String() string {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	return fmt.Sprintf("Portfolio{ID: %s, TotalValue: %.2f, Cash: %.2f, PnL: %.2f, Position: %s}",
-		p.ID, p.TotalValue, p.Cash, p.TotalPnL, p.Position.String())
+	return fmt.Sprintf("Portfolio{ID: %s, Cash: %s, TotalValue: %s, TotalPnL: %s}",
+		p.ID, p.Cash.String(), p.TotalValue.String(), p.TotalPnL.String())
 }

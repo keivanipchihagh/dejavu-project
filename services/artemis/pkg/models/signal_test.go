@@ -3,11 +3,13 @@ package models
 import (
 	"testing"
 	"time"
+
+	"github.com/shopspring/decimal"
 )
 
 func TestNewSignal(t *testing.T) {
 	timestamp := time.Now()
-	price := 100.0
+	price := decimal.NewFromFloat(100.0)
 
 	signal := NewSignal(SignalTypeBuy, timestamp, price)
 
@@ -227,16 +229,18 @@ func TestSignal_SetStopLoss(t *testing.T) {
 	signal := &Signal{}
 
 	// Test valid stop loss
-	err := signal.SetStopLoss(90.0)
+	stopLoss := decimal.NewFromFloat(90.0)
+	err := signal.SetStopLoss(stopLoss)
 	if err != nil {
 		t.Errorf("Expected no error, got %v", err)
 	}
-	if signal.StopLoss == nil || *signal.StopLoss != 90.0 {
-		t.Errorf("Expected stop loss to be set to 90.0, got %v", signal.StopLoss)
+	if signal.StopLoss == nil || !signal.StopLoss.Equal(stopLoss) {
+		t.Errorf("Expected stop loss to be set to %v, got %v", stopLoss, signal.StopLoss)
 	}
 
 	// Test invalid stop loss (negative)
-	err = signal.SetStopLoss(-10.0)
+	negativeStopLoss := decimal.NewFromFloat(-10.0)
+	err = signal.SetStopLoss(negativeStopLoss)
 	if err == nil {
 		t.Error("Expected error for negative stop loss")
 	}
@@ -246,22 +250,25 @@ func TestSignal_SetTakeProfit(t *testing.T) {
 	signal := &Signal{}
 
 	// Test valid take profit
-	err := signal.SetTakeProfit(110.0)
+	takeProfit := decimal.NewFromFloat(110.0)
+	err := signal.SetTakeProfit(takeProfit)
 	if err != nil {
 		t.Errorf("Expected no error, got %v", err)
 	}
-	if signal.TakeProfit == nil || *signal.TakeProfit != 110.0 {
-		t.Errorf("Expected take profit to be set to 110.0, got %v", signal.TakeProfit)
+	if signal.TakeProfit == nil || !signal.TakeProfit.Equal(takeProfit) {
+		t.Errorf("Expected take profit to be set to %v, got %v", takeProfit, signal.TakeProfit)
 	}
 
 	// Test invalid take profit (negative)
-	err = signal.SetTakeProfit(-10.0)
+	negativeTakeProfit := decimal.NewFromFloat(-10.0)
+	err = signal.SetTakeProfit(negativeTakeProfit)
 	if err == nil {
 		t.Error("Expected error for negative take profit")
 	}
 }
 
 func TestSignal_HasStopLoss(t *testing.T) {
+	stopLoss := decimal.NewFromFloat(90.0)
 	tests := []struct {
 		name     string
 		signal   *Signal
@@ -269,7 +276,7 @@ func TestSignal_HasStopLoss(t *testing.T) {
 	}{
 		{
 			name:     "Signal with stop loss",
-			signal:   &Signal{StopLoss: &[]float64{90.0}[0]},
+			signal:   &Signal{StopLoss: &stopLoss},
 			expected: true,
 		},
 		{
@@ -290,6 +297,7 @@ func TestSignal_HasStopLoss(t *testing.T) {
 }
 
 func TestSignal_HasTakeProfit(t *testing.T) {
+	takeProfit := decimal.NewFromFloat(110.0)
 	tests := []struct {
 		name     string
 		signal   *Signal
@@ -297,7 +305,7 @@ func TestSignal_HasTakeProfit(t *testing.T) {
 	}{
 		{
 			name:     "Signal with take profit",
-			signal:   &Signal{TakeProfit: &[]float64{110.0}[0]},
+			signal:   &Signal{TakeProfit: &takeProfit},
 			expected: true,
 		},
 		{
@@ -318,11 +326,11 @@ func TestSignal_HasTakeProfit(t *testing.T) {
 }
 
 func TestSignal_GetStopLoss(t *testing.T) {
-	stopLoss := 90.0
+	stopLoss := decimal.NewFromFloat(90.0)
 	tests := []struct {
 		name     string
 		signal   *Signal
-		expected *float64
+		expected *decimal.Decimal
 	}{
 		{
 			name:     "Signal with stop loss",
@@ -347,11 +355,11 @@ func TestSignal_GetStopLoss(t *testing.T) {
 }
 
 func TestSignal_GetTakeProfit(t *testing.T) {
-	takeProfit := 110.0
+	takeProfit := decimal.NewFromFloat(110.0)
 	tests := []struct {
 		name     string
 		signal   *Signal
-		expected *float64
+		expected *decimal.Decimal
 	}{
 		{
 			name:     "Signal with take profit",
@@ -376,15 +384,17 @@ func TestSignal_GetTakeProfit(t *testing.T) {
 }
 
 func TestSignal_String(t *testing.T) {
+	quantity := decimal.NewFromFloat(100.0)
+	price := decimal.NewFromFloat(100.0)
 	signal := &Signal{
 		ID:        "signal_123",
 		Type:      SignalTypeBuy,
-		Quantity:  100.0,
+		Quantity:  quantity,
 		Timestamp: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-		Price:     100.0,
+		Price:     price,
 	}
 
-	expected := "Signal{ID: signal_123, Type: Buy, Quantity: 100.00000000, Timestamp: 2023-01-01 12:00:00 +0000 UTC, Price: 100.000000}"
+	expected := "Signal{ID: signal_123, Type: Buy, Quantity: 100.00000000, Timestamp: 2023-01-01 12:00:00 +0000 UTC, Price: 100.00000000}"
 	result := signal.String()
 
 	if result != expected {

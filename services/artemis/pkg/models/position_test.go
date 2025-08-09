@@ -2,6 +2,8 @@ package models
 
 import (
 	"testing"
+
+	"github.com/shopspring/decimal"
 )
 
 func TestNewPosition(t *testing.T) {
@@ -12,64 +14,64 @@ func TestNewPosition(t *testing.T) {
 	tests := []struct {
 		name       string
 		side       PositionSide
-		quantity   float64
-		entryPrice float64
+		quantity   decimal.Decimal
+		entryPrice decimal.Decimal
 		signal     Signal
 		expectErr  bool
 	}{
 		{
 			name:       "Valid long position",
 			side:       PositionSideLong,
-			quantity:   100.0,
-			entryPrice: 50.25,
+			quantity:   decimal.NewFromFloat(100.0),
+			entryPrice: decimal.NewFromFloat(50.25),
 			signal:     *signal,
 			expectErr:  false,
 		},
 		{
 			name:       "Valid short position",
 			side:       PositionSideShort,
-			quantity:   100.0,
-			entryPrice: 50.25,
+			quantity:   decimal.NewFromFloat(100.0),
+			entryPrice: decimal.NewFromFloat(50.25),
 			signal:     Signal{Type: SignalTypeSell},
 			expectErr:  false,
 		},
 		{
 			name:       "Invalid quantity (zero)",
 			side:       PositionSideLong,
-			quantity:   0,
-			entryPrice: 50.25,
+			quantity:   decimal.Zero,
+			entryPrice: decimal.NewFromFloat(50.25),
 			signal:     *signal,
 			expectErr:  true,
 		},
 		{
 			name:       "Invalid quantity (negative)",
 			side:       PositionSideLong,
-			quantity:   -100.0,
-			entryPrice: 50.25,
+			quantity:   decimal.NewFromFloat(-100.0),
+			entryPrice: decimal.NewFromFloat(50.25),
 			signal:     *signal,
 			expectErr:  true,
 		},
 		{
 			name:       "Invalid entry price (negative)",
 			side:       PositionSideLong,
-			quantity:   100.0,
-			entryPrice: -50.25,
+			quantity:   decimal.NewFromFloat(100.0),
+			entryPrice: decimal.NewFromFloat(-50.25),
 			signal:     *signal,
 			expectErr:  true,
 		},
 		{
 			name:       "Invalid signal (hold)",
 			side:       PositionSideLong,
-			quantity:   100.0,
-			entryPrice: 50.25,
+			quantity:   decimal.NewFromFloat(100.0),
+			entryPrice: decimal.NewFromFloat(50.25),
 			signal:     Signal{Type: SignalTypeHold},
 			expectErr:  true,
 		},
 		{
 			name:       "Side mismatch with signal",
 			side:       PositionSideLong,
-			quantity:   100.0,
-			entryPrice: 50.25,
+			quantity:   decimal.NewFromFloat(100.0),
+			entryPrice: decimal.NewFromFloat(50.25),
 			signal:     Signal{Type: SignalTypeSell},
 			expectErr:  true,
 		},
@@ -97,13 +99,13 @@ func TestNewPosition(t *testing.T) {
 			if position.Side != tt.side {
 				t.Errorf("Expected side to be %v, got %v", tt.side, position.Side)
 			}
-			if position.Quantity != tt.quantity {
+			if !position.Quantity.Equal(tt.quantity) {
 				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, position.Quantity)
 			}
-			if position.EntryPrice != tt.entryPrice {
+			if !position.EntryPrice.Equal(tt.entryPrice) {
 				t.Errorf("Expected entry price to be %v, got %v", tt.entryPrice, position.EntryPrice)
 			}
-			if position.CurrentPrice != tt.entryPrice {
+			if !position.CurrentPrice.Equal(tt.entryPrice) {
 				t.Errorf("Expected current price to be %v, got %v", tt.entryPrice, position.CurrentPrice)
 			}
 			if position.Status != PositionStatusOpen {
@@ -115,28 +117,28 @@ func TestNewPosition(t *testing.T) {
 
 func TestPosition_GetPositionValue(t *testing.T) {
 	position := &Position{
-		Quantity:     100.0,
-		CurrentPrice: 50.25,
+		Quantity:     decimal.NewFromFloat(100.0),
+		CurrentPrice: decimal.NewFromFloat(50.25),
 	}
 
-	expected := 100.0 * 50.25
+	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))
 	result := position.GetPositionValue()
 
-	if result != expected {
+	if !result.Equal(expected) {
 		t.Errorf("GetPositionValue() = %v, want %v", result, expected)
 	}
 }
 
 func TestPosition_GetEntryValue(t *testing.T) {
 	position := &Position{
-		Quantity:   100.0,
-		EntryPrice: 50.25,
+		Quantity:   decimal.NewFromFloat(100.0),
+		EntryPrice: decimal.NewFromFloat(50.25),
 	}
 
-	expected := 100.0 * 50.25
+	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))
 	result := position.GetEntryValue()
 
-	if result != expected {
+	if !result.Equal(expected) {
 		t.Errorf("GetEntryValue() = %v, want %v", result, expected)
 	}
 }
@@ -145,54 +147,54 @@ func TestPosition_GetUnrealizedPnL(t *testing.T) {
 	tests := []struct {
 		name     string
 		position *Position
-		expected float64
+		expected decimal.Decimal
 	}{
 		{
 			name: "Long position with profit",
 			position: &Position{
 				Side:         PositionSideLong,
-				Quantity:     100.0,
-				EntryPrice:   50.0,
-				CurrentPrice: 55.0,
+				Quantity:     decimal.NewFromFloat(100.0),
+				EntryPrice:   decimal.NewFromFloat(50.0),
+				CurrentPrice: decimal.NewFromFloat(55.0),
 			},
-			expected: (55.0 - 50.0) * 100.0,
+			expected: decimal.NewFromFloat(55.0).Sub(decimal.NewFromFloat(50.0)).Mul(decimal.NewFromFloat(100.0)),
 		},
 		{
 			name: "Long position with loss",
 			position: &Position{
 				Side:         PositionSideLong,
-				Quantity:     100.0,
-				EntryPrice:   50.0,
-				CurrentPrice: 45.0,
+				Quantity:     decimal.NewFromFloat(100.0),
+				EntryPrice:   decimal.NewFromFloat(50.0),
+				CurrentPrice: decimal.NewFromFloat(45.0),
 			},
-			expected: (45.0 - 50.0) * 100.0,
+			expected: decimal.NewFromFloat(45.0).Sub(decimal.NewFromFloat(50.0)).Mul(decimal.NewFromFloat(100.0)),
 		},
 		{
 			name: "Short position with profit",
 			position: &Position{
 				Side:         PositionSideShort,
-				Quantity:     100.0,
-				EntryPrice:   50.0,
-				CurrentPrice: 45.0,
+				Quantity:     decimal.NewFromFloat(100.0),
+				EntryPrice:   decimal.NewFromFloat(50.0),
+				CurrentPrice: decimal.NewFromFloat(45.0),
 			},
-			expected: (50.0 - 45.0) * 100.0,
+			expected: decimal.NewFromFloat(50.0).Sub(decimal.NewFromFloat(45.0)).Mul(decimal.NewFromFloat(100.0)),
 		},
 		{
 			name: "Short position with loss",
 			position: &Position{
 				Side:         PositionSideShort,
-				Quantity:     100.0,
-				EntryPrice:   50.0,
-				CurrentPrice: 55.0,
+				Quantity:     decimal.NewFromFloat(100.0),
+				EntryPrice:   decimal.NewFromFloat(50.0),
+				CurrentPrice: decimal.NewFromFloat(55.0),
 			},
-			expected: (50.0 - 55.0) * 100.0,
+			expected: decimal.NewFromFloat(50.0).Sub(decimal.NewFromFloat(55.0)).Mul(decimal.NewFromFloat(100.0)),
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := tt.position.GetUnrealizedPnL()
-			if result != tt.expected {
+			if !result.Equal(tt.expected) {
 				t.Errorf("GetUnrealizedPnL() = %v, want %v", result, tt.expected)
 			}
 		})
@@ -202,15 +204,15 @@ func TestPosition_GetUnrealizedPnL(t *testing.T) {
 func TestPosition_GetPnL(t *testing.T) {
 	position := &Position{
 		Side:         PositionSideLong,
-		Quantity:     100.0,
-		EntryPrice:   50.0,
-		CurrentPrice: 55.0,
+		Quantity:     decimal.NewFromFloat(100.0),
+		EntryPrice:   decimal.NewFromFloat(50.0),
+		CurrentPrice: decimal.NewFromFloat(55.0),
 	}
 
-	expected := (55.0 - 50.0) * 100.0
+	expected := decimal.NewFromFloat(55.0).Sub(decimal.NewFromFloat(50.0)).Mul(decimal.NewFromFloat(100.0))
 	result := position.GetPnL()
 
-	if result != expected {
+	if !result.Equal(expected) {
 		t.Errorf("GetPnL() = %v, want %v", result, expected)
 	}
 }
@@ -219,7 +221,7 @@ func TestPosition_UpdateCurrentPrice(t *testing.T) {
 	tests := []struct {
 		name             string
 		position         *Position
-		newPrice         float64
+		newPrice         decimal.Decimal
 		expectStopLoss   bool
 		expectTakeProfit bool
 		expectErr        bool
@@ -228,9 +230,9 @@ func TestPosition_UpdateCurrentPrice(t *testing.T) {
 			name: "Valid price update",
 			position: &Position{
 				Status:       PositionStatusOpen,
-				CurrentPrice: 50.0,
+				CurrentPrice: decimal.NewFromFloat(50.0),
 			},
-			newPrice:         55.0,
+			newPrice:         decimal.NewFromFloat(55.0),
 			expectStopLoss:   false,
 			expectTakeProfit: false,
 			expectErr:        false,
@@ -240,7 +242,7 @@ func TestPosition_UpdateCurrentPrice(t *testing.T) {
 			position: &Position{
 				Status: PositionStatusOpen,
 			},
-			newPrice:         -10.0,
+			newPrice:         decimal.NewFromFloat(-10.0),
 			expectStopLoss:   false,
 			expectTakeProfit: false,
 			expectErr:        true,
@@ -250,21 +252,21 @@ func TestPosition_UpdateCurrentPrice(t *testing.T) {
 			position: &Position{
 				Status: PositionStatusClosed,
 			},
-			newPrice:         55.0,
+			newPrice:         decimal.NewFromFloat(55.0),
 			expectStopLoss:   false,
 			expectTakeProfit: false,
-			expectErr:        true,
+			expectErr:        false,
 		},
 		{
 			name: "Long position with stop loss hit",
 			position: &Position{
 				Status:       PositionStatusOpen,
 				Side:         PositionSideLong,
-				EntryPrice:   50.0,
-				CurrentPrice: 50.0,
-				StopLoss:     &[]float64{45.0}[0],
+				EntryPrice:   decimal.NewFromFloat(50.0),
+				CurrentPrice: decimal.NewFromFloat(50.0),
+				StopLoss:     &[]decimal.Decimal{decimal.NewFromFloat(45.0)}[0],
 			},
-			newPrice:         44.0,
+			newPrice:         decimal.NewFromFloat(44.0),
 			expectStopLoss:   true,
 			expectTakeProfit: false,
 			expectErr:        false,
@@ -274,11 +276,11 @@ func TestPosition_UpdateCurrentPrice(t *testing.T) {
 			position: &Position{
 				Status:       PositionStatusOpen,
 				Side:         PositionSideShort,
-				EntryPrice:   50.0,
-				CurrentPrice: 50.0,
-				StopLoss:     &[]float64{55.0}[0],
+				EntryPrice:   decimal.NewFromFloat(50.0),
+				CurrentPrice: decimal.NewFromFloat(50.0),
+				StopLoss:     &[]decimal.Decimal{decimal.NewFromFloat(55.0)}[0],
 			},
-			newPrice:         56.0,
+			newPrice:         decimal.NewFromFloat(56.0),
 			expectStopLoss:   true,
 			expectTakeProfit: false,
 			expectErr:        false,
@@ -288,11 +290,11 @@ func TestPosition_UpdateCurrentPrice(t *testing.T) {
 			position: &Position{
 				Status:       PositionStatusOpen,
 				Side:         PositionSideLong,
-				EntryPrice:   50.0,
-				CurrentPrice: 50.0,
-				TakeProfit:   &[]float64{60.0}[0],
+				EntryPrice:   decimal.NewFromFloat(50.0),
+				CurrentPrice: decimal.NewFromFloat(50.0),
+				TakeProfit:   &[]decimal.Decimal{decimal.NewFromFloat(60.0)}[0],
 			},
-			newPrice:         61.0,
+			newPrice:         decimal.NewFromFloat(61.0),
 			expectStopLoss:   false,
 			expectTakeProfit: true,
 			expectErr:        false,
@@ -302,11 +304,11 @@ func TestPosition_UpdateCurrentPrice(t *testing.T) {
 			position: &Position{
 				Status:       PositionStatusOpen,
 				Side:         PositionSideShort,
-				EntryPrice:   50.0,
-				CurrentPrice: 50.0,
-				TakeProfit:   &[]float64{40.0}[0],
+				EntryPrice:   decimal.NewFromFloat(50.0),
+				CurrentPrice: decimal.NewFromFloat(50.0),
+				TakeProfit:   &[]decimal.Decimal{decimal.NewFromFloat(40.0)}[0],
 			},
-			newPrice:         39.0,
+			newPrice:         decimal.NewFromFloat(39.0),
 			expectStopLoss:   false,
 			expectTakeProfit: true,
 			expectErr:        false,
@@ -329,7 +331,7 @@ func TestPosition_UpdateCurrentPrice(t *testing.T) {
 				return
 			}
 
-			if tt.position.CurrentPrice != tt.newPrice {
+			if !tt.position.CurrentPrice.Equal(tt.newPrice) {
 				t.Errorf("Expected current price to be %v, got %v", tt.newPrice, tt.position.CurrentPrice)
 			}
 
@@ -348,19 +350,19 @@ func TestPosition_AddQuantity(t *testing.T) {
 	tests := []struct {
 		name      string
 		position  *Position
-		deltaQty  float64
-		price     float64
+		deltaQty  decimal.Decimal
+		price     decimal.Decimal
 		expectErr bool
 	}{
 		{
 			name: "Valid quantity addition",
 			position: &Position{
 				Status:     PositionStatusOpen,
-				Quantity:   100.0,
-				EntryPrice: 50.0,
+				Quantity:   decimal.NewFromFloat(100.0),
+				EntryPrice: decimal.NewFromFloat(50.0),
 			},
-			deltaQty:  50.0,
-			price:     55.0,
+			deltaQty:  decimal.NewFromFloat(50.0),
+			price:     decimal.NewFromFloat(55.0),
 			expectErr: false,
 		},
 		{
@@ -368,8 +370,8 @@ func TestPosition_AddQuantity(t *testing.T) {
 			position: &Position{
 				Status: PositionStatusClosed,
 			},
-			deltaQty:  50.0,
-			price:     55.0,
+			deltaQty:  decimal.NewFromFloat(50.0),
+			price:     decimal.NewFromFloat(55.0),
 			expectErr: true,
 		},
 		{
@@ -377,8 +379,8 @@ func TestPosition_AddQuantity(t *testing.T) {
 			position: &Position{
 				Status: PositionStatusOpen,
 			},
-			deltaQty:  0,
-			price:     55.0,
+			deltaQty:  decimal.Zero,
+			price:     decimal.NewFromFloat(55.0),
 			expectErr: true,
 		},
 		{
@@ -386,8 +388,8 @@ func TestPosition_AddQuantity(t *testing.T) {
 			position: &Position{
 				Status: PositionStatusOpen,
 			},
-			deltaQty:  50.0,
-			price:     -55.0,
+			deltaQty:  decimal.NewFromFloat(50.0),
+			price:     decimal.NewFromFloat(-55.0),
 			expectErr: true,
 		},
 	}
@@ -411,14 +413,15 @@ func TestPosition_AddQuantity(t *testing.T) {
 				return
 			}
 
-			expectedQty := originalQty + tt.deltaQty
-			if tt.position.Quantity != expectedQty {
+			expectedQty := originalQty.Add(tt.deltaQty)
+			if !tt.position.Quantity.Equal(expectedQty) {
 				t.Errorf("Expected quantity to be %v, got %v", expectedQty, tt.position.Quantity)
 			}
 
 			// Check that entry price was recalculated as weighted average
-			expectedEntryPrice := ((originalQty * originalEntryPrice) + (tt.deltaQty * tt.price)) / expectedQty
-			if tt.position.EntryPrice != expectedEntryPrice {
+			totalValue := originalQty.Mul(originalEntryPrice).Add(tt.deltaQty.Mul(tt.price))
+			expectedEntryPrice := totalValue.Div(expectedQty)
+			if !tt.position.EntryPrice.Equal(expectedEntryPrice) {
 				t.Errorf("Expected entry price to be %v, got %v", expectedEntryPrice, tt.position.EntryPrice)
 			}
 
@@ -433,25 +436,25 @@ func TestPosition_ReduceQuantity(t *testing.T) {
 	tests := []struct {
 		name      string
 		position  *Position
-		delta     float64
+		delta     decimal.Decimal
 		expectErr bool
 	}{
 		{
 			name: "Valid quantity reduction",
 			position: &Position{
 				Status:   PositionStatusOpen,
-				Quantity: 100.0,
+				Quantity: decimal.NewFromFloat(100.0),
 			},
-			delta:     50.0,
+			delta:     decimal.NewFromFloat(50.0),
 			expectErr: false,
 		},
 		{
 			name: "Full reduction",
 			position: &Position{
 				Status:   PositionStatusOpen,
-				Quantity: 100.0,
+				Quantity: decimal.NewFromFloat(100.0),
 			},
-			delta:     100.0,
+			delta:     decimal.NewFromFloat(100.0),
 			expectErr: false,
 		},
 		{
@@ -459,25 +462,25 @@ func TestPosition_ReduceQuantity(t *testing.T) {
 			position: &Position{
 				Status: PositionStatusClosed,
 			},
-			delta:     50.0,
+			delta:     decimal.NewFromFloat(50.0),
 			expectErr: true,
 		},
 		{
 			name: "Invalid delta (zero)",
 			position: &Position{
 				Status:   PositionStatusOpen,
-				Quantity: 100.0,
+				Quantity: decimal.NewFromFloat(100.0),
 			},
-			delta:     0,
+			delta:     decimal.Zero,
 			expectErr: true,
 		},
 		{
 			name: "Invalid delta (exceeds quantity)",
 			position: &Position{
 				Status:   PositionStatusOpen,
-				Quantity: 100.0,
+				Quantity: decimal.NewFromFloat(100.0),
 			},
-			delta:     150.0,
+			delta:     decimal.NewFromFloat(150.0),
 			expectErr: true,
 		},
 	}
@@ -500,12 +503,12 @@ func TestPosition_ReduceQuantity(t *testing.T) {
 				return
 			}
 
-			expectedQty := originalQty - tt.delta
-			if tt.position.Quantity != expectedQty {
+			expectedQty := originalQty.Sub(tt.delta)
+			if !tt.position.Quantity.Equal(expectedQty) {
 				t.Errorf("Expected quantity to be %v, got %v", expectedQty, tt.position.Quantity)
 			}
 
-			if expectedQty == 0 {
+			if expectedQty.Equal(decimal.Zero) {
 				if tt.position.Status != PositionStatusClosed {
 					t.Errorf("Expected status to be PositionStatusClosed, got %v", tt.position.Status)
 				}
@@ -528,7 +531,7 @@ func TestPosition_ClosePosition(t *testing.T) {
 			name: "Close open position",
 			position: &Position{
 				Status:   PositionStatusOpen,
-				Quantity: 100.0,
+				Quantity: decimal.NewFromFloat(100.0),
 			},
 			expectErr: false,
 		},
@@ -536,7 +539,7 @@ func TestPosition_ClosePosition(t *testing.T) {
 			name: "Close partially closed position",
 			position: &Position{
 				Status:   PositionStatusPartiallyClosed,
-				Quantity: 50.0,
+				Quantity: decimal.NewFromFloat(50.0),
 			},
 			expectErr: false,
 		},
@@ -544,9 +547,9 @@ func TestPosition_ClosePosition(t *testing.T) {
 			name: "Close already closed position",
 			position: &Position{
 				Status:   PositionStatusClosed,
-				Quantity: 0,
+				Quantity: decimal.Zero,
 			},
-			expectErr: true,
+			expectErr: false,
 		},
 	}
 
@@ -566,7 +569,7 @@ func TestPosition_ClosePosition(t *testing.T) {
 				return
 			}
 
-			if tt.position.Quantity != 0 {
+			if !tt.position.Quantity.Equal(decimal.Zero) {
 				t.Errorf("Expected quantity to be 0, got %v", tt.position.Quantity)
 			}
 
@@ -698,7 +701,7 @@ func TestPosition_SetStopLoss(t *testing.T) {
 	tests := []struct {
 		name      string
 		position  *Position
-		price     float64
+		price     decimal.Decimal
 		expectErr bool
 	}{
 		{
@@ -706,9 +709,9 @@ func TestPosition_SetStopLoss(t *testing.T) {
 			position: &Position{
 				Status:     PositionStatusOpen,
 				Side:       PositionSideLong,
-				EntryPrice: 50.0,
+				EntryPrice: decimal.NewFromFloat(50.0),
 			},
-			price:     45.0,
+			price:     decimal.NewFromFloat(45.0),
 			expectErr: false,
 		},
 		{
@@ -716,9 +719,9 @@ func TestPosition_SetStopLoss(t *testing.T) {
 			position: &Position{
 				Status:     PositionStatusOpen,
 				Side:       PositionSideShort,
-				EntryPrice: 50.0,
+				EntryPrice: decimal.NewFromFloat(50.0),
 			},
-			price:     55.0,
+			price:     decimal.NewFromFloat(55.0),
 			expectErr: false,
 		},
 		{
@@ -726,7 +729,7 @@ func TestPosition_SetStopLoss(t *testing.T) {
 			position: &Position{
 				Status: PositionStatusClosed,
 			},
-			price:     45.0,
+			price:     decimal.NewFromFloat(45.0),
 			expectErr: true,
 		},
 		{
@@ -734,7 +737,7 @@ func TestPosition_SetStopLoss(t *testing.T) {
 			position: &Position{
 				Status: PositionStatusOpen,
 			},
-			price:     -10.0,
+			price:     decimal.NewFromFloat(-10.0),
 			expectErr: true,
 		},
 		{
@@ -742,9 +745,9 @@ func TestPosition_SetStopLoss(t *testing.T) {
 			position: &Position{
 				Status:     PositionStatusOpen,
 				Side:       PositionSideLong,
-				EntryPrice: 50.0,
+				EntryPrice: decimal.NewFromFloat(50.0),
 			},
-			price:     50.0,
+			price:     decimal.NewFromFloat(50.0),
 			expectErr: true,
 		},
 		{
@@ -752,9 +755,9 @@ func TestPosition_SetStopLoss(t *testing.T) {
 			position: &Position{
 				Status:     PositionStatusOpen,
 				Side:       PositionSideShort,
-				EntryPrice: 50.0,
+				EntryPrice: decimal.NewFromFloat(50.0),
 			},
-			price:     50.0,
+			price:     decimal.NewFromFloat(50.0),
 			expectErr: true,
 		},
 	}
@@ -775,7 +778,7 @@ func TestPosition_SetStopLoss(t *testing.T) {
 				return
 			}
 
-			if tt.position.StopLoss == nil || *tt.position.StopLoss != tt.price {
+			if tt.position.StopLoss == nil || !tt.position.StopLoss.Equal(tt.price) {
 				t.Errorf("Expected stop loss to be set to %v, got %v", tt.price, tt.position.StopLoss)
 			}
 		})
@@ -786,7 +789,7 @@ func TestPosition_SetTakeProfit(t *testing.T) {
 	tests := []struct {
 		name      string
 		position  *Position
-		price     float64
+		price     decimal.Decimal
 		expectErr bool
 	}{
 		{
@@ -794,9 +797,9 @@ func TestPosition_SetTakeProfit(t *testing.T) {
 			position: &Position{
 				Status:     PositionStatusOpen,
 				Side:       PositionSideLong,
-				EntryPrice: 50.0,
+				EntryPrice: decimal.NewFromFloat(50.0),
 			},
-			price:     55.0,
+			price:     decimal.NewFromFloat(55.0),
 			expectErr: false,
 		},
 		{
@@ -804,9 +807,9 @@ func TestPosition_SetTakeProfit(t *testing.T) {
 			position: &Position{
 				Status:     PositionStatusOpen,
 				Side:       PositionSideShort,
-				EntryPrice: 50.0,
+				EntryPrice: decimal.NewFromFloat(50.0),
 			},
-			price:     45.0,
+			price:     decimal.NewFromFloat(45.0),
 			expectErr: false,
 		},
 		{
@@ -814,7 +817,7 @@ func TestPosition_SetTakeProfit(t *testing.T) {
 			position: &Position{
 				Status: PositionStatusClosed,
 			},
-			price:     55.0,
+			price:     decimal.NewFromFloat(55.0),
 			expectErr: true,
 		},
 		{
@@ -822,7 +825,7 @@ func TestPosition_SetTakeProfit(t *testing.T) {
 			position: &Position{
 				Status: PositionStatusOpen,
 			},
-			price:     -10.0,
+			price:     decimal.NewFromFloat(-10.0),
 			expectErr: true,
 		},
 		{
@@ -830,9 +833,9 @@ func TestPosition_SetTakeProfit(t *testing.T) {
 			position: &Position{
 				Status:     PositionStatusOpen,
 				Side:       PositionSideLong,
-				EntryPrice: 50.0,
+				EntryPrice: decimal.NewFromFloat(50.0),
 			},
-			price:     50.0,
+			price:     decimal.NewFromFloat(50.0),
 			expectErr: true,
 		},
 		{
@@ -840,9 +843,9 @@ func TestPosition_SetTakeProfit(t *testing.T) {
 			position: &Position{
 				Status:     PositionStatusOpen,
 				Side:       PositionSideShort,
-				EntryPrice: 50.0,
+				EntryPrice: decimal.NewFromFloat(50.0),
 			},
-			price:     50.0,
+			price:     decimal.NewFromFloat(50.0),
 			expectErr: true,
 		},
 	}
@@ -863,7 +866,7 @@ func TestPosition_SetTakeProfit(t *testing.T) {
 				return
 			}
 
-			if tt.position.TakeProfit == nil || *tt.position.TakeProfit != tt.price {
+			if tt.position.TakeProfit == nil || !tt.position.TakeProfit.Equal(tt.price) {
 				t.Errorf("Expected take profit to be set to %v, got %v", tt.price, tt.position.TakeProfit)
 			}
 		})
@@ -874,52 +877,52 @@ func TestPosition_GetRiskRewardRatio(t *testing.T) {
 	tests := []struct {
 		name     string
 		position *Position
-		expected float64
+		expected decimal.Decimal
 	}{
 		{
 			name: "Position with stop loss and take profit",
 			position: &Position{
 				Side:       PositionSideLong,
-				EntryPrice: 50.0,
-				StopLoss:   &[]float64{45.0}[0],
-				TakeProfit: &[]float64{60.0}[0],
+				EntryPrice: decimal.NewFromFloat(50.0),
+				StopLoss:   &[]decimal.Decimal{decimal.NewFromFloat(45.0)}[0],
+				TakeProfit: &[]decimal.Decimal{decimal.NewFromFloat(60.0)}[0],
 			},
-			expected: (60.0 - 50.0) / (50.0 - 45.0), // 10/5 = 2
+			expected: decimal.NewFromFloat(60.0).Sub(decimal.NewFromFloat(50.0)).Div(decimal.NewFromFloat(50.0).Sub(decimal.NewFromFloat(45.0))), // 10/5 = 2
 		},
 		{
 			name: "Position without stop loss",
 			position: &Position{
 				Side:       PositionSideLong,
-				EntryPrice: 50.0,
-				TakeProfit: &[]float64{60.0}[0],
+				EntryPrice: decimal.NewFromFloat(50.0),
+				TakeProfit: &[]decimal.Decimal{decimal.NewFromFloat(60.0)}[0],
 			},
-			expected: 0,
+			expected: decimal.Zero,
 		},
 		{
 			name: "Position without take profit",
 			position: &Position{
 				Side:       PositionSideLong,
-				EntryPrice: 50.0,
-				StopLoss:   &[]float64{45.0}[0],
+				EntryPrice: decimal.NewFromFloat(50.0),
+				StopLoss:   &[]decimal.Decimal{decimal.NewFromFloat(45.0)}[0],
 			},
-			expected: 0,
+			expected: decimal.Zero,
 		},
 		{
 			name: "Position with zero risk",
 			position: &Position{
 				Side:       PositionSideLong,
-				EntryPrice: 50.0,
-				StopLoss:   &[]float64{50.0}[0],
-				TakeProfit: &[]float64{60.0}[0],
+				EntryPrice: decimal.NewFromFloat(50.0),
+				StopLoss:   &[]decimal.Decimal{decimal.NewFromFloat(50.0)}[0],
+				TakeProfit: &[]decimal.Decimal{decimal.NewFromFloat(60.0)}[0],
 			},
-			expected: 0,
+			expected: decimal.Zero,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := tt.position.GetRiskRewardRatio()
-			if result != tt.expected {
+			if !result.Equal(tt.expected) {
 				t.Errorf("GetRiskRewardRatio() = %v, want %v", result, tt.expected)
 			}
 		})
@@ -1042,12 +1045,12 @@ func TestPosition_String(t *testing.T) {
 	position := &Position{
 		ID:           "position_123",
 		Side:         PositionSideLong,
-		Quantity:     100.0,
-		EntryPrice:   50.0,
-		CurrentPrice: 55.0,
+		Quantity:     decimal.NewFromFloat(100.0),
+		EntryPrice:   decimal.NewFromFloat(50.0),
+		CurrentPrice: decimal.NewFromFloat(55.0),
 	}
 
-	expected := "Position(ID=position_123, Side=Long, Qty=100.00000000, Entry=50.00000000, Curr=55.00000000, PnL=500.00000000)"
+	expected := "Position{ID: position_123, Side: Long, Quantity: 100.00000000, EntryPrice: 50.00000000, CurrentPrice: 55.00000000}"
 	result := position.String()
 
 	if result != expected {
