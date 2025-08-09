@@ -24,6 +24,7 @@ type KlineWebsocket struct {
 	cancel    context.CancelFunc
 	reconnect chan struct{}
 	mu        sync.RWMutex
+	logger    *logrus.Entry
 }
 
 func NewKlineWebsocket(kline kline.Kline, kafkaPub kafka.Producer, topic string) *KlineWebsocket {
@@ -35,6 +36,7 @@ func NewKlineWebsocket(kline kline.Kline, kafkaPub kafka.Producer, topic string)
 		reconnect: make(chan struct{}, 1),
 		ctx:       ctx,
 		cancel:    cancel,
+		logger:    logrus.WithField("component", "websocket").WithField("provider", kline.GetName()),
 	}
 }
 
@@ -44,11 +46,11 @@ func (kw *KlineWebsocket) ProduceTick(candle models.CandleStick) {
 	// Marshal the candlestick tick into JSON payload
 	payload, err := json.Marshal(candle)
 	if err != nil {
-		logrus.WithError(err).Errorf("failed to marshal candlestick")
+		kw.logger.WithError(err).Error("failed to marshal candlestick")
 		return // Return early on marshaling error
 	}
 
-	// create redis key
+	// create kafka key
 	key := fmt.Sprintf("%s:%s:%s:%d", candle.Broker, candle.Symbol, candle.Timeframe, candle.Timestamp)
 
 	// Produce the message asynchronously to the Kafka topic
@@ -61,7 +63,7 @@ func (kw *KlineWebsocket) ProduceTick(candle models.CandleStick) {
 		Value:     payload,
 		Timestamp: time.Now(),
 	}); err != nil {
-		logrus.WithError(err).Errorf("failed to produce message: %s", key)
+		kw.logger.WithError(err).WithField("key", key).Error("failed to produce message")
 	}
 }
 
@@ -71,7 +73,6 @@ func (kw *KlineWebsocket) ProduceTick(candle models.CandleStick) {
 // connection is closed. If the connection is lost, the loop exits and a
 // reconnect signal is sent.
 func (kw *KlineWebsocket) readMessages() {
-	// Close connection on exit and signal reconnect
 	defer func() {
 		kw.disconnect()
 		select {
@@ -88,15 +89,21 @@ func (kw *KlineWebsocket) readMessages() {
 			// Read next message
 			_, msg, err := kw.conn.ReadMessage()
 			if err != nil {
-				logrus.WithError(err).Error("error reading message")
+				if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
+					kw.logger.WithError(err).Error("unexpected close error")
+				} else {
+					kw.logger.WithError(err).Debug("connection closed")
+				}
 				return
 			}
+
 			// Parse message
 			candleStick, err := kw.kline.ParseMessage(msg)
 			if err != nil {
-				logrus.WithError(err).Error("error parsing message")
+				kw.logger.WithError(err).Error("error parsing message")
 				continue
 			}
+
 			// Produce to Kafka
 			kw.ProduceTick(*candleStick)
 			logrus.Info("produced tick")
@@ -105,20 +112,21 @@ func (kw *KlineWebsocket) readMessages() {
 }
 
 // connectWithRetry attempts to establish a WebSocket connection using the
-// URL from the config with retry logic. It will continuously retry the
-// connection until it is successful, or the context is canceled. If the
-// connection is canceled, it returns the context error.
+// URL from the config with exponential backoff retry logic. It will continuously retry the
+// connection until it is successful, or the context is canceled.
 func (kw *KlineWebsocket) connectWithRetry() error {
 	for {
 		// Try establishing a connection
 		conn, err := kw.kline.Connect(kw.ctx)
-		kw.conn = conn
 		if err == nil {
-			logrus.Info("connected")
+			kw.mu.Lock()
+			kw.conn = conn
+			kw.mu.Unlock()
+			kw.logger.Info("connected successfully")
 			return nil
 		}
 
-		logrus.WithError(err).Info("connection failed. retrying...")
+		kw.logger.WithError(err).Info("connection failed, retrying...")
 
 		select {
 		case <-kw.ctx.Done():
@@ -138,7 +146,7 @@ func (kw *KlineWebsocket) connectionLoop() {
 	for {
 		// Attempt connection with retry logic
 		if err := kw.connectWithRetry(); err != nil {
-			logrus.WithError(err).Infof("connection failed")
+			kw.logger.WithError(err).Info("connection failed permanently")
 			return
 		}
 
@@ -150,7 +158,7 @@ func (kw *KlineWebsocket) connectionLoop() {
 		case <-kw.ctx.Done():
 			return
 		case <-kw.reconnect:
-			logrus.Info("reconnecting...")
+			kw.logger.Info("reconnecting...")
 			kw.disconnect()
 		}
 	}
@@ -164,9 +172,12 @@ func (kw *KlineWebsocket) Start() {
 // disconnect closes the WebSocket connection and marks it as disconnected.
 // It is safe to call even if the connection is already closed.
 func (kw *KlineWebsocket) disconnect() {
+	kw.mu.Lock()
+	defer kw.mu.Unlock()
+
 	if kw.conn != nil {
 		kw.conn.Close()
 		kw.conn = nil
-		logrus.Info("disconnected")
+		kw.logger.Info("disconnected")
 	}
 }
