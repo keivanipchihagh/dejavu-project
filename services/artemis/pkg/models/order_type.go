@@ -7,7 +7,13 @@ import (
 )
 
 // OrderType represents the mechanism by which an order will be executed.
-// It determines when and how the order interacts with the market’s order book.
+// It determines when and how the order interacts with the market's order book.
+//
+// Common use cases:
+// - Market orders: Immediate execution at best available price, guaranteed execution but not price
+// - Limit orders: Set maximum (buy) or minimum (sell) acceptable price, may not execute immediately
+// - Stop orders: Trigger at specified price, then execute as market order for risk management
+// - Stop-limit orders: Combine stop trigger with limit price control
 type OrderType int
 
 // Supported OrderType values.

@@ -9,6 +9,21 @@ import (
 // PositionSide represents the direction of a trading position.
 // It indicates whether the position benefits from price increases (long)
 // or price decreases (short).
+//
+// Position Mechanics:
+// - Long positions:
+//   * Profit when price rises
+//   * Loss when price falls
+//   * Entry: Buy to open, Sell to close
+//   * Maximum loss: Initial investment
+//   * Maximum gain: Unlimited
+//
+// - Short positions:
+//   * Profit when price falls
+//   * Loss when price rises
+//   * Entry: Sell to open, Buy to close
+//   * Maximum loss: Unlimited
+//   * Maximum gain: Price falling to zero
 type PositionSide int
 
 const (

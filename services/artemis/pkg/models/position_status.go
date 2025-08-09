@@ -7,6 +7,17 @@ import (
 )
 
 // PositionStatus represents the current lifecycle stage of a trading position.
+//
+// Position Lifecycle:
+// 1. Open: Initial state when position is established
+// 2. Transitions:
+//    - Direct close: Open -> Closed
+//    - Partial close: Open -> PartiallyClosed -> Closed
+//
+// Common scenarios:
+// - Full entry/exit: Open -> Closed
+// - Scaling out: Open -> PartiallyClosed -> Closed
+// - Position building: Open -> PartiallyClosed (adding) -> Open
 type PositionStatus int
 
 // Supported PositionStatus values.
@@ -20,7 +31,7 @@ const (
 	PositionStatusClosed
 
 	// PositionStatusPartiallyClosed indicates that some, but not all,
-	// of the position’s quantity has been closed.
+	// of the position's quantity has been closed.
 	// A partially closed position remains active until fully closed.
 	PositionStatusPartiallyClosed
 )

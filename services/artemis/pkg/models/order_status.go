@@ -7,8 +7,17 @@ import (
 )
 
 // OrderStatus represents the current state of a trading order.
-// It tracks the order’s lifecycle from creation through execution, cancellation,
+// It tracks the order's lifecycle from creation through execution, cancellation,
 // rejection, or expiration.
+//
+// Order Lifecycle:
+// 1. Pending: Initial state after order submission
+// 2. Transitions:
+//    - Success path: Pending -> PartiallyFilled -> Filled
+//    - Cancel path: Pending/PartiallyFilled -> Cancelled
+//    - Failure paths:
+//      * Pending -> Rejected (validation/broker refusal)
+//      * Pending/PartiallyFilled -> Expired (time limit reached)
 type OrderStatus int
 
 // Valid OrderStatus values.
@@ -33,7 +42,7 @@ const (
 	OrderStatusCancelled
 
 	// OrderStatusPartiallyFilled indicates that some, but not all, of the
-	// order’s quantity has been executed.
+	// order's quantity has been executed.
 	//
 	// A partially filled order remains active; it may fill again,
 	// be cancelled, or expire.

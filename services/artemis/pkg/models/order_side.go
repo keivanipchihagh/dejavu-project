@@ -7,8 +7,11 @@ import (
 )
 
 // OrderSide represents the direction of a trading order.
-// It indicates whether the order is intended to open or close
-// a long (buy) or short (sell) position.
+// It indicates whether the order is intended to buy or sell an asset.
+//
+// In traditional trading:
+// - Buy orders are used to enter long positions or exit short positions
+// - Sell orders are used to enter short positions or exit long positions
 type OrderSide int
 
 // Supported OrderSide values.

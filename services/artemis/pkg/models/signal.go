@@ -19,8 +19,10 @@ type Signal struct {
 	// Quantity is the suggested quantity for the signal (optional)
 	Quantity float64 `json:"quantity,omitempty"`
 
+	// Timestamp is the time when the signal was generated
 	Timestamp time.Time `json:"timestamp"`
 
+	// Price is the price at which the signal was generated
 	Price float64 `json:"price"`
 
 	// StopLoss is the stop-loss percentage from entry price

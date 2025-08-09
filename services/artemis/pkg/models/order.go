@@ -15,64 +15,54 @@ import (
 // different markets and trading strategies.
 type Order struct {
 	// ID is the unique identifier for the order.
-	// This field is required and must be a non-empty string.
 	ID string `json:"id" validate:"required"`
 
 	// Side indicates whether this is a buy or sell order.
-	// This field is required and must be a valid OrderSide value.
 	Side OrderSide `json:"side" validate:"required"`
 
 	// Type specifies the order type (e.g., market, limit, stop, stop-limit).
-	// This field is required and must be a valid OrderType value.
 	Type OrderType `json:"type" validate:"required"`
 
 	// Status represents the current state of the order (e.g., pending, filled, cancelled).
-	// This field is required and must be a valid OrderStatus value.
 	Status OrderStatus `json:"status" validate:"required"`
 
 	// Quantity is the total amount to buy or sell.
-	// This field is required and must be greater than 0.
 	Quantity float64 `json:"quantity" validate:"required,gt=0"`
 
 	// Price is the limit price for limit orders or the execution price for market orders.
 	// For market orders, this field will be 0 initially and updated with the average executed price
 	// upon partial or full fill. For limit and stop-limit orders, it represents the target price.
-	// Must be greater than or equal to 0.
 	Price float64 `json:"price" validate:"gte=0"`
 
 	// StopPrice is the trigger price for stop orders and stop-limit orders.
-	// This field is optional (omitted from JSON if zero) and only relevant for stop orders.
-	// Must be greater than or equal to 0 when specified.
+	// This field is optional and only relevant for stop orders.
 	StopPrice float64 `json:"stop_price,omitempty" validate:"gte=0"`
 
 	// StopLoss is the stop-loss trigger price for this order.
 	// This field is optional and represents the price at which the position should be closed to limit losses.
-	// Must be greater than or equal to 0 when specified.
 	StopLoss *float64 `json:"stop_loss_price,omitempty" validate:"omitempty,gte=0"`
 
 	// TakeProfit is the take-profit trigger price for this order.
 	// This field is optional and represents the price at which the position should be closed to lock in profits.
-	// Must be greater than or equal to 0 when specified.
 	TakeProfit *float64 `json:"take_profit_price,omitempty" validate:"omitempty,gte=0"`
 
 	// FilledQuantity is the amount of the order that has been executed.
 	// For partially filled orders, this will be less than Quantity.
-	// Must be greater than or equal to 0 and less than or equal to Quantity.
 	FilledQuantity float64 `json:"filled_quantity" validate:"gte=0"`
 
 	// RemainingQuantity is the amount of the order that has not yet been executed.
 	// This should equal Quantity - FilledQuantity.
-	// Must be greater than or equal to 0.
 	RemainingQuantity float64 `json:"remaining_quantity" validate:"gte=0"`
 
 	// CreatedAt is the timestamp when the order was first created.
-	// This field is automatically set when the order is instantiated.
 	CreatedAt time.Time `json:"created_at"`
 
 	// UpdatedAt is the timestamp of the last modification to the order.
 	// This field is updated whenever any order field changes (status, fills, etc.).
 	UpdatedAt time.Time `json:"updated_at"`
 
+	// ExpiresAt is the optional expiration timestamp for the order.
+	// If set, the order will be automatically cancelled when this time is reached.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 
 	mu sync.RWMutex

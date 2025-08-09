@@ -8,6 +8,22 @@ import (
 
 // SignalType represents the recommended trading action for a given signal.
 // It indicates whether to buy, sell, or hold (no action).
+//
+// Signal Types and Usage:
+// 1. Buy Signals:
+//    - Enter new long positions
+//    - Add to existing long positions
+//    - Exit/reduce short positions
+//
+// 2. Sell Signals:
+//    - Enter new short positions
+//    - Add to existing short positions
+//    - Exit/reduce long positions
+//
+// 3. Hold Signals:
+//    - Maintain current positions
+//    - No new positions recommended
+//    - Used when market conditions are unclear
 type SignalType int
 
 // Supported SignalType values.

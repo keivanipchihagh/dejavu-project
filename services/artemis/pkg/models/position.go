@@ -12,7 +12,7 @@ import (
 // Position represents an active trading position in a single instrument.
 type Position struct {
 	// ID is the globally unique identifier for this position.
-	// It’s required, non-empty, and immutable.
+	// It's required, non-empty, and immutable.
 	ID string `json:"id" validate:"required"`
 
 	// Side indicates whether this is a long (PositionSideLong) or
@@ -21,16 +21,16 @@ type Position struct {
 	Side PositionSide `json:"side" validate:"required"`
 
 	// Quantity is the net number of units held.
-	// Positive for long, positive for “units sold” when short.
+	// Positive for long, positive for "units sold" when short.
 	// When zero, the position is closed.
 	Quantity float64 `json:"quantity" validate:"required"`
 
 	// EntryPrice is the weighted average price of all opening trades.
-	// Must be ≥ 0. Used as the P&L baseline.
+	// Used as the P&L baseline.
 	EntryPrice float64 `json:"entry_price" validate:"gte=0"`
 
 	// CurrentPrice is the most recent market price used for real-time P&L.
-	// Must be ≥ 0. Updated via UpdateCurrentPrice.
+	// Updated via UpdateCurrentPrice.
 	CurrentPrice float64 `json:"current_price" validate:"gte=0"`
 
 	// Signal is the trading signal that opened this position.
