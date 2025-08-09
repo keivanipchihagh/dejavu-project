@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"math"
 	"time"
 
 	kafka1 "github.com/confluentinc/confluent-kafka-go/v2/kafka"
@@ -14,6 +13,7 @@ import (
 	"github.com/dejavu-project/pkg/redis"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/dejavu-project/services/hermes/pkg/repositories"
+	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
 
@@ -137,12 +137,12 @@ func (a *Aggregator) aggregate(ctx context.Context, candleStick models.CandleSti
 		// Update the candle
 		stateCandle.Open = candleStick.Open
 		stateCandle.Close = candleStick.Close
-		stateCandle.High = math.Max(stateCandle.High, candleStick.High) // Highest high
-		stateCandle.Low = math.Min(stateCandle.Low, candleStick.Low)    // Lowest low
-		stateCandle.Volume += candleStick.Volume                        // Total volume
+		stateCandle.High = decimal.Max(stateCandle.High, candleStick.High) // Highest high
+		stateCandle.Low = decimal.Min(stateCandle.Low, candleStick.Low)    // Lowest low
+		stateCandle.Volume = candleStick.Volume.Add(stateCandle.Volume)    // Total volume
 
 		// Set the updated candle in Redis
-		if err := a.stateStore.Store(ctx, redisKey, candleStick, 0); err != nil {
+		if err := a.stateStore.Store(ctx, redisKey, *stateCandle, 0); err != nil {
 			logrus.WithError(err).Errorf("failed to set updated candle in Redis: %s", redisKey)
 			return nil
 		}
