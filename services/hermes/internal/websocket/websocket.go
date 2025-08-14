@@ -7,11 +7,11 @@ import (
 	"sync"
 	"time"
 
-	kafka1 "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/dejavu-project/pkg/kafka"
 	"github.com/dejavu-project/services/hermes/internal/kline"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/gorilla/websocket"
+	kafkago "github.com/segmentio/kafka-go"
 	"github.com/sirupsen/logrus"
 )
 
@@ -54,14 +54,11 @@ func (kw *KlineWebsocket) ProduceTick(candle models.CandleStick) {
 	key := fmt.Sprintf("%s:%s:%s:%d", candle.Broker, candle.Symbol, candle.Timeframe, candle.Timestamp)
 
 	// Produce the message asynchronously to the Kafka topic
-	if err := kw.kafkaPub.ProduceAsync(&kafka1.Message{
-		TopicPartition: kafka1.TopicPartition{
-			Topic:     &kw.topic,
-			Partition: kafka1.PartitionAny,
-		},
-		Key:       []byte(key),
-		Value:     payload,
-		Timestamp: time.Now(),
+	if err := kw.kafkaPub.ProduceAsync(&kafkago.Message{
+		Topic: kw.topic,
+		Key:   []byte(key),
+		Value: payload,
+		Time:  time.Now(),
 	}); err != nil {
 		kw.logger.WithError(err).WithField("key", key).Error("failed to produce message")
 	}

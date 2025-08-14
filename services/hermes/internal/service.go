@@ -3,7 +3,6 @@ package internal
 import (
 	"time"
 
-	kafka1 "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/dejavu-project/pkg/configs"
 	"github.com/dejavu-project/pkg/kafka"
 	"github.com/dejavu-project/pkg/postgres"
@@ -15,11 +14,13 @@ import (
 	"github.com/dejavu-project/services/hermes/internal/websocket"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/dejavu-project/services/hermes/pkg/repositories"
+	kafkago "github.com/segmentio/kafka-go"
 	"github.com/sirupsen/logrus"
 )
 
 type Service struct {
 	kafkaPub kafka.Producer
+	kafkaSub kafka.Consumer
 }
 
 func (s *Service) Start(service *service.Service) {
@@ -27,25 +28,34 @@ func (s *Service) Start(service *service.Service) {
 	// Load all configurations
 	cfg, _ := configs.NewConfig[config.Config]()
 
-	// Initialzie kafka producer
-	kafkaPub, err := kafka.NewProducer(kafka1.ConfigMap{
-		kafka.BootstrapServers: cfg.Kafka.BootstrapServers,
-		kafka.SecurityProtocol: cfg.Kafka.SecurityProtocol,
+	// Initialize kafka producer
+	kafkaPub := kafka.NewProducer(kafka.ProducerConfig{
+		Brokers:      []string{cfg.Kafka.BootstrapServers},
+		BatchSize:    100,
+		BatchTimeout: 100 * time.Millisecond,
+		MaxAttempts:  3,
+		WriteTimeout: 10 * time.Second,
+		ReadTimeout:  10 * time.Second,
+		RequiredAcks: kafkago.RequireOne,
+		Async:        true,
+		AsyncBuffer:  1000,
 	})
-	if err != nil {
-		logrus.Fatal(err)
-	}
 
 	// Initialize Kafka consumer
-	kafkaSub, err := kafka.NewConsumer(kafka1.ConfigMap{
-		kafka.BootstrapServers:     cfg.Kafka.BootstrapServers,
-		kafka.SecurityProtocol:     cfg.Kafka.SecurityProtocol,
-		kafka.GroupId:              cfg.Kafka.GroupId,
-		kafka.StatisticsIntervalMs: cfg.Kafka.StatisticsIntervalMs,
+	kafkaSub := kafka.NewConsumer(kafka.ConsumerConfig{
+		Brokers:           []string{cfg.Kafka.BootstrapServers},
+		GroupID:           cfg.Kafka.GroupId,
+		MinBytes:          10e3, // 10KB
+		MaxBytes:          10e6, // 10MB
+		StartOffset:       kafkago.FirstOffset,
+		ReadTimeout:       10 * time.Second,
+		RetryAttempts:     3,
+		RetryDelay:        100 * time.Millisecond,
+		HeartbeatInterval: 3 * time.Second,
+		SessionTimeout:    30 * time.Second,
+		AutoCommit:        true,
+		CommitInterval:    1 * time.Second,
 	})
-	if err != nil {
-		logrus.Fatalf("failed to create producer: %v", err)
-	}
 
 	binanceKline := kline.NewBinanceKline("btcusdt")
 	klineWebsocket := websocket.NewKlineWebsocket(binanceKline, kafkaPub, "kline_1m")
@@ -53,6 +63,9 @@ func (s *Service) Start(service *service.Service) {
 
 	// Initialize PostgreSQL client
 	postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
+	if err != nil {
+		logrus.Fatalf("failed to create postgres client: %v", err)
+	}
 
 	// Initialize Redis client
 	redisClient, err := redis.NewRedisClient(cfg.Redis)
@@ -87,7 +100,17 @@ func (s *Service) Start(service *service.Service) {
 
 // Shutdown the service
 func (s *Service) Close() {
+	// Close kafka consumer
+	if s.kafkaSub != nil {
+		if err := s.kafkaSub.Close(); err != nil {
+			logrus.Errorf("failed to close kafka consumer: %v", err)
+		}
+	}
 
 	// Close kafka producer
-	s.kafkaPub.Close(time.Second * 1)
+	if s.kafkaPub != nil {
+		if err := s.kafkaPub.Close(time.Second * 5); err != nil {
+			logrus.Errorf("failed to close kafka producer: %v", err)
+		}
+	}
 }

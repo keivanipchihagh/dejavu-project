@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"time"
 
-	kafka1 "github.com/confluentinc/confluent-kafka-go/v2/kafka"
 	"github.com/dejavu-project/pkg/kafka"
 	"github.com/dejavu-project/pkg/pool"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/dejavu-project/services/hermes/pkg/repositories"
+	kafkago "github.com/segmentio/kafka-go"
 	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
@@ -22,15 +22,15 @@ var (
 // Aggregator processes candlestick data from Kafka, aggregates them by timeframe,
 // and publishes completed candlesticks back to Kafka while persisting them to a database.
 type Aggregator struct {
-	kafkaSub   kafka.Consumer                    // Kafka consumer for reading candlestick messages
-	kafkaPub   kafka.Producer                    // Kafka producer for publishing aggregated candlesticks
-	candleRepo repositories.CandleStickRepo      // Repository for working with candlesticks table in database
-	stateStore *StateStore                       // Redis state store for intermediate aggregation state
-	ctx        context.Context                   // Context for lifecycle management and cancellation
-	cancel     context.CancelFunc                // Cancel function for graceful shutdown
-	subTopic   string                            // Input topic to consume from
-	pubTopic   string                            // Output topic to publish to
-	workerPool *pool.WorkerPool[*kafka1.Message] // Worker pool for concurrent message processing
+	kafkaSub   kafka.Consumer                     // Kafka consumer for reading candlestick messages
+	kafkaPub   kafka.Producer                     // Kafka producer for publishing aggregated candlesticks
+	candleRepo repositories.CandleStickRepo       // Repository for working with candlesticks table in database
+	stateStore *StateStore                        // Redis state store for intermediate aggregation state
+	ctx        context.Context                    // Context for lifecycle management and cancellation
+	cancel     context.CancelFunc                 // Cancel function for graceful shutdown
+	subTopic   string                             // Input topic to consume from
+	pubTopic   string                             // Output topic to publish to
+	workerPool *pool.WorkerPool[*kafkago.Message] // Worker pool for concurrent message processing
 	intervals  []models.Interval
 }
 
@@ -55,7 +55,7 @@ func NewAggregator(kafkaSub kafka.Consumer, kafkaPub kafka.Producer, candleRepo 
 	}
 
 	// Create WorkerPool with concurrent workers
-	wp, err := pool.NewWorkPool(10, 10*time.Second, func(ctx context.Context, msg *kafka1.Message) {
+	wp, err := pool.NewWorkPool(10, 10*time.Second, func(ctx context.Context, msg *kafkago.Message) {
 		aggregator.processMessage(msg)
 	})
 	if err != nil {
@@ -71,7 +71,7 @@ func NewAggregator(kafkaSub kafka.Consumer, kafkaPub kafka.Producer, candleRepo 
 // and submitting them to the worker pool for processing.
 func (a *Aggregator) Start() error {
 	// Subscribe to topic
-	if err := a.kafkaSub.Subscribe([]string{a.subTopic}); err != nil {
+	if err := a.kafkaSub.Subscribe(a.subTopic); err != nil {
 		return fmt.Errorf("failed to subscribe to topic %s: %w", a.subTopic, err)
 	}
 
@@ -85,8 +85,8 @@ func (a *Aggregator) Start() error {
 		default:
 			msg, err := a.kafkaSub.ReadMessage(KafkaReadTimeOut) // Read next message
 			if err != nil {
-				// Distinguish between timeout (expected) and actual errors
-				if kafkaErr, ok := err.(kafka1.Error); ok && kafkaErr.IsTimeout() {
+				// Check if it's a timeout error (expected behavior)
+				if err == context.DeadlineExceeded {
 					logrus.Debug("kafka consumer timed out")
 				} else {
 					logrus.WithError(err).Error("kafka consumer error occurred")
@@ -98,7 +98,7 @@ func (a *Aggregator) Start() error {
 	}
 }
 
-func (a *Aggregator) processMessage(msg *kafka1.Message) {
+func (a *Aggregator) processMessage(msg *kafkago.Message) {
 	// Validate message
 	if msg == nil || msg.Value == nil {
 		logrus.Error("received nil message or message value")
@@ -141,7 +141,7 @@ func (a *Aggregator) aggregate(ctx context.Context, candleStick models.CandleSti
 	bucketStart := (candleStick.Timestamp / bucketMs) * bucketMs
 
 	// Use a more efficient key format with shorter separators
-	redisKey := fmt.Sprintf("%s:%s:%s:%d", candleStick.Broker, candleStick.Symbol, candleStick.Timeframe, bucketStart)
+	redisKey := fmt.Sprintf("%s:%s:%s", candleStick.Broker, candleStick.Symbol, candleStick.Timeframe)
 
 	stateCandle, err := a.stateStore.Get(ctx, redisKey)
 	if err != nil {
@@ -200,11 +200,11 @@ func (a *Aggregator) publishCompletedCandle(candle models.CandleStick) error {
 	// Create a unique key for the message
 	key := fmt.Sprintf("%s:%s:%s:%d", candle.Broker, candle.Symbol, candle.Timeframe, candle.Timestamp)
 
-	msg := &kafka1.Message{
-		TopicPartition: kafka1.TopicPartition{Topic: &a.pubTopic, Partition: kafka1.PartitionAny},
-		Key:            []byte(key),
-		Value:          data,
-		Timestamp:      time.Now(),
+	msg := &kafkago.Message{
+		Topic: a.pubTopic,
+		Key:   []byte(key),
+		Value: data,
+		Time:  time.Now(),
 	}
 
 	if err := a.kafkaPub.ProduceAsync(msg); err != nil {
