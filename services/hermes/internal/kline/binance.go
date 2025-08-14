@@ -25,11 +25,7 @@ const (
 // BinanceKline represents a Binance kline WebSocket client that connects to Binance's spot trading
 // WebSocket API and subscribes to kline data for specified trading pairs.
 type BinanceKline struct {
-	symbols []string
-	conn    *websocket.Conn
-	logger  *logrus.Entry
-	ctx     context.Context
-	cancel  context.CancelFunc
+	klineStr
 }
 
 // NewBinanceKline creates a new BinanceKline instance with the specified trading symbols.
@@ -37,10 +33,13 @@ type BinanceKline struct {
 func NewBinanceKline(symbols []string) Kline {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &BinanceKline{
-		symbols: symbols,
-		logger:  logrus.WithField("broker", "binance"),
-		ctx:     ctx,
-		cancel:  cancel,
+		klineStr: klineStr{
+			Symbols: symbols,
+			Logger:  logrus.WithField("broker", "binance"),
+			Ctx:     ctx,
+			Cancel:  cancel,
+			Name:    "binance",
+		},
 	}
 }
 
@@ -51,16 +50,16 @@ func (b *BinanceKline) Connect() (*websocket.Conn, error) {
 	// Connect to websocket
 	conn, _, err := websocket.DefaultDialer.Dial(BinanceSpotWebsocketURL, nil)
 	if err != nil {
-		b.logger.WithError(err).Error(ErrWebSocketConnection)
+		b.Logger.WithError(err).Error(ErrWebSocketConnection)
 		return nil, ErrWebSocketConnection
 	}
 
-	b.conn = conn
+	b.Conn = conn
 
 	// Subscribe to kline data for all symbols
 	if err := b.subscribeToSymbols(); err != nil {
 		conn.Close()
-		b.logger.WithError(err).Error(ErrSubscriptionFailed)
+		b.Logger.WithError(err).Error(ErrSubscriptionFailed)
 		return nil, ErrSubscriptionFailed
 	}
 
@@ -75,7 +74,7 @@ func (b *BinanceKline) Connect() (*websocket.Conn, error) {
 func (b *BinanceKline) subscribeToSymbols() error {
 	// Prepare subscription topics for each symbol
 	var topics []string
-	for _, symbol := range b.symbols {
+	for _, symbol := range b.Symbols {
 		// Binance spot kline topic format: {symbol}@kline_{interval}
 		topic := fmt.Sprintf("%s@kline_1m", strings.ToLower(symbol))
 		topics = append(topics, topic)
@@ -85,12 +84,12 @@ func (b *BinanceKline) subscribeToSymbols() error {
 	req := subscribe.NewBinanceKlineSubscribeMsg(topics, "1m", 1)
 
 	// Send subscription request
-	if err := b.conn.WriteJSON(req); err != nil {
-		b.logger.WithError(err).Error(ErrWriteMessage)
+	if err := b.Conn.WriteJSON(req); err != nil {
+		b.Logger.WithError(err).Error(ErrWriteMessage)
 		return ErrWriteMessage
 	}
 
-	b.logger.WithField("symbols", b.symbols).Info("Successfully subscribed to kline symbols")
+	b.Logger.WithField("symbols", b.Symbols).Info("Successfully subscribed to kline symbols")
 	return nil
 }
 
@@ -102,11 +101,11 @@ func (b *BinanceKline) keepAliveRoutine(duration time.Duration) {
 
 	for {
 		select {
-		case <-b.ctx.Done():
+		case <-b.Ctx.Done():
 			return
 		case <-ticker.C:
-			if err := b.conn.WriteMessage(websocket.PingMessage, nil); err != nil {
-				b.logger.WithError(err).Error(ErrPingFailed)
+			if err := b.Conn.WriteMessage(websocket.PingMessage, nil); err != nil {
+				b.Logger.WithError(err).Error(ErrPingFailed)
 				return
 			}
 		}
@@ -118,29 +117,16 @@ func (b *BinanceKline) keepAliveRoutine(duration time.Duration) {
 func (b *BinanceKline) ParseMessage(msg []byte) (*models.CandleStick, error) {
 	var klineMsg kline.BinanceKlineMessage
 	if err := json.Unmarshal(msg, &klineMsg); err != nil {
-		b.logger.WithError(err).Error(ErrMessageUnmarshal)
+		b.Logger.WithError(err).Error(ErrMessageUnmarshal)
 		return nil, ErrMessageUnmarshal
 	}
 
 	if klineMsg.EventType != "kline" {
-		b.logger.WithField("msg", string(msg)).Error(ErrInvalidMessageFormat)
+		b.Logger.WithField("msg", string(msg)).Error(ErrInvalidMessageFormat)
 		return nil, nil
 	}
 
 	// Convert kline message to candlestick
 	candleStick := klineMsg.ToCandleStick()
 	return &candleStick, nil
-}
-
-// GetName returns the name of the Binance kline broker
-func (b *BinanceKline) GetName() string {
-	return "binance"
-}
-
-// Close closes the WebSocket connection and cancels the context
-func (b *BinanceKline) Close() {
-	b.cancel()
-	if b.conn != nil {
-		b.conn.Close()
-	}
 }

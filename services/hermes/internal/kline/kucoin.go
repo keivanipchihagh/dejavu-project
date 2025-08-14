@@ -25,11 +25,7 @@ const (
 // KucoinKline represents a Kucoin kline WebSocket client that connects to Kucoin's spot trading
 // WebSocket API and subscribes to kline data for specified trading pairs.
 type KucoinKline struct {
-	symbols []string
-	conn    *websocket.Conn
-	logger  *logrus.Entry
-	ctx     context.Context
-	cancel  context.CancelFunc
+	klineStr
 }
 
 // NewKucoinKline creates a new KucoinKline instance with the specified trading symbols.
@@ -37,10 +33,13 @@ type KucoinKline struct {
 func NewKucoinKline(symbols []string) Kline {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &KucoinKline{
-		symbols: symbols,
-		logger:  logrus.WithField("broker", "kucoin"),
-		ctx:     ctx,
-		cancel:  cancel,
+		klineStr: klineStr{
+			Symbols: symbols,
+			Logger:  logrus.WithField("broker", "kucoin"),
+			Ctx:     ctx,
+			Cancel:  cancel,
+			Name:    "kucoin",
+		},
 	}
 }
 
@@ -51,16 +50,16 @@ func (k *KucoinKline) Connect() (*websocket.Conn, error) {
 	// Connect to websocket
 	conn, _, err := websocket.DefaultDialer.Dial(KucoinSpotWebsocketURL, nil)
 	if err != nil {
-		k.logger.WithError(err).Error(ErrWebSocketConnection)
+		k.Logger.WithError(err).Error(ErrWebSocketConnection)
 		return nil, ErrWebSocketConnection
 	}
 
-	k.conn = conn
+	k.Conn = conn
 
 	// Subscribe to kline data for all symbols
 	if err := k.subscribeToSymbols(); err != nil {
 		conn.Close()
-		k.logger.WithError(err).Error(ErrSubscriptionFailed)
+		k.Logger.WithError(err).Error(ErrSubscriptionFailed)
 		return nil, ErrSubscriptionFailed
 	}
 
@@ -74,7 +73,7 @@ func (k *KucoinKline) Connect() (*websocket.Conn, error) {
 // using the Kucoin kline topic format.
 func (k *KucoinKline) subscribeToSymbols() error {
 	// Subscribe to kline data for each symbol
-	for _, symbol := range k.symbols {
+	for _, symbol := range k.Symbols {
 		// Kucoin kline topic format: /market/candles:{symbol}_{interval}
 		topic := fmt.Sprintf("/market/candles:%s_1min", strings.ToUpper(symbol))
 
@@ -88,13 +87,13 @@ func (k *KucoinKline) subscribeToSymbols() error {
 		}
 
 		// Send subscription request
-		if err := k.conn.WriteJSON(req); err != nil {
-			k.logger.WithError(err).Error(ErrWriteMessage)
+		if err := k.Conn.WriteJSON(req); err != nil {
+			k.Logger.WithError(err).Error(ErrWriteMessage)
 			return ErrWriteMessage
 		}
 	}
 
-	k.logger.WithField("symbols", k.symbols).Info("Successfully subscribed to kline symbols")
+	k.Logger.WithField("symbols", k.Symbols).Info("Successfully subscribed to kline symbols")
 	return nil
 }
 
@@ -106,11 +105,11 @@ func (k *KucoinKline) keepAliveRoutine(duration time.Duration) {
 
 	for {
 		select {
-		case <-k.ctx.Done():
+		case <-k.Ctx.Done():
 			return
 		case <-ticker.C:
-			if err := k.conn.WriteMessage(websocket.PingMessage, nil); err != nil {
-				k.logger.WithError(err).Error(ErrPingFailed)
+			if err := k.Conn.WriteMessage(websocket.PingMessage, nil); err != nil {
+				k.Logger.WithError(err).Error(ErrPingFailed)
 				return
 			}
 		}
@@ -122,29 +121,16 @@ func (k *KucoinKline) keepAliveRoutine(duration time.Duration) {
 func (k *KucoinKline) ParseMessage(msg []byte) (*models.CandleStick, error) {
 	var klineMsg kline.KucoinKlineMessage
 	if err := json.Unmarshal(msg, &klineMsg); err != nil {
-		k.logger.WithError(err).Error(ErrMessageUnmarshal)
+		k.Logger.WithError(err).Error(ErrMessageUnmarshal)
 		return nil, ErrMessageUnmarshal
 	}
 
 	if klineMsg.Topic == "" {
-		k.logger.WithField("msg", string(msg)).Error(ErrInvalidMessageFormat)
+		k.Logger.WithField("msg", string(msg)).Error(ErrInvalidMessageFormat)
 		return nil, nil
 	}
 
 	// Convert kline message to candlestick
 	candleStick := klineMsg.ToCandleStick()
 	return &candleStick, nil
-}
-
-// GetName returns the name of the Kucoin kline broker
-func (k *KucoinKline) GetName() string {
-	return "kucoin"
-}
-
-// Close closes the WebSocket connection and cancels the context
-func (k *KucoinKline) Close() {
-	k.cancel()
-	if k.conn != nil {
-		k.conn.Close()
-	}
 }

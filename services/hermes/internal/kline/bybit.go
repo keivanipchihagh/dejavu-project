@@ -25,11 +25,7 @@ const (
 // BybitKline represents a Bybit kline WebSocket client that connects to Bybit's spot trading
 // WebSocket API and subscribes to kline data for specified trading pairs.
 type BybitKline struct {
-	symbols []string
-	conn    *websocket.Conn
-	logger  *logrus.Entry
-	ctx     context.Context
-	cancel  context.CancelFunc
+	klineStr
 }
 
 // NewBybitKline creates a new BybitKline instance with the specified trading symbols.
@@ -37,10 +33,13 @@ type BybitKline struct {
 func NewBybitKline(symbols []string) Kline {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &BybitKline{
-		symbols: symbols,
-		logger:  logrus.WithField("broker", "bybit"),
-		ctx:     ctx,
-		cancel:  cancel,
+		klineStr: klineStr{
+			Symbols: symbols,
+			Logger:  logrus.WithField("broker", "bybit"),
+			Ctx:     ctx,
+			Cancel:  cancel,
+			Name:    "bybit",
+		},
 	}
 }
 
@@ -51,16 +50,16 @@ func (b *BybitKline) Connect() (*websocket.Conn, error) {
 	// Connect to websocket
 	conn, _, err := websocket.DefaultDialer.Dial(BybitSpotWebsocketURL, nil)
 	if err != nil {
-		b.logger.WithError(err).Error(ErrWebSocketConnection)
+		b.Logger.WithError(err).Error(ErrWebSocketConnection)
 		return nil, ErrWebSocketConnection
 	}
 
-	b.conn = conn
+	b.Conn = conn
 
 	// Subscribe to kline data for all symbols
 	if err := b.subscribeToSymbols(); err != nil {
 		conn.Close()
-		b.logger.WithError(err).Error(ErrSubscriptionFailed)
+		b.Logger.WithError(err).Error(ErrSubscriptionFailed)
 		return nil, ErrSubscriptionFailed
 	}
 
@@ -75,7 +74,7 @@ func (b *BybitKline) Connect() (*websocket.Conn, error) {
 func (b *BybitKline) subscribeToSymbols() error {
 	// Prepare subscription topics for each symbol
 	var topics []string
-	for _, symbol := range b.symbols {
+	for _, symbol := range b.Symbols {
 		// Bybit spot kline topic format: kline.{interval}.{symbol}
 		topic := fmt.Sprintf("kline.1m.%s", strings.ToUpper(symbol))
 		topics = append(topics, topic)
@@ -85,12 +84,12 @@ func (b *BybitKline) subscribeToSymbols() error {
 	req := subscribe.NewBybitKlineSubscribeMsg(topics)
 
 	// Send subscription request
-	if err := b.conn.WriteJSON(req); err != nil {
-		b.logger.WithError(err).Error(ErrWriteMessage)
+	if err := b.Conn.WriteJSON(req); err != nil {
+		b.Logger.WithError(err).Error(ErrWriteMessage)
 		return ErrWriteMessage
 	}
 
-	b.logger.WithField("symbols", b.symbols).Info("Successfully subscribed to kline symbols")
+	b.Logger.WithField("symbols", b.Symbols).Info("Successfully subscribed to kline symbols")
 	return nil
 }
 
@@ -102,11 +101,11 @@ func (b *BybitKline) keepAliveRoutine(duration time.Duration) {
 
 	for {
 		select {
-		case <-b.ctx.Done():
+		case <-b.Ctx.Done():
 			return
 		case <-ticker.C:
-			if err := b.conn.WriteMessage(websocket.PingMessage, nil); err != nil {
-				b.logger.WithError(err).Error(ErrPingFailed)
+			if err := b.Conn.WriteMessage(websocket.PingMessage, nil); err != nil {
+				b.Logger.WithError(err).Error(ErrPingFailed)
 				return
 			}
 		}
@@ -118,29 +117,16 @@ func (b *BybitKline) keepAliveRoutine(duration time.Duration) {
 func (b *BybitKline) ParseMessage(msg []byte) (*models.CandleStick, error) {
 	var klineMsg kline.BybitKlineMessage
 	if err := json.Unmarshal(msg, &klineMsg); err != nil {
-		b.logger.WithError(err).Error(ErrMessageUnmarshal)
+		b.Logger.WithError(err).Error(ErrMessageUnmarshal)
 		return nil, ErrMessageUnmarshal
 	}
 
 	if klineMsg.Topic == "" {
-		b.logger.WithField("msg", string(msg)).Error(ErrInvalidMessageFormat)
+		b.Logger.WithField("msg", string(msg)).Error(ErrInvalidMessageFormat)
 		return nil, nil
 	}
 
 	// Convert kline message to candlestick
 	candleStick := klineMsg.ToCandleStick()
 	return &candleStick, nil
-}
-
-// GetName returns the name of the Bybit kline broker
-func (b *BybitKline) GetName() string {
-	return "bybit"
-}
-
-// Close closes the WebSocket connection and cancels the context
-func (b *BybitKline) Close() {
-	b.cancel()
-	if b.conn != nil {
-		b.conn.Close()
-	}
 }
