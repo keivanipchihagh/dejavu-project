@@ -29,7 +29,6 @@ type KucoinKline struct {
 	conn    *websocket.Conn
 	logger  *logrus.Entry
 	ctx     context.Context
-	done    chan struct{}
 	cancel  context.CancelFunc
 }
 
@@ -41,7 +40,6 @@ func NewKucoinKline(symbols []string) Kline {
 		symbols: symbols,
 		logger:  logrus.WithField("broker", "kucoin"),
 		ctx:     ctx,
-		done:    make(chan struct{}),
 		cancel:  cancel,
 	}
 }
@@ -149,5 +147,4 @@ func (k *KucoinKline) Close() {
 	if k.conn != nil {
 		k.conn.Close()
 	}
-	close(k.done)
 }

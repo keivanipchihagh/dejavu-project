@@ -29,7 +29,6 @@ type BybitKline struct {
 	conn    *websocket.Conn
 	logger  *logrus.Entry
 	ctx     context.Context
-	done    chan struct{}
 	cancel  context.CancelFunc
 }
 
@@ -41,7 +40,6 @@ func NewBybitKline(symbols []string) Kline {
 		symbols: symbols,
 		logger:  logrus.WithField("broker", "bybit"),
 		ctx:     ctx,
-		done:    make(chan struct{}),
 		cancel:  cancel,
 	}
 }
@@ -145,5 +143,4 @@ func (b *BybitKline) Close() {
 	if b.conn != nil {
 		b.conn.Close()
 	}
-	close(b.done)
 }
