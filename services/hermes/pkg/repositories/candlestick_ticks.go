@@ -20,9 +20,13 @@ type CandleStickRepo interface {
 }
 
 func NewCandleStickRepo(client *postgres.PostgresClient) CandleStickRepo {
-	return &CandleStick{
+	candleStick := &CandleStick{
 		client: client,
 	}
+	if err := candleStick.InitSchema(context.Background()); err != nil {
+		panic(err)
+	}
+	return candleStick
 }
 
 func (r *CandleStick) InitSchema(ctx context.Context) error {

@@ -23,9 +23,13 @@ type SymbolRepo interface {
 }
 
 func NewSymbolRepo(client *postgres.PostgresClient) SymbolRepo {
-	return &Symbol{
+	symbol := &Symbol{
 		client: client,
 	}
+	if err := symbol.InitSchema(context.Background()); err != nil {
+		panic(err)
+	}
+	return symbol
 }
 
 func (s *Symbol) InitSchema(ctx context.Context) error {

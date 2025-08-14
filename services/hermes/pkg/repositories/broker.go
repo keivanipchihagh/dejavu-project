@@ -22,9 +22,13 @@ type BrokerRepo interface {
 }
 
 func NewBrokerRepo(client *postgres.PostgresClient) BrokerRepo {
-	return &Broker{
+	broker := &Broker{
 		client: client,
 	}
+	if err := broker.InitSchema(context.Background()); err != nil {
+		panic(err)
+	}
+	return broker
 }
 
 func (b *Broker) InitSchema(ctx context.Context) error {

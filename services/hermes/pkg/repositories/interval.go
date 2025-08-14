@@ -19,9 +19,13 @@ type IntervalRepo interface {
 }
 
 func NewIntervalRepo(client *postgres.PostgresClient) IntervalRepo {
-	return &Interval{
+	interval := &Interval{
 		client: client,
 	}
+	if err := interval.InitSchema(context.Background()); err != nil {
+		panic(err)
+	}
+	return interval
 }
 
 func (r *Interval) InitSchema(ctx context.Context) error {
