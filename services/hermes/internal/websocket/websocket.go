@@ -115,7 +115,7 @@ func (kw *KlineWebsocket) readMessages() {
 func (kw *KlineWebsocket) connectWithRetry() error {
 	for {
 		// Try establishing a connection
-		conn, err := kw.kline.Connect(kw.ctx)
+		conn, err := kw.kline.Connect()
 		if err == nil {
 			kw.mu.Lock()
 			kw.conn = conn
