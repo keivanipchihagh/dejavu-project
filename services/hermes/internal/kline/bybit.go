@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/dejavu-project/services/hermes/internal/kline/models/kline"
@@ -74,7 +75,7 @@ func (b *BybitKline) subscribeToSymbols() error {
 	var topics []string
 	for _, symbol := range b.symbols {
 		// Bybit spot kline topic format: kline.{interval}.{symbol}
-		topic := fmt.Sprintf("kline.%s.%s", BybittKlineInterval, symbol)
+		topic := fmt.Sprintf("kline.%s.%s", BybittKlineInterval, strings.ToUpper(symbol))
 		topics = append(topics, topic)
 	}
 
@@ -87,7 +88,7 @@ func (b *BybitKline) subscribeToSymbols() error {
 		return ErrWriteMessage
 	}
 
-	b.logger.WithField("symbols", b.symbols).Info("Successfully subscribed to Bybit kline symbols")
+	b.logger.WithField("symbols", b.symbols).Info("Successfully subscribed to kline symbols")
 	return nil
 }
 
@@ -117,6 +118,11 @@ func (b *BybitKline) ParseMessage(msg []byte) (*models.CandleStick, error) {
 	if err := json.Unmarshal(msg, &klineMsg); err != nil {
 		b.logger.WithError(err).Error(ErrMessageUnmarshal)
 		return nil, ErrMessageUnmarshal
+	}
+
+	if klineMsg.Topic == "" {
+		b.logger.WithField("msg", string(msg)).Error(ErrInvalidMessageFormat)
+		return nil, nil
 	}
 
 	// Convert kline message to candlestick

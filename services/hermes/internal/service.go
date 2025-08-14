@@ -5,15 +5,10 @@ import (
 
 	"github.com/dejavu-project/pkg/configs"
 	"github.com/dejavu-project/pkg/kafka"
-	"github.com/dejavu-project/pkg/postgres"
-	"github.com/dejavu-project/pkg/redis"
 	"github.com/dejavu-project/pkg/service"
-	"github.com/dejavu-project/services/hermes/internal/aggregator"
 	"github.com/dejavu-project/services/hermes/internal/config"
 	"github.com/dejavu-project/services/hermes/internal/kline"
 	"github.com/dejavu-project/services/hermes/internal/websocket"
-	"github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/dejavu-project/services/hermes/pkg/repositories"
 	kafkago "github.com/segmentio/kafka-go"
 	"github.com/sirupsen/logrus"
 )
@@ -41,61 +36,61 @@ func (s *Service) Start(service *service.Service) {
 		AsyncBuffer:  1000,
 	})
 
-	// Initialize Kafka consumer
-	kafkaSub := kafka.NewConsumer(kafka.ConsumerConfig{
-		Brokers:           []string{cfg.Kafka.BootstrapServers},
-		GroupID:           cfg.Kafka.GroupId,
-		MinBytes:          10e3, // 10KB
-		MaxBytes:          10e6, // 10MB
-		StartOffset:       kafkago.FirstOffset,
-		ReadTimeout:       10 * time.Second,
-		RetryAttempts:     3,
-		RetryDelay:        100 * time.Millisecond,
-		HeartbeatInterval: 3 * time.Second,
-		SessionTimeout:    30 * time.Second,
-		AutoCommit:        true,
-		CommitInterval:    1 * time.Second,
-	})
+	// // Initialize Kafka consumer
+	// kafkaSub := kafka.NewConsumer(kafka.ConsumerConfig{
+	// 	Brokers:           []string{cfg.Kafka.BootstrapServers},
+	// 	GroupID:           cfg.Kafka.GroupId,
+	// 	MinBytes:          10e3, // 10KB
+	// 	MaxBytes:          10e6, // 10MB
+	// 	StartOffset:       kafkago.FirstOffset,
+	// 	ReadTimeout:       10 * time.Second,
+	// 	RetryAttempts:     3,
+	// 	RetryDelay:        100 * time.Millisecond,
+	// 	HeartbeatInterval: 3 * time.Second,
+	// 	SessionTimeout:    30 * time.Second,
+	// 	AutoCommit:        true,
+	// 	CommitInterval:    1 * time.Second,
+	// })
 
-	binanceKline := kline.NewBinanceKline("btcusdt")
-	klineWebsocket := websocket.NewKlineWebsocket(binanceKline, kafkaPub, "kline_1m")
+	bybitKline := kline.NewBybitKline([]string{"btcusdt"})
+	klineWebsocket := websocket.NewKlineWebsocket(bybitKline, kafkaPub, "kline_1m")
 	go klineWebsocket.Start()
 
-	// Initialize PostgreSQL client
-	postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
-	if err != nil {
-		logrus.Fatalf("failed to create postgres client: %v", err)
-	}
+	// // Initialize PostgreSQL client
+	// postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
+	// if err != nil {
+	// 	logrus.Fatalf("failed to create postgres client: %v", err)
+	// }
 
-	// Initialize Redis client
-	redisClient, err := redis.NewRedisClient(cfg.Redis)
-	if err != nil {
-		logrus.Fatalf("failed to create redis client: %v", err)
-	}
+	// // Initialize Redis client
+	// redisClient, err := redis.NewRedisClient(cfg.Redis)
+	// if err != nil {
+	// 	logrus.Fatalf("failed to create redis client: %v", err)
+	// }
 
-	stateStore, err := aggregator.NewStateStore(redisClient)
-	if err != nil {
-		logrus.Fatalf("failed to create state store: %v", err)
-	}
+	// stateStore, err := aggregator.NewStateStore(redisClient)
+	// if err != nil {
+	// 	logrus.Fatalf("failed to create state store: %v", err)
+	// }
 
-	// Initialize repositories
-	candleRepo := repositories.NewCandleStickRepo(postgresClient)
+	// // Initialize repositories
+	// candleRepo := repositories.NewCandleStickRepo(postgresClient)
 
-	intervals := []models.Interval{
-		{Duration: 3 * time.Minute, Name: "kline_3m"},
-		{Duration: 5 * time.Minute, Name: "kline_5m"},
-		{Duration: 15 * time.Minute, Name: "kline_15m"},
-		{Duration: 30 * time.Minute, Name: "kline_30m"},
-		{Duration: 1 * time.Hour, Name: "kline_1h"},
-		{Duration: 4 * time.Hour, Name: "kline_4h"},
-		{Duration: 24 * time.Hour, Name: "kline_1d"},
-	}
+	// intervals := []models.Interval{
+	// 	{Duration: 3 * time.Minute, Name: "kline_3m"},
+	// 	{Duration: 5 * time.Minute, Name: "kline_5m"},
+	// 	{Duration: 15 * time.Minute, Name: "kline_15m"},
+	// 	{Duration: 30 * time.Minute, Name: "kline_30m"},
+	// 	{Duration: 1 * time.Hour, Name: "kline_1h"},
+	// 	{Duration: 4 * time.Hour, Name: "kline_4h"},
+	// 	{Duration: 24 * time.Hour, Name: "kline_1d"},
+	// }
 
-	aggregator, err := aggregator.NewAggregator(kafkaSub, kafkaPub, candleRepo, stateStore, intervals, "kline_1m", "aggregated_klines")
-	if err != nil {
-		logrus.Fatalf("failed to create aggregator: %v", err)
-	}
-	go aggregator.Start()
+	// aggregator, err := aggregator.NewAggregator(kafkaSub, kafkaPub, candleRepo, stateStore, intervals, "kline_1m", "aggregated_klines")
+	// if err != nil {
+	// 	logrus.Fatalf("failed to create aggregator: %v", err)
+	// }
+	// go aggregator.Start()
 }
 
 // Shutdown the service

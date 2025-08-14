@@ -51,7 +51,7 @@ func (kw *KlineWebsocket) ProduceTick(candle models.CandleStick) {
 	}
 
 	// create kafka key
-	key := fmt.Sprintf("%s:%s:%s:%d", candle.Broker, candle.Symbol, candle.Timeframe, candle.Timestamp)
+	key := fmt.Sprintf("%s:%s:%s:%d", candle.Broker, candle.Symbol, candle.Interval, candle.Timestamp)
 
 	// Produce the message asynchronously to the Kafka topic
 	if err := kw.kafkaPub.ProduceAsync(&kafkago.Message{
@@ -102,7 +102,9 @@ func (kw *KlineWebsocket) readMessages() {
 			}
 
 			// Produce to Kafka
-			kw.ProduceTick(*candleStick)
+			if candleStick != nil {
+				kw.ProduceTick(*candleStick)
+			}
 		}
 	}
 }
