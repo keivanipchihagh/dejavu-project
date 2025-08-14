@@ -3,6 +3,7 @@ package kline
 import (
 	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
@@ -45,10 +46,10 @@ func TestBinanceKlineMessage_ToCandleStick(t *testing.T) {
 
 	// Verify the conversion
 	expected := models.CandleStick{
-		EventTime:      1638747660000,
+		EventTime:      time.UnixMilli(1638747660000),
 		Broker:         "binance",
 		Symbol:         "BTCUSDT",
-		Timestamp:      1638747660000,
+		Timestamp:      time.UnixMilli(1638747660000),
 		Interval:       "1m",
 		Open:           decimal.RequireFromString("0.0010"),
 		High:           decimal.RequireFromString("0.0025"),
@@ -95,10 +96,10 @@ func TestBinanceKlineMessage_ToCandleStick_ClosedKline(t *testing.T) {
 	candleStick := klineMsg.ToCandleStick()
 
 	expected := models.CandleStick{
-		EventTime:      1638747660000,
+		EventTime:      time.UnixMilli(1638747660000),
 		Broker:         "binance",
 		Symbol:         "BTCUSDT",
-		Timestamp:      1638747660000,
+		Timestamp:      time.UnixMilli(1638747660000),
 		Interval:       "5m",
 		Open:           decimal.RequireFromString("50000.50"),
 		High:           decimal.RequireFromString("50200.75"),
@@ -145,10 +146,10 @@ func TestBinanceKlineMessage_ToCandleStick_DifferentInterval(t *testing.T) {
 	candleStick := klineMsg.ToCandleStick()
 
 	expected := models.CandleStick{
-		EventTime:      1638747660000,
+		EventTime:      time.UnixMilli(1638747660000),
 		Broker:         "binance",
 		Symbol:         "ETHUSDT",
-		Timestamp:      1638747660000,
+		Timestamp:      time.UnixMilli(1638747660000),
 		Interval:       "1h",
 		Open:           decimal.RequireFromString("3000.00"),
 		High:           decimal.RequireFromString("3150.25"),
@@ -268,7 +269,6 @@ func TestBinanceKlineMessage_JSONUnmarshal(t *testing.T) {
 	assert.Equal(t, "BTCUSDT", klineMsg.Symbol)
 	assert.Equal(t, "BTCUSDT", klineMsg.Kline.Symbol)
 	assert.Equal(t, int64(1638747660000), klineMsg.Kline.OpenTime)
-	assert.Equal(t, int64(1638747719999), klineMsg.Kline.CloseTime)
 	assert.Equal(t, "1m", klineMsg.Kline.Interval)
 	assert.Equal(t, int64(100), klineMsg.Kline.FirstTradeID)
 	assert.Equal(t, int64(200), klineMsg.Kline.LastTradeID)

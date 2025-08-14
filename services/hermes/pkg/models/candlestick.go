@@ -1,6 +1,8 @@
 package models
 
 import (
+	"time"
+
 	"github.com/shopspring/decimal"
 )
 
@@ -12,7 +14,7 @@ type CandleStick struct {
 	// EventTime is the timestamp when this candlestick event was received by the system
 	// (in milliseconds since Unix epoch). This is typically the server timestamp
 	// from the exchange API response.
-	EventTime int64 `json:"event_time"`
+	EventTime time.Time `json:"event_time"`
 
 	// Broker identifies the source exchange (e.g., "binance", "bybit", "kucoin").
 	// This field helps track the origin of the data and can be used for
@@ -27,12 +29,7 @@ type CandleStick struct {
 	// Timestamp is the opening time of the candlestick period
 	// (in milliseconds since Unix epoch). This represents when the
 	// candlestick period began.
-	Timestamp int64 `json:"timestamp"`
-
-	// CloseTime is the closing time of the candlestick period
-	// (in milliseconds since Unix epoch). This represents when the
-	// candlestick period ended.
-	CloseTime int64 `json:"close_time"`
+	Timestamp time.Time `json:"timestamp"`
 
 	// Interval specifies the time duration of the candlestick period.
 	// Common values include: "1m", "5m", "15m", "1h", "4h", "1d".

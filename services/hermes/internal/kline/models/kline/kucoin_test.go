@@ -3,6 +3,7 @@ package kline
 import (
 	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
@@ -39,10 +40,10 @@ func TestKucoinKlineMessage_ToCandleStick(t *testing.T) {
 
 	// Verify the conversion
 	expected := models.CandleStick{
-		EventTime:      1589970010253, // Convert from microseconds to milliseconds
+		EventTime:      time.UnixMicro(1589970010253), // Convert from microseconds to milliseconds
 		Broker:         "kucoin",
-		Symbol:         "btcusdt",     // Converted to lowercase and hyphens removed
-		Timestamp:      1589968800000, // Convert from seconds to milliseconds
+		Symbol:         "btcusdt",                     // Converted to lowercase and hyphens removed
+		Timestamp:      time.UnixMilli(1589968800000), // Convert from seconds to milliseconds
 		Interval:       "1h",
 		Open:           decimal.RequireFromString("9786.9"),
 		High:           decimal.RequireFromString("9806.1"),
@@ -83,10 +84,10 @@ func TestKucoinKlineMessage_ToCandleStick_DifferentInterval(t *testing.T) {
 	candleStick := klineMsg.ToCandleStick()
 
 	expected := models.CandleStick{
-		EventTime:      1589970010253,
+		EventTime:      time.UnixMicro(1589970010253),
 		Broker:         "kucoin",
 		Symbol:         "ethusdt", // Converted to lowercase and hyphens removed
-		Timestamp:      1589968800000,
+		Timestamp:      time.UnixMilli(1589968800000),
 		Interval:       "5m",
 		Open:           decimal.RequireFromString("3000.50"),
 		High:           decimal.RequireFromString("3080.75"),
@@ -127,10 +128,10 @@ func TestKucoinKlineMessage_ToCandleStick_DayInterval(t *testing.T) {
 	candleStick := klineMsg.ToCandleStick()
 
 	expected := models.CandleStick{
-		EventTime:      1589970010253,
+		EventTime:      time.UnixMicro(1589970010253),
 		Broker:         "kucoin",
 		Symbol:         "adausdt", // Converted to lowercase and hyphens removed
-		Timestamp:      1589968800000,
+		Timestamp:      time.UnixMilli(1589968800000),
 		Interval:       "1d",
 		Open:           decimal.RequireFromString("0.450"),
 		High:           decimal.RequireFromString("0.480"),
@@ -366,10 +367,10 @@ func TestKucoinKlineMessage_EdgeCases(t *testing.T) {
 	candleStick := klineMsg.ToCandleStick()
 
 	expected := models.CandleStick{
-		EventTime:      1589970010253,
+		EventTime:      time.UnixMicro(1589970010253),
 		Broker:         "kucoin",
 		Symbol:         "dogeusdt", // Converted to lowercase and hyphens removed
-		Timestamp:      1589968800000,
+		Timestamp:      time.UnixMilli(1589968800000),
 		Interval:       "1m",
 		Open:           decimal.RequireFromString("0.00000001"),
 		High:           decimal.RequireFromString("0.00000003"),

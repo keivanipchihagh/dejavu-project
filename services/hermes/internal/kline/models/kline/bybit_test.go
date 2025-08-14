@@ -3,6 +3,7 @@ package kline
 import (
 	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
@@ -41,10 +42,10 @@ func TestBybitKlineMessage_ToCandleStick(t *testing.T) {
 
 	// Verify the conversion
 	expected := models.CandleStick{
-		EventTime:      1672324988882,
+		EventTime:      time.UnixMilli(1672324988882),
 		Broker:         "bybit",
 		Symbol:         "BTCUSDT",
-		Timestamp:      1672324800000,
+		Timestamp:      time.UnixMilli(1672324800000),
 		Interval:       "5m",
 		Open:           decimal.RequireFromString("16649.5"),
 		High:           decimal.RequireFromString("16677"),
@@ -87,10 +88,10 @@ func TestBybitKlineMessage_ToCandleStick_ConfirmedKline(t *testing.T) {
 	candleStick := klineMsg.ToCandleStick()
 
 	expected := models.CandleStick{
-		EventTime:      1672324988882,
+		EventTime:      time.UnixMilli(1672324988882),
 		Broker:         "bybit",
 		Symbol:         "ETHUSDT",
-		Timestamp:      1672324800000,
+		Timestamp:      time.UnixMilli(1672324800000),
 		Interval:       "15m",
 		Open:           decimal.RequireFromString("1200.50"),
 		High:           decimal.RequireFromString("1280.25"),
@@ -133,10 +134,10 @@ func TestBybitKlineMessage_ToCandleStick_DifferentInterval(t *testing.T) {
 	candleStick := klineMsg.ToCandleStick()
 
 	expected := models.CandleStick{
-		EventTime:      1672324988882,
+		EventTime:      time.UnixMilli(1672324988882),
 		Broker:         "bybit",
 		Symbol:         "ADAUSDT",
-		Timestamp:      1672324800000,
+		Timestamp:      time.UnixMilli(1672324800000),
 		Interval:       "60m",
 		Open:           decimal.RequireFromString("0.450"),
 		High:           decimal.RequireFromString("0.480"),
@@ -342,10 +343,10 @@ func TestBybitKlineMessage_MultipleDataEntries(t *testing.T) {
 
 	// Should use the first data entry
 	expected := models.CandleStick{
-		EventTime:      1672324988882,
+		EventTime:      time.UnixMilli(1672324988882),
 		Broker:         "bybit",
 		Symbol:         "BTCUSDT",
-		Timestamp:      1672324800000,
+		Timestamp:      time.UnixMilli(1672324800000),
 		Interval:       "5m",
 		Open:           decimal.RequireFromString("16649.5"),
 		High:           decimal.RequireFromString("16677"),

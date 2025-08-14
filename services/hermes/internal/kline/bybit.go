@@ -76,7 +76,7 @@ func (b *BybitKline) subscribeToSymbols() error {
 	var topics []string
 	for _, symbol := range b.Symbols {
 		// Bybit spot kline topic format: kline.{interval}.{symbol}
-		topic := fmt.Sprintf("kline.1m.%s", strings.ToUpper(symbol))
+		topic := fmt.Sprintf("kline.1.%s", strings.ToUpper(symbol))
 		topics = append(topics, topic)
 	}
 

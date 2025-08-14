@@ -33,7 +33,7 @@ func (r *Interval) InitSchema(ctx context.Context) error {
 	query := `
 		CREATE TABLE IF NOT EXISTS intervals (
 			name VARCHAR(256) PRIMARY KEY,
-			duration BIGINT NOT NULL,
+			duration BIGINT NOT NULL
 		);
 	`
 	_, err := r.client.Exec(ctx, query)

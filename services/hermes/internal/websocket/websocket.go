@@ -10,33 +10,36 @@ import (
 	"github.com/dejavu-project/pkg/kafka"
 	"github.com/dejavu-project/services/hermes/internal/kline"
 	"github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/gorilla/websocket"
 	kafkago "github.com/segmentio/kafka-go"
 	"github.com/sirupsen/logrus"
 )
 
 type KlineWebsocket struct {
-	kline     kline.Kline
-	kafkaPub  kafka.Producer
-	topic     string
-	conn      *websocket.Conn
-	ctx       context.Context
-	cancel    context.CancelFunc
-	reconnect chan struct{}
-	mu        sync.RWMutex
-	logger    *logrus.Entry
+	kline           kline.Kline
+	kafkaPub        kafka.Producer
+	topic           string
+	candleStickRepo repositories.CandleStickRepo
+	conn            *websocket.Conn
+	ctx             context.Context
+	cancel          context.CancelFunc
+	reconnect       chan struct{}
+	mu              sync.RWMutex
+	logger          *logrus.Entry
 }
 
-func NewKlineWebsocket(kline kline.Kline, kafkaPub kafka.Producer, topic string) *KlineWebsocket {
+func NewKlineWebsocket(kline kline.Kline, kafkaPub kafka.Producer, topic string, candleStickRepo repositories.CandleStickRepo) *KlineWebsocket {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &KlineWebsocket{
-		kline:     kline,
-		kafkaPub:  kafkaPub,
-		topic:     topic,
-		reconnect: make(chan struct{}, 1),
-		ctx:       ctx,
-		cancel:    cancel,
-		logger:    logrus.WithField("component", "websocket").WithField("provider", kline.GetName()),
+		kline:           kline,
+		kafkaPub:        kafkaPub,
+		topic:           topic,
+		candleStickRepo: candleStickRepo,
+		reconnect:       make(chan struct{}, 1),
+		ctx:             ctx,
+		cancel:          cancel,
+		logger:          logrus.WithField("component", "websocket").WithField("provider", kline.GetName()),
 	}
 }
 
@@ -104,6 +107,11 @@ func (kw *KlineWebsocket) readMessages() {
 			// Produce to Kafka
 			if candleStick != nil {
 				kw.ProduceTick(*candleStick)
+
+				// Persist to database
+				if err := kw.candleStickRepo.Create(context.Background(), *candleStick); err != nil {
+					logrus.WithError(err).Error("failed to persist candlestick to database")
+				}
 			}
 		}
 	}

@@ -1,6 +1,8 @@
 package kline
 
 import (
+	"time"
+
 	"github.com/dejavu-project/pkg/utils"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 )
@@ -14,7 +16,6 @@ type BinanceKlineMessage struct {
 	Kline     struct {
 		Symbol              string `json:"s"` // Symbol repeated inside kline data
 		OpenTime            int64  `json:"t"` // Kline start time in ms
-		CloseTime           int64  `json:"T"` // Kline close time in ms
 		Interval            string `json:"i"` // Interval (e.g., "1m")
 		FirstTradeID        int64  `json:"f"` // First trade ID in this kline
 		LastTradeID         int64  `json:"L"` // Last trade ID in this kline
@@ -35,10 +36,10 @@ type BinanceKlineMessage struct {
 // ToCandleStick maps the internal BinanceKlineMessage to the generic CandleStick model.
 func (k BinanceKlineMessage) ToCandleStick() models.CandleStick {
 	return models.CandleStick{
-		EventTime:      k.EventTime,
+		EventTime:      time.UnixMilli(k.EventTime),
 		Broker:         "binance",
 		Symbol:         k.parseSymbol(k.Symbol),
-		Timestamp:      k.Kline.OpenTime,
+		Timestamp:      time.UnixMilli(k.Kline.OpenTime),
 		Interval:       k.parseInterval(k.Kline.Interval),
 		Open:           utils.ParseDecimal(k.Kline.OpenPrice),
 		High:           utils.ParseDecimal(k.Kline.HighPrice),

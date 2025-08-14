@@ -2,6 +2,7 @@ package kline
 
 import (
 	"strings"
+	"time"
 
 	"github.com/dejavu-project/pkg/utils"
 	"github.com/dejavu-project/services/hermes/pkg/models"
@@ -30,10 +31,10 @@ func (k KucoinKlineMessage) ToCandleStick() models.CandleStick {
 	interval := k.parseInterval(k.Topic)
 
 	return models.CandleStick{
-		EventTime:      k.Data.Time / 1000000, // Convert µs → ms
+		EventTime:      time.UnixMicro(k.Data.Time),
 		Broker:         "kucoin",
 		Symbol:         k.parseSymbol(k.Topic),
-		Timestamp:      openTime,
+		Timestamp:      time.UnixMilli(openTime),
 		Interval:       interval,
 		Open:           utils.ParseDecimal(k.Data.Candles[1]),
 		High:           utils.ParseDecimal(k.Data.Candles[3]),

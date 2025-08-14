@@ -2,6 +2,7 @@ package kline
 
 import (
 	"strings"
+	"time"
 
 	"github.com/dejavu-project/pkg/utils"
 	"github.com/dejavu-project/services/hermes/pkg/models"
@@ -32,10 +33,10 @@ type BybitKlineMessage struct {
 func (k BybitKlineMessage) ToCandleStick() models.CandleStick {
 	data := k.Data[0]
 	return models.CandleStick{
-		EventTime:      k.TS,
+		EventTime:      time.UnixMilli(k.TS),
 		Broker:         "bybit",
 		Symbol:         k.parseSymbol(k.Topic),
-		Timestamp:      data.Start,
+		Timestamp:      time.UnixMilli(data.Start),
 		Interval:       k.parseInterval(data.Interval),
 		Open:           utils.ParseDecimal(data.Open),
 		High:           utils.ParseDecimal(data.High),
