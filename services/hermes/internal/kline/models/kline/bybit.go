@@ -47,12 +47,12 @@ func (k BybitKlineMessage) ToCandleStick() models.CandleStick {
 }
 
 // parseSymbol extracts the trading pair from a Bybit topic string.
-func (k BybitKlineMessage) parseSymbol(topic string) string {
-	parts := strings.Split(topic, ".")
+func (k BybitKlineMessage) parseSymbol(symbol string) string {
+	parts := strings.Split(symbol, ".")
 	return parts[2]
 }
 
 // parseInterval converts the timeframe from a Bybit interval string.
-func (k BybitKlineMessage) parseInterval(ts string) string {
-	return ts + "m"
+func (k BybitKlineMessage) parseInterval(interval string) string {
+	return interval + "m"
 }

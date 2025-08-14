@@ -1,8 +1,6 @@
 package kline
 
 import (
-	"strings"
-
 	"github.com/dejavu-project/pkg/utils"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 )
@@ -52,12 +50,11 @@ func (k BinanceKlineMessage) ToCandleStick() models.CandleStick {
 }
 
 // parseSymbol extracts the trading pair from a Binance topic string.
-func (k BinanceKlineMessage) parseSymbol(topic string) string {
-	parts := strings.Split(topic, ".")
-	return parts[2]
+func (k BinanceKlineMessage) parseSymbol(symbol string) string {
+	return symbol
 }
 
 // parseInterval converts the timeframe from a Binance interval string.
-func (k BinanceKlineMessage) parseInterval(ts string) string {
-	return ts
+func (k BinanceKlineMessage) parseInterval(interval string) string {
+	return interval
 }

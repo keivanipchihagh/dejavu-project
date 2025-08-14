@@ -30,7 +30,7 @@ func (k KucoinKlineMessage) ToCandleStick() models.CandleStick {
 	interval := k.parseInterval(k.Topic)
 
 	return models.CandleStick{
-		EventTime:      k.Data.Time / 1000, // Convert µs → ms
+		EventTime:      k.Data.Time / 1000000, // Convert µs → ms
 		Broker:         "kucoin",
 		Symbol:         k.parseSymbol(k.Topic),
 		Timestamp:      openTime,
@@ -46,19 +46,18 @@ func (k KucoinKlineMessage) ToCandleStick() models.CandleStick {
 
 // parseSymbol extracts the trading pair from a Kucoin topic string.
 func (k KucoinKlineMessage) parseSymbol(topic string) string {
-	parts := strings.Split(topic, ".")
-	return parts[2]
+	// Extract symbol from topic format: "/market/candles:BTC-USDT_1hour"
+	parts := strings.Split(topic, ":")
+	symbolPart := strings.Split(parts[1], "_")[0]
+	return strings.ToLower(strings.ReplaceAll(symbolPart, "-", ""))
 }
 
 // parseInterval converts the timeframe from a Kucoin interval string.
-func (k KucoinKlineMessage) parseInterval(ts string) string {
-	parts := strings.Split(ts, "_")
-	if len(parts) < 2 {
-		return ""
-	}
-	tf := parts[1]
-	tf = strings.ReplaceAll(tf, "min", "m")
-	tf = strings.ReplaceAll(tf, "hour", "h")
-	tf = strings.ReplaceAll(tf, "day", "d")
-	return tf
+func (k KucoinKlineMessage) parseInterval(interval string) string {
+	parts := strings.Split(interval, "_")
+	interval = parts[1]
+	interval = strings.ReplaceAll(interval, "min", "m")
+	interval = strings.ReplaceAll(interval, "hour", "h")
+	interval = strings.ReplaceAll(interval, "day", "d")
+	return interval
 }
