@@ -90,11 +90,13 @@ func (kw *KlineWebsocket) connectionLoop() {
 // connectWithRetry attempts to establish a WebSocket connection with exponential backoff.
 // It will continuously retry until successful or the context is canceled.
 func (kw *KlineWebsocket) connectWithRetry() error {
-	backoff := time.Second
-	maxBackoff := 30 * time.Second
+	retryStrategy := NewRetryStrategy(10*time.Second, 1.5)
+	delay := retryStrategy.CalculateBackoffDelay()
+
+	logger := kw.logger.WithField("delay", delay)
 
 	for {
-		kw.logger.WithField("backoff", backoff).Debug("attempting connection")
+		logger.Debug("attempting connection")
 
 		// Try establishing a connection
 		conn, err := kw.kline.Connect()
@@ -104,15 +106,15 @@ func (kw *KlineWebsocket) connectWithRetry() error {
 			return nil
 		}
 
-		kw.logger.WithError(err).WithField("backoff", backoff).Info("connection failed, retrying")
+		logger.WithError(err).Info("connection failed, retrying")
 
 		// Wait before retry with exponential backoff
 		select {
 		case <-kw.ctx.Done():
 			return kw.ctx.Err()
-		case <-time.After(backoff):
+		case <-time.After(delay):
 			// Increase backoff for next attempt
-			backoff = min(time.Duration(float64(backoff)*1.5), maxBackoff)
+			delay = retryStrategy.CalculateBackoffDelay()
 		}
 	}
 }
