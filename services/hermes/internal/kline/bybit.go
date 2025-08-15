@@ -5,8 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	subscribe "github.com/dejavu-project/services/hermes/internal/kline/models"
-	"github.com/dejavu-project/services/hermes/internal/kline/models/kline"
+	kline "github.com/dejavu-project/services/hermes/internal/kline/models"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/gorilla/websocket"
 	"github.com/sirupsen/logrus"
@@ -68,7 +67,7 @@ func (b *BybitKline) Connect() (*websocket.Conn, error) {
 // subscribeToSymbols creates and sends subscription requests for all configured symbols
 // using the Bybit kline topic format.
 func (b *BybitKline) subscribeToSymbols() error {
-	req := subscribe.NewBybitSubscribeMessage(b.Symbols)
+	req := kline.NewBybitSubscribeMessage(b.Symbols)
 
 	// Send subscription request
 	if err := b.Conn.WriteJSON(req); err != nil {

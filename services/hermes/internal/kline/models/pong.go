@@ -1,6 +1,9 @@
 package models
 
-// BybitPongMessage represents a pong response from Bybit WebSocket API.
+// ===========================================================================
+// Bybit Pong
+// ===========================================================================
+
 type BybitPongMessage struct {
 	Success bool   `json:"success"`
 	RetMsg  string `json:"ret_msg"`

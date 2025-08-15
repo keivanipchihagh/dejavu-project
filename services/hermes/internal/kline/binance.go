@@ -5,8 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	subscribe "github.com/dejavu-project/services/hermes/internal/kline/models"
-	"github.com/dejavu-project/services/hermes/internal/kline/models/kline"
+	kline "github.com/dejavu-project/services/hermes/internal/kline/models"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/gorilla/websocket"
 	"github.com/sirupsen/logrus"
@@ -70,7 +69,7 @@ func (b *BinanceKline) Connect() (*websocket.Conn, error) {
 // subscribeToSymbols creates and sends subscription requests for all configured symbols
 // using the Binance kline topic format.
 func (b *BinanceKline) subscribeToSymbols() error {
-	req := subscribe.NewBinanceKlineSubscribeMsg(b.Symbols)
+	req := kline.NewBinanceKlineSubscribeMsg(b.Symbols)
 
 	// Send subscription request
 	if err := b.Conn.WriteJSON(req); err != nil {
