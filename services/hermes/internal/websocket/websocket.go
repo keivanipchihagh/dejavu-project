@@ -2,24 +2,18 @@ package websocket
 
 import (
 	"context"
-	"encoding/json"
-	"fmt"
 	"sync"
 	"time"
 
-	"github.com/dejavu-project/pkg/kafka"
+	"github.com/dejavu-project/services/hermes/internal/config"
 	"github.com/dejavu-project/services/hermes/internal/kline"
-	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/gorilla/websocket"
-	kafkago "github.com/segmentio/kafka-go"
 	"github.com/sirupsen/logrus"
 )
 
 type KlineWebsocket struct {
 	kline           kline.Kline
-	kafkaPub        kafka.Producer
-	topic           string
 	candleStickRepo repositories.CandleStickRepo
 	conn            *websocket.Conn
 	ctx             context.Context
@@ -27,44 +21,32 @@ type KlineWebsocket struct {
 	reconnect       chan struct{}
 	mu              sync.RWMutex
 	logger          *logrus.Entry
+
+	// Batching queue system
+	queue *CandleStickQueue
+
+	// Configuration
+	config *config.Websocket
 }
 
-func NewKlineWebsocket(kline kline.Kline, kafkaPub kafka.Producer, topic string, candleStickRepo repositories.CandleStickRepo) *KlineWebsocket {
+func NewKlineWebsocket(kline kline.Kline, candleStickRepo repositories.CandleStickRepo, cfg *config.Websocket) *KlineWebsocket {
 	ctx, cancel := context.WithCancel(context.Background())
-	return &KlineWebsocket{
+
+	ws := &KlineWebsocket{
 		kline:           kline,
-		kafkaPub:        kafkaPub,
-		topic:           topic,
 		candleStickRepo: candleStickRepo,
 		reconnect:       make(chan struct{}, 1),
 		ctx:             ctx,
 		cancel:          cancel,
-		logger:          logrus.WithField("component", "websocket").WithField("provider", kline.GetName()),
-	}
-}
-
-// ProduceTick sends a candlestick tick message to the specified Kafka topic asynchronously.
-// It marshals the tick into JSON format and constructs a message key using the broker and symbol.
-func (kw *KlineWebsocket) ProduceTick(candle models.CandleStick) {
-	// Marshal the candlestick tick into JSON payload
-	payload, err := json.Marshal(candle)
-	if err != nil {
-		kw.logger.WithError(err).Error("failed to marshal candlestick")
-		return // Return early on marshaling error
+		config:          cfg,
+		queue:           NewCandleStickQueue(ctx, candleStickRepo, cfg),
+		logger: logrus.WithFields(logrus.Fields{
+			"module": "websocket",
+			"kline":  kline.GetName(),
+		}),
 	}
 
-	// create kafka key
-	key := fmt.Sprintf("%s:%s:%s:%d", candle.Broker, candle.Symbol, candle.Interval, candle.Timestamp)
-
-	// Produce the message asynchronously to the Kafka topic
-	if err := kw.kafkaPub.ProduceAsync(&kafkago.Message{
-		Topic: kw.topic,
-		Key:   []byte(key),
-		Value: payload,
-		Time:  time.Now(),
-	}); err != nil {
-		kw.logger.WithError(err).WithField("key", key).Error("failed to produce message")
-	}
+	return ws
 }
 
 // readMessages runs an infinite loop that reads messages from the WebSocket
@@ -73,6 +55,7 @@ func (kw *KlineWebsocket) ProduceTick(candle models.CandleStick) {
 // connection is closed. If the connection is lost, the loop exits and a
 // reconnect signal is sent.
 func (kw *KlineWebsocket) readMessages() {
+	// Close the connection and send a reconnect signal when the context is canceled
 	defer func() {
 		kw.disconnect()
 		select {
@@ -81,6 +64,7 @@ func (kw *KlineWebsocket) readMessages() {
 		}
 	}()
 
+	// Read messages from the WebSocket connection
 	for {
 		select {
 		case <-kw.ctx.Done():
@@ -104,14 +88,9 @@ func (kw *KlineWebsocket) readMessages() {
 				continue
 			}
 
-			// Produce to Kafka
 			if candleStick != nil {
-				kw.ProduceTick(*candleStick)
-
-				// Persist to database
-				if err := kw.candleStickRepo.Create(context.Background(), *candleStick); err != nil {
-					logrus.WithError(err).Error("failed to persist candlestick to database")
-				}
+				// Add to batching queue
+				kw.queue.Add(*candleStick)
 			}
 		}
 	}
@@ -156,7 +135,7 @@ func (kw *KlineWebsocket) connectionLoop() {
 			return
 		}
 
-		// Start message reader
+		// Start reading messages
 		go kw.readMessages()
 
 		// Wait for reconnection signal or context cancellation
@@ -186,4 +165,21 @@ func (kw *KlineWebsocket) disconnect() {
 		kw.conn = nil
 		kw.logger.Info("disconnected")
 	}
+}
+
+// Close gracefully stops the websocket and cleans up resources
+func (kw *KlineWebsocket) Close() {
+	// Stop the queue
+	if kw.queue != nil {
+		kw.queue.Close()
+	}
+
+	// Flush any remaining items in the queue
+	kw.queue.Flush()
+
+	// Cancel the context and close the connection
+	kw.disconnect()
+	kw.cancel()
+
+	kw.logger.Info("websocket stopped")
 }

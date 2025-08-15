@@ -11,7 +11,6 @@ import (
 	"github.com/dejavu-project/services/hermes/internal/kline"
 	"github.com/dejavu-project/services/hermes/internal/websocket"
 	"github.com/dejavu-project/services/hermes/pkg/repositories"
-	kafkago "github.com/segmentio/kafka-go"
 	"github.com/sirupsen/logrus"
 )
 
@@ -22,21 +21,11 @@ type Service struct {
 
 func (s *Service) Start(service *service.Service) {
 
-	// Load all configurations
-	cfg, _ := configs.NewConfig[config.Config]()
-
-	// Initialize kafka producer
-	kafkaPub := kafka.NewProducer(kafka.ProducerConfig{
-		Brokers:      []string{cfg.Kafka.BootstrapServers},
-		BatchSize:    100,
-		BatchTimeout: 100 * time.Millisecond,
-		MaxAttempts:  3,
-		WriteTimeout: 10 * time.Second,
-		ReadTimeout:  10 * time.Second,
-		RequiredAcks: kafkago.RequireOne,
-		Async:        true,
-		AsyncBuffer:  1000,
-	})
+	// Load configuration
+	cfg, err := configs.NewConfig[config.Config]()
+	if err != nil {
+		logrus.Fatalf("failed to load config: %v", err)
+	}
 
 	// Initialize PostgreSQL client
 	postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
@@ -50,10 +39,9 @@ func (s *Service) Start(service *service.Service) {
 	// symbolRepo := repositories.NewSymbolRepo(postgresClient)
 	candleStickRepo := repositories.NewCandleStickRepo(postgresClient)
 
-	bybitKline := kline.NewBybitKline([]string{"btcusdt"})
-	klineWebsocket := websocket.NewKlineWebsocket(bybitKline, kafkaPub, "kline_1m", candleStickRepo)
+	bybitKline := kline.NewBybitKline(cfg.Service.Symbols)
+	klineWebsocket := websocket.NewKlineWebsocket(bybitKline, candleStickRepo, &cfg.Service.Websocket)
 	go klineWebsocket.Start()
-
 }
 
 // Shutdown the service

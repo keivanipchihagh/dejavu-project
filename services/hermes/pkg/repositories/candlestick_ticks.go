@@ -15,6 +15,7 @@ type CandleStick struct {
 type CandleStickRepo interface {
 	InitSchema(ctx context.Context) error
 	Create(ctx context.Context, candle models.CandleStick) error
+	CreateBatch(ctx context.Context, candles []models.CandleStick) error
 	Update(ctx context.Context, symbol *models.CandleStick) error
 	Upsert(ctx context.Context, candle *models.CandleStick) error
 }
@@ -77,6 +78,42 @@ func (r *CandleStick) Create(ctx context.Context, candle models.CandleStick) err
 		logrus.WithError(err).Error("failed to insert candlestick")
 		return err
 	}
+	return nil
+}
+
+func (r *CandleStick) CreateBatch(ctx context.Context, candles []models.CandleStick) error {
+	// Start a transaction for batch insert
+	tx, err := r.client.Begin(ctx)
+	if err != nil {
+		logrus.WithError(err).Error("failed to begin transaction for batch insert")
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	// Prepare the batch insert statement
+	query := `
+		INSERT INTO candlesticks_ticks (event_time, broker, symbol, timestamp, interval, open, high, low, close, volume, number_of_trades)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+	`
+
+	// Execute batch insert
+	for _, candle := range candles {
+		_, err := tx.Exec(ctx, query,
+			candle.EventTime, candle.Broker, candle.Symbol, candle.Timestamp, candle.Interval,
+			candle.Open, candle.High, candle.Low, candle.Close, candle.Volume, candle.NumberOfTrades)
+		if err != nil {
+			logrus.WithError(err).Error("failed to insert candlestick in batch")
+			return err
+		}
+	}
+
+	// Commit the transaction
+	if err := tx.Commit(ctx); err != nil {
+		logrus.WithError(err).Error("failed to commit batch insert transaction")
+		return err
+	}
+
+	logrus.WithField("count", len(candles)).Debug("successfully inserted candlesticks batch")
 	return nil
 }
 
