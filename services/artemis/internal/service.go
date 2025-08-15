@@ -13,7 +13,7 @@ type Service struct {
 
 func (s *Service) Start(service *service.Service) {
 	// Load all configurations
-	cfg, _ := configs.NewConfig[config.Config]()
+	cfg, _ := configs.NewConfigs[config.Config]()
 
 	// Start gRPC server
 	s.grpcServer = grpc.NewGrpcServer(service.Name)

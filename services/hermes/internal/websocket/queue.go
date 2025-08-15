@@ -38,7 +38,7 @@ func NewCandleStickQueue(ctx context.Context, repo repositories.CandleStickRepo,
 		cancel:       cancel,
 		logger: logrus.WithFields(logrus.Fields{
 			"max_size":       cfg.QueueMaxSize,
-			"flush_interval": cfg.QueueFlushInterval.Seconds(),
+			"flush_interval": cfg.QueueFlushInterval.String(),
 		}),
 	}
 
@@ -57,6 +57,7 @@ func (cq *CandleStickQueue) startFlushTimer(interval time.Duration) {
 		for {
 			select {
 			case <-cq.flushTimer.C:
+				cq.logger.Debug("auto flushing queue")
 				cq.Flush()
 				cq.flushTimer.Reset(interval)
 			case <-cq.ctx.Done():
