@@ -16,7 +16,7 @@ type Service struct {
 
 func (s *Service) Start(service *service.Service) {
 
-	// Load service-specific configuration
+	// Load configuration
 	cfg, err := configs.NewConfigs[config.Config]()
 	if err != nil {
 		logrus.Fatalf("failed to load service config: %v", err)
@@ -30,9 +30,6 @@ func (s *Service) Start(service *service.Service) {
 	}
 
 	// Initialize repositories
-	// brokerRepo := repositories.NewBrokerRepo(postgresClient)
-	// intervalRepo := repositories.NewIntervalRepo(postgresClient)
-	// symbolRepo := repositories.NewSymbolRepo(postgresClient)
 	candleStickRepo := repositories.NewCandleStickRepo(postgresClient)
 
 	// Service configuration loaded successfully
