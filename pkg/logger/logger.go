@@ -1,4 +1,4 @@
-package log
+package logger
 
 import (
 	"fmt"
@@ -22,8 +22,7 @@ type Logger struct {
 //   - "text": Sets the logger to output plain text logs with full timestamp
 //     and without colors, suitable for file output.
 func SetLogFormat(format string) {
-
-	// Enable recording of caller info
+	// Enable caller info
 	logrus.SetReportCaller(true)
 
 	switch strings.ToLower(format) {
@@ -47,4 +46,16 @@ func SetLogFormat(format string) {
 	default:
 		panic(format)
 	}
+}
+
+// SetLogLevel sets the logging level for the application.
+// It supports "debug", "info", "warn", "error", and "fatal" levels,
+// which correspond to the logrus log levels. If an unsupported level
+// is specified, the function will panic.
+func SetLogLevel(level string) {
+	lvl, err := logrus.ParseLevel(level)
+	if err != nil {
+		panic(level)
+	}
+	logrus.SetLevel(lvl)
 }

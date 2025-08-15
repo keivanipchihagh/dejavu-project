@@ -3,31 +3,31 @@ package configs
 // Config aggregates the configuration for all major subsystems.
 // Each field corresponds to a subsystem's configuration.
 type Config struct {
-	Kafka      KafkaConfigs     `envconfig:"kafka"`       // Kafka client configuration
+	Kafka      KafkaConfig      `envconfig:"kafka"`       // Kafka client configuration
 	Redis      RedisConfig      `envconfig:"redis"`       // Redis client configuration
 	Postgres   PostgresConfig   `envconfig:"postgres"`    // PostgreSQL database configuration
 	Logger     LoggerConfig     `envconfig:"logger"`      // Logger configuration
 	Prometheus PrometheusConfig `envconfig:"prometheus"`  // Prometheus metrics configuration
 	GrpcServer GrpcServerConfig `envconfig:"grpc_server"` // Grpc server configuration
-	HttpServer HttpServerConfig `envconfig:"grpc_server"` // Http server configuration
+	HttpServer HttpServerConfig `envconfig:"http_server"` // Http server configuration
 }
 
-// KafkaConfigs contains configuration settings for connecting to Kafka.
-type KafkaConfigs struct {
+// KafkaConfig contains configuration settings for connecting to Kafka.
+type KafkaConfig struct {
 	BootstrapServers       string `envconfig:"bootstrap_servers"`
 	SecurityProtocol       string `envconfig:"security_protocol"`
-	GroupId                string `envconfig:"group_id"`
+	GroupID                string `envconfig:"group_id"`
 	AutoOffsetReset        string `envconfig:"auto_offset_reset"`
 	EnableAutoCommit       bool   `envconfig:"enable_auto_commit"`
-	AutoCommitIntervalms   int    `envconfig:"auto_commit_interval_ms"`
+	AutoCommitIntervalMs   int    `envconfig:"auto_commit_interval_ms"`
 	Topic                  string `envconfig:"topic"`
-	LingerMS               int    `envconfig:"linger_ms"`
+	LingerMs               int    `envconfig:"linger_ms"`
 	BatchSize              int    `envconfig:"batch_size"`
-	QueueBufMaxMsg         int    `envconfig:"queue_buffering_max_messages"`
-	QueueBufMaxKbytes      int    `envconfig:"queue_buffering_max_kbytes"`
-	QueueBufMaxMs          int    `envconfig:"queue_buffering_max_ms"`
+	QueueBufferMaxMessages int    `envconfig:"queue_buffering_max_messages"`
+	QueueBufferMaxKBytes   int    `envconfig:"queue_buffering_max_kbytes"`
+	QueueBufferMaxMs       int    `envconfig:"queue_buffering_max_ms"`
 	PoolSize               int    `envconfig:"pool_size"`
-	EnablePoolSizeProducer string `envconfig:"enable_pool_size_producer"`
+	EnablePoolSizeProducer bool   `envconfig:"enable_pool_size_producer"`
 	StatisticsIntervalMs   int    `envconfig:"statistics_interval_ms"`
 }
 
@@ -51,14 +51,14 @@ type LoggerConfig struct {
 
 // PrometheusConfig defines the configuration for the Prometheus metrics endpoint.
 type PrometheusConfig struct {
-	Port int32 `envconfig:"port"` // Port to expose Prometheus metrics on
+	Port int `envconfig:"port"` // Port to expose Prometheus metrics on
 }
 
 // RedisConfig contains settings for connecting to a Redis server.
 type RedisConfig struct {
 	Host     string `envconfig:"host"`
-	Port     string `envconfig:"port"`
-	Database int    `envconfig:"Database"`
+	Port     int    `envconfig:"port"`
+	Database int    `envconfig:"database"`
 	PoolSize int    `envconfig:"pool_size"` // Size of the Redis connection pool
 	Password string `envconfig:"password"`  // Redis password (optional)
 }

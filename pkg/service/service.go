@@ -6,7 +6,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/dejavu-project/pkg/log"
+	"github.com/dejavu-project/pkg/logger"
 )
 
 // Service represents metadata and context for a running service.
@@ -26,7 +26,7 @@ type ServiceInterface interface {
 func Run(name string, service ServiceInterface) {
 
 	// Configure logging
-	log.SetLogFormat("json")
+	logger.SetLogFormat("json")
 
 	// Setup signal handling to capture termination signals
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
