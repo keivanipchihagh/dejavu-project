@@ -34,6 +34,7 @@ func NewBybitKline(symbols []string) Kline {
 			Symbols: symbols,
 			Ctx:     ctx,
 			Cancel:  cancel,
+			Name:    "Bybit",
 			Logger:  logrus.WithField("broker", "bybit"),
 		},
 	}

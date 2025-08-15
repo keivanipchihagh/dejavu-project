@@ -93,7 +93,7 @@ func (kw *KlineWebsocket) connectWithRetry() error {
 	retryStrategy := NewRetryStrategy(10*time.Second, 1.5)
 	delay := retryStrategy.CalculateBackoffDelay()
 
-	logger := kw.logger.WithField("delay", delay)
+	logger := kw.logger.WithField("delay", delay.String())
 
 	for {
 		logger.Debug("attempting connection")
