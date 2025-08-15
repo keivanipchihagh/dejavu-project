@@ -30,7 +30,6 @@ func (pd *ParameterDefinition) ValidateValue(value any) error {
 			return err
 		}
 	}
-
 	return nil
 }
 
@@ -46,7 +45,6 @@ func (pt ParameterType) isValid() bool {
 
 // validateNumericConstraints checks that value is between min and max
 func (pd *ParameterDefinition) validateNumericConstraints(value float64) error {
-
 	if pd.Numeric.Min == nil || pd.Numeric.Max == nil {
 		panic("min and max cannot be nil")
 	}
@@ -54,7 +52,6 @@ func (pd *ParameterDefinition) validateNumericConstraints(value float64) error {
 	if value < *pd.Numeric.Min || value > *pd.Numeric.Max {
 		return ErrNumericConstraint(value, *pd.Numeric.Min, pd.Numeric.Max)
 	}
-
 	return nil
 }
 
