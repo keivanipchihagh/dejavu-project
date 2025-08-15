@@ -1,5 +1,10 @@
 package configs
 
+import (
+	"github.com/joho/godotenv"
+	"github.com/kelseyhightower/envconfig"
+)
+
 // Config aggregates the configuration for all major subsystems.
 // Each field corresponds to a subsystem's configuration.
 type Config struct {
@@ -71,4 +76,19 @@ type GrpcServerConfig struct {
 // HttpServerConfig contains configuration settings for the HTTP server.
 type HttpServerConfig struct {
 	Address string `envconfig:"address"`
+}
+
+func NewBaseConfigs() Config {
+	// Load variables from .env file into OS environment
+	if err := godotenv.Load(); err != nil {
+		panic("could not find .env file")
+	}
+
+	// Parse environment variables into the Config struct
+	var config Config
+	if err := envconfig.Process("", config); err != nil {
+		panic("failed to parse environment variables")
+	}
+
+	return config
 }

@@ -9,12 +9,12 @@ import (
 )
 
 type Prometheus struct {
-	port int32
+	port int
 	mux  *http.ServeMux
 }
 
 // NewPrometheus returns a new Prometheus struct.
-func NewPrometheus(port int32) *Prometheus {
+func NewPrometheus(port int) *Prometheus {
 	return &Prometheus{
 		port: port,
 	}
