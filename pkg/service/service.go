@@ -9,19 +9,24 @@ import (
 	"github.com/dejavu-project/pkg/configs"
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/prometheus"
+	"github.com/sirupsen/logrus"
 )
 
-// Service represents metadata and context for a running service.
-// It provides a cancellable context that listens for OS termination signals.
+// Service contains metadata, configuration, and runtime context
+// for a running service instance. It also includes optional
+// references to supporting components like Prometheus metrics.
 type Service struct {
 	Name       string
+	Version    string
 	Ctx        context.Context
 	Metrics    *prometheus.Metrics
 	Config     *configs.Config
 	Prometheus *prometheus.Prometheus
 }
 
-// ServiceInterface defines the contract for a service lifecycle.
+// ServiceInterface defines the lifecycle methods for a service.
+// Implementations should handle startup logic in Start()
+// and perform cleanup in Close().
 type ServiceInterface interface {
 	Start(service *Service)
 	Close()
@@ -30,7 +35,7 @@ type ServiceInterface interface {
 // Run initializes logging, handles system signals, and controls the service lifecycle.
 func Run(name string, service ServiceInterface) {
 
-	// Setup signal handling to capture termination signals
+	// Create a context that is cancelled on interrupt or SIGTERM
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -40,7 +45,7 @@ func Run(name string, service ServiceInterface) {
 		panic(err)
 	}
 
-	// Configure logger
+	// Configure logging
 	logger.SetLogFormat(config.Logger.Format)
 	logger.SetLogLevel(config.Logger.Level)
 
@@ -48,16 +53,25 @@ func Run(name string, service ServiceInterface) {
 	pm := prometheus.NewPrometheus(config.Prometheus.Port)
 	go pm.RunHTTPServer()
 
-	service.Start(&Service{
+	logrus.WithFields(logrus.Fields{
+		"service": name,
+		"version": config.Version,
+		"pid":     os.Getpid(),
+	}).Info("Starting service")
+
+	// Build and start the service
+	go service.Start(&Service{
 		Name:       name,
+		Version:    config.Version,
 		Ctx:        ctx,
 		Config:     config,
 		Prometheus: pm,
 	})
 
-	// Block until a termination signal is received
+	// Wait for termination signal
 	<-ctx.Done()
+	logrus.Info("Termination signal received, shutting down...")
 
-	// Cleanup resources before exiting
+	// Clean up before exit
 	service.Close()
 }

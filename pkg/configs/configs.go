@@ -10,6 +10,8 @@ import (
 // Config aggregates the configuration for all major subsystems.
 // Each field corresponds to a subsystem's configuration.
 type Config struct {
+	Version string `envconfig:"version"`
+
 	Kafka      KafkaConfig      `envconfig:"kafka"`       // Kafka client configuration
 	Redis      RedisConfig      `envconfig:"redis"`       // Redis client configuration
 	Postgres   PostgresConfig   `envconfig:"postgres"`    // PostgreSQL database configuration
