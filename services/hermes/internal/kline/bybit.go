@@ -3,20 +3,18 @@ package kline
 import (
 	"context"
 	"encoding/json"
-	"fmt"
-	"strings"
 	"time"
 
+	subscribe "github.com/dejavu-project/services/hermes/internal/kline/models"
 	"github.com/dejavu-project/services/hermes/internal/kline/models/kline"
-	"github.com/dejavu-project/services/hermes/internal/kline/models/subscribe"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/gorilla/websocket"
 	"github.com/sirupsen/logrus"
 )
 
 const (
-	// BybitSpotWebsocketURL is the WebSocket URL for Bybit spot trading
-	BybitSpotWebsocketURL = "wss://stream.bybit.com/v5/public/spot"
+	// BybitWebsocketURL is the WebSocket URL for Bybit spot trading
+	BybitWebsocketURL = "wss://stream.bybit.com/v5/public/spot"
 
 	// BybitKeepAliveDuration is the default duration for keep-alive ping messages
 	BybitKeepAliveDuration = 30 * time.Second
@@ -35,10 +33,9 @@ func NewBybitKline(symbols []string) Kline {
 	return &BybitKline{
 		klineStr: klineStr{
 			Symbols: symbols,
-			Logger:  logrus.WithField("broker", "bybit"),
 			Ctx:     ctx,
 			Cancel:  cancel,
-			Name:    "bybit",
+			Logger:  logrus.WithField("broker", "bybit"),
 		},
 	}
 }
@@ -48,12 +45,11 @@ func NewBybitKline(symbols []string) Kline {
 // the connection.
 func (b *BybitKline) Connect() (*websocket.Conn, error) {
 	// Connect to websocket
-	conn, _, err := websocket.DefaultDialer.Dial(BybitSpotWebsocketURL, nil)
+	conn, _, err := websocket.DefaultDialer.Dial(BybitWebsocketURL, nil)
 	if err != nil {
 		b.Logger.WithError(err).Error(ErrWebSocketConnection)
 		return nil, ErrWebSocketConnection
 	}
-
 	b.Conn = conn
 
 	// Subscribe to kline data for all symbols
@@ -72,16 +68,7 @@ func (b *BybitKline) Connect() (*websocket.Conn, error) {
 // subscribeToSymbols creates and sends subscription requests for all configured symbols
 // using the Bybit kline topic format.
 func (b *BybitKline) subscribeToSymbols() error {
-	// Prepare subscription topics for each symbol
-	var topics []string
-	for _, symbol := range b.Symbols {
-		// Bybit spot kline topic format: kline.{interval}.{symbol}
-		topic := fmt.Sprintf("kline.1.%s", strings.ToUpper(symbol))
-		topics = append(topics, topic)
-	}
-
-	// Create subscription request using existing model
-	req := subscribe.NewBybitKlineSubscribeMsg(topics)
+	req := subscribe.NewBybitSubscribeMessage(b.Symbols)
 
 	// Send subscription request
 	if err := b.Conn.WriteJSON(req); err != nil {

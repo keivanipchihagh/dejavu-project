@@ -3,12 +3,10 @@ package kline
 import (
 	"context"
 	"encoding/json"
-	"fmt"
-	"strings"
 	"time"
 
+	subscribe "github.com/dejavu-project/services/hermes/internal/kline/models"
 	"github.com/dejavu-project/services/hermes/internal/kline/models/kline"
-	"github.com/dejavu-project/services/hermes/internal/kline/models/subscribe"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/gorilla/websocket"
 	"github.com/sirupsen/logrus"
@@ -72,16 +70,7 @@ func (b *BinanceKline) Connect() (*websocket.Conn, error) {
 // subscribeToSymbols creates and sends subscription requests for all configured symbols
 // using the Binance kline topic format.
 func (b *BinanceKline) subscribeToSymbols() error {
-	// Prepare subscription topics for each symbol
-	var topics []string
-	for _, symbol := range b.Symbols {
-		// Binance spot kline topic format: {symbol}@kline_{interval}
-		topic := fmt.Sprintf("%s@kline_1m", strings.ToLower(symbol))
-		topics = append(topics, topic)
-	}
-
-	// Create subscription request using existing model
-	req := subscribe.NewBinanceKlineSubscribeMsg(topics, "1m", 1)
+	req := subscribe.NewBinanceKlineSubscribeMsg(b.Symbols)
 
 	// Send subscription request
 	if err := b.Conn.WriteJSON(req); err != nil {

@@ -3,12 +3,10 @@ package kline
 import (
 	"context"
 	"encoding/json"
-	"fmt"
-	"strings"
 	"time"
 
+	subscribe "github.com/dejavu-project/services/hermes/internal/kline/models"
 	"github.com/dejavu-project/services/hermes/internal/kline/models/kline"
-	"github.com/dejavu-project/services/hermes/internal/kline/models/subscribe"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/gorilla/websocket"
 	"github.com/sirupsen/logrus"
@@ -72,25 +70,12 @@ func (k *KucoinKline) Connect() (*websocket.Conn, error) {
 // subscribeToSymbols creates and sends subscription requests for all configured symbols
 // using the Kucoin kline topic format.
 func (k *KucoinKline) subscribeToSymbols() error {
-	// Subscribe to kline data for each symbol
-	for _, symbol := range k.Symbols {
-		// Kucoin kline topic format: /market/candles:{symbol}_{interval}
-		topic := fmt.Sprintf("/market/candles:%s_1min", strings.ToUpper(symbol))
+	req := subscribe.NewKuCoinTickerSubscribeMsg(k.Symbols)
 
-		// Create subscription request using existing model structure
-		req := subscribe.KuCoinWebsocketMessage{
-			ID:             time.Now().UnixMilli(),
-			Type:           "subscribe",
-			Topic:          topic,
-			PrivateChannel: false,
-			Response:       true,
-		}
-
-		// Send subscription request
-		if err := k.Conn.WriteJSON(req); err != nil {
-			k.Logger.WithError(err).Error(ErrWriteMessage)
-			return ErrWriteMessage
-		}
+	// Send subscription request
+	if err := k.Conn.WriteJSON(req); err != nil {
+		k.Logger.WithError(err).Error(ErrWriteMessage)
+		return ErrWriteMessage
 	}
 
 	k.Logger.WithField("symbols", k.Symbols).Info("Successfully subscribed to kline symbols")
