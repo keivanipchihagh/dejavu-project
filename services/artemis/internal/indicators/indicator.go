@@ -29,7 +29,7 @@ type ParameterDefinition struct {
 	Options     []string      `json:"options"`
 }
 
-type BaseIndicator struct {
+type indicator struct {
 	code        string
 	title       string
 	description string
@@ -49,19 +49,19 @@ type Indicator interface {
 	Calculate(values []float64) ([]float64, error)
 }
 
-func (i *BaseIndicator) Code() string               { return i.code }
-func (i *BaseIndicator) Title() string              { return i.title }
-func (i *BaseIndicator) Description() string        { return i.description }
-func (i *BaseIndicator) Category() string           { return i.category }
-func (i *BaseIndicator) Tags() []string             { return i.tags }
-func (i *BaseIndicator) Parameters() map[string]any { return i.parameters }
+func (i *indicator) Code() string               { return i.code }
+func (i *indicator) Title() string              { return i.title }
+func (i *indicator) Description() string        { return i.description }
+func (i *indicator) Category() string           { return i.category }
+func (i *indicator) Tags() []string             { return i.tags }
+func (i *indicator) Parameters() map[string]any { return i.parameters }
 
-func (i *BaseIndicator) Calculate(values []float64) ([]float64, error) {
+func (i *indicator) Calculate(values []float64) ([]float64, error) {
 	panic("not implemented")
 }
 
 // ValidateAndFillParameters checks userParams against defs, fills defaults, and errors on bad input.
-func (i *BaseIndicator) ValidateAndFillParameters(paramDefs []ParameterDefinition, parameters map[string]any) (map[string]any, error) {
+func (i *indicator) ValidateAndFillParameters(paramDefs []ParameterDefinition, parameters map[string]any) (map[string]any, error) {
 	filled := make(map[string]any, len(paramDefs))
 
 	for _, paramDef := range paramDefs {

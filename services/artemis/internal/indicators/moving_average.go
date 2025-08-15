@@ -10,13 +10,13 @@ import (
 // ===========================================================================
 
 type EMA struct {
-	BaseIndicator
+	indicator
 	window int
 }
 
 func NewEMA(parameters map[string]any) (*EMA, error) {
 	ema := &EMA{
-		BaseIndicator: BaseIndicator{
+		indicator: indicator{
 			code:        "EMA",
 			title:       "Exponential Moving Average",
 			description: "The Exponential Moving Average (EMA) applies exponentially decreasing weights to past data, giving more significance to recent observations while capturing trends with less lag than SMA.",
@@ -84,13 +84,13 @@ func (i *EMA) Calculate(values []float64) ([]float64, error) {
 // ===========================================================================
 
 type SMA struct {
-	BaseIndicator
+	indicator
 	window int
 }
 
 func NewSMA(parameters map[string]any) (*SMA, error) {
 	sma := &SMA{
-		BaseIndicator: BaseIndicator{
+		indicator: indicator{
 			code:        "SMA",
 			title:       "Simple Moving Average",
 			description: "The Simple Moving Average (SMA) computes the unweighted mean of the last N values, smoothing out noise to highlight the underlying trend.",
@@ -152,13 +152,13 @@ func (i *SMA) Calculate(values []float64) ([]float64, error) {
 // ===========================================================================
 
 type WMA struct {
-	BaseIndicator
+	indicator
 	window int
 }
 
 func NewWMA(parameters map[string]any) (*WMA, error) {
 	wma := &WMA{
-		BaseIndicator: BaseIndicator{
+		indicator: indicator{
 			code:        "WMA",
 			title:       "Weighted Moving Average",
 			description: "The Weighted Moving Average (WMA) assigns linearly increasing weights to the last N values, giving more importance to recent data while smoothing noise.",
@@ -225,13 +225,13 @@ func (i *WMA) Calculate(values []float64) ([]float64, error) {
 // ===========================================================================
 
 type HMA struct {
-	BaseIndicator
+	indicator
 	window int
 }
 
 func NewHMA(parameters map[string]any) (*HMA, error) {
 	hma := &HMA{
-		BaseIndicator: BaseIndicator{
+		indicator: indicator{
 			code:        "HMA",
 			title:       "Hull Moving Average",
 			description: "The Hull Moving Average (HMA) reduces lag while maintaining smoothness by using weighted moving averages and square root calculations.",
@@ -342,13 +342,13 @@ func (i *HMA) Calculate(values []float64) ([]float64, error) {
 // ===========================================================================
 
 type DEMA struct {
-	BaseIndicator
+	indicator
 	window int
 }
 
 func NewDEMA(parameters map[string]any) (*DEMA, error) {
 	dema := &DEMA{
-		BaseIndicator: BaseIndicator{
+		indicator: indicator{
 			code:        "DEMA",
 			title:       "Double Exponential Moving Average",
 			description: "The Double Exponential Moving Average (DEMA) reduces lag by applying EMA twice and subtracting the lag, providing faster response to price changes.",
@@ -430,13 +430,13 @@ func (i *DEMA) Calculate(values []float64) ([]float64, error) {
 // ===========================================================================
 
 type TEMA struct {
-	BaseIndicator
+	indicator
 	window int
 }
 
 func NewTEMA(parameters map[string]any) (*TEMA, error) {
 	tema := &TEMA{
-		BaseIndicator: BaseIndicator{
+		indicator: indicator{
 			code:        "TEMA",
 			title:       "Triple Exponential Moving Average",
 			description: "The Triple Exponential Moving Average (TEMA) applies EMA three times to further reduce lag, providing even faster response to price changes than DEMA.",
@@ -526,7 +526,7 @@ func (i *TEMA) Calculate(values []float64) ([]float64, error) {
 // ===========================================================================
 
 type KAMA struct {
-	BaseIndicator
+	indicator
 	window     int
 	fastPeriod int
 	slowPeriod int
@@ -534,7 +534,7 @@ type KAMA struct {
 
 func NewKAMA(parameters map[string]any) (*KAMA, error) {
 	kama := &KAMA{
-		BaseIndicator: BaseIndicator{
+		indicator: indicator{
 			code:        "KAMA",
 			title:       "Kaufman Adaptive Moving Average",
 			description: "The Kaufman Adaptive Moving Average (KAMA) adapts to market volatility, using a fast EMA during trending periods and a slow EMA during sideways markets.",
@@ -638,13 +638,13 @@ func (i *KAMA) Calculate(values []float64) ([]float64, error) {
 // ===========================================================================
 
 type TMA struct {
-	BaseIndicator
+	indicator
 	window int
 }
 
 func NewTMA(parameters map[string]any) (*TMA, error) {
 	tma := &TMA{
-		BaseIndicator: BaseIndicator{
+		indicator: indicator{
 			code:        "TMA",
 			title:       "Triangular Moving Average",
 			description: "The Triangular Moving Average (TMA) applies a triangular weighting function to the data, giving more weight to the middle values in the window.",
