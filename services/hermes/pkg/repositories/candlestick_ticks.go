@@ -10,6 +10,7 @@ import (
 
 type CandleStick struct {
 	client *postgres.PostgresClient
+	logger *logrus.Entry
 }
 
 type CandleStickRepo interface {
@@ -23,6 +24,7 @@ type CandleStickRepo interface {
 func NewCandleStickRepo(client *postgres.PostgresClient) CandleStickRepo {
 	candleStick := &CandleStick{
 		client: client,
+		logger: logrus.WithField("module", "candlestick_repo"),
 	}
 	if err := candleStick.InitSchema(context.Background()); err != nil {
 		panic(err)
@@ -75,7 +77,7 @@ func (r *CandleStick) Create(ctx context.Context, candle models.CandleStick) err
 		candle.Open, candle.High, candle.Low, candle.Close, candle.Volume, candle.NumberOfTrades)
 
 	if err != nil {
-		logrus.WithError(err).Error("failed to insert candlestick")
+		r.logger.WithError(err).Error("failed to insert candlestick")
 		return err
 	}
 	return nil
@@ -85,7 +87,7 @@ func (r *CandleStick) CreateBatch(ctx context.Context, candles []models.CandleSt
 	// Start a transaction for batch insert
 	tx, err := r.client.Begin(ctx)
 	if err != nil {
-		logrus.WithError(err).Error("failed to begin transaction for batch insert")
+		r.logger.WithError(err).Error("failed to begin transaction for batch insert")
 		return err
 	}
 	defer tx.Rollback(ctx)
@@ -102,18 +104,18 @@ func (r *CandleStick) CreateBatch(ctx context.Context, candles []models.CandleSt
 			candle.EventTime, candle.Broker, candle.Symbol, candle.Timestamp, candle.Interval,
 			candle.Open, candle.High, candle.Low, candle.Close, candle.Volume, candle.NumberOfTrades)
 		if err != nil {
-			logrus.WithError(err).Error("failed to insert candlestick in batch")
+			r.logger.WithError(err).Error("failed to insert candlestick in batch")
 			return err
 		}
 	}
 
 	// Commit the transaction
 	if err := tx.Commit(ctx); err != nil {
-		logrus.WithError(err).Error("failed to commit batch insert transaction")
+		r.logger.WithError(err).Error("failed to commit batch insert transaction")
 		return err
 	}
 
-	logrus.WithField("count", len(candles)).Debug("successfully inserted candlesticks batch")
+	r.logger.WithField("count", len(candles)).Debug("successfully inserted candlesticks batch")
 	return nil
 }
 

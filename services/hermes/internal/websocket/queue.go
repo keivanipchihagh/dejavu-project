@@ -97,7 +97,7 @@ func (cq *CandleStickQueue) Flush() {
 	logger := cq.logger.WithField("batch_size", len(candles))
 
 	// Persist data without holding the lock
-	if err := cq.persistBatch(candles); err != nil {
+	if err := cq.repo.CreateBatch(cq.ctx, candles); err != nil {
 		logger.WithError(err).Error("failed to flush")
 	} else {
 		logger.Debug("successfully flushed")
@@ -120,12 +120,6 @@ func (cq *CandleStickQueue) extractQueueData() []models.CandleStick {
 	cq.queue = cq.queue[:0] // Reset slice while preserving capacity
 
 	return candles
-}
-
-// persistBatch persists the given candlesticks to the database.
-// This method is called without holding any locks to avoid blocking other operations.
-func (cq *CandleStickQueue) persistBatch(candles []models.CandleStick) error {
-	return cq.repo.CreateBatch(cq.ctx, candles)
 }
 
 // Close gracefully shuts down the queue, ensuring all remaining data is flushed.

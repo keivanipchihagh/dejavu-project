@@ -2,6 +2,7 @@ package internal
 
 import (
 	"github.com/dejavu-project/pkg/configs"
+	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/pkg/service"
 	"github.com/dejavu-project/services/hermes/internal/config"
@@ -12,6 +13,7 @@ import (
 )
 
 type Service struct {
+	klineWebsocket *websocket.KlineWebsocket
 }
 
 func (s *Service) Start(service *service.Service) {
@@ -21,7 +23,9 @@ func (s *Service) Start(service *service.Service) {
 	if err != nil {
 		logrus.Fatalf("failed to load service config: %v", err)
 	}
-	logrus.SetLevel(logrus.DebugLevel)
+
+	logger.SetLogLevel(cfg.Logger.Level)
+	logger.SetLogFormat(cfg.Logger.Format)
 
 	// Initialize PostgreSQL client
 	postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
@@ -34,11 +38,13 @@ func (s *Service) Start(service *service.Service) {
 
 	// Service configuration loaded successfully
 	bybitKline := kline.NewBybitKline(cfg.Service.Symbols)
-	klineWebsocket := websocket.NewKlineWebsocket(bybitKline, candleStickRepo, &cfg.Service.Websocket)
-	go klineWebsocket.Start()
+	s.klineWebsocket = websocket.NewKlineWebsocket(bybitKline, candleStickRepo, &cfg.Service.Websocket)
+	s.klineWebsocket.Start()
 }
 
 // Shutdown the service
 func (s *Service) Close() {
-
+	if s.klineWebsocket != nil {
+		s.klineWebsocket.Close()
+	}
 }

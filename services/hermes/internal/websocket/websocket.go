@@ -50,8 +50,8 @@ func NewKlineWebsocket(kline kline.Kline, candleStickRepo repositories.CandleSti
 	return ws
 }
 
-// Start initiates the WebSocket connection and begins processing messages
-// in a blocking manner.
+// Start initiates the WebSocket connection and begins processing messages.
+// This method is non-blocking and will run the connection loop in a separate goroutine.
 func (kw *KlineWebsocket) Start() {
 	kw.logger.Info("starting websocket connection")
 	kw.connectionLoop()
@@ -62,27 +62,33 @@ func (kw *KlineWebsocket) Start() {
 // disconnections and reconnection requests.
 func (kw *KlineWebsocket) connectionLoop() {
 	for {
-		// Attempt to establish connection with retry logic
-		if err := kw.connectWithRetry(); err != nil {
-			if err == context.Canceled {
-				kw.logger.Info("connection loop stopped by context cancellation")
-			} else {
-				kw.logger.WithError(err).Error("connection failed permanently")
-			}
-			return
-		}
-
-		// Start message processing in a separate goroutine
-		go kw.readMessages()
-
-		// Wait for reconnection signal or context cancellation
 		select {
 		case <-kw.ctx.Done():
 			kw.logger.Debug("connection loop stopped by context cancellation")
 			return
-		case <-kw.reconnect:
-			kw.logger.Info("reconnection requested")
-			kw.disconnect()
+		default:
+			// Attempt to establish connection with retry logic
+			if err := kw.connectWithRetry(); err != nil {
+				if err == context.Canceled {
+					kw.logger.Info("connection loop stopped by context cancellation")
+				} else {
+					kw.logger.WithError(err).Error("connection failed permanently")
+				}
+				return
+			}
+
+			// Start message processing in a separate goroutine
+			go kw.readMessages()
+
+			// Wait for reconnection signal or context cancellation
+			select {
+			case <-kw.ctx.Done():
+				kw.logger.Debug("connection loop stopped by context cancellation")
+				return
+			case <-kw.reconnect:
+				kw.logger.Info("reconnection requested")
+				kw.disconnect()
+			}
 		}
 	}
 }
@@ -161,10 +167,10 @@ func (kw *KlineWebsocket) processNextMessage() error {
 // handleReadError processes WebSocket read errors and determines if the connection
 // should be closed or if it's a normal disconnection.
 func (kw *KlineWebsocket) handleReadError(err error) error {
-	if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-		kw.logger.WithError(err).Error("unexpected connection close")
-	} else {
+	if websocket.IsCloseError(err, websocket.CloseNormalClosure, websocket.CloseGoingAway) {
 		kw.logger.WithError(err).Debug("connection closed normally")
+	} else {
+		kw.logger.WithError(err).Error("unexpected connection close")
 	}
 	return err
 }
@@ -228,14 +234,13 @@ func (kw *KlineWebsocket) Close() {
 	// Cancel context to stop all goroutines
 	kw.cancel()
 
+	// Close the connection
+	kw.disconnect()
+
 	// Close the queue and flush remaining data
 	if kw.queue != nil {
 		kw.queue.Close()
-		kw.queue.Flush()
 	}
-
-	// Close the connection
-	kw.disconnect()
 
 	kw.logger.Info("websocket shutdown complete")
 }
