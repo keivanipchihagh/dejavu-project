@@ -14,21 +14,21 @@ type Config struct {
 
 // KafkaConfig contains configuration settings for connecting to Kafka.
 type KafkaConfig struct {
-	BootstrapServers       string `envconfig:"bootstrap_servers"`
-	SecurityProtocol       string `envconfig:"security_protocol"`
-	GroupID                string `envconfig:"group_id"`
-	AutoOffsetReset        string `envconfig:"auto_offset_reset"`
-	EnableAutoCommit       bool   `envconfig:"enable_auto_commit"`
-	AutoCommitIntervalMs   int    `envconfig:"auto_commit_interval_ms"`
-	Topic                  string `envconfig:"topic"`
-	LingerMs               int    `envconfig:"linger_ms"`
-	BatchSize              int    `envconfig:"batch_size"`
-	QueueBufferMaxMessages int    `envconfig:"queue_buffering_max_messages"`
-	QueueBufferMaxKBytes   int    `envconfig:"queue_buffering_max_kbytes"`
-	QueueBufferMaxMs       int    `envconfig:"queue_buffering_max_ms"`
-	PoolSize               int    `envconfig:"pool_size"`
-	EnablePoolSizeProducer bool   `envconfig:"enable_pool_size_producer"`
-	StatisticsIntervalMs   int    `envconfig:"statistics_interval_ms"`
+	BootstrapServers       []string `envconfig:"bootstrap_servers"`
+	SecurityProtocol       string   `envconfig:"security_protocol"`
+	GroupID                string   `envconfig:"group_id"`
+	AutoOffsetReset        string   `envconfig:"auto_offset_reset"`
+	EnableAutoCommit       bool     `envconfig:"enable_auto_commit"`
+	AutoCommitIntervalMs   int      `envconfig:"auto_commit_interval_ms"`
+	Topic                  string   `envconfig:"topic"`
+	LingerMs               int      `envconfig:"linger_ms"`
+	BatchSize              int      `envconfig:"batch_size"`
+	QueueBufferMaxMessages int      `envconfig:"queue_buffering_max_messages"`
+	QueueBufferMaxKBytes   int      `envconfig:"queue_buffering_max_kbytes"`
+	QueueBufferMaxMs       int      `envconfig:"queue_buffering_max_ms"`
+	PoolSize               int      `envconfig:"pool_size"`
+	EnablePoolSizeProducer bool     `envconfig:"enable_pool_size_producer"`
+	StatisticsIntervalMs   int      `envconfig:"statistics_interval_ms"`
 }
 
 // PostgresConfig contains configuration for connecting to a PostgreSQL database.

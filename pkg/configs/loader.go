@@ -12,7 +12,7 @@ import (
 // struct of type T.
 type Configs[T any] struct {
 	Config  `envconfig:",squash"`
-	Service T `envconfig:"service,omitempty" json:"service,omitempty"`
+	Service T `envconfig:"service"`
 }
 
 // NewConfig loads environment variables into a Configs struct.
@@ -28,6 +28,23 @@ func NewConfig[T any]() (*Configs[T], error) {
 
 	// Parse environment variables into the Config struct
 	var cfg Configs[T]
+	if err := envconfig.Process("", &cfg); err != nil {
+		logrus.WithError(err).Error("failed to parse environment variables")
+	}
+
+	return &cfg, nil
+}
+
+// NewServiceConfig loads only service-specific configuration without the base config.
+// This is useful when you only need service-specific settings.
+func NewServiceConfig[T any]() (*T, error) {
+	// Load variables from .env file into OS environment
+	if err := godotenv.Load(); err != nil {
+		logrus.WithError(err).Error("could not find .env file")
+	}
+
+	// Parse environment variables into the service config struct
+	var cfg T
 	if err := envconfig.Process("", &cfg); err != nil {
 		logrus.WithError(err).Error("failed to parse environment variables")
 	}

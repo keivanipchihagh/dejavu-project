@@ -27,23 +27,22 @@ type CandleStickQueue struct {
 
 // NewCandleStickQueue creates a new candlestick queue with the given configuration.
 // The queue will automatically flush when it reaches maxQueueSize or after flushInterval.
-func NewCandleStickQueue(ctx context.Context, repo repositories.CandleStickRepo, cfg *config.Websocket) *CandleStickQueue {
+func NewCandleStickQueue(ctx context.Context, repo repositories.CandleStickRepo, cfg *config.WebsocketConfig) *CandleStickQueue {
 	ctx, cancel := context.WithCancel(ctx)
 
 	cq := &CandleStickQueue{
 		repo:         repo,
-		queue:        make([]models.CandleStick, 0, cfg.Queue.MaxSize), // Pre-allocate capacity
-		maxQueueSize: cfg.Queue.MaxSize,
+		queue:        make([]models.CandleStick, 0, cfg.QueueMaxSize), // Pre-allocate capacity
+		maxQueueSize: cfg.QueueMaxSize,
 		ctx:          ctx,
 		cancel:       cancel,
 		logger: logrus.WithFields(logrus.Fields{
-			"module":     "queue",
-			"max_size":   cfg.Queue.MaxSize,
-			"flush_size": cfg.Queue.FlushInterval.Seconds(),
+			"max_size":       cfg.QueueMaxSize,
+			"flush_interval": cfg.QueueFlushInterval.Seconds(),
 		}),
 	}
 
-	cq.startFlushTimer(cfg.Queue.FlushInterval)
+	cq.startFlushTimer(cfg.QueueFlushInterval)
 	return cq
 }
 

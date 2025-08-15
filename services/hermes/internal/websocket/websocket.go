@@ -12,6 +12,9 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+// KlineWebsocket manages a WebSocket connection for streaming candlestick data.
+// It handles connection lifecycle, automatic reconnection, message parsing,
+// and batched persistence of candlestick data to the database.
 type KlineWebsocket struct {
 	kline           kline.Kline
 	candleStickRepo repositories.CandleStickRepo
@@ -21,15 +24,13 @@ type KlineWebsocket struct {
 	reconnect       chan struct{}
 	mu              sync.RWMutex
 	logger          *logrus.Entry
-
-	// Batching queue system
-	queue *CandleStickQueue
-
-	// Configuration
-	config *config.Websocket
+	queue           *CandleStickQueue // Batching queue for efficient database writes
+	config          *config.WebsocketConfig
 }
 
-func NewKlineWebsocket(kline kline.Kline, candleStickRepo repositories.CandleStickRepo, cfg *config.Websocket) *KlineWebsocket {
+// NewKlineWebsocket creates a new WebSocket instance for streaming candlestick data.
+// The WebSocket will automatically handle connection management and data batching.
+func NewKlineWebsocket(kline kline.Kline, candleStickRepo repositories.CandleStickRepo, cfg *config.WebsocketConfig) *KlineWebsocket {
 	ctx, cancel := context.WithCancel(context.Background())
 
 	ws := &KlineWebsocket{
@@ -49,112 +50,153 @@ func NewKlineWebsocket(kline kline.Kline, candleStickRepo repositories.CandleSti
 	return ws
 }
 
-// readMessages runs an infinite loop that reads messages from the WebSocket
-// connection and parses them into a generic data structure using the broker's
-// ParseMessage method. If the context is canceled, the loop exits and the
-// connection is closed. If the connection is lost, the loop exits and a
-// reconnect signal is sent.
-func (kw *KlineWebsocket) readMessages() {
-	// Close the connection and send a reconnect signal when the context is canceled
-	defer func() {
-		kw.disconnect()
-		select {
-		case kw.reconnect <- struct{}{}:
-		default:
-		}
-	}()
-
-	// Read messages from the WebSocket connection
-	for {
-		select {
-		case <-kw.ctx.Done():
-			return
-		default:
-			// Read next message
-			_, msg, err := kw.conn.ReadMessage()
-			if err != nil {
-				if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
-					kw.logger.WithError(err).Error("unexpected close error")
-				} else {
-					kw.logger.WithError(err).Debug("connection closed")
-				}
-				return
-			}
-
-			// Parse message
-			candleStick, err := kw.kline.ParseMessage(msg)
-			if err != nil {
-				kw.logger.WithError(err).Error("error parsing message")
-				continue
-			}
-
-			if candleStick != nil {
-				// Add to batching queue
-				kw.queue.Add(*candleStick)
-			}
-		}
-	}
+// Start initiates the WebSocket connection and begins processing messages
+// in a blocking manner.
+func (kw *KlineWebsocket) Start() {
+	kw.logger.Info("starting websocket connection")
+	kw.connectionLoop()
 }
 
-// connectWithRetry attempts to establish a WebSocket connection using the
-// URL from the config with exponential backoff retry logic. It will continuously retry the
-// connection until it is successful, or the context is canceled.
-func (kw *KlineWebsocket) connectWithRetry() error {
-	for {
-		// Try establishing a connection
-		conn, err := kw.kline.Connect()
-		if err == nil {
-			kw.mu.Lock()
-			kw.conn = conn
-			kw.mu.Unlock()
-			kw.logger.Info("connected successfully")
-			return nil
-		}
-
-		kw.logger.WithError(err).Info("connection failed, retrying...")
-
-		select {
-		case <-kw.ctx.Done():
-			return kw.ctx.Err()
-		case <-time.After(1 * time.Second):
-			// Continue retry loop
-		}
-	}
-}
-
-// connectionLoop runs an infinite loop that attempts to establish a connection
-// using the URL from the config with retry logic. Once connected, it starts a
-// message reader goroutine. If the connection is lost, it waits for a reconnection
-// signal or context cancellation. If the context is canceled, it returns.
-// Otherwise, it attempts to reconnect.
+// connectionLoop manages the WebSocket connection lifecycle with automatic reconnection.
+// It continuously attempts to establish and maintain a connection, handling
+// disconnections and reconnection requests.
 func (kw *KlineWebsocket) connectionLoop() {
 	for {
-		// Attempt connection with retry logic
+		// Attempt to establish connection with retry logic
 		if err := kw.connectWithRetry(); err != nil {
-			kw.logger.WithError(err).Info("connection failed permanently")
+			if err == context.Canceled {
+				kw.logger.Info("connection loop stopped by context cancellation")
+			} else {
+				kw.logger.WithError(err).Error("connection failed permanently")
+			}
 			return
 		}
 
-		// Start reading messages
+		// Start message processing in a separate goroutine
 		go kw.readMessages()
 
 		// Wait for reconnection signal or context cancellation
 		select {
 		case <-kw.ctx.Done():
+			kw.logger.Debug("connection loop stopped by context cancellation")
 			return
 		case <-kw.reconnect:
-			kw.logger.Info("reconnecting...")
+			kw.logger.Info("reconnection requested")
 			kw.disconnect()
 		}
 	}
 }
 
-// Start starts the connection loop
-func (kw *KlineWebsocket) Start() {
-	go kw.connectionLoop()
+// connectWithRetry attempts to establish a WebSocket connection with exponential backoff.
+// It will continuously retry until successful or the context is canceled.
+func (kw *KlineWebsocket) connectWithRetry() error {
+	backoff := time.Second
+	maxBackoff := 30 * time.Second
+
+	for {
+		kw.logger.WithField("backoff", backoff).Debug("attempting connection")
+
+		// Try establishing a connection
+		conn, err := kw.kline.Connect()
+		if err == nil {
+			kw.setConnection(conn)
+			kw.logger.Info("connection established successfully")
+			return nil
+		}
+
+		kw.logger.WithError(err).WithField("backoff", backoff).Info("connection failed, retrying")
+
+		// Wait before retry with exponential backoff
+		select {
+		case <-kw.ctx.Done():
+			return kw.ctx.Err()
+		case <-time.After(backoff):
+			// Increase backoff for next attempt
+			backoff = min(time.Duration(float64(backoff)*1.5), maxBackoff)
+		}
+	}
 }
 
-// disconnect closes the WebSocket connection and marks it as disconnected.
+// readMessages continuously reads and processes messages from the WebSocket connection.
+// It parses incoming messages into candlestick data and adds them to the batching queue.
+// The method exits when the connection is closed or the context is canceled.
+func (kw *KlineWebsocket) readMessages() {
+	defer func() {
+		kw.disconnect()
+		kw.signalReconnect()
+	}()
+
+	for {
+		select {
+		case <-kw.ctx.Done():
+			return
+		default:
+			if err := kw.processNextMessage(); err != nil {
+				return
+			}
+		}
+	}
+}
+
+// processNextMessage reads and processes a single message from the WebSocket.
+// Returns an error if the connection should be closed.
+func (kw *KlineWebsocket) processNextMessage() error {
+	conn := kw.getConnection()
+	if conn == nil {
+		return context.Canceled
+	}
+
+	// Read next message
+	_, msg, err := conn.ReadMessage()
+	if err != nil {
+		return kw.handleReadError(err)
+	}
+
+	// Parse and process the message
+	return kw.handleMessage(msg)
+}
+
+// handleReadError processes WebSocket read errors and determines if the connection
+// should be closed or if it's a normal disconnection.
+func (kw *KlineWebsocket) handleReadError(err error) error {
+	if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
+		kw.logger.WithError(err).Error("unexpected connection close")
+	} else {
+		kw.logger.WithError(err).Debug("connection closed normally")
+	}
+	return err
+}
+
+// handleMessage parses a WebSocket message and adds valid candlestick data to the queue.
+func (kw *KlineWebsocket) handleMessage(msg []byte) error {
+	candleStick, err := kw.kline.ParseMessage(msg)
+	if err != nil {
+		kw.logger.WithError(err).Error("failed to parse message")
+		return nil // Continue processing other messages
+	}
+
+	if candleStick != nil {
+		kw.queue.Add(*candleStick)
+	}
+
+	return nil
+}
+
+// setConnection safely sets the WebSocket connection.
+func (kw *KlineWebsocket) setConnection(conn *websocket.Conn) {
+	kw.mu.Lock()
+	defer kw.mu.Unlock()
+	kw.conn = conn
+}
+
+// getConnection safely retrieves the current WebSocket connection.
+func (kw *KlineWebsocket) getConnection() *websocket.Conn {
+	kw.mu.RLock()
+	defer kw.mu.RUnlock()
+	return kw.conn
+}
+
+// disconnect safely closes the WebSocket connection and clears the reference.
 // It is safe to call even if the connection is already closed.
 func (kw *KlineWebsocket) disconnect() {
 	kw.mu.Lock()
@@ -163,23 +205,35 @@ func (kw *KlineWebsocket) disconnect() {
 	if kw.conn != nil {
 		kw.conn.Close()
 		kw.conn = nil
-		kw.logger.Info("disconnected")
+		kw.logger.Debug("connection closed")
 	}
 }
 
-// Close gracefully stops the websocket and cleans up resources
-func (kw *KlineWebsocket) Close() {
-	// Stop the queue
-	if kw.queue != nil {
-		kw.queue.Close()
+// signalReconnect sends a reconnection signal without blocking.
+func (kw *KlineWebsocket) signalReconnect() {
+	select {
+	case kw.reconnect <- struct{}{}:
+	default:
+		// Channel is full, signal already pending
 	}
+}
 
-	// Flush any remaining items in the queue
-	kw.queue.Flush()
+// Close gracefully shuts down the WebSocket connection and cleans up resources.
+// This method should be called when the service is shutting down.
+func (kw *KlineWebsocket) Close() {
+	kw.logger.Info("shutting down websocket")
 
-	// Cancel the context and close the connection
-	kw.disconnect()
+	// Cancel context to stop all goroutines
 	kw.cancel()
 
-	kw.logger.Info("websocket stopped")
+	// Close the queue and flush remaining data
+	if kw.queue != nil {
+		kw.queue.Close()
+		kw.queue.Flush()
+	}
+
+	// Close the connection
+	kw.disconnect()
+
+	kw.logger.Info("websocket shutdown complete")
 }
