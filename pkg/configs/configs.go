@@ -1,6 +1,8 @@
 package configs
 
 import (
+	"fmt"
+
 	"github.com/joho/godotenv"
 	"github.com/kelseyhightower/envconfig"
 )
@@ -78,17 +80,17 @@ type HttpServerConfig struct {
 	Address string `envconfig:"address"`
 }
 
-func NewBaseConfigs() Config {
+func NewBaseConfigs() (*Config, error) {
 	// Load variables from .env file into OS environment
 	if err := godotenv.Load(); err != nil {
-		panic("could not find .env file")
+		return nil, fmt.Errorf("could not find .env file: %w", err)
 	}
 
 	// Parse environment variables into the Config struct
-	var config Config
+	config := &Config{}
 	if err := envconfig.Process("", config); err != nil {
-		panic("failed to parse environment variables")
+		return nil, fmt.Errorf("failed to parse environment variables: %w", err)
 	}
 
-	return config
+	return config, nil
 }

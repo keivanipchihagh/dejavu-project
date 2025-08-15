@@ -1,22 +1,23 @@
 package kline
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"net/http"
 	"time"
 
 	kline "github.com/dejavu-project/services/hermes/internal/kline/models"
 	"github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 	"github.com/sirupsen/logrus"
 )
 
 const (
-	// KucoinSpotWebsocketURL is the WebSocket URL for Kucoin spot trading
-	KucoinSpotWebsocketURL = "wss://ws-api.kucoin.com/"
-
-	// KucoinKeepAliveDuration is the default duration for keep-alive ping messages
-	KucoinKeepAliveDuration = 30 * time.Second
+	// KucoinAuthURL is the URL for Kucoin authentication
+	KucoinAuthURL = "https://api.kucoin.com/api/v1/bullet-public"
 )
 
 // KucoinKline represents a Kucoin kline WebSocket client that connects to Kucoin's spot trading
@@ -40,12 +41,48 @@ func NewKucoinKline(symbols []string) Kline {
 	}
 }
 
+func (k *KucoinKline) auth() (*kline.KucoinAuthResponseMessage, error) {
+
+	payload, err := json.Marshal(kline.KucoinAuthRequestMessage{})
+	if err != nil {
+		k.Logger.WithError(err).Error(ErrAuthFailed)
+		return nil, err
+	}
+
+	resp, err := http.Post(KucoinAuthURL, "application/json", bytes.NewBuffer(payload))
+	if err != nil {
+		k.Logger.WithError(err).Error(ErrAuthFailed)
+		return nil, err
+	}
+
+	var authResp kline.KucoinAuthResponseMessage
+	if err := json.NewDecoder(resp.Body).Decode(&authResp); err != nil {
+		k.Logger.WithError(err).Error(ErrAuthFailed)
+		return nil, err
+	}
+
+	k.Logger.Info("Successfully authenticated with Kucoin")
+	return &authResp, nil
+}
+
 // Connect establishes a WebSocket connection to Kucoin's spot trading API and subscribes
 // to kline data for all configured symbols. It also starts a keep-alive routine to maintain
 // the connection.
 func (k *KucoinKline) Connect() (*websocket.Conn, error) {
+
+	// Authenticate with Kucoin
+	authResp, err := k.auth()
+	if err != nil {
+		return nil, err
+	}
+
+	// Build the WebSocket URL with token and connectId
+	connectID := uuid.New().String()
+	pingInterval := time.Duration(authResp.Data.InstanceServers[0].PingInterval) * time.Millisecond
+	wsURL := fmt.Sprintf("%s?token=%s&connectId=%s", authResp.Data.InstanceServers[0].Endpoint, authResp.Data.Token, connectID)
+
 	// Connect to websocket
-	conn, _, err := websocket.DefaultDialer.Dial(KucoinSpotWebsocketURL, nil)
+	conn, _, err := websocket.DefaultDialer.Dial(wsURL, nil)
 	if err != nil {
 		k.Logger.WithError(err).Error(ErrWebSocketConnection)
 		return nil, ErrWebSocketConnection
@@ -61,7 +98,7 @@ func (k *KucoinKline) Connect() (*websocket.Conn, error) {
 	}
 
 	// Start ping goroutine to keep connection alive
-	go k.keepAliveRoutine(KucoinKeepAliveDuration)
+	go k.keepAliveRoutine(pingInterval)
 
 	return conn, nil
 }

@@ -9,4 +9,5 @@ var (
 	ErrPingFailed           = errors.New("failed to send ping message to websocket")
 	ErrMessageUnmarshal     = errors.New("failed to unmarshal message from websocket")
 	ErrInvalidMessageFormat = errors.New("invalid message format from websocket")
+	ErrAuthFailed           = errors.New("failed to authenticate with Kucoin")
 )

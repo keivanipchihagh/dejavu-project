@@ -31,9 +31,14 @@ func (s *Service) Start(service *service.Service) {
 	// Initialize repositories
 	candleStickRepo := repositories.NewCandleStickRepo(postgresClient)
 
+	// // Service configuration loaded successfully
+	// bybitKline := kline.NewBybitKline(cfg.Symbols)
+	// s.klineWebsocket = websocket.NewKlineWebsocket(bybitKline, candleStickRepo, &cfg.Websocket)
+	// s.klineWebsocket.Start()
+
 	// Service configuration loaded successfully
-	bybitKline := kline.NewBybitKline(cfg.Symbols)
-	s.klineWebsocket = websocket.NewKlineWebsocket(bybitKline, candleStickRepo, &cfg.Websocket)
+	kucoinKline := kline.NewKucoinKline(cfg.Symbols)
+	s.klineWebsocket = websocket.NewKlineWebsocket(kucoinKline, candleStickRepo, &cfg.Websocket)
 	s.klineWebsocket.Start()
 }
 

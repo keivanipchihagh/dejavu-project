@@ -17,7 +17,7 @@ type Service struct {
 	Name       string
 	Ctx        context.Context
 	Metrics    *prometheus.Metrics
-	Config     configs.Config
+	Config     *configs.Config
 	Prometheus *prometheus.Prometheus
 }
 
@@ -35,7 +35,10 @@ func Run(name string, service ServiceInterface) {
 	defer stop()
 
 	// Load base configurations
-	config := configs.NewBaseConfigs()
+	config, err := configs.NewBaseConfigs()
+	if err != nil {
+		panic(err)
+	}
 
 	// Configure logger
 	logger.SetLogFormat(config.Logger.Format)
