@@ -4,36 +4,14 @@ import (
 	"testing"
 )
 
-func TestSignalType_IsActionable(t *testing.T) {
-	tests := []struct {
-		name     string
-		signalType SignalType
-		expected bool
-	}{
-		{"Buy signal is actionable", SignalTypeBuy, true},
-		{"Sell signal is actionable", SignalTypeSell, true},
-		{"Hold signal is not actionable", SignalTypeHold, false},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signalType.IsActionable()
-			if result != tt.expected {
-				t.Errorf("IsActionable() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
 func TestSignalType_IsBuy(t *testing.T) {
 	tests := []struct {
-		name     string
+		name       string
 		signalType SignalType
-		expected bool
+		expected   bool
 	}{
 		{"Buy signal is buy", SignalTypeBuy, true},
 		{"Sell signal is not buy", SignalTypeSell, false},
-		{"Hold signal is not buy", SignalTypeHold, false},
 	}
 
 	for _, tt := range tests {
@@ -48,13 +26,12 @@ func TestSignalType_IsBuy(t *testing.T) {
 
 func TestSignalType_IsSell(t *testing.T) {
 	tests := []struct {
-		name     string
+		name       string
 		signalType SignalType
-		expected bool
+		expected   bool
 	}{
 		{"Buy signal is not sell", SignalTypeBuy, false},
 		{"Sell signal is sell", SignalTypeSell, true},
-		{"Hold signal is not sell", SignalTypeHold, false},
 	}
 
 	for _, tt := range tests {
@@ -67,36 +44,14 @@ func TestSignalType_IsSell(t *testing.T) {
 	}
 }
 
-func TestSignalType_IsHold(t *testing.T) {
-	tests := []struct {
-		name     string
-		signalType SignalType
-		expected bool
-	}{
-		{"Buy signal is not hold", SignalTypeBuy, false},
-		{"Sell signal is not hold", SignalTypeSell, false},
-		{"Hold signal is hold", SignalTypeHold, true},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signalType.IsHold()
-			if result != tt.expected {
-				t.Errorf("IsHold() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
 func TestSignalType_String(t *testing.T) {
 	tests := []struct {
-		name     string
+		name       string
 		signalType SignalType
-		expected string
+		expected   string
 	}{
 		{"Buy signal string", SignalTypeBuy, "Buy"},
 		{"Sell signal string", SignalTypeSell, "Sell"},
-		{"Hold signal string", SignalTypeHold, "Hold"},
 	}
 
 	for _, tt := range tests {

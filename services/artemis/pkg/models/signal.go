@@ -14,7 +14,7 @@ type Signal struct {
 	// ID is the unique identifier for this signal
 	ID string `json:"id" validate:"required"`
 
-	// Type indicates the type of signal (buy, sell, hold, etc.)
+	// Type indicates the type of signal (buy, sell, etc.)
 	Type SignalType `json:"type" validate:"required"`
 
 	// Timestamp is the time when the signal was generated
@@ -40,11 +40,6 @@ func NewSignal(signalType SignalType, timestamp time.Time, price decimal.Decimal
 	}
 }
 
-// IsActionable returns true if the signal requires action (not hold)
-func (s *Signal) IsActionable() bool {
-	return s.Type.IsActionable()
-}
-
 // IsBuy returns true if the signal is a buy signal
 func (s *Signal) IsBuy() bool {
 	return s.Type.IsBuy()
@@ -55,34 +50,21 @@ func (s *Signal) IsSell() bool {
 	return s.Type.IsSell()
 }
 
-// IsHold returns true if the signal is a hold signal
-func (s *Signal) IsHold() bool {
-	return s.Type.IsHold()
-}
-
 // GetOrderSide returns the corresponding order side for this signal
 func (s *Signal) GetOrderSide() OrderSide {
-	if s.Type.IsHold() {
-		return OrderSide(-1)
-	}
-
 	switch s.Type {
 	case SignalTypeBuy:
 		return OrderSideBuy
 	case SignalTypeSell:
 		return OrderSideSell
 	default:
-		// This case should ideally not be reached if IsActionable is checked beforehand
+		// This case should ideally not be reached with valid signal types
 		panic(fmt.Errorf("unknown signal type: %v", s.Type))
 	}
 }
 
 // GetPositionSide returns the corresponding position side for this signal
 func (s *Signal) GetPositionSide() PositionSide {
-	if s.Type.IsHold() {
-		return PositionSide(-1)
-	}
-
 	switch s.Type {
 	case SignalTypeBuy:
 		return PositionSideLong

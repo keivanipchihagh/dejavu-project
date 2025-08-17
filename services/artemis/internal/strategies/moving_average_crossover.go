@@ -11,7 +11,7 @@ import (
 
 // MovingAverageCrossover implements a simple strategy that generates signals based on
 // price position relative to a moving average (SMA or EMA).
-// Price above MA → bullish bias (buy/hold)
+// Price above MA → bullish bias (buy)
 // Price below MA → bearish bias (sell/short/avoid longs)
 type MovingAverageCrossover struct {
 	*strategy
@@ -78,10 +78,8 @@ func (m *MovingAverageCrossover) Calculate(candlesticks []hermes.CandleStick) ([
 		var signalType models.SignalType
 		if price.GreaterThan(ma) {
 			signalType = models.SignalTypeBuy // Bullish: price above MA
-		} else if price.LessThan(ma) {
-			signalType = models.SignalTypeSell // Bearish: price below MA
 		} else {
-			signalType = models.SignalTypeHold // Neutral: price equals MA
+			signalType = models.SignalTypeSell // Bearish: price below or equal to MA
 		}
 
 		// Create a new signal with the candlestick's timestamp and close price

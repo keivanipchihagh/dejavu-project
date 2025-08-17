@@ -72,9 +72,6 @@ func NewPosition(side PositionSide, quantity decimal.Decimal, entryPrice decimal
 	if entryPrice.LessThan(decimal.Zero) {
 		return nil, fmt.Errorf("%w: entry price cannot be negative", pkg.ErrInvalidPosition)
 	}
-	if !signal.IsActionable() {
-		return nil, fmt.Errorf("%w: signal must be Buy or Sell", pkg.ErrInvalidPosition)
-	}
 	expectedSide := signal.GetPositionSide()
 	if side != expectedSide {
 		return nil, fmt.Errorf("%w: side %v ≠ signal side %v", pkg.ErrInvalidPosition, side, expectedSide)

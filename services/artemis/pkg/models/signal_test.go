@@ -27,39 +27,6 @@ func TestNewSignal(t *testing.T) {
 	}
 }
 
-func TestSignal_IsActionable(t *testing.T) {
-	tests := []struct {
-		name     string
-		signal   *Signal
-		expected bool
-	}{
-		{
-			name:     "Buy signal is actionable",
-			signal:   &Signal{Type: SignalTypeBuy},
-			expected: true,
-		},
-		{
-			name:     "Sell signal is actionable",
-			signal:   &Signal{Type: SignalTypeSell},
-			expected: true,
-		},
-		{
-			name:     "Hold signal is not actionable",
-			signal:   &Signal{Type: SignalTypeHold},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signal.IsActionable()
-			if result != tt.expected {
-				t.Errorf("IsActionable() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
 func TestSignal_IsBuy(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -74,11 +41,6 @@ func TestSignal_IsBuy(t *testing.T) {
 		{
 			name:     "Sell signal is not buy",
 			signal:   &Signal{Type: SignalTypeSell},
-			expected: false,
-		},
-		{
-			name:     "Hold signal is not buy",
-			signal:   &Signal{Type: SignalTypeHold},
 			expected: false,
 		},
 	}
@@ -109,11 +71,6 @@ func TestSignal_IsSell(t *testing.T) {
 			signal:   &Signal{Type: SignalTypeSell},
 			expected: true,
 		},
-		{
-			name:     "Hold signal is not sell",
-			signal:   &Signal{Type: SignalTypeHold},
-			expected: false,
-		},
 	}
 
 	for _, tt := range tests {
@@ -121,39 +78,6 @@ func TestSignal_IsSell(t *testing.T) {
 			result := tt.signal.IsSell()
 			if result != tt.expected {
 				t.Errorf("IsSell() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestSignal_IsHold(t *testing.T) {
-	tests := []struct {
-		name     string
-		signal   *Signal
-		expected bool
-	}{
-		{
-			name:     "Buy signal is not hold",
-			signal:   &Signal{Type: SignalTypeBuy},
-			expected: false,
-		},
-		{
-			name:     "Sell signal is not hold",
-			signal:   &Signal{Type: SignalTypeSell},
-			expected: false,
-		},
-		{
-			name:     "Hold signal is hold",
-			signal:   &Signal{Type: SignalTypeHold},
-			expected: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signal.IsHold()
-			if result != tt.expected {
-				t.Errorf("IsHold() = %v, want %v", result, tt.expected)
 			}
 		})
 	}
@@ -174,11 +98,6 @@ func TestSignal_GetOrderSide(t *testing.T) {
 			name:     "Sell signal returns sell order side",
 			signal:   &Signal{Type: SignalTypeSell},
 			expected: OrderSideSell,
-		},
-		{
-			name:     "Hold signal returns invalid order side",
-			signal:   &Signal{Type: SignalTypeHold},
-			expected: OrderSide(-1),
 		},
 	}
 
@@ -207,11 +126,6 @@ func TestSignal_GetPositionSide(t *testing.T) {
 			name:     "Sell signal returns short position side",
 			signal:   &Signal{Type: SignalTypeSell},
 			expected: PositionSideShort,
-		},
-		{
-			name:     "Hold signal returns invalid position side",
-			signal:   &Signal{Type: SignalTypeHold},
-			expected: PositionSide(-1),
 		},
 	}
 

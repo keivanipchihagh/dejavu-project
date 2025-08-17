@@ -90,10 +90,6 @@ func (b *Backtest) updatePosition() {
 
 // processSignal processes a single signal
 func (b *Backtest) processSignal(signal *models.Signal) error {
-	if !signal.IsActionable() {
-		return nil // Skip hold signals
-	}
-
 	switch signal.Type {
 	case models.SignalTypeBuy:
 		if !b.hasPosition() || b.position.IsClosed() {
@@ -105,9 +101,6 @@ func (b *Backtest) processSignal(signal *models.Signal) error {
 			// Open new short position
 			return b.openPosition(signal, models.PositionSideShort)
 		}
-	case models.SignalTypeHold:
-		// Do nothing for hold signals
-		return nil
 	default:
 		return fmt.Errorf("unknown signal type: %v", signal.Type)
 	}

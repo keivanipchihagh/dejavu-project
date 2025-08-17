@@ -60,19 +60,11 @@ func TestNewPosition(t *testing.T) {
 			expectErr:  true,
 		},
 		{
-			name:       "Invalid signal (hold)",
-			side:       PositionSideLong,
-			quantity:   decimal.NewFromFloat(100.0),
-			entryPrice: decimal.NewFromFloat(50.25),
-			signal:     Signal{Type: SignalTypeHold},
-			expectErr:  true,
-		},
-		{
 			name:       "Side mismatch with signal",
 			side:       PositionSideLong,
 			quantity:   decimal.NewFromFloat(100.0),
 			entryPrice: decimal.NewFromFloat(50.25),
-			signal:     Signal{Type: SignalTypeSell},
+			signal:     Signal{Type: SignalTypeSell}, // Sell signal with long position
 			expectErr:  true,
 		},
 	}
