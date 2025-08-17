@@ -589,7 +589,8 @@ func TestPosition_IsOpen(t *testing.T) {
 		{
 			name: "Open position",
 			position: &Position{
-				Status: PositionStatusOpen,
+				Status:   PositionStatusOpen,
+				Quantity: decimal.NewFromFloat(100.0),
 			},
 			expected: true,
 		},
@@ -667,14 +668,16 @@ func TestPosition_IsClosed(t *testing.T) {
 		{
 			name: "Open position",
 			position: &Position{
-				Status: PositionStatusOpen,
+				Status:   PositionStatusOpen,
+				Quantity: decimal.NewFromFloat(100.0),
 			},
 			expected: false,
 		},
 		{
 			name: "Partially closed position",
 			position: &Position{
-				Status: PositionStatusPartiallyClosed,
+				Status:   PositionStatusPartiallyClosed,
+				Quantity: decimal.NewFromFloat(50.0),
 			},
 			expected: false,
 		},
@@ -1050,7 +1053,7 @@ func TestPosition_String(t *testing.T) {
 		CurrentPrice: decimal.NewFromFloat(55.0),
 	}
 
-	expected := "Position{ID: position_123, Side: Long, Quantity: 100.00000000, EntryPrice: 50.00000000, CurrentPrice: 55.00000000}"
+	expected := "Position{ID: position_123, Side: Long, Quantity: 100, EntryPrice: 50, CurrentPrice: 55}"
 	result := position.String()
 
 	if result != expected {

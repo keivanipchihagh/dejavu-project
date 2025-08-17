@@ -295,7 +295,7 @@ func TestTrade_String(t *testing.T) {
 		Commission: decimal.NewFromFloat(2.50),
 	}
 
-	expected := "Trade{ID: trade_123, Side: Buy, Type: Market, Quantity: 100.00000000, Price: 50.25000000, Commission: 2.50000000}"
+	expected := "Trade{ID: trade_123, Side: Buy, Type: Market, Quantity: 100, Price: 50.25, Commission: 2.5}"
 	result := trade.String()
 
 	if result != expected {

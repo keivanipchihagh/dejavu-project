@@ -64,6 +64,10 @@ func (r *CandleStick) InitSchema(ctx context.Context) error {
 
 	// Add retention policy
 	_, err = r.client.Exec(ctx, "SELECT add_retention_policy('candlesticks_ticks', INTERVAL '1 hour');")
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -90,7 +94,11 @@ func (r *CandleStick) CreateBatch(ctx context.Context, candles []models.CandleSt
 		r.logger.WithError(err).Error("failed to begin transaction for batch insert")
 		return err
 	}
-	defer tx.Rollback(ctx)
+	defer func() {
+		if err := tx.Rollback(ctx); err != nil {
+			r.logger.WithError(err).Error("failed to rollback transaction")
+		}
+	}()
 
 	// Prepare the batch insert statement
 	query := `

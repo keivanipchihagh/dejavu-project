@@ -33,15 +33,15 @@ func (pd *ParameterDefinition) ValidateValue(value any) error {
 	return nil
 }
 
-// IsValid checks that parameter type is valid
-func (pt ParameterType) isValid() bool {
-	switch pt {
-	case ParameterInt, ParameterFloat, ParameterBool, ParameterSelect:
-		return true
-	default:
-		return false
-	}
-}
+// // IsValid checks that parameter type is valid
+// func (pt ParameterType) isValid() bool {
+// 	switch pt {
+// 	case ParameterInt, ParameterFloat, ParameterBool, ParameterSelect:
+// 		return true
+// 	default:
+// 		return false
+// 	}
+// }
 
 // validateNumericConstraints checks that value is between min and max
 func (pd *ParameterDefinition) validateNumericConstraints(value float64) error {

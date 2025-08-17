@@ -167,6 +167,9 @@ func (p *Position) AddQuantity(deltaQty decimal.Decimal, price decimal.Decimal) 
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
+	if p.Status == PositionStatusClosed {
+		return fmt.Errorf("cannot add quantity to closed position")
+	}
 	if deltaQty.LessThanOrEqual(decimal.Zero) {
 		return fmt.Errorf("quantity must be positive")
 	}
@@ -249,6 +252,9 @@ func (p *Position) SetStopLoss(price decimal.Decimal) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
+	if p.Status == PositionStatusClosed {
+		return fmt.Errorf("cannot set stop-loss for closed position")
+	}
 	if price.LessThan(decimal.Zero) {
 		return fmt.Errorf("%w: stop-loss price cannot be negative", pkg.ErrInvalidStopLoss)
 	}
@@ -273,6 +279,9 @@ func (p *Position) SetTakeProfit(price decimal.Decimal) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
+	if p.Status == PositionStatusClosed {
+		return fmt.Errorf("cannot set take-profit for closed position")
+	}
 	if price.LessThan(decimal.Zero) {
 		return fmt.Errorf("%w: take-profit price cannot be negative", pkg.ErrInvalidTakeProfit)
 	}

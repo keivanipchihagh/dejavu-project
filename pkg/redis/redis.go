@@ -32,7 +32,7 @@ type RedisClient struct {
 // and starts a background health monitoring goroutine.
 func NewRedisClient(cfg configs.RedisConfig) (*RedisClient, error) {
 	client := redis.NewClient(&redis.Options{
-		Addr:     fmt.Sprintf("%s:%s", cfg.Host, cfg.Port),
+		Addr:     fmt.Sprintf("%s:%d", cfg.Host, cfg.Port),
 		PoolSize: cfg.PoolSize,
 		Password: cfg.Password,
 		DB:       cfg.Database,

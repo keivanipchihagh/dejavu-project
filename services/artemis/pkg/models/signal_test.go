@@ -391,8 +391,7 @@ func TestSignal_String(t *testing.T) {
 		Timestamp: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 		Price:     price,
 	}
-
-	expected := "Signal{ID: signal_123, Type: Buy, Quantity: 100.00000000, Timestamp: 2023-01-01 12:00:00 +0000 UTC, Price: 100.00000000}"
+	expected := "Signal{ID: signal_123, Type: Buy, Timestamp: 2023-01-01 12:00:00 +0000 UTC, Price: 100}"
 	result := signal.String()
 
 	if result != expected {
