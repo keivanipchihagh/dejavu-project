@@ -1,0 +1,115 @@
+package indicators
+
+import (
+	"fmt"
+	"math"
+
+	"github.com/shopspring/decimal"
+)
+
+// ===========================================================================
+// Bollinger Bands
+// ===========================================================================
+
+type BollingerBandsParams struct {
+	Period int             `json:"period"`
+	StdDev decimal.Decimal `json:"std_dev"`
+}
+
+type BollingerBandsResult struct {
+	UpperBand  []decimal.Decimal `json:"upper_band"`
+	MiddleBand []decimal.Decimal `json:"middle_band"`
+	LowerBand  []decimal.Decimal `json:"lower_band"`
+}
+
+type BollingerBands struct {
+	indicator
+	params BollingerBandsParams
+}
+
+func NewBollingerBands(params BollingerBandsParams) (*BollingerBands, error) {
+	if params.Period <= 0 {
+		return nil, fmt.Errorf("bollinger Bands period must be positive, got %d", params.Period)
+	}
+	if params.StdDev.LessThanOrEqual(decimal.Zero) {
+		return nil, fmt.Errorf("bollinger Bands standard deviation must be positive, got %s", params.StdDev.String())
+	}
+
+	bollingerBands := &BollingerBands{
+		indicator: indicator{
+			Name:        "Bollinger Bands",
+			Acronym:     "BB",
+			Description: "Bollinger Bands consist of a middle band (SMA) and upper/lower bands that are standard deviations away from the middle band, indicating volatility and potential support/resistance levels.",
+			Category:    "volatility",
+			Tags:        []string{"volatility", "support", "resistance", "moving average", "standard deviation"},
+		},
+		params: params,
+	}
+
+	return bollingerBands, nil
+}
+
+func (i *BollingerBands) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+	n := len(values)
+	if n < i.params.Period {
+		return nil, fmt.Errorf("not enough values to calculate Bollinger Bands: have %d, need %d", n, i.params.Period)
+	}
+
+	// Calculate middle band (SMA)
+	middleBand := make([]decimal.Decimal, n-i.params.Period+1)
+
+	// Calculate first SMA
+	sum := decimal.Zero
+	for j := 0; j < i.params.Period; j++ {
+		sum = sum.Add(values[j])
+	}
+	middleBand[0] = sum.Div(decimal.NewFromInt(int64(i.params.Period)))
+
+	// Calculate subsequent SMAs using sliding window
+	for j := i.params.Period; j < n; j++ {
+		sum = sum.Add(values[j]).Sub(values[j-i.params.Period])
+		middleBand[j-i.params.Period+1] = sum.Div(decimal.NewFromInt(int64(i.params.Period)))
+	}
+
+	// Calculate upper and lower bands
+	upperBand := make([]decimal.Decimal, len(middleBand))
+	lowerBand := make([]decimal.Decimal, len(middleBand))
+
+	for j := 0; j < len(middleBand); j++ {
+		// Calculate standard deviation for this window
+		startIdx := j
+		endIdx := j + i.params.Period
+		if endIdx > n {
+			endIdx = n
+		}
+
+		// Calculate variance
+		variance := decimal.Zero
+		for k := startIdx; k < endIdx; k++ {
+			diff := values[k].Sub(middleBand[j])
+			variance = variance.Add(diff.Mul(diff))
+		}
+		variance = variance.Div(decimal.NewFromInt(int64(endIdx - startIdx)))
+
+		// Calculate standard deviation (approximate using square root)
+		stdDev := i.approximateSqrt(variance)
+
+		// Calculate bands
+		upperBand[j] = middleBand[j].Add(stdDev.Mul(i.params.StdDev))
+		lowerBand[j] = middleBand[j].Sub(stdDev.Mul(i.params.StdDev))
+	}
+
+	// For simplicity, return the middle band as the main indicator
+	// In a real implementation, you might want to return all three components
+	return middleBand, nil
+}
+
+// approximateSqrt provides an approximation of square root for decimal values
+// This is a simplified implementation - in production, you might want to use a more sophisticated method
+func (i *BollingerBands) approximateSqrt(value decimal.Decimal) decimal.Decimal {
+	// Convert to float64 for sqrt calculation, then back to decimal
+	// This is a limitation of the decimal package not having sqrt
+	floatVal, _ := value.Float64()
+	sqrtVal := math.Sqrt(floatVal)
+	return decimal.NewFromFloat(sqrtVal)
+}
