@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Usage: ./test.sh <service_name>
 if [ $# -eq 0 ]; then
     echo "Error: Service name is required" >&2
     echo "Usage: $0 <service_name>" >&2

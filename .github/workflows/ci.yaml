@@ -43,12 +43,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-go-
 
-      - name: Run golangci-lint
+      - name: Run lint (root)
         uses: golangci/golangci-lint-action@v3
         with:
-          working-directory: .
+          args: --timeout=5m --out-format=colored-line-number
 
-      - name: Run linting
+      - name: Run vet
         run: ./scripts/lint.sh "${{ needs.setup.outputs.service }}"
 
   test:
