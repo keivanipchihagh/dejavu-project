@@ -2,15 +2,22 @@ package indicators
 
 import (
 	"testing"
+
+	"github.com/shopspring/decimal"
 )
 
 // Test data: 50 price points representing a realistic market scenario
-var testData = []float64{
-	100.0, 101.5, 99.8, 102.1, 104.3, 103.7, 105.2, 107.1, 106.4, 108.9,
-	110.2, 109.1, 111.5, 113.2, 112.8, 114.6, 116.3, 115.7, 117.9, 119.4,
-	118.2, 120.7, 122.1, 121.5, 123.8, 125.3, 124.9, 126.4, 128.1, 127.6,
-	129.3, 131.0, 130.4, 132.7, 134.2, 133.8, 135.5, 137.1, 136.7, 138.4,
-	140.0, 139.6, 141.3, 142.8, 142.4, 144.1, 145.6, 145.2, 146.9, 148.5,
+var testData = []decimal.Decimal{
+	decimal.NewFromFloat(100.0), decimal.NewFromFloat(101.5), decimal.NewFromFloat(99.8), decimal.NewFromFloat(102.1), decimal.NewFromFloat(104.3),
+	decimal.NewFromFloat(103.7), decimal.NewFromFloat(105.2), decimal.NewFromFloat(107.1), decimal.NewFromFloat(106.4), decimal.NewFromFloat(108.9),
+	decimal.NewFromFloat(110.2), decimal.NewFromFloat(109.1), decimal.NewFromFloat(111.5), decimal.NewFromFloat(113.2), decimal.NewFromFloat(112.8),
+	decimal.NewFromFloat(114.6), decimal.NewFromFloat(116.3), decimal.NewFromFloat(115.7), decimal.NewFromFloat(117.9), decimal.NewFromFloat(119.4),
+	decimal.NewFromFloat(118.2), decimal.NewFromFloat(120.7), decimal.NewFromFloat(122.1), decimal.NewFromFloat(121.5), decimal.NewFromFloat(123.8),
+	decimal.NewFromFloat(125.3), decimal.NewFromFloat(124.9), decimal.NewFromFloat(126.4), decimal.NewFromFloat(128.1), decimal.NewFromFloat(127.6),
+	decimal.NewFromFloat(129.3), decimal.NewFromFloat(131.0), decimal.NewFromFloat(130.4), decimal.NewFromFloat(132.7), decimal.NewFromFloat(134.2),
+	decimal.NewFromFloat(133.8), decimal.NewFromFloat(135.5), decimal.NewFromFloat(137.1), decimal.NewFromFloat(136.7), decimal.NewFromFloat(138.4),
+	decimal.NewFromFloat(140.0), decimal.NewFromFloat(139.6), decimal.NewFromFloat(141.3), decimal.NewFromFloat(142.8), decimal.NewFromFloat(142.4),
+	decimal.NewFromFloat(144.1), decimal.NewFromFloat(145.6), decimal.NewFromFloat(145.2), decimal.NewFromFloat(146.9), decimal.NewFromFloat(148.5),
 }
 
 func TestSMA_Calculation(t *testing.T) {
@@ -29,17 +36,17 @@ func TestSMA_Calculation(t *testing.T) {
 	}
 
 	// Manual calculation for first SMA value (average of first 10 values)
-	sum := 0.0
+	sum := decimal.Zero
 	for i := 0; i < 10; i++ {
-		sum += testData[i]
+		sum = sum.Add(testData[i])
 	}
-	expectedFirst := sum / 10.0
+	expectedFirst := sum.Div(decimal.NewFromInt(10))
 
-	if result[0] != expectedFirst {
-		t.Errorf("SMA first value = %.6f, expected %.6f", result[0], expectedFirst)
+	if !result[0].Equal(expectedFirst) {
+		t.Errorf("SMA first value = %s, expected %s", result[0].String(), expectedFirst.String())
 	}
 
-	t.Logf("SMA: First=%.2f, Last=%.2f, Length=%d", result[0], result[len(result)-1], len(result))
+	t.Logf("SMA: First=%s, Last=%s, Length=%d", result[0].String(), result[len(result)-1].String(), len(result))
 }
 
 func TestEMA_Calculation(t *testing.T) {
@@ -58,17 +65,17 @@ func TestEMA_Calculation(t *testing.T) {
 	}
 
 	// First EMA should start as SMA of first 10 values
-	sum := 0.0
+	sum := decimal.Zero
 	for i := 0; i < 10; i++ {
-		sum += testData[i]
+		sum = sum.Add(testData[i])
 	}
-	expectedFirst := sum / 10.0
+	expectedFirst := sum.Div(decimal.NewFromInt(10))
 
-	if result[0] != expectedFirst {
-		t.Errorf("EMA first value = %.6f, expected %.6f", result[0], expectedFirst)
+	if !result[0].Equal(expectedFirst) {
+		t.Errorf("EMA first value = %s, expected %s", result[0].String(), expectedFirst.String())
 	}
 
-	t.Logf("EMA: First=%.2f, Last=%.2f, Length=%d", result[0], result[len(result)-1], len(result))
+	t.Logf("EMA: First=%s, Last=%s, Length=%d", result[0].String(), result[len(result)-1].String(), len(result))
 }
 
 func TestWMA_Calculation(t *testing.T) {
@@ -87,20 +94,20 @@ func TestWMA_Calculation(t *testing.T) {
 	}
 
 	// Manual calculation for first WMA value
-	sum := 0.0
-	weightSum := 0.0
+	sum := decimal.Zero
+	weightSum := decimal.Zero
 	for i := 0; i < 10; i++ {
-		weight := float64(i + 1)
-		sum += weight * testData[i]
-		weightSum += weight
+		weight := decimal.NewFromInt(int64(i + 1))
+		sum = sum.Add(weight.Mul(testData[i]))
+		weightSum = weightSum.Add(weight)
 	}
-	expectedFirst := sum / weightSum
+	expectedFirst := sum.Div(weightSum)
 
-	if result[0] != expectedFirst {
-		t.Errorf("WMA first value = %.6f, expected %.6f", result[0], expectedFirst)
+	if !result[0].Equal(expectedFirst) {
+		t.Errorf("WMA first value = %s, expected %s", result[0].String(), expectedFirst.String())
 	}
 
-	t.Logf("WMA: First=%.2f, Last=%.2f, Length=%d", result[0], result[len(result)-1], len(result))
+	t.Logf("WMA: First=%s, Last=%s, Length=%d", result[0].String(), result[len(result)-1].String(), len(result))
 }
 
 func TestHMA_Calculation(t *testing.T) {
@@ -117,7 +124,7 @@ func TestHMA_Calculation(t *testing.T) {
 		t.Error("HMA should return at least one value")
 	}
 
-	t.Logf("HMA: First=%.2f, Last=%.2f, Length=%d", result[0], result[len(result)-1], len(result))
+	t.Logf("HMA: First=%s, Last=%s, Length=%d", result[0].String(), result[len(result)-1].String(), len(result))
 }
 
 func TestDEMA_Calculation(t *testing.T) {
@@ -137,7 +144,7 @@ func TestDEMA_Calculation(t *testing.T) {
 		t.Errorf("DEMA result length = %d, expected %d", len(result), expectedLength)
 	}
 
-	t.Logf("DEMA: First=%.2f, Last=%.2f, Length=%d", result[0], result[len(result)-1], len(result))
+	t.Logf("DEMA: First=%s, Last=%s, Length=%d", result[0].String(), result[len(result)-1].String(), len(result))
 }
 
 func TestTEMA_Calculation(t *testing.T) {
@@ -158,7 +165,7 @@ func TestTEMA_Calculation(t *testing.T) {
 		t.Errorf("TEMA result length = %d, expected %d", len(result), expectedLength)
 	}
 
-	t.Logf("TEMA: First=%.2f, Last=%.2f, Length=%d", result[0], result[len(result)-1], len(result))
+	t.Logf("TEMA: First=%s, Last=%s, Length=%d", result[0].String(), result[len(result)-1].String(), len(result))
 }
 
 func TestKAMA_Calculation(t *testing.T) {
@@ -178,11 +185,11 @@ func TestKAMA_Calculation(t *testing.T) {
 
 	// First KAMA should be initialized with testData[period-1]
 	expectedFirst := testData[9]
-	if result[0] != expectedFirst {
-		t.Errorf("KAMA first value = %.6f, expected %.6f", result[0], expectedFirst)
+	if !result[0].Equal(expectedFirst) {
+		t.Errorf("KAMA first value = %s, expected %s", result[0].String(), expectedFirst.String())
 	}
 
-	t.Logf("KAMA: First=%.2f, Last=%.2f, Length=%d", result[0], result[len(result)-1], len(result))
+	t.Logf("KAMA: First=%s, Last=%s, Length=%d", result[0].String(), result[len(result)-1].String(), len(result))
 }
 
 func TestTMA_Calculation(t *testing.T) {
@@ -200,5 +207,5 @@ func TestTMA_Calculation(t *testing.T) {
 		t.Errorf("TMA result length = %d, expected %d", len(result), expectedLength)
 	}
 
-	t.Logf("TMA: First=%.2f, Last=%.2f, Length=%d", result[0], result[len(result)-1], len(result))
+	t.Logf("TMA: First=%s, Last=%s, Length=%d", result[0].String(), result[len(result)-1].String(), len(result))
 }

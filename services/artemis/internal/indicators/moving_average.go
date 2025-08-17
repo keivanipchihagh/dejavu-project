@@ -2,7 +2,8 @@ package indicators
 
 import (
 	"fmt"
-	"math"
+
+	"github.com/shopspring/decimal"
 )
 
 // ===========================================================================
@@ -33,29 +34,29 @@ func NewEMA(params EMAParams) (*EMA, error) {
 	return ema, nil
 }
 
-func (i *EMA) Calculate(values []float64) ([]float64, error) {
+func (i *EMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	n := len(values)
 	if n < i.params.Period {
 		return nil, fmt.Errorf("not enough values to calculate EMA: have %d, need %d", n, i.params.Period)
 	}
 
 	// Preallocate result slice: one EMA per position after the initial window.
-	ema := make([]float64, n-i.params.Period+1)
+	ema := make([]decimal.Decimal, n-i.params.Period+1)
 
 	// Initialize the first EMA value as a simple average of the first window.
-	sum := 0.0
+	sum := decimal.Zero
 	for j := 0; j < i.params.Period; j++ {
-		sum += values[j]
+		sum = sum.Add(values[j])
 	}
-	ema[0] = sum / float64(i.params.Period)
+	ema[0] = sum.Div(decimal.NewFromInt(int64(i.params.Period)))
 
 	// Smoothing factor
-	alpha := 2.0 / (float64(i.params.Period) + 1.0)
+	alpha := decimal.NewFromInt(2).Div(decimal.NewFromInt(int64(i.params.Period)).Add(decimal.NewFromInt(1)))
 
 	// Compute EMA for the rest of the values
 	for iVal := i.params.Period; iVal < n; iVal++ {
 		idx := iVal - i.params.Period + 1
-		ema[idx] = alpha*values[iVal] + (1.0-alpha)*ema[idx-1]
+		ema[idx] = alpha.Mul(values[iVal]).Add(decimal.NewFromInt(1).Sub(alpha).Mul(ema[idx-1]))
 	}
 
 	return ema, nil
@@ -89,26 +90,26 @@ func NewSMA(params SMAParams) (*SMA, error) {
 	return sma, nil
 }
 
-func (i *SMA) Calculate(values []float64) ([]float64, error) {
+func (i *SMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	period := i.params.Period
 	if len(values) < period {
 		return nil, fmt.Errorf("not enough values to calculate SMA: have %d, need %d", len(values), period)
 	}
 
 	// Preallocate result slice: one average per full window.
-	sma := make([]float64, len(values)-period+1)
+	sma := make([]decimal.Decimal, len(values)-period+1)
 
 	// Compute the sum of the first window.
-	sum := 0.0
+	sum := decimal.Zero
 	for j := 0; j < period; j++ {
-		sum += values[j]
+		sum = sum.Add(values[j])
 	}
-	sma[0] = sum / float64(period)
+	sma[0] = sum.Div(decimal.NewFromInt(int64(period)))
 
 	// Slide the window across the rest of the values.
 	for j := period; j < len(values); j++ {
-		sum += values[j] - values[j-period]
-		sma[j-period+1] = sum / float64(period)
+		sum = sum.Add(values[j]).Sub(values[j-period])
+		sma[j-period+1] = sum.Div(decimal.NewFromInt(int64(period)))
 	}
 
 	return sma, nil
@@ -141,7 +142,7 @@ func NewWMA(params WMAParams) (*WMA, error) {
 	return wma, nil
 }
 
-func (i *WMA) Calculate(values []float64) ([]float64, error) {
+func (i *WMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	period := i.params.Period
 	n := len(values)
 	if n < period {
@@ -149,19 +150,19 @@ func (i *WMA) Calculate(values []float64) ([]float64, error) {
 	}
 
 	// Preallocate result slice: one average per full window.
-	wma := make([]float64, n-period+1)
+	wma := make([]decimal.Decimal, n-period+1)
 
 	// Denominator is the sum of weights 1+2+...+period
-	denom := float64(period * (period + 1) / 2)
+	denom := decimal.NewFromInt(int64(period * (period + 1) / 2))
 
 	// Compute WMA for each window
 	for idx := 0; idx <= n-period; idx++ {
-		sum := 0.0
+		sum := decimal.Zero
 		for j := 0; j < period; j++ {
-			weight := float64(j + 1)
-			sum += weight * values[idx+j]
+			weight := decimal.NewFromInt(int64(j + 1))
+			sum = sum.Add(weight.Mul(values[idx+j]))
 		}
-		wma[idx] = sum / denom
+		wma[idx] = sum.Div(denom)
 	}
 
 	return wma, nil
@@ -194,7 +195,7 @@ func NewHMA(params HMAParams) (*HMA, error) {
 	return hma, nil
 }
 
-func (i *HMA) Calculate(values []float64) ([]float64, error) {
+func (i *HMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	period := i.params.Period
 	n := len(values)
 	if n < period {
@@ -202,31 +203,36 @@ func (i *HMA) Calculate(values []float64) ([]float64, error) {
 	}
 
 	// Internal WMA calculation function to avoid code duplication
-	calculateWMA := func(data []float64, w int) []float64 {
-		wma := make([]float64, len(data)-w+1)
-		denom := float64(w * (w + 1) / 2)
+	calculateWMA := func(data []decimal.Decimal, w int) []decimal.Decimal {
+		wma := make([]decimal.Decimal, len(data)-w+1)
+		denom := decimal.NewFromInt(int64(w * (w + 1) / 2))
 		for idx := 0; idx <= len(data)-w; idx++ {
-			sum := 0.0
+			sum := decimal.Zero
 			for j := 0; j < w; j++ {
-				weight := float64(j + 1)
-				sum += weight * data[idx+j]
+				weight := decimal.NewFromInt(int64(j + 1))
+				sum = sum.Add(weight.Mul(data[idx+j]))
 			}
-			wma[idx] = sum / denom
+			wma[idx] = sum.Div(denom)
 		}
 		return wma
 	}
 
 	halfPeriod := period / 2
-	sqrtPeriod := int(math.Sqrt(float64(period)))
+	// Calculate square root using integer math since period is typically small
+	sqrtPeriod := 1
+	for sqrtPeriod*sqrtPeriod <= period {
+		sqrtPeriod++
+	}
+	sqrtPeriod--
 
 	wmaHalf := calculateWMA(values, halfPeriod)
 	wmaFull := calculateWMA(values, period)
 
 	// Align lengths
 	diff := len(wmaHalf) - len(wmaFull)
-	rawHMA := make([]float64, len(wmaFull))
+	rawHMA := make([]decimal.Decimal, len(wmaFull))
 	for j := range rawHMA {
-		rawHMA[j] = 2*wmaHalf[j+diff] - wmaFull[j]
+		rawHMA[j] = decimal.NewFromInt(2).Mul(wmaHalf[j+diff]).Sub(wmaFull[j])
 	}
 
 	hma := calculateWMA(rawHMA, sqrtPeriod)
@@ -260,7 +266,7 @@ func NewDEMA(params DEMAParams) (*DEMA, error) {
 	return dema, nil
 }
 
-func (i *DEMA) Calculate(values []float64) ([]float64, error) {
+func (i *DEMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	period := i.params.Period
 	n := len(values)
 	if n < period {
@@ -268,17 +274,17 @@ func (i *DEMA) Calculate(values []float64) ([]float64, error) {
 	}
 
 	// Internal EMA calculation function
-	calculateEMA := func(data []float64, p int) []float64 {
-		ema := make([]float64, len(data)-p+1)
-		sum := 0.0
+	calculateEMA := func(data []decimal.Decimal, p int) []decimal.Decimal {
+		ema := make([]decimal.Decimal, len(data)-p+1)
+		sum := decimal.Zero
 		for j := 0; j < p; j++ {
-			sum += data[j]
+			sum = sum.Add(data[j])
 		}
-		ema[0] = sum / float64(p)
-		alpha := 2.0 / (float64(p) + 1.0)
+		ema[0] = sum.Div(decimal.NewFromInt(int64(p)))
+		alpha := decimal.NewFromInt(2).Div(decimal.NewFromInt(int64(p)).Add(decimal.NewFromInt(1)))
 		for iVal := p; iVal < len(data); iVal++ {
 			idx := iVal - p + 1
-			ema[idx] = alpha*data[iVal] + (1.0-alpha)*ema[idx-1]
+			ema[idx] = alpha.Mul(data[iVal]).Add(decimal.NewFromInt(1).Sub(alpha).Mul(ema[idx-1]))
 		}
 		return ema
 	}
@@ -288,9 +294,9 @@ func (i *DEMA) Calculate(values []float64) ([]float64, error) {
 
 	// Align lengths
 	diff := len(ema1) - len(ema2)
-	dema := make([]float64, len(ema2))
+	dema := make([]decimal.Decimal, len(ema2))
 	for j := range dema {
-		dema[j] = 2*ema1[j+diff] - ema2[j]
+		dema[j] = decimal.NewFromInt(2).Mul(ema1[j+diff]).Sub(ema2[j])
 	}
 
 	return dema, nil
@@ -324,7 +330,7 @@ func NewTEMA(params TEMAParams) (*TEMA, error) {
 	return tema, nil
 }
 
-func (i *TEMA) Calculate(values []float64) ([]float64, error) {
+func (i *TEMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	period := i.params.Period
 	n := len(values)
 	if n < period {
@@ -332,17 +338,17 @@ func (i *TEMA) Calculate(values []float64) ([]float64, error) {
 	}
 
 	// Internal EMA calculation function
-	calculateEMA := func(data []float64, p int) []float64 {
-		ema := make([]float64, len(data)-p+1)
-		sum := 0.0
+	calculateEMA := func(data []decimal.Decimal, p int) []decimal.Decimal {
+		ema := make([]decimal.Decimal, len(data)-p+1)
+		sum := decimal.Zero
 		for j := 0; j < p; j++ {
-			sum += data[j]
+			sum = sum.Add(data[j])
 		}
-		ema[0] = sum / float64(p)
-		alpha := 2.0 / (float64(p) + 1.0)
+		ema[0] = sum.Div(decimal.NewFromInt(int64(p)))
+		alpha := decimal.NewFromInt(2).Div(decimal.NewFromInt(int64(p)).Add(decimal.NewFromInt(1)))
 		for iVal := p; iVal < len(data); iVal++ {
 			idx := iVal - p + 1
-			ema[idx] = alpha*data[iVal] + (1.0-alpha)*ema[idx-1]
+			ema[idx] = alpha.Mul(data[iVal]).Add(decimal.NewFromInt(1).Sub(alpha).Mul(ema[idx-1]))
 		}
 		return ema
 	}
@@ -354,10 +360,10 @@ func (i *TEMA) Calculate(values []float64) ([]float64, error) {
 	// Align lengths
 	diff1 := len(ema1) - len(ema3)
 	diff2 := len(ema2) - len(ema3)
-	tema := make([]float64, len(ema3))
+	tema := make([]decimal.Decimal, len(ema3))
 
 	for j := range tema {
-		tema[j] = 3*ema1[j+diff1] - 3*ema2[j+diff2] + ema3[j]
+		tema[j] = decimal.NewFromInt(3).Mul(ema1[j+diff1]).Sub(decimal.NewFromInt(3).Mul(ema2[j+diff2])).Add(ema3[j])
 	}
 
 	return tema, nil
@@ -393,7 +399,7 @@ func NewKAMA(params KAMAParams) (*KAMA, error) {
 	return kama, nil
 }
 
-func (i *KAMA) Calculate(values []float64) ([]float64, error) {
+func (i *KAMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	period := i.params.Period
 	fastPeriod := i.params.FastPeriod
 	slowPeriod := i.params.SlowPeriod
@@ -403,7 +409,7 @@ func (i *KAMA) Calculate(values []float64) ([]float64, error) {
 		return nil, fmt.Errorf("not enough values to calculate KAMA: have %d, need %d", n, period)
 	}
 
-	kama := make([]float64, n-period+1)
+	kama := make([]decimal.Decimal, n-period+1)
 	if len(kama) == 0 {
 		return kama, nil
 	}
@@ -411,31 +417,31 @@ func (i *KAMA) Calculate(values []float64) ([]float64, error) {
 	// Initialize KAMA with the first value
 	kama[0] = values[period-1]
 
-	fastSC := 2.0 / (float64(fastPeriod) + 1.0)
-	slowSC := 2.0 / (float64(slowPeriod) + 1.0)
+	fastSC := decimal.NewFromInt(2).Div(decimal.NewFromInt(int64(fastPeriod)).Add(decimal.NewFromInt(1)))
+	slowSC := decimal.NewFromInt(2).Div(decimal.NewFromInt(int64(slowPeriod)).Add(decimal.NewFromInt(1)))
 
 	// Calculate KAMA for the rest of the values
 	for j := period; j < n; j++ {
 		idx := j - period + 1
 
 		// Calculate efficiency ratio
-		change := math.Abs(values[j] - values[j-period])
-		volatility := 0.0
+		change := values[j].Sub(values[j-period]).Abs()
+		volatility := decimal.Zero
 		for k := 0; k < period; k++ {
-			volatility += math.Abs(values[j-k] - values[j-k-1])
+			volatility = volatility.Add(values[j-k].Sub(values[j-k-1]).Abs())
 		}
 
-		var er float64
-		if volatility != 0 {
-			er = change / volatility
+		var er decimal.Decimal
+		if !volatility.Equal(decimal.Zero) {
+			er = change.Div(volatility)
 		}
 
 		// Calculate smoothing constant
-		sc := er*(fastSC-slowSC) + slowSC
-		sc = sc * sc // Square it
+		sc := er.Mul(fastSC.Sub(slowSC)).Add(slowSC)
+		sc = sc.Mul(sc) // Square it
 
 		// Calculate KAMA
-		kama[idx] = kama[idx-1] + sc*(values[j]-kama[idx-1])
+		kama[idx] = kama[idx-1].Add(sc.Mul(values[j].Sub(kama[idx-1])))
 	}
 
 	return kama, nil
@@ -469,7 +475,7 @@ func NewTMA(params TMAParams) (*TMA, error) {
 	return tma, nil
 }
 
-func (i *TMA) Calculate(values []float64) ([]float64, error) {
+func (i *TMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	period := i.params.Period
 	n := len(values)
 	if n < period {
@@ -477,27 +483,27 @@ func (i *TMA) Calculate(values []float64) ([]float64, error) {
 	}
 
 	// Calculate triangular weights
-	weights := make([]float64, period)
-	totalWeight := 0.0
+	weights := make([]decimal.Decimal, period)
+	totalWeight := decimal.Zero
 
 	mid := (period + 1) / 2
 	for j := 0; j < period; j++ {
 		if j < mid {
-			weights[j] = float64(j + 1)
+			weights[j] = decimal.NewFromInt(int64(j + 1))
 		} else {
-			weights[j] = float64(period - j)
+			weights[j] = decimal.NewFromInt(int64(period - j))
 		}
-		totalWeight += weights[j]
+		totalWeight = totalWeight.Add(weights[j])
 	}
 
 	// Calculate TMA
-	tma := make([]float64, n-period+1)
+	tma := make([]decimal.Decimal, n-period+1)
 	for j := 0; j <= n-period; j++ {
-		sum := 0.0
+		sum := decimal.Zero
 		for k := 0; k < period; k++ {
-			sum += weights[k] * values[j+k]
+			sum = sum.Add(weights[k].Mul(values[j+k]))
 		}
-		tma[j] = sum / totalWeight
+		tma[j] = sum.Div(totalWeight)
 	}
 
 	return tma, nil

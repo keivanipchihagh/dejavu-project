@@ -1,5 +1,7 @@
 package indicators
 
+import "github.com/shopspring/decimal"
+
 type indicator struct {
 	ID          string   `json:"id"`
 	Name        string   `json:"name"`
@@ -10,9 +12,9 @@ type indicator struct {
 }
 
 type Indicator interface {
-	Calculate(values []float64) ([]float64, error)
+	Calculate(values []decimal.Decimal) ([]decimal.Decimal, error)
 }
 
-func (i *indicator) Calculate(values []float64) ([]float64, error) {
+func (i *indicator) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	panic("not implemented")
 }
