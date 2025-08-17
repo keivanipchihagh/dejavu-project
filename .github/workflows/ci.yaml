@@ -50,8 +50,9 @@ jobs:
       - name: Clear Go module cache
         run: |
           echo "Clearing Go module cache to prevent extraction conflicts..."
-          rm -rf ~/go/pkg/mod
-          rm -rf ~/go/bin
+          go clean -modcache
+          go clean -cache
+          go clean -testcache
 
       - name: Cache Go modules
         uses: actions/cache@v4
@@ -101,8 +102,9 @@ jobs:
       - name: Clear Go module cache
         run: |
           echo "Clearing Go module cache to prevent extraction conflicts..."
-          rm -rf ~/go/pkg/mod
-          rm -rf ~/go/bin
+          go clean -modcache
+          go clean -cache
+          go clean -testcache
 
       - name: Cache Go modules
         uses: actions/cache@v4
@@ -158,8 +160,9 @@ jobs:
       - name: Clear Go module cache
         run: |
           echo "Clearing Go module cache to prevent extraction conflicts..."
-          rm -rf ~/go/pkg/mod
-          rm -rf ~/go/bin
+          go clean -modcache
+          go clean -cache
+          go clean -testcache
 
       - name: Cache Go build artifacts
         uses: actions/cache@v4
