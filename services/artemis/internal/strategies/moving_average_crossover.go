@@ -38,7 +38,6 @@ func NewMovingAverageCrossover(ma indicators.Indicator) *MovingAverageCrossover 
 //
 //	1.0 = bullish signal (price above MA)
 //	-1.0 = bearish signal (price below MA)
-//	0.0 = neutral (insufficient data)
 func (m *MovingAverageCrossover) Calculate(candlesticks []hermes.CandleStick) ([]models.Signal, error) {
 
 	// Get the closing prices of the candlesticks
@@ -78,8 +77,8 @@ func (m *MovingAverageCrossover) Calculate(candlesticks []hermes.CandleStick) ([
 		var signalType models.SignalType
 		if price.GreaterThan(ma) {
 			signalType = models.SignalTypeBuy // Bullish: price above MA
-		} else {
-			signalType = models.SignalTypeSell // Bearish: price below or equal to MA
+		} else if price.LessThan(ma) {
+			signalType = models.SignalTypeSell // Bearish: price below MA
 		}
 
 		// Create a new signal with the candlestick's timestamp and close price
