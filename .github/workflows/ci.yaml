@@ -8,6 +8,10 @@ on:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 
+env:
+  GO_VERSION: '1.21'
+  CACHE_KEY: ${{ runner.os }}-${{ runner.arch }}-go-${{ hashFiles('**/go.sum') }}-${{ hashFiles('**/go.mod') }}
+
 jobs:
   setup:
     name: setup
@@ -17,6 +21,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.21'
+          cache: true
 
       - id: get_service_name
         name: Extract service name
@@ -32,6 +42,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.21'
+          cache: true
+
       - name: Cache Go modules & linter
         uses: actions/cache@v4
         with:
@@ -39,9 +55,13 @@ jobs:
             ~/.cache/go-build
             ~/go/pkg/mod
             ~/.cache/golangci-lint
-          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+            ~/.cache/go-test
+            ~/.cache/go-fmt
+            ~/go/bin
+          key: ${{ env.CACHE_KEY }}-lint
           restore-keys: |
-            ${{ runner.os }}-go-
+            ${{ env.CACHE_KEY }}-
+            ${{ runner.os }}-${{ runner.arch }}-go-
 
       - name: Run lint (root)
         uses: golangci/golangci-lint-action@v4
@@ -59,15 +79,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.21'
+          cache: true
+
       - name: Cache Go modules
         uses: actions/cache@v4
         with:
           path: |
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+            ~/.cache/go-test
+            ~/.cache/go-fmt
+            ~/go/bin
+            ~/.cache/go-race
+          key: ${{ env.CACHE_KEY }}-test
           restore-keys: |
-            ${{ runner.os }}-go-
+            ${{ env.CACHE_KEY }}-
+            ${{ runner.os }}-${{ runner.arch }}-go-
 
       - name: Run tests for service
         run: ./scripts/test.sh "${{ needs.setup.outputs.service }}"
