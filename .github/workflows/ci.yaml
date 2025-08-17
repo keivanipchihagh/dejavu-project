@@ -10,7 +10,6 @@ concurrency:
 
 env:
   GO_VERSION: '1.21'
-  CACHE_KEY: ${{ runner.os }}-${{ runner.arch }}-go-${{ hashFiles('**/go.sum') }}-${{ hashFiles('**/go.mod') }}
 
 jobs:
   setup:
@@ -58,9 +57,9 @@ jobs:
             ~/.cache/go-test
             ~/.cache/go-fmt
             ~/go/bin
-          key: ${{ env.CACHE_KEY }}-lint
+          key: ${{ runner.os }}-${{ runner.arch }}-go-${{ hashFiles('**/go.sum') }}-${{ hashFiles('**/go.mod') }}-lint
           restore-keys: |
-            ${{ env.CACHE_KEY }}-
+            ${{ runner.os }}-${{ runner.arch }}-go-${{ hashFiles('**/go.sum') }}-${{ hashFiles('**/go.mod') }}-
             ${{ runner.os }}-${{ runner.arch }}-go-
 
       - name: Run lint (root)
@@ -95,9 +94,9 @@ jobs:
             ~/.cache/go-fmt
             ~/go/bin
             ~/.cache/go-race
-          key: ${{ env.CACHE_KEY }}-test
+          key: ${{ runner.os }}-${{ runner.arch }}-go-${{ hashFiles('**/go.sum') }}-${{ hashFiles('**/go.mod') }}-test
           restore-keys: |
-            ${{ env.CACHE_KEY }}-
+            ${{ runner.os }}-${{ runner.arch }}-go-${{ hashFiles('**/go.sum') }}-${{ hashFiles('**/go.mod') }}-
             ${{ runner.os }}-${{ runner.arch }}-go-
 
       - name: Run tests for service
