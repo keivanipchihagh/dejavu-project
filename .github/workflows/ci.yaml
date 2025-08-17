@@ -160,3 +160,4 @@ jobs:
         run: |
           echo "Checking for known vulnerabilities in Go modules..."
           govulncheck ./...
+
