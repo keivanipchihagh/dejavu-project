@@ -17,9 +17,6 @@ type Signal struct {
 	// Type indicates the type of signal (buy, sell, hold, etc.)
 	Type SignalType `json:"type" validate:"required"`
 
-	// Quantity is the suggested quantity for the signal (optional)
-	Quantity decimal.Decimal `json:"quantity,omitempty"`
-
 	// Timestamp is the time when the signal was generated
 	Timestamp time.Time `json:"timestamp"`
 
@@ -98,8 +95,8 @@ func (s *Signal) GetPositionSide() PositionSide {
 
 // String returns a string representation of the signal
 func (s *Signal) String() string {
-	return fmt.Sprintf("Signal{ID: %s, Type: %v, Quantity: %s, Timestamp: %v, Price: %s}",
-		s.ID, s.Type, s.Quantity.String(), s.Timestamp, s.Price.String())
+	return fmt.Sprintf("Signal{ID: %s, Type: %v, Timestamp: %v, Price: %s}",
+		s.ID, s.Type, s.Timestamp, s.Price.String())
 }
 
 // SetStopLoss sets the stop-loss price for this signal

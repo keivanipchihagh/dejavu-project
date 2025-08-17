@@ -384,12 +384,10 @@ func TestSignal_GetTakeProfit(t *testing.T) {
 }
 
 func TestSignal_String(t *testing.T) {
-	quantity := decimal.NewFromFloat(100.0)
 	price := decimal.NewFromFloat(100.0)
 	signal := &Signal{
 		ID:        "signal_123",
 		Type:      SignalTypeBuy,
-		Quantity:  quantity,
 		Timestamp: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 		Price:     price,
 	}
