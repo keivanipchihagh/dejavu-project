@@ -1,153 +1,18 @@
 package indicators
 
-import (
-	"fmt"
-	"slices"
-)
-
-// ParameterType enumerates supported input types.
-type ParameterType string
-
-const (
-	ParamInt    ParameterType = "int"
-	ParamFloat  ParameterType = "float"
-	ParamBool   ParameterType = "bool"
-	ParamString ParameterType = "string"
-	ParamSelect ParameterType = "select"
-)
-
-// ParameterDefinition describes one configurable input.
-type ParameterDefinition struct {
-	Name        string        `json:"name" validate:"required"`
-	Type        ParameterType `json:"type" validate:"required"`
-	Title       string        `json:"title" validate:"required"`
-	Description string        `json:"description" validate:"required"`
-	Default     any           `json:"default" validate:"required"`
-	Min         float64       `json:"min"`
-	Max         float64       `json:"max"`
-	Step        int           `json:"step"`
-	Options     []string      `json:"options"`
-}
-
 type indicator struct {
-	code        string
-	title       string
-	description string
-	category    string
-	tags        []string
-	paramDefs   []ParameterDefinition
-	parameters  map[string]any
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	Acronym     string   `json:"acronym,omitempty"`
+	Description string   `json:"description"`
+	Category    string   `json:"category"`
+	Tags        []string `json:"tags,omitempty"`
 }
 
 type Indicator interface {
-	Code() string
-	Title() string
-	Description() string
-	Category() string
-	Tags() []string
-	Parameters() map[string]any
 	Calculate(values []float64) ([]float64, error)
 }
 
-func (i *indicator) Code() string               { return i.code }
-func (i *indicator) Title() string              { return i.title }
-func (i *indicator) Description() string        { return i.description }
-func (i *indicator) Category() string           { return i.category }
-func (i *indicator) Tags() []string             { return i.tags }
-func (i *indicator) Parameters() map[string]any { return i.parameters }
-
 func (i *indicator) Calculate(values []float64) ([]float64, error) {
 	panic("not implemented")
-}
-
-// ValidateAndFillParameters checks userParams against defs, fills defaults, and errors on bad input.
-func (i *indicator) ValidateAndFillParameters(paramDefs []ParameterDefinition, parameters map[string]any) (map[string]any, error) {
-	filled := make(map[string]any, len(paramDefs))
-
-	for _, paramDef := range paramDefs {
-		raw, ok := parameters[paramDef.Name]
-		if !ok {
-			// no value → use default
-			filled[paramDef.Name] = paramDef.Default
-			continue
-		}
-
-		switch paramDef.Type {
-		case ParamInt:
-			// accept integer
-			var vInt int
-			switch v := raw.(type) {
-			case int:
-				vInt = v
-			case float64:
-				vInt = int(v)
-			default:
-				return nil, fmt.Errorf("parameter %q must be integer but got %T", paramDef.Name, raw)
-			}
-
-			min := paramDef.Min
-			max := paramDef.Max
-			if vInt < int(min) {
-				return nil, fmt.Errorf("parameter %q = %d < minimum %d", paramDef.Name, vInt, int(min))
-			}
-			if vInt > int(max) {
-				return nil, fmt.Errorf("parameter %q = %d > maximum %d", paramDef.Name, vInt, int(max))
-			}
-			filled[paramDef.Name] = vInt
-
-		case ParamFloat:
-			// accept float64
-			var vFloat float64
-			switch v := raw.(type) {
-			case float64:
-				vFloat = v
-			case int:
-				vFloat = float64(v)
-			default:
-				return nil, fmt.Errorf("parameter %q must be float but got %T", paramDef.Name, raw)
-			}
-
-			min := paramDef.Min
-			max := paramDef.Max
-			if vFloat < min {
-				return nil, fmt.Errorf("parameter %q = %v < minimum %v", paramDef.Name, vFloat, min)
-			}
-			if vFloat > max {
-				return nil, fmt.Errorf("parameter %q = %v > maximum %v", paramDef.Name, vFloat, max)
-			}
-			filled[paramDef.Name] = vFloat
-
-		case ParamBool:
-			// boolean
-			vBool, ok := raw.(bool)
-			if !ok {
-				return nil, fmt.Errorf("parameter %q must be bool but got %T", paramDef.Name, raw)
-			}
-			filled[paramDef.Name] = vBool
-
-		case ParamString:
-			// string
-			vStr, ok := raw.(string)
-			if !ok {
-				return nil, fmt.Errorf("parameter %q must be string but got %T", paramDef.Name, raw)
-			}
-			filled[paramDef.Name] = vStr
-
-		case ParamSelect:
-			// select
-			vStr, ok := raw.(string)
-			if !ok {
-				return nil, fmt.Errorf("parameter %q must be one of %v but got %T", paramDef.Name, paramDef.Options, raw)
-			}
-			valid := slices.Contains(paramDef.Options, vStr)
-			if !valid {
-				return nil, fmt.Errorf("parameter %q = %q is not in options %v", paramDef.Name, vStr, paramDef.Options)
-			}
-			filled[paramDef.Name] = vStr
-
-		default:
-			return nil, fmt.Errorf("parameter %q has unknown type %q", paramDef.Name, paramDef.Type)
-		}
-	}
-	return filled, nil
 }

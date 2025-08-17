@@ -14,7 +14,7 @@ var testData = []float64{
 }
 
 func TestSMA_Calculation(t *testing.T) {
-	sma, _ := NewSMA(map[string]any{"window": 10})
+	sma, _ := NewSMA(SMAParams{Period: 10})
 
 	result, _ := sma.Calculate(testData)
 
@@ -43,7 +43,7 @@ func TestSMA_Calculation(t *testing.T) {
 }
 
 func TestEMA_Calculation(t *testing.T) {
-	ema, _ := NewEMA(map[string]any{"period": 10})
+	ema, _ := NewEMA(EMAParams{Period: 10})
 
 	result, _ := ema.Calculate(testData)
 
@@ -72,7 +72,7 @@ func TestEMA_Calculation(t *testing.T) {
 }
 
 func TestWMA_Calculation(t *testing.T) {
-	wma, _ := NewWMA(map[string]any{"window": 10})
+	wma, _ := NewWMA(WMAParams{Period: 10})
 
 	result, _ := wma.Calculate(testData)
 
@@ -104,7 +104,7 @@ func TestWMA_Calculation(t *testing.T) {
 }
 
 func TestHMA_Calculation(t *testing.T) {
-	hma, _ := NewHMA(map[string]any{"window": 10})
+	hma, _ := NewHMA(HMAParams{Period: 10})
 
 	result, _ := hma.Calculate(testData)
 
@@ -121,7 +121,7 @@ func TestHMA_Calculation(t *testing.T) {
 }
 
 func TestDEMA_Calculation(t *testing.T) {
-	dema, _ := NewDEMA(map[string]any{"window": 10})
+	dema, _ := NewDEMA(DEMAParams{Period: 10})
 
 	result, _ := dema.Calculate(testData)
 
@@ -129,8 +129,10 @@ func TestDEMA_Calculation(t *testing.T) {
 		t.Error("DEMA returned empty result")
 	}
 
-	// Verify result length
-	expectedLength := len(testData) - 10 + 1 // 50 - 10 + 1 = 41
+	// DEMA applies EMA twice, so the output length is reduced
+	// First EMA: len(testData) - period + 1 = 41
+	// Second EMA: 41 - period + 1 = 32
+	expectedLength := len(testData) - 10 - 10 + 2 // 50 - 10 - 10 + 2 = 32
 	if len(result) != expectedLength {
 		t.Errorf("DEMA result length = %d, expected %d", len(result), expectedLength)
 	}
@@ -139,7 +141,7 @@ func TestDEMA_Calculation(t *testing.T) {
 }
 
 func TestTEMA_Calculation(t *testing.T) {
-	tema, _ := NewTEMA(map[string]any{"window": 10})
+	tema, _ := NewTEMA(TEMAParams{Period: 10})
 
 	result, _ := tema.Calculate(testData)
 
@@ -147,8 +149,11 @@ func TestTEMA_Calculation(t *testing.T) {
 		t.Error("TEMA returned empty result")
 	}
 
-	// Verify result length
-	expectedLength := len(testData) - 10 + 1 // 50 - 10 + 1 = 41
+	// TEMA applies EMA three times, so the output length is further reduced
+	// First EMA: len(testData) - period + 1 = 41
+	// Second EMA: 41 - period + 1 = 32
+	// Third EMA: 32 - period + 1 = 23
+	expectedLength := len(testData) - 10 - 10 - 10 + 3 // 50 - 10 - 10 - 10 + 3 = 23
 	if len(result) != expectedLength {
 		t.Errorf("TEMA result length = %d, expected %d", len(result), expectedLength)
 	}
@@ -157,7 +162,7 @@ func TestTEMA_Calculation(t *testing.T) {
 }
 
 func TestKAMA_Calculation(t *testing.T) {
-	kama, _ := NewKAMA(map[string]any{"window": 10, "fastPeriod": 2, "slowPeriod": 30})
+	kama, _ := NewKAMA(KAMAParams{Period: 10, FastPeriod: 2, SlowPeriod: 30})
 
 	result, _ := kama.Calculate(testData)
 
@@ -171,7 +176,7 @@ func TestKAMA_Calculation(t *testing.T) {
 		t.Errorf("KAMA result length = %d, expected %d", len(result), expectedLength)
 	}
 
-	// First KAMA should be initialized with testData[window-1]
+	// First KAMA should be initialized with testData[period-1]
 	expectedFirst := testData[9]
 	if result[0] != expectedFirst {
 		t.Errorf("KAMA first value = %.6f, expected %.6f", result[0], expectedFirst)
@@ -181,7 +186,7 @@ func TestKAMA_Calculation(t *testing.T) {
 }
 
 func TestTMA_Calculation(t *testing.T) {
-	tma, _ := NewTMA(map[string]any{"window": 10})
+	tma, _ := NewTMA(TMAParams{Period: 10})
 
 	result, _ := tma.Calculate(testData)
 
