@@ -1,8 +1,6 @@
 package indicators
 
 import (
-	"fmt"
-
 	"github.com/shopspring/decimal"
 )
 
@@ -20,10 +18,6 @@ type ATR struct {
 }
 
 func NewATR(params ATRParams) (*ATR, error) {
-	if params.Period <= 0 {
-		return nil, fmt.Errorf("ATR period must be positive, got %d", params.Period)
-	}
-
 	atr := &ATR{
 		indicator: indicator{
 			Name:        "Average True Range",
@@ -41,7 +35,7 @@ func NewATR(params ATRParams) (*ATR, error) {
 func (i *ATR) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	n := len(values)
 	if n < i.params.Period+1 {
-		return nil, fmt.Errorf("not enough values to calculate ATR: have %d, need at least %d", n, i.params.Period+1)
+		return make([]decimal.Decimal, 0), nil
 	}
 
 	// For simplicity, we'll calculate True Range as the absolute difference between consecutive prices

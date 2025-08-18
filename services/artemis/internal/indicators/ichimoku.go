@@ -1,8 +1,6 @@
 package indicators
 
 import (
-	"fmt"
-
 	"github.com/shopspring/decimal"
 )
 
@@ -31,19 +29,6 @@ type Ichimoku struct {
 }
 
 func NewIchimoku(params IchimokuParams) (*Ichimoku, error) {
-	if params.TenkanPeriod <= 0 {
-		return nil, fmt.Errorf("ichimoku tenkan period must be positive, got %d", params.TenkanPeriod)
-	}
-	if params.KijunPeriod <= 0 {
-		return nil, fmt.Errorf("ichimoku kijun period must be positive, got %d", params.KijunPeriod)
-	}
-	if params.SenkouSpanB <= 0 {
-		return nil, fmt.Errorf("ichimoku senkou span B period must be positive, got %d", params.SenkouSpanB)
-	}
-	if params.Displacement <= 0 {
-		return nil, fmt.Errorf("ichimoku displacement must be positive, got %d", params.Displacement)
-	}
-
 	ichimoku := &Ichimoku{
 		indicator: indicator{
 			Name:        "Ichimoku Cloud",
@@ -64,7 +49,7 @@ func (i *Ichimoku) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error
 	minRequired := maxPeriod + i.params.Displacement
 
 	if n < minRequired {
-		return nil, fmt.Errorf("not enough values to calculate Ichimoku: have %d, need %d", n, minRequired)
+		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate Tenkan-sen (Conversion Line)

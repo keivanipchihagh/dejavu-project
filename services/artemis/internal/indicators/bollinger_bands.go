@@ -1,7 +1,6 @@
 package indicators
 
 import (
-	"fmt"
 	"math"
 
 	"github.com/shopspring/decimal"
@@ -28,13 +27,6 @@ type BollingerBands struct {
 }
 
 func NewBollingerBands(params BollingerBandsParams) (*BollingerBands, error) {
-	if params.Period <= 0 {
-		return nil, fmt.Errorf("bollinger Bands period must be positive, got %d", params.Period)
-	}
-	if params.StdDev.LessThanOrEqual(decimal.Zero) {
-		return nil, fmt.Errorf("bollinger Bands standard deviation must be positive, got %s", params.StdDev.String())
-	}
-
 	bollingerBands := &BollingerBands{
 		indicator: indicator{
 			Name:        "Bollinger Bands",
@@ -52,7 +44,7 @@ func NewBollingerBands(params BollingerBandsParams) (*BollingerBands, error) {
 func (i *BollingerBands) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	n := len(values)
 	if n < i.params.Period {
-		return nil, fmt.Errorf("not enough values to calculate Bollinger Bands: have %d, need %d", n, i.params.Period)
+		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate middle band (SMA)

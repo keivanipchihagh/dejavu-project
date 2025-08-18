@@ -1,8 +1,6 @@
 package indicators
 
 import (
-	"fmt"
-
 	"github.com/shopspring/decimal"
 )
 
@@ -22,19 +20,6 @@ type MACD struct {
 }
 
 func NewMACD(params MACDParams) (*MACD, error) {
-	if params.FastPeriod <= 0 {
-		return nil, fmt.Errorf("MACD fast period must be positive, got %d", params.FastPeriod)
-	}
-	if params.SlowPeriod <= 0 {
-		return nil, fmt.Errorf("MACD slow period must be positive, got %d", params.SlowPeriod)
-	}
-	if params.SignalPeriod <= 0 {
-		return nil, fmt.Errorf("MACD signal period must be positive, got %d", params.SignalPeriod)
-	}
-	if params.FastPeriod >= params.SlowPeriod {
-		return nil, fmt.Errorf("MACD fast period (%d) must be less than slow period (%d)", params.FastPeriod, params.SlowPeriod)
-	}
-
 	macd := &MACD{
 		indicator: indicator{
 			Name:        "Moving Average Convergence Divergence",
@@ -52,30 +37,30 @@ func NewMACD(params MACDParams) (*MACD, error) {
 func (i *MACD) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	n := len(values)
 	if n < i.params.SlowPeriod {
-		return nil, fmt.Errorf("not enough values to calculate MACD: have %d, need %d", n, i.params.SlowPeriod)
+		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate fast EMA
 	fastEMA, err := NewEMA(EMAParams{Period: i.params.FastPeriod})
 	if err != nil {
-		return nil, fmt.Errorf("failed to create fast EMA: %v", err)
+		return nil, err
 	}
 
 	// Calculate slow EMA
 	slowEMA, err := NewEMA(EMAParams{Period: i.params.SlowPeriod})
 	if err != nil {
-		return nil, fmt.Errorf("failed to create slow EMA: %v", err)
+		return nil, err
 	}
 
 	// Calculate EMAs
 	fastEMAResult, err := fastEMA.Calculate(values)
 	if err != nil {
-		return nil, fmt.Errorf("failed to calculate fast EMA: %v", err)
+		return nil, err
 	}
 
 	slowEMAResult, err := slowEMA.Calculate(values)
 	if err != nil {
-		return nil, fmt.Errorf("failed to calculate slow EMA: %v", err)
+		return nil, err
 	}
 
 	// Calculate how many MACD values we can compute
@@ -86,7 +71,7 @@ func (i *MACD) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 
 	// Calculate MACD line (fast EMA - slow EMA)
 	macdLine := make([]decimal.Decimal, macdLength)
-	for j := 0; j < macdLength; j++ {
+	for j := range macdLength {
 		fastIdx := len(fastEMAResult) - macdLength + j
 		slowIdx := len(slowEMAResult) - macdLength + j
 		macdLine[j] = fastEMAResult[fastIdx].Sub(slowEMAResult[slowIdx])
@@ -95,12 +80,12 @@ func (i *MACD) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	// Calculate signal line (EMA of MACD line)
 	signalEMA, err := NewEMA(EMAParams{Period: i.params.SignalPeriod})
 	if err != nil {
-		return nil, fmt.Errorf("failed to create signal EMA: %v", err)
+		return nil, err
 	}
 
 	signalLine, err := signalEMA.Calculate(macdLine)
 	if err != nil {
-		return nil, fmt.Errorf("failed to calculate signal line: %v", err)
+		return nil, err
 	}
 
 	// Calculate histogram (MACD line - signal line)
@@ -110,7 +95,7 @@ func (i *MACD) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	// Align MACD line with signal line
 	macdStart := len(macdLine) - histogramLength
 
-	for j := 0; j < histogramLength; j++ {
+	for j := range histogramLength {
 		macdIdx := macdStart + j
 		histogram[j] = macdLine[macdIdx].Sub(signalLine[j])
 	}
@@ -118,5 +103,11 @@ func (i *MACD) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	// For simplicity, we'll return the MACD line
 	// In a real implementation, you might want to return all three components
 	// or create a struct to hold MACD line, signal line, and histogram
+	if macdStart < 0 {
+		macdStart = 0
+	}
+	if macdStart >= len(macdLine) {
+		return make([]decimal.Decimal, 0), nil
+	}
 	return macdLine[macdStart:], nil
 }

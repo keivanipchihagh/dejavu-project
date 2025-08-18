@@ -7,7 +7,7 @@ import (
 )
 
 // Test data: 50 price points representing a realistic market scenario
-var testData = []decimal.Decimal{
+var movingAverageTestData = []decimal.Decimal{
 	decimal.NewFromFloat(100.0), decimal.NewFromFloat(101.5), decimal.NewFromFloat(99.8), decimal.NewFromFloat(102.1), decimal.NewFromFloat(104.3),
 	decimal.NewFromFloat(103.7), decimal.NewFromFloat(105.2), decimal.NewFromFloat(107.1), decimal.NewFromFloat(106.4), decimal.NewFromFloat(108.9),
 	decimal.NewFromFloat(110.2), decimal.NewFromFloat(109.1), decimal.NewFromFloat(111.5), decimal.NewFromFloat(113.2), decimal.NewFromFloat(112.8),
@@ -23,14 +23,14 @@ var testData = []decimal.Decimal{
 func TestSMA_Calculation(t *testing.T) {
 	sma, _ := NewSMA(SMAParams{Period: 10})
 
-	result, _ := sma.Calculate(testData)
+	result, _ := sma.Calculate(movingAverageTestData)
 
 	if len(result) == 0 {
 		t.Error("SMA returned empty result")
 	}
 
 	// Verify result length
-	expectedLength := len(testData) - 10 + 1 // 50 - 10 + 1 = 41
+	expectedLength := len(movingAverageTestData) - 10 + 1 // 50 - 10 + 1 = 41
 	if len(result) != expectedLength {
 		t.Errorf("SMA result length = %d, expected %d", len(result), expectedLength)
 	}
@@ -38,7 +38,7 @@ func TestSMA_Calculation(t *testing.T) {
 	// Manual calculation for first SMA value (average of first 10 values)
 	sum := decimal.Zero
 	for i := 0; i < 10; i++ {
-		sum = sum.Add(testData[i])
+		sum = sum.Add(movingAverageTestData[i])
 	}
 	expectedFirst := sum.Div(decimal.NewFromInt(10))
 
@@ -52,14 +52,14 @@ func TestSMA_Calculation(t *testing.T) {
 func TestEMA_Calculation(t *testing.T) {
 	ema, _ := NewEMA(EMAParams{Period: 10})
 
-	result, _ := ema.Calculate(testData)
+	result, _ := ema.Calculate(movingAverageTestData)
 
 	if len(result) == 0 {
 		t.Error("EMA returned empty result")
 	}
 
 	// Verify result length
-	expectedLength := len(testData) - 10 + 1 // 50 - 10 + 1 = 41
+	expectedLength := len(movingAverageTestData) - 10 + 1 // 50 - 10 + 1 = 41
 	if len(result) != expectedLength {
 		t.Errorf("EMA result length = %d, expected %d", len(result), expectedLength)
 	}
@@ -67,7 +67,7 @@ func TestEMA_Calculation(t *testing.T) {
 	// First EMA should start as SMA of first 10 values
 	sum := decimal.Zero
 	for i := 0; i < 10; i++ {
-		sum = sum.Add(testData[i])
+		sum = sum.Add(movingAverageTestData[i])
 	}
 	expectedFirst := sum.Div(decimal.NewFromInt(10))
 
@@ -81,14 +81,14 @@ func TestEMA_Calculation(t *testing.T) {
 func TestWMA_Calculation(t *testing.T) {
 	wma, _ := NewWMA(WMAParams{Period: 10})
 
-	result, _ := wma.Calculate(testData)
+	result, _ := wma.Calculate(movingAverageTestData)
 
 	if len(result) == 0 {
 		t.Error("WMA returned empty result")
 	}
 
 	// Verify result length
-	expectedLength := len(testData) - 10 + 1 // 50 - 10 + 1 = 41
+	expectedLength := len(movingAverageTestData) - 10 + 1 // 50 - 10 + 1 = 41
 	if len(result) != expectedLength {
 		t.Errorf("WMA result length = %d, expected %d", len(result), expectedLength)
 	}
@@ -98,7 +98,7 @@ func TestWMA_Calculation(t *testing.T) {
 	weightSum := decimal.Zero
 	for i := 0; i < 10; i++ {
 		weight := decimal.NewFromInt(int64(i + 1))
-		sum = sum.Add(weight.Mul(testData[i]))
+		sum = sum.Add(weight.Mul(movingAverageTestData[i]))
 		weightSum = weightSum.Add(weight)
 	}
 	expectedFirst := sum.Div(weightSum)
@@ -113,7 +113,7 @@ func TestWMA_Calculation(t *testing.T) {
 func TestHMA_Calculation(t *testing.T) {
 	hma, _ := NewHMA(HMAParams{Period: 10})
 
-	result, _ := hma.Calculate(testData)
+	result, _ := hma.Calculate(movingAverageTestData)
 
 	if len(result) == 0 {
 		t.Error("HMA returned empty result")
@@ -130,16 +130,16 @@ func TestHMA_Calculation(t *testing.T) {
 func TestDEMA_Calculation(t *testing.T) {
 	dema, _ := NewDEMA(DEMAParams{Period: 10})
 
-	result, _ := dema.Calculate(testData)
+	result, _ := dema.Calculate(movingAverageTestData)
 
 	if len(result) == 0 {
 		t.Error("DEMA returned empty result")
 	}
 
 	// DEMA applies EMA twice, so the output length is reduced
-	// First EMA: len(testData) - period + 1 = 41
+	// First EMA: len(movingAverageTestData) - period + 1 = 41
 	// Second EMA: 41 - period + 1 = 32
-	expectedLength := len(testData) - 10 - 10 + 2 // 50 - 10 - 10 + 2 = 32
+	expectedLength := len(movingAverageTestData) - 10 - 10 + 2 // 50 - 10 - 10 + 2 = 32
 	if len(result) != expectedLength {
 		t.Errorf("DEMA result length = %d, expected %d", len(result), expectedLength)
 	}
@@ -150,17 +150,17 @@ func TestDEMA_Calculation(t *testing.T) {
 func TestTEMA_Calculation(t *testing.T) {
 	tema, _ := NewTEMA(TEMAParams{Period: 10})
 
-	result, _ := tema.Calculate(testData)
+	result, _ := tema.Calculate(movingAverageTestData)
 
 	if len(result) == 0 {
 		t.Error("TEMA returned empty result")
 	}
 
 	// TEMA applies EMA three times, so the output length is further reduced
-	// First EMA: len(testData) - period + 1 = 41
+	// First EMA: len(movingAverageTestData) - period + 1 = 41
 	// Second EMA: 41 - period + 1 = 32
 	// Third EMA: 32 - period + 1 = 23
-	expectedLength := len(testData) - 10 - 10 - 10 + 3 // 50 - 10 - 10 - 10 + 3 = 23
+	expectedLength := len(movingAverageTestData) - 10 - 10 - 10 + 3 // 50 - 10 - 10 - 10 + 3 = 23
 	if len(result) != expectedLength {
 		t.Errorf("TEMA result length = %d, expected %d", len(result), expectedLength)
 	}
@@ -169,22 +169,26 @@ func TestTEMA_Calculation(t *testing.T) {
 }
 
 func TestKAMA_Calculation(t *testing.T) {
-	kama, _ := NewKAMA(KAMAParams{Period: 10, FastPeriod: 2, SlowPeriod: 30})
+	kama, _ := NewKAMA(KAMAParams{Period: 10})
 
-	result, _ := kama.Calculate(testData)
+	result, _ := kama.Calculate(movingAverageTestData)
 
 	if len(result) == 0 {
 		t.Error("KAMA returned empty result")
 	}
 
 	// Verify result length
-	expectedLength := len(testData) - 10 + 1 // 50 - 10 + 1 = 41
+	expectedLength := len(movingAverageTestData) - 10 + 1 // 50 - 10 + 1 = 41
 	if len(result) != expectedLength {
 		t.Errorf("KAMA result length = %d, expected %d", len(result), expectedLength)
 	}
 
-	// First KAMA should be initialized with testData[period-1]
-	expectedFirst := testData[9]
+	// First KAMA should be initialized with SMA of first 10 values
+	sum := decimal.Zero
+	for i := 0; i < 10; i++ {
+		sum = sum.Add(movingAverageTestData[i])
+	}
+	expectedFirst := sum.Div(decimal.NewFromInt(10))
 	if !result[0].Equal(expectedFirst) {
 		t.Errorf("KAMA first value = %s, expected %s", result[0].String(), expectedFirst.String())
 	}
@@ -195,14 +199,14 @@ func TestKAMA_Calculation(t *testing.T) {
 func TestTMA_Calculation(t *testing.T) {
 	tma, _ := NewTMA(TMAParams{Period: 10})
 
-	result, _ := tma.Calculate(testData)
+	result, _ := tma.Calculate(movingAverageTestData)
 
 	if len(result) == 0 {
 		t.Error("TMA returned empty result")
 	}
 
 	// Verify result length
-	expectedLength := len(testData) - 10 + 1 // 50 - 10 + 1 = 41
+	expectedLength := len(movingAverageTestData) - 10 + 1 // 50 - 10 + 1 = 41
 	if len(result) != expectedLength {
 		t.Errorf("TMA result length = %d, expected %d", len(result), expectedLength)
 	}

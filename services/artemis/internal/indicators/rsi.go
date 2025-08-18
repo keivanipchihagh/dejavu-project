@@ -1,8 +1,6 @@
 package indicators
 
 import (
-	"fmt"
-
 	"github.com/shopspring/decimal"
 )
 
@@ -20,10 +18,6 @@ type RSI struct {
 }
 
 func NewRSI(params RSIParams) (*RSI, error) {
-	if params.Period <= 0 {
-		return nil, fmt.Errorf("RSI period must be positive, got %d", params.Period)
-	}
-
 	rsi := &RSI{
 		indicator: indicator{
 			Name:        "Relative Strength Index",
@@ -41,7 +35,7 @@ func NewRSI(params RSIParams) (*RSI, error) {
 func (i *RSI) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	n := len(values)
 	if n < i.params.Period+1 {
-		return nil, fmt.Errorf("not enough values to calculate RSI: have %d, need %d", n, i.params.Period+1)
+		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate price changes

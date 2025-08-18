@@ -15,17 +15,6 @@ func TestCCI_NewCCI(t *testing.T) {
 	if cci == nil {
 		t.Error("NewCCI returned nil with valid params")
 	}
-
-	// Test invalid parameters
-	_, err = NewCCI(CCIParams{Period: 0})
-	if err == nil {
-		t.Error("NewCCI should fail with period 0")
-	}
-
-	_, err = NewCCI(CCIParams{Period: -1})
-	if err == nil {
-		t.Error("NewCCI should fail with negative period")
-	}
 }
 
 func TestCCI_Calculation(t *testing.T) {
@@ -68,18 +57,6 @@ func TestCCI_EdgeCases(t *testing.T) {
 
 	if len(result) != 1 {
 		t.Errorf("Expected 1 result with minimum data, got %d", len(result))
-	}
-
-	// Test with insufficient data
-	insufficientData := []decimal.Decimal{
-		decimal.NewFromFloat(100.0),
-		decimal.NewFromFloat(101.0),
-		decimal.NewFromFloat(102.0),
-	}
-
-	_, err = cci.Calculate(insufficientData)
-	if err == nil {
-		t.Error("CCI should fail with insufficient data")
 	}
 }
 

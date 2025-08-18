@@ -1,7 +1,7 @@
 package indicators
 
 import (
-	"fmt"
+	"math"
 
 	"github.com/shopspring/decimal"
 )
@@ -37,7 +37,7 @@ func NewEMA(params EMAParams) (*EMA, error) {
 func (i *EMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	n := len(values)
 	if n < i.params.Period {
-		return nil, fmt.Errorf("not enough values to calculate EMA: have %d, need %d", n, i.params.Period)
+		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Preallocate result slice: one EMA per position after the initial window.
@@ -93,7 +93,7 @@ func NewSMA(params SMAParams) (*SMA, error) {
 func (i *SMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	period := i.params.Period
 	if len(values) < period {
-		return nil, fmt.Errorf("not enough values to calculate SMA: have %d, need %d", len(values), period)
+		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Preallocate result slice: one average per full window.
@@ -133,36 +133,40 @@ func NewWMA(params WMAParams) (*WMA, error) {
 		indicator: indicator{
 			Name:        "Weighted Moving Average",
 			Acronym:     "WMA",
-			Description: "The Weighted Moving Average (WMA) assigns linearly increasing weights to the last N values, giving more importance to recent data while smoothing noise.",
+			Description: "The Weighted Moving Average (WMA) assigns different weights to data points, with more recent data receiving higher weights, providing a more responsive indicator than SMA.",
 			Category:    "trend",
 			Tags:        []string{"trend", "moving average", "weighted"},
 		},
 		params: params,
 	}
+
 	return wma, nil
 }
 
 func (i *WMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
-	period := i.params.Period
 	n := len(values)
+	period := i.params.Period
 	if n < period {
-		return nil, fmt.Errorf("not enough values to calculate WMA: have %d, need %d", n, period)
+		return make([]decimal.Decimal, 0), nil
 	}
 
-	// Preallocate result slice: one average per full window.
+	// Preallocate result slice
 	wma := make([]decimal.Decimal, n-period+1)
 
-	// Denominator is the sum of weights 1+2+...+period
-	denom := decimal.NewFromInt(int64(period * (period + 1) / 2))
+	// Calculate weights
+	weightSum := decimal.Zero
+	for j := 1; j <= period; j++ {
+		weightSum = weightSum.Add(decimal.NewFromInt(int64(j)))
+	}
 
-	// Compute WMA for each window
-	for idx := 0; idx <= n-period; idx++ {
-		sum := decimal.Zero
-		for j := 0; j < period; j++ {
-			weight := decimal.NewFromInt(int64(j + 1))
-			sum = sum.Add(weight.Mul(values[idx+j]))
+	// Calculate WMA for each position
+	for j := 0; j <= n-period; j++ {
+		weightedSum := decimal.Zero
+		for k := 0; k < period; k++ {
+			weight := decimal.NewFromInt(int64(k + 1))
+			weightedSum = weightedSum.Add(values[j+k].Mul(weight))
 		}
-		wma[idx] = sum.Div(denom)
+		wma[j] = weightedSum.Div(weightSum)
 	}
 
 	return wma, nil
@@ -188,55 +192,70 @@ func NewHMA(params HMAParams) (*HMA, error) {
 			Acronym:     "HMA",
 			Description: "The Hull Moving Average (HMA) reduces lag while maintaining smoothness by using weighted moving averages and square root calculations.",
 			Category:    "trend",
-			Tags:        []string{"trend", "moving average", "hull"},
+			Tags:        []string{"trend", "moving average", "hull", "low lag"},
 		},
 		params: params,
 	}
+
 	return hma, nil
 }
 
 func (i *HMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
-	period := i.params.Period
 	n := len(values)
+	period := i.params.Period
 	if n < period {
-		return nil, fmt.Errorf("not enough values to calculate HMA: have %d, need %d", n, period)
+		return make([]decimal.Decimal, 0), nil
 	}
 
-	// Internal WMA calculation function to avoid code duplication
-	calculateWMA := func(data []decimal.Decimal, w int) []decimal.Decimal {
-		wma := make([]decimal.Decimal, len(data)-w+1)
-		denom := decimal.NewFromInt(int64(w * (w + 1) / 2))
-		for idx := 0; idx <= len(data)-w; idx++ {
-			sum := decimal.Zero
-			for j := 0; j < w; j++ {
-				weight := decimal.NewFromInt(int64(j + 1))
-				sum = sum.Add(weight.Mul(data[idx+j]))
-			}
-			wma[idx] = sum.Div(denom)
-		}
-		return wma
-	}
-
+	// Calculate WMA with period/2
 	halfPeriod := period / 2
-	// Calculate square root using integer math since period is typically small
-	sqrtPeriod := 1
-	for sqrtPeriod*sqrtPeriod <= period {
-		sqrtPeriod++
+	if halfPeriod < 1 {
+		halfPeriod = 1
 	}
-	sqrtPeriod--
 
-	wmaHalf := calculateWMA(values, halfPeriod)
-	wmaFull := calculateWMA(values, period)
+	wmaHalf, err := NewWMA(WMAParams{Period: halfPeriod})
+	if err != nil {
+		return nil, err
+	}
 
-	// Align lengths
-	diff := len(wmaHalf) - len(wmaFull)
-	rawHMA := make([]decimal.Decimal, len(wmaFull))
+	wmaHalfResult, err := wmaHalf.Calculate(values)
+	if err != nil {
+		return nil, err
+	}
+
+	// Calculate WMA with full period
+	wmaFull, err := NewWMA(WMAParams{Period: period})
+	if err != nil {
+		return nil, err
+	}
+
+	wmaFullResult, err := wmaFull.Calculate(values)
+	if err != nil {
+		return nil, err
+	}
+
+	// Calculate raw HMA: 2 * WMA(period/2) - WMA(period)
+	rawHMA := make([]decimal.Decimal, len(wmaHalfResult))
 	for j := range rawHMA {
-		rawHMA[j] = decimal.NewFromInt(2).Mul(wmaHalf[j+diff]).Sub(wmaFull[j])
+		if j < len(wmaFullResult) {
+			rawHMA[j] = wmaHalfResult[j].Mul(decimal.NewFromInt(2)).Sub(wmaFullResult[j])
+		} else {
+			rawHMA[j] = wmaHalfResult[j].Mul(decimal.NewFromInt(2))
+		}
 	}
 
-	hma := calculateWMA(rawHMA, sqrtPeriod)
-	return hma, nil
+	// Calculate final HMA using WMA with sqrt(period)
+	sqrtPeriod := int(math.Sqrt(float64(period)))
+	if sqrtPeriod < 1 {
+		sqrtPeriod = 1
+	}
+
+	wmaSqrt, err := NewWMA(WMAParams{Period: sqrtPeriod})
+	if err != nil {
+		return nil, err
+	}
+
+	return wmaSqrt.Calculate(rawHMA)
 }
 
 // ===========================================================================
@@ -257,46 +276,50 @@ func NewDEMA(params DEMAParams) (*DEMA, error) {
 		indicator: indicator{
 			Name:        "Double Exponential Moving Average",
 			Acronym:     "DEMA",
-			Description: "The Double Exponential Moving Average (DEMA) reduces lag by applying EMA twice and subtracting the lag, providing faster response to price changes.",
+			Description: "The Double Exponential Moving Average (DEMA) reduces lag by applying EMA twice, providing a more responsive trend indicator.",
 			Category:    "trend",
-			Tags:        []string{"trend", "moving average", "double exponential"},
+			Tags:        []string{"trend", "moving average", "double exponential", "low lag"},
 		},
 		params: params,
 	}
+
 	return dema, nil
 }
 
 func (i *DEMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
-	period := i.params.Period
 	n := len(values)
+	period := i.params.Period
 	if n < period {
-		return nil, fmt.Errorf("not enough values to calculate DEMA: have %d, need %d", n, period)
+		return make([]decimal.Decimal, 0), nil
 	}
 
-	// Internal EMA calculation function
-	calculateEMA := func(data []decimal.Decimal, p int) []decimal.Decimal {
-		ema := make([]decimal.Decimal, len(data)-p+1)
-		sum := decimal.Zero
-		for j := 0; j < p; j++ {
-			sum = sum.Add(data[j])
-		}
-		ema[0] = sum.Div(decimal.NewFromInt(int64(p)))
-		alpha := decimal.NewFromInt(2).Div(decimal.NewFromInt(int64(p)).Add(decimal.NewFromInt(1)))
-		for iVal := p; iVal < len(data); iVal++ {
-			idx := iVal - p + 1
-			ema[idx] = alpha.Mul(data[iVal]).Add(decimal.NewFromInt(1).Sub(alpha).Mul(ema[idx-1]))
-		}
-		return ema
+	// Calculate first EMA
+	ema1, err := NewEMA(EMAParams{Period: period})
+	if err != nil {
+		return nil, err
 	}
 
-	ema1 := calculateEMA(values, period)
-	ema2 := calculateEMA(ema1, period)
+	ema1Result, err := ema1.Calculate(values)
+	if err != nil {
+		return nil, err
+	}
 
-	// Align lengths
-	diff := len(ema1) - len(ema2)
-	dema := make([]decimal.Decimal, len(ema2))
+	// Calculate second EMA on the first EMA result
+	ema2, err := NewEMA(EMAParams{Period: period})
+	if err != nil {
+		return nil, err
+	}
+
+	ema2Result, err := ema2.Calculate(ema1Result)
+	if err != nil {
+		return nil, err
+	}
+
+	// Calculate DEMA: 2 * EMA1 - EMA2
+	dema := make([]decimal.Decimal, len(ema2Result))
 	for j := range dema {
-		dema[j] = decimal.NewFromInt(2).Mul(ema1[j+diff]).Sub(ema2[j])
+		ema1Idx := len(ema1Result) - len(ema2Result) + j
+		dema[j] = ema1Result[ema1Idx].Mul(decimal.NewFromInt(2)).Sub(ema2Result[j])
 	}
 
 	return dema, nil
@@ -320,9 +343,9 @@ func NewTEMA(params TEMAParams) (*TEMA, error) {
 		indicator: indicator{
 			Name:        "Triple Exponential Moving Average",
 			Acronym:     "TEMA",
-			Description: "The Triple Exponential Moving Average (TEMA) applies EMA three times to further reduce lag, providing even faster response to price changes than DEMA.",
+			Description: "The Triple Exponential Moving Average (TEMA) applies EMA three times to further reduce lag while maintaining smoothness.",
 			Category:    "trend",
-			Tags:        []string{"trend", "moving average", "triple exponential"},
+			Tags:        []string{"trend", "moving average", "triple exponential", "low lag"},
 		},
 		params: params,
 	}
@@ -331,39 +354,51 @@ func NewTEMA(params TEMAParams) (*TEMA, error) {
 }
 
 func (i *TEMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
-	period := i.params.Period
 	n := len(values)
+	period := i.params.Period
 	if n < period {
-		return nil, fmt.Errorf("not enough values to calculate TEMA: have %d, need %d", n, period)
+		return make([]decimal.Decimal, 0), nil
 	}
 
-	// Internal EMA calculation function
-	calculateEMA := func(data []decimal.Decimal, p int) []decimal.Decimal {
-		ema := make([]decimal.Decimal, len(data)-p+1)
-		sum := decimal.Zero
-		for j := 0; j < p; j++ {
-			sum = sum.Add(data[j])
-		}
-		ema[0] = sum.Div(decimal.NewFromInt(int64(p)))
-		alpha := decimal.NewFromInt(2).Div(decimal.NewFromInt(int64(p)).Add(decimal.NewFromInt(1)))
-		for iVal := p; iVal < len(data); iVal++ {
-			idx := iVal - p + 1
-			ema[idx] = alpha.Mul(data[iVal]).Add(decimal.NewFromInt(1).Sub(alpha).Mul(ema[idx-1]))
-		}
-		return ema
+	// Calculate first EMA
+	ema1, err := NewEMA(EMAParams{Period: period})
+	if err != nil {
+		return nil, err
 	}
 
-	ema1 := calculateEMA(values, period)
-	ema2 := calculateEMA(ema1, period)
-	ema3 := calculateEMA(ema2, period)
+	ema1Result, err := ema1.Calculate(values)
+	if err != nil {
+		return nil, err
+	}
 
-	// Align lengths
-	diff1 := len(ema1) - len(ema3)
-	diff2 := len(ema2) - len(ema3)
-	tema := make([]decimal.Decimal, len(ema3))
+	// Calculate second EMA on the first EMA result
+	ema2, err := NewEMA(EMAParams{Period: period})
+	if err != nil {
+		return nil, err
+	}
 
+	ema2Result, err := ema2.Calculate(ema1Result)
+	if err != nil {
+		return nil, err
+	}
+
+	// Calculate third EMA on the second EMA result
+	ema3, err := NewEMA(EMAParams{Period: period})
+	if err != nil {
+		return nil, err
+	}
+
+	ema3Result, err := ema3.Calculate(ema2Result)
+	if err != nil {
+		return nil, err
+	}
+
+	// Calculate TEMA: 3 * EMA1 - 3 * EMA2 + EMA3
+	tema := make([]decimal.Decimal, len(ema3Result))
 	for j := range tema {
-		tema[j] = decimal.NewFromInt(3).Mul(ema1[j+diff1]).Sub(decimal.NewFromInt(3).Mul(ema2[j+diff2])).Add(ema3[j])
+		ema1Idx := len(ema1Result) - len(ema3Result) + j
+		ema2Idx := len(ema2Result) - len(ema3Result) + j
+		tema[j] = ema1Result[ema1Idx].Mul(decimal.NewFromInt(3)).Sub(ema2Result[ema2Idx].Mul(decimal.NewFromInt(3))).Add(ema3Result[j])
 	}
 
 	return tema, nil
@@ -374,9 +409,7 @@ func (i *TEMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 // ===========================================================================
 
 type KAMAParams struct {
-	Period     int `json:"period"`
-	FastPeriod int `json:"fast_period"`
-	SlowPeriod int `json:"slow_period"`
+	Period int `json:"period"`
 }
 
 type KAMA struct {
@@ -389,7 +422,7 @@ func NewKAMA(params KAMAParams) (*KAMA, error) {
 		indicator: indicator{
 			Name:        "Kaufman Adaptive Moving Average",
 			Acronym:     "KAMA",
-			Description: "The Kaufman Adaptive Moving Average (KAMA) adapts to market volatility, using a fast EMA during trending periods and a slow EMA during sideways markets.",
+			Description: "The Kaufman Adaptive Moving Average (KAMA) adapts to market conditions by adjusting its smoothing factor based on market efficiency.",
 			Category:    "trend",
 			Tags:        []string{"trend", "moving average", "adaptive", "kaufman"},
 		},
@@ -400,48 +433,47 @@ func NewKAMA(params KAMAParams) (*KAMA, error) {
 }
 
 func (i *KAMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
-	period := i.params.Period
-	fastPeriod := i.params.FastPeriod
-	slowPeriod := i.params.SlowPeriod
-
 	n := len(values)
+	period := i.params.Period
 	if n < period {
-		return nil, fmt.Errorf("not enough values to calculate KAMA: have %d, need %d", n, period)
+		return make([]decimal.Decimal, 0), nil
 	}
 
+	// Preallocate result slice
 	kama := make([]decimal.Decimal, n-period+1)
-	if len(kama) == 0 {
-		return kama, nil
+
+	// Initialize first KAMA value as SMA
+	sum := decimal.Zero
+	for j := 0; j < period; j++ {
+		sum = sum.Add(values[j])
 	}
+	kama[0] = sum.Div(decimal.NewFromInt(int64(period)))
 
-	// Initialize KAMA with the first value
-	kama[0] = values[period-1]
-
-	fastSC := decimal.NewFromInt(2).Div(decimal.NewFromInt(int64(fastPeriod)).Add(decimal.NewFromInt(1)))
-	slowSC := decimal.NewFromInt(2).Div(decimal.NewFromInt(int64(slowPeriod)).Add(decimal.NewFromInt(1)))
-
-	// Calculate KAMA for the rest of the values
+	// Calculate KAMA for subsequent values
 	for j := period; j < n; j++ {
 		idx := j - period + 1
 
 		// Calculate efficiency ratio
-		change := values[j].Sub(values[j-period]).Abs()
+		change := values[j].Sub(values[j-period])
 		volatility := decimal.Zero
 		for k := 0; k < period; k++ {
 			volatility = volatility.Add(values[j-k].Sub(values[j-k-1]).Abs())
 		}
 
-		var er decimal.Decimal
-		if !volatility.Equal(decimal.Zero) {
-			er = change.Div(volatility)
+		var efficiencyRatio decimal.Decimal
+		if volatility.Equal(decimal.Zero) {
+			efficiencyRatio = decimal.Zero
+		} else {
+			efficiencyRatio = change.Abs().Div(volatility)
 		}
 
 		// Calculate smoothing constant
-		sc := er.Mul(fastSC.Sub(slowSC)).Add(slowSC)
-		sc = sc.Mul(sc) // Square it
+		fastSC := decimal.NewFromFloat(2.0 / (2.0 + 1.0))  // 2/(2+1) = 0.6667
+		slowSC := decimal.NewFromFloat(2.0 / (30.0 + 1.0)) // 2/(30+1) = 0.0645
+		smoothingConstant := efficiencyRatio.Mul(fastSC.Sub(slowSC)).Add(slowSC)
 
 		// Calculate KAMA
-		kama[idx] = kama[idx-1].Add(sc.Mul(values[j].Sub(kama[idx-1])))
+		kama[idx] = kama[idx-1].Add(smoothingConstant.Mul(values[j].Sub(kama[idx-1])))
 	}
 
 	return kama, nil
@@ -465,7 +497,7 @@ func NewTMA(params TMAParams) (*TMA, error) {
 		indicator: indicator{
 			Name:        "Triangular Moving Average",
 			Acronym:     "TMA",
-			Description: "The Triangular Moving Average (TMA) applies a triangular weighting function to the data, giving more weight to the middle values in the window.",
+			Description: "The Triangular Moving Average (TMA) applies a triangular weighting to data points, providing a smoother indicator than SMA.",
 			Category:    "trend",
 			Tags:        []string{"trend", "moving average", "triangular"},
 		},
@@ -476,19 +508,20 @@ func NewTMA(params TMAParams) (*TMA, error) {
 }
 
 func (i *TMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
-	period := i.params.Period
 	n := len(values)
+	period := i.params.Period
 	if n < period {
-		return nil, fmt.Errorf("not enough values to calculate TMA: have %d, need %d", n, period)
+		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate triangular weights
 	weights := make([]decimal.Decimal, period)
 	totalWeight := decimal.Zero
 
-	mid := (period + 1) / 2
+	// Create triangular weights (1, 2, 3, ..., period/2, period/2, ..., 3, 2, 1)
+	midPoint := period / 2
 	for j := 0; j < period; j++ {
-		if j < mid {
+		if j < midPoint {
 			weights[j] = decimal.NewFromInt(int64(j + 1))
 		} else {
 			weights[j] = decimal.NewFromInt(int64(period - j))
@@ -496,14 +529,16 @@ func (i *TMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 		totalWeight = totalWeight.Add(weights[j])
 	}
 
-	// Calculate TMA
+	// Preallocate result slice
 	tma := make([]decimal.Decimal, n-period+1)
+
+	// Calculate TMA for each position
 	for j := 0; j <= n-period; j++ {
-		sum := decimal.Zero
+		weightedSum := decimal.Zero
 		for k := 0; k < period; k++ {
-			sum = sum.Add(weights[k].Mul(values[j+k]))
+			weightedSum = weightedSum.Add(values[j+k].Mul(weights[k]))
 		}
-		tma[j] = sum.Div(totalWeight)
+		tma[j] = weightedSum.Div(totalWeight)
 	}
 
 	return tma, nil

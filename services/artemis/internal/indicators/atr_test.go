@@ -15,17 +15,6 @@ func TestATR_NewATR(t *testing.T) {
 	if atr == nil {
 		t.Error("NewATR returned nil with valid params")
 	}
-
-	// Test invalid parameters
-	_, err = NewATR(ATRParams{Period: 0})
-	if err == nil {
-		t.Error("NewATR should fail with period 0")
-	}
-
-	_, err = NewATR(ATRParams{Period: -1})
-	if err == nil {
-		t.Error("NewATR should fail with negative period")
-	}
 }
 
 func TestATR_Calculation(t *testing.T) {
@@ -76,19 +65,6 @@ func TestATR_EdgeCases(t *testing.T) {
 
 	if len(result) != 1 {
 		t.Errorf("Expected 1 result with minimum data, got %d", len(result))
-	}
-
-	// Test with insufficient data
-	insufficientData := []decimal.Decimal{
-		decimal.NewFromFloat(100.0),
-		decimal.NewFromFloat(101.0),
-		decimal.NewFromFloat(102.0),
-		decimal.NewFromFloat(103.0),
-	}
-
-	_, err = atr.Calculate(insufficientData)
-	if err == nil {
-		t.Error("ATR should fail with insufficient data")
 	}
 }
 

@@ -1,8 +1,6 @@
 package indicators
 
 import (
-	"fmt"
-
 	"github.com/shopspring/decimal"
 )
 
@@ -20,10 +18,6 @@ type CCI struct {
 }
 
 func NewCCI(params CCIParams) (*CCI, error) {
-	if params.Period <= 0 {
-		return nil, fmt.Errorf("CCI period must be positive, got %d", params.Period)
-	}
-
 	cci := &CCI{
 		indicator: indicator{
 			Name:        "Commodity Channel Index",
@@ -41,7 +35,7 @@ func NewCCI(params CCIParams) (*CCI, error) {
 func (i *CCI) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	n := len(values)
 	if n < i.params.Period {
-		return nil, fmt.Errorf("not enough values to calculate CCI: have %d, need %d", n, i.params.Period)
+		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Preallocate result slice
