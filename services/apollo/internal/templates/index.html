@@ -13,38 +13,17 @@
 </head>
 
 <body>
-  <main>
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="workspace">
-        <div class="avatar">KI</div>
-        <div class="ws-meta">
-          <div class="ws-name">Keivan Ipchi Hagh</div>
-          <div class="ws-tier">Pro · keivanipchihagh@gmail.com</div>
-        </div>
-      </div>
-
-      <nav class="menu">
-        <a class="menu-item" href="#"><i class="fa-solid fa-gauge"></i><span>Overview</span></a>
-        <a class="menu-item" href="#"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
-        <a class="menu-item" href="#"><i class="fa-solid fa-plug"></i><span>Integrations</span></a>
-        <hr class="separator" />
-        <a class="menu-item" href="#"><i class="fa-solid fa-user-gear"></i><span>Background Agents</span></a>
-        <a class="menu-item" href="#"><i class="fa-solid fa-bug"></i><span>Bugbot</span></a>
-        <a class="menu-item active" href="#"><i class="fa-solid fa-chart-line"></i><span>Usage</span></a>
-        <a class="menu-item" href="#"><i class="fa-solid fa-file-invoice"></i><span>Billing &amp; Invoices</span></a>
-      </nav>
-    </aside>
+  <div class="container">
+    {{ template "sidebar.html" . }}
 
     <!-- Content -->
     <main class="content">
+      <!-- Header -->
       <header class="topbar">
+        <!-- Tab -->
         <div class="tabs">
           <a href="#" class="tab">Agents</a>
           <a href="#" class="tab active">Dashboard</a>
-        </div>
-        <div class="user-chip">
-          <span class="user-initials">KI</span>
         </div>
       </header>
 
@@ -117,7 +96,7 @@
         </div>
       </section>
     </main>
-  </main>
+  </div>
 </body>
 
 </html>
