@@ -24,31 +24,10 @@ body {
     font-size: 14px;
 }
 
-.app {
+main {
     display: grid;
-    grid-template-columns: 64px 280px 1fr;
+    grid-template-columns: 300px 1fr;
     height: 100vh;
-}
-
-/* Rail */
-.rail {
-    background: var(--background);
-    border-right: 1px solid var(--stroke);
-    display: flex;
-    justify-content: center;
-    padding-top: 20px;
-}
-
-.rail-logo {
-    background: #0e131a;
-    border-radius: 8px;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #cbd6e5;
-    font-size: 20px;
 }
 
 /* Sidebar */
@@ -72,7 +51,7 @@ body {
 }
 
 .avatar {
-    background: #1b2531;
+    background: var(--stroke);
     width: 36px;
     height: 36px;
     border-radius: 8px;
