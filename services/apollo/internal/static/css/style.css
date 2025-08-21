@@ -1,0 +1,215 @@
+:root {
+    --background: #16181c;
+    --stroke: #ffffff0a;
+    --text: #fff;
+    --text-dim: #b7c3d3;
+    --text-muted: #8b97a6;
+    --font-family: Arial;
+    --border-radius: 0.5rem;
+    --font-size-sm: 12px;
+    --font-size-md: 14px;
+    --font-size-lg: 18px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--background);
+    font-family: var(--font-family);
+    color: var(--text);
+    font-size: 14px;
+}
+
+.app {
+    display: grid;
+    grid-template-columns: 64px 280px 1fr;
+    height: 100vh;
+}
+
+/* Rail */
+.rail {
+    background: var(--background);
+    border-right: 1px solid var(--stroke);
+    display: flex;
+    justify-content: center;
+    padding-top: 20px;
+}
+
+.rail-logo {
+    background: #0e131a;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd6e5;
+    font-size: 20px;
+}
+
+/* Sidebar */
+.sidebar {
+    background: var(--background);
+    border-right: 1px solid var(--stroke);
+    padding: 20px 16px;
+}
+
+.separator {
+    border-color: var(--stroke);
+}
+
+.workspace {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--stroke);
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+}
+
+.avatar {
+    background: #1b2531;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.ws-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ws-tier {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: var(--text-dim);
+    transition: 0.2s;
+}
+
+.menu-item:hover {
+    background: var(--stroke);
+    color: var(--text);
+}
+
+.menu-item.active {
+    background: var(--stroke);
+    color: var(--text);
+}
+
+/* Content */
+.content {
+    background: var(--background);
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--stroke);
+}
+
+.tabs {
+    display: flex;
+    gap: 16px;
+}
+
+.tab {
+    color: var(--text-dim);
+    text-decoration: none;
+    padding-bottom: 4px;
+}
+
+.tab.active {
+    color: #fff;
+    border-bottom: 2px solid var(--text);
+}
+
+.user-chip .user-initials {
+    background: #1a2230;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Card */
+.card {
+    background: var(--stroke);
+    padding: 2vh 1vw;
+    border-radius: var(--border-radius);
+    margin: 20px 25px;
+}
+
+.card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--text);
+}
+
+.card-subtitle {
+    font-size: var(--ont-size-sm);
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.card-note {
+    font-size: var(--ont-size-md);
+    color: var(--text-dim);
+    margin-bottom: 10px;
+}
+
+/* Card Table */
+.card-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+    margin: 20px 0px;
+}
+
+.card-table th,
+.card-table td {
+    padding: 10px 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--stroke);
+}
+
+.card-table th {
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.card-table td.left,
+.card-table th.left {
+    text-align: left;
+}
+
+.card-table tr:hover td {
+    background: var(--stroke);
+}

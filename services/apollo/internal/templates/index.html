@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Included Usage Summary — Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+    integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+
+<body>
+  <div class="app">
+    <!-- Rail -->
+    <aside class="rail">
+      <div class="rail-logo">
+        <i class="fa-solid fa-hexagon"></i>
+      </div>
+    </aside>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="workspace">
+        <div class="avatar">KI</div>
+        <div class="ws-meta">
+          <div class="ws-name">Keivan Ipchi Hagh</div>
+          <div class="ws-tier">Pro · keivanipchihagh@gmail.com</div>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <a class="menu-item" href="#"><i class="fa-solid fa-gauge"></i><span>Overview</span></a>
+        <a class="menu-item" href="#"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+        <a class="menu-item" href="#"><i class="fa-solid fa-plug"></i><span>Integrations</span></a>
+        <hr class="separator" />
+        <a class="menu-item" href="#"><i class="fa-solid fa-user-gear"></i><span>Background Agents</span></a>
+        <a class="menu-item" href="#"><i class="fa-solid fa-bug"></i><span>Bugbot</span></a>
+        <a class="menu-item active" href="#"><i class="fa-solid fa-chart-line"></i><span>Usage</span></a>
+        <a class="menu-item" href="#"><i class="fa-solid fa-file-invoice"></i><span>Billing &amp; Invoices</span></a>
+      </nav>
+    </aside>
+
+    <!-- Content -->
+    <main class="content">
+      <header class="topbar">
+        <div class="tabs">
+          <a href="#" class="tab">Agents</a>
+          <a href="#" class="tab active">Dashboard</a>
+        </div>
+        <div class="user-chip">
+          <span class="user-initials">KI</span>
+        </div>
+      </header>
+
+      <section>
+        <div class="card">
+          <h1 class="card-title">Included Usage Summary</h1>
+          <p class="card-subtitle">Current billing period: Aug 16, 2025 - Sep 16, 2025</p>
+          <p class="card-note">
+            Pro comes with at least $20 of included usage per month. We work closely with the
+            model providers to make this monthly allotment as high as possible. You'll be notified
+            in-app when you're nearing your monthly limit.
+          </p>
+
+          <table class="card-table">
+            <thead>
+              <tr>
+                <th class="left">Model</th>
+                <th>Input (w/ cache write)</th>
+                <th>Input (w/o cache write)</th>
+                <th>Cache read</th>
+                <th>Output</th>
+                <th>Total tokens</th>
+                <th>API cost</th>
+                <th>Cost to you</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="left">auto</td>
+                <td>503,251</td>
+                <td>54,180</td>
+                <td>12,662,097</td>
+                <td>106,953</td>
+                <td>13,326,481</td>
+                <td>$4.50</td>
+                <td>$0</td>
+              </tr>
+              <tr>
+                <td class="left">gemini-2.5-flash</td>
+                <td>0</td>
+                <td>1,144,806</td>
+                <td>306,390</td>
+                <td>4,919</td>
+                <td>1,456,115</td>
+                <td>$0.20</td>
+                <td>$0</td>
+              </tr>
+              <tr>
+                <td class="left">gemini-2.5-pro</td>
+                <td>0</td>
+                <td>14,662</td>
+                <td>62,235</td>
+                <td>4,611</td>
+                <td>81,508</td>
+                <td>$0.08</td>
+                <td>$0</td>
+              </tr>
+              <tr>
+                <td class="left">Total</td>
+                <td>503,251</td>
+                <td>1,213,648</td>
+                <td>13,030,722</td>
+                <td>116,483</td>
+                <td>14,864,104</td>
+                <td>$4.79</td>
+                <td>$0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+
+</html>
