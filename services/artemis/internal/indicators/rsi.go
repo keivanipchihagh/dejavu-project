@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
 
@@ -9,7 +10,7 @@ import (
 // ===========================================================================
 
 type RSIParams struct {
-	Period int `json:"period"`
+	Period int `json:"period" validate:"gt=0"`
 }
 
 type RSI struct {
@@ -18,6 +19,10 @@ type RSI struct {
 }
 
 func NewRSI(params RSIParams) (*RSI, error) {
+	validate := validator.New()
+	if err := validate.Struct(params); err != nil {
+		return nil, err
+	}
 	rsi := &RSI{
 		indicator: indicator{
 			Name:        "Relative Strength Index",

@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
 
@@ -9,10 +10,10 @@ import (
 // ===========================================================================
 
 type IchimokuParams struct {
-	TenkanPeriod int `json:"tenkan_period"`
-	KijunPeriod  int `json:"kijun_period"`
-	SenkouSpanB  int `json:"senkou_span_b"`
-	Displacement int `json:"displacement"`
+	TenkanPeriod int `json:"tenkan_period" validate:"gt=0"`
+	KijunPeriod  int `json:"kijun_period" validate:"gt=0"`
+	SenkouSpanB  int `json:"senkou_span_b" validate:"gt=0"`
+	Displacement int `json:"displacement" validate:"gt=0"`
 }
 
 type IchimokuResult struct {
@@ -29,6 +30,10 @@ type Ichimoku struct {
 }
 
 func NewIchimoku(params IchimokuParams) (*Ichimoku, error) {
+	validate := validator.New()
+	if err := validate.Struct(params); err != nil {
+		return nil, err
+	}
 	ichimoku := &Ichimoku{
 		indicator: indicator{
 			Name:        "Ichimoku Cloud",

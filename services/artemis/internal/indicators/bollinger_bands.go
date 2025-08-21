@@ -3,6 +3,7 @@ package indicators
 import (
 	"math"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
 
@@ -11,8 +12,8 @@ import (
 // ===========================================================================
 
 type BollingerBandsParams struct {
-	Period int             `json:"period"`
-	StdDev decimal.Decimal `json:"std_dev"`
+	Period int     `json:"period" validate:"gt=0"`
+	StdDev float64 `json:"std_dev" validate:"gt=0"`
 }
 
 type BollingerBandsResult struct {
@@ -27,6 +28,10 @@ type BollingerBands struct {
 }
 
 func NewBollingerBands(params BollingerBandsParams) (*BollingerBands, error) {
+	validate := validator.New()
+	if err := validate.Struct(params); err != nil {
+		return nil, err
+	}
 	bollingerBands := &BollingerBands{
 		indicator: indicator{
 			Name:        "Bollinger Bands",
@@ -87,8 +92,8 @@ func (i *BollingerBands) Calculate(values []decimal.Decimal) ([]decimal.Decimal,
 		stdDev := i.approximateSqrt(variance)
 
 		// Calculate bands
-		upperBand[j] = middleBand[j].Add(stdDev.Mul(i.params.StdDev))
-		lowerBand[j] = middleBand[j].Sub(stdDev.Mul(i.params.StdDev))
+		upperBand[j] = middleBand[j].Add(stdDev.Mul(decimal.NewFromFloat(i.params.StdDev)))
+		lowerBand[j] = middleBand[j].Sub(stdDev.Mul(decimal.NewFromFloat(i.params.StdDev)))
 	}
 
 	// For simplicity, return the middle band as the main indicator

@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
 
@@ -9,7 +10,7 @@ import (
 // ===========================================================================
 
 type CCIParams struct {
-	Period int `json:"period"`
+	Period int `json:"period" validate:"gt=0"`
 }
 
 type CCI struct {
@@ -18,6 +19,10 @@ type CCI struct {
 }
 
 func NewCCI(params CCIParams) (*CCI, error) {
+	validate := validator.New()
+	if err := validate.Struct(params); err != nil {
+		return nil, err
+	}
 	cci := &CCI{
 		indicator: indicator{
 			Name:        "Commodity Channel Index",

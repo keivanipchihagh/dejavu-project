@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
 
@@ -9,9 +10,9 @@ import (
 // ===========================================================================
 
 type MACDParams struct {
-	FastPeriod   int `json:"fast_period"`
-	SlowPeriod   int `json:"slow_period"`
-	SignalPeriod int `json:"signal_period"`
+	FastPeriod   int `json:"fast_period" validate:"gt=0"`
+	SlowPeriod   int `json:"slow_period" validate:"gt=0,gtfield=FastPeriod"`
+	SignalPeriod int `json:"signal_period" validate:"gt=0"`
 }
 
 type MACD struct {
@@ -20,6 +21,10 @@ type MACD struct {
 }
 
 func NewMACD(params MACDParams) (*MACD, error) {
+	validate := validator.New()
+	if err := validate.Struct(params); err != nil {
+		return nil, err
+	}
 	macd := &MACD{
 		indicator: indicator{
 			Name:        "Moving Average Convergence Divergence",

@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
 
@@ -9,7 +10,7 @@ import (
 // ===========================================================================
 
 type ATRParams struct {
-	Period int `json:"period"`
+	Period int `json:"period" validate:"gt=0"`
 }
 
 type ATR struct {
@@ -18,6 +19,10 @@ type ATR struct {
 }
 
 func NewATR(params ATRParams) (*ATR, error) {
+	validate := validator.New()
+	if err := validate.Struct(params); err != nil {
+		return nil, err
+	}
 	atr := &ATR{
 		indicator: indicator{
 			Name:        "Average True Range",
