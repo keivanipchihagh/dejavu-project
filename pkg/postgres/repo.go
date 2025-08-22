@@ -9,7 +9,6 @@ import (
 
 	"github.com/dejavu-project/pkg/prometheus"
 	"github.com/dejavu-project/pkg/reflection"
-	"github.com/jackc/pgx/v4/pgxpool"
 )
 
 type Fields map[string]interface{}
@@ -21,10 +20,11 @@ var (
 type RepoImpl[T any] struct {
 	ServiceName          string
 	TableName            string
+	TableSchema          string
 	PrimaryKeys          []string
 	NonPrimaryKeyColumns []string
 	Columns              []string
-	Client               *pgxpool.Pool
+	Client               *PostgresClient
 }
 
 type Repo[T any] interface {
@@ -32,9 +32,10 @@ type Repo[T any] interface {
 	List(ctx context.Context, conditions Fields, bindList *[]T) error
 	Get(ctx context.Context, conditions Fields, bindStruct *T) error
 	Delete(ctx context.Context, conditions Fields) error
+	InitTable(ctx context.Context) error
 }
 
-func (r *RepoImpl[T]) MetricWrapper(ctx context.Context, fn func() error) (err error) {
+func (r *RepoImpl[T]) metricWrapper(fn func() error) (err error) {
 	start := time.Now()
 	funcName := reflection.GetCallerFuncName(2)
 
@@ -55,11 +56,10 @@ func (r *RepoImpl[T]) MetricWrapper(ctx context.Context, fn func() error) (err e
 	return
 }
 
-func (r *RepoImpl[T]) Create(ctx context.Context, entity T) (T, error) {
-	var zero T
+func (r *RepoImpl[T]) Create(ctx context.Context, entity T) (*T, error) {
 	var result T
 
-	err := r.MetricWrapper(ctx, func() error {
+	err := r.metricWrapper(func() error {
 		var query strings.Builder
 		var placeholders []string
 		var values []interface{}
@@ -90,13 +90,13 @@ func (r *RepoImpl[T]) Create(ctx context.Context, entity T) (T, error) {
 	})
 
 	if err != nil {
-		return zero, err
+		return nil, err
 	}
-	return result, nil
+	return &result, nil
 }
 
 func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T) error {
-	return r.MetricWrapper(ctx, func() error {
+	return r.metricWrapper(func() error {
 		var query strings.Builder
 		var values []interface{}
 
@@ -148,7 +148,7 @@ func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T
 }
 
 func (r *RepoImpl[T]) Delete(ctx context.Context, conditions Fields) error {
-	return r.MetricWrapper(ctx, func() error {
+	return r.metricWrapper(func() error {
 		var query strings.Builder
 		columns, values, err := r.separateColumnsAndValues(conditions)
 		if err != nil {
@@ -166,7 +166,7 @@ func (r *RepoImpl[T]) Delete(ctx context.Context, conditions Fields) error {
 }
 
 func (r *RepoImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T) error {
-	return r.MetricWrapper(ctx, func() error {
+	return r.metricWrapper(func() error {
 		var query strings.Builder
 		var values []interface{}
 
@@ -202,5 +202,12 @@ func (r *RepoImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T)
 		}
 
 		return r.Client.QueryRow(ctx, query.String(), values...).Scan(scanArgs...)
+	})
+}
+
+func (r *RepoImpl[T]) InitTable(ctx context.Context) error {
+	return r.metricWrapper(func() error {
+		_, err := r.Client.Exec(ctx, r.TableSchema)
+		return err
 	})
 }
