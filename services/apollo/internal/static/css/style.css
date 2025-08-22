@@ -15,6 +15,7 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    transition: all 0.2s ease;
 }
 
 body {
@@ -85,7 +86,6 @@ body {
     border-radius: 0.5rem;
     text-decoration: none;
     color: var(--text-dim);
-    transition: 0.2s;
 }
 
 .menu-separator {
@@ -189,4 +189,78 @@ body {
 
 .card-table tr:hover td {
     background: var(--stroke);
+}
+
+/* Card Dropdown */
+
+.card-dropdown-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.card-dropdown-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.card-dropdown-btn {
+    background: var(--stroke);
+    border: 1px solid var(--stroke);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--font-size-sm);
+}
+
+.card-dropdown-btn:hover {
+    background: var(--text-dim);
+    border-color: var(--text-dim);
+}
+
+.card-dropdown-btn i {
+    font-size: 14px;
+}
+
+.card-dropdown-options {
+    display: none;
+    position: absolute;
+    background: var(--background);
+    border: 1px solid var(--stroke);
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    min-width: 120px;
+    margin-top: 4px;
+}
+
+.card-dropdown-options.show {
+    display: block;
+}
+
+.card-dropdown-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    color: var(--text-dim);
+    text-decoration: none;
+    border-bottom: 1px solid var(--stroke);
+    border-radius: 0 0 var(--border-radius) var(--border-radius);
+}
+
+.card-dropdown-option:last-child {
+    border-bottom: none;
+}
+
+.card-dropdown-option:hover {
+    background: var(--stroke);
+    color: var(--text);
+}
+
+.card-dropdown-option i {
+    font-size: var(--font-size-sm);
 }
