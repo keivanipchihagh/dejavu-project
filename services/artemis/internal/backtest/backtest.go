@@ -4,100 +4,63 @@ import (
 	"errors"
 	"fmt"
 	"sort"
-	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/shopspring/decimal"
 )
 
-// BacktestConfig defines the configuration parameters for running historical
-// strategy backtests. This struct encapsulates all the settings needed to
-// simulate trading strategy performance using historical market data, including
-// capital constraints, transaction costs, risk management rules, and time periods.
-type BacktestConfig struct {
-	// InitialCapital is the starting capital amount for the backtest.
-	// Represents the total funds available at the beginning of the simulation.
-	// All position sizing and performance calculations are based on this amount.
-	InitialCapital decimal.Decimal `json:"initial_capital"`
-
-	// CommissionPtc is the transaction cost charged per trade as a percentage,
-	// expressed as a decimal. Applied to both buy and sell trades to simulate
-	// realistic trading costs.
-	// Example: A value of 0.001 represents a 0.1% commission per trade.
-	CommissionPtc decimal.Decimal `json:"commission"`
-
-	// SlippagePtc is the simulated difference between the expected and actual
-	// execution price, expressed as a decimal. It represents the cost of market
-	// impact and timing delays.
-	// Applied against the trader (increases buy prices, decreases sell prices).
-	// Example: A value of 0.0005 represents 0.05% slippage.
-	SlippagePtc decimal.Decimal `json:"slippage_ptc"`
-}
-
-// Backtest represents a backtesting engine
-type Backtest struct {
-	config    *BacktestConfig
-	portfolio *models.Portfolio
-	position  *models.Position
-	trades    []*models.Trade
-	orders    []*models.Order
-
-	// Current state
-	currentDate  time.Time
-	currentPrice decimal.Decimal
+type Runner struct {
+	*models.Backtest
 }
 
 // NewBacktest creates a new backtest instance
-func NewBacktest(config *BacktestConfig) (*Backtest, error) {
+func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
 	// Create portfolio
 	portfolio, err := models.NewPortfolio(config.InitialCapital)
 	if err != nil {
 		return nil, err
 	}
 
-	return &Backtest{
-		config:    config,
-		portfolio: portfolio,
-		position:  nil,
-		trades:    make([]*models.Trade, 0),
-		orders:    make([]*models.Order, 0),
+	return &Runner{
+		&models.Backtest{
+			Config:    config,
+			Portfolio: portfolio,
+			Position:  nil,
+			Trades:    make([]*models.Trade, 0),
+			Orders:    make([]*models.Order, 0),
+		},
 	}, nil
 }
 
 // SetCurrentPrice sets the current market price for the symbol
-func (b *Backtest) SetCurrentPrice(price decimal.Decimal) {
-	b.currentPrice = price
+func (b *Runner) SetCurrentPrice(price decimal.Decimal) {
+	b.CurrentPrice = price
 	b.updatePosition()
 }
 
-// SetCurrentDate sets the current date for the backtest
-func (b *Backtest) SetCurrentDate(date time.Time) {
-	b.currentDate = date
-}
-
 // updatePosition updates open position with current price
-func (b *Backtest) updatePosition() {
-	if b.hasPosition() && !b.position.IsClosed() {
+func (b *Runner) updatePosition() {
+	if b.hasPosition() && !b.Position.IsClosed() {
 		// Update position with current price
-		stopLossHit, takeProfitHit, _ := b.position.UpdateCurrentPrice(b.currentPrice)
+		stopLossHit, takeProfitHit, _ := b.Position.UpdateCurrentPrice(b.CurrentPrice)
 
 		// Check if we need to close the position due to stop-loss or take-profit
 		if stopLossHit || takeProfitHit {
-			_ = b.closePosition(b.position)
+			_ = b.closePosition(b.Position)
 		}
 	}
 }
 
 // processSignal processes a single signal
-func (b *Backtest) processSignal(signal *models.Signal) error {
+func (b *Runner) processSignal(signal *models.Signal) error {
 	switch signal.Type {
 	case models.SignalTypeBuy:
-		if !b.hasPosition() || b.position.IsClosed() {
+		if !b.hasPosition() || b.Position.IsClosed() {
 			// Open new long position
 			return b.openPosition(signal, models.PositionSideLong)
 		}
 	case models.SignalTypeSell:
-		if !b.hasPosition() || b.position.IsClosed() {
+		if !b.hasPosition() || b.Position.IsClosed() {
 			// Open new short position
 			return b.openPosition(signal, models.PositionSideShort)
 		}
@@ -109,15 +72,15 @@ func (b *Backtest) processSignal(signal *models.Signal) error {
 }
 
 // openPosition opens a new position based on the signal
-func (b *Backtest) openPosition(signal *models.Signal, side models.PositionSide) error {
+func (b *Runner) openPosition(signal *models.Signal, side models.PositionSide) error {
 	// Calculate position size based on available cash
-	positionSize := b.calculatePositionSize(b.currentPrice)
+	positionSize := b.calculatePositionSize(b.CurrentPrice)
 	if positionSize.Equal(decimal.Zero) {
 		return errors.New("insufficient cash to open position")
 	}
 
 	// Create new position
-	position, err := models.NewPosition(side, positionSize, b.currentPrice, *signal)
+	position, err := models.NewPosition(side, positionSize, b.CurrentPrice, *signal)
 	if err != nil {
 		return fmt.Errorf("failed to create position: %w", err)
 	}
@@ -130,35 +93,35 @@ func (b *Backtest) openPosition(signal *models.Signal, side models.PositionSide)
 	}
 
 	// Execute the order
-	trade, err := b.executeOrder(order, positionSize, b.currentPrice)
+	trade, err := b.executeOrder(order, positionSize, b.CurrentPrice)
 	if err != nil {
 		return fmt.Errorf("failed to execute order: %w", err)
 	}
 
 	// Update portfolio
-	if err := b.portfolio.AddPosition(position); err != nil {
+	if err := b.Portfolio.AddPosition(position); err != nil {
 		return fmt.Errorf("failed to add position to portfolio: %w", err)
 	}
 
 	// Update position with current price
-	_, _, err = position.UpdateCurrentPrice(b.currentPrice)
+	_, _, err = position.UpdateCurrentPrice(b.CurrentPrice)
 	if err != nil {
 		return fmt.Errorf("failed to update position price: %w", err)
 	}
 
 	// Store order and trade
-	b.orders = append(b.orders, order)
-	b.trades = append(b.trades, trade)
-	b.position = position
+	b.Orders = append(b.Orders, order)
+	b.Trades = append(b.Trades, trade)
+	b.Position = position
 
 	// Update portfolio metrics
-	b.portfolio.UpdateMetrics()
+	b.Portfolio.UpdateMetrics()
 
 	return nil
 }
 
 // closePosition closes an existing position
-func (b *Backtest) closePosition(position *models.Position) error {
+func (b *Runner) closePosition(position *models.Position) error {
 	if position == nil || position.IsClosed() {
 		return errors.New("no open position to close")
 	}
@@ -174,7 +137,7 @@ func (b *Backtest) closePosition(position *models.Position) error {
 	}
 
 	// Execute the order
-	trade, err := b.executeOrder(order, quantity, b.currentPrice)
+	trade, err := b.executeOrder(order, quantity, b.CurrentPrice)
 	if err != nil {
 		return fmt.Errorf("failed to execute closing order: %w", err)
 	}
@@ -185,17 +148,17 @@ func (b *Backtest) closePosition(position *models.Position) error {
 	}
 
 	// Store order and trade
-	b.orders = append(b.orders, order)
-	b.trades = append(b.trades, trade)
+	b.Orders = append(b.Orders, order)
+	b.Trades = append(b.Trades, trade)
 
 	// Update portfolio metrics
-	b.portfolio.UpdateMetrics()
+	b.Portfolio.UpdateMetrics()
 
 	return nil
 }
 
 // executeOrder executes an order and creates a trade
-func (b *Backtest) executeOrder(order *models.Order, quantity decimal.Decimal, price decimal.Decimal) (*models.Trade, error) {
+func (b *Runner) executeOrder(order *models.Order, quantity decimal.Decimal, price decimal.Decimal) (*models.Trade, error) {
 	// Calculate commission
 	commission := b.calculateCommission(price.Mul(quantity))
 
@@ -214,13 +177,13 @@ func (b *Backtest) executeOrder(order *models.Order, quantity decimal.Decimal, p
 	if order.Side == models.OrderSideBuy {
 		// Deduct cash for buy order
 		totalCost := price.Mul(quantity).Add(commission)
-		if err := b.portfolio.DeductCash(totalCost); err != nil {
+		if err := b.Portfolio.DeductCash(totalCost); err != nil {
 			return nil, fmt.Errorf("failed to deduct cash: %w", err)
 		}
 	} else {
 		// Add cash for sell order
 		totalProceeds := price.Mul(quantity).Sub(commission)
-		if err := b.portfolio.AddCash(totalProceeds); err != nil {
+		if err := b.Portfolio.AddCash(totalProceeds); err != nil {
 			return nil, fmt.Errorf("failed to add cash: %w", err)
 		}
 	}
@@ -229,8 +192,8 @@ func (b *Backtest) executeOrder(order *models.Order, quantity decimal.Decimal, p
 }
 
 // calculatePositionSize calculates the position size based on available cash
-func (b *Backtest) calculatePositionSize(price decimal.Decimal) decimal.Decimal {
-	availableCash := b.portfolio.GetAvailableCash()
+func (b *Runner) calculatePositionSize(price decimal.Decimal) decimal.Decimal {
+	availableCash := b.Portfolio.GetAvailableCash()
 	if availableCash.Equal(decimal.Zero) || price.Equal(decimal.Zero) {
 		return decimal.Zero
 	}
@@ -241,12 +204,12 @@ func (b *Backtest) calculatePositionSize(price decimal.Decimal) decimal.Decimal 
 }
 
 // calculateCommission calculates the commission for a trade
-func (b *Backtest) calculateCommission(tradeValue decimal.Decimal) decimal.Decimal {
-	return tradeValue.Mul(b.config.CommissionPtc)
+func (b *Runner) calculateCommission(tradeValue decimal.Decimal) decimal.Decimal {
+	return tradeValue.Mul(b.Config.CommissionPtc)
 }
 
 // RunBacktest runs the backtest with the provided signals
-func (b *Backtest) RunBacktest(signals []*models.Signal) error {
+func (b *Runner) RunBacktest(signals []*models.Signal) error {
 	// Sort signals by timestamp
 	sort.Slice(signals, func(i, j int) bool {
 		return signals[i].Timestamp.Before(signals[j].Timestamp)
@@ -254,8 +217,6 @@ func (b *Backtest) RunBacktest(signals []*models.Signal) error {
 
 	// Process each signal
 	for _, signal := range signals {
-		// Set current date and price from signal
-		b.SetCurrentDate(signal.Timestamp)
 		b.SetCurrentPrice(signal.Price)
 
 		// Process the signal
@@ -267,22 +228,7 @@ func (b *Backtest) RunBacktest(signals []*models.Signal) error {
 	return nil
 }
 
-// GetPosition returns the current position
-func (b *Backtest) GetPosition() *models.Position {
-	return b.position
-}
-
-// GetTrades returns all executed trades
-func (b *Backtest) GetTrades() []*models.Trade {
-	return b.trades
-}
-
-// GetOrders returns all orders
-func (b *Backtest) GetOrders() []*models.Order {
-	return b.orders
-}
-
 // hasPosition returns true if there is an open position
-func (b *Backtest) hasPosition() bool {
-	return b.position != nil && !b.position.IsClosed()
+func (b *Runner) hasPosition() bool {
+	return b.Position != nil && !b.Position.IsClosed()
 }
