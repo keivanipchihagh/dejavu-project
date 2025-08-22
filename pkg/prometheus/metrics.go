@@ -38,7 +38,7 @@ var (
 		"service", // the name of the service being measured
 		"method",  // the method or endpoint being called
 		"origin",  // source or origin of the call
-		"status",  // status code or result of the call (success or failure)
+		"success", // Whether the call was successful or not
 	}
 )
 
@@ -75,6 +75,7 @@ func NewMetrics() *Metrics {
 	prometheus.MustRegister(
 		metrics.MethodDuration,
 		metrics.MethodCount,
+		metrics.FunctionDuration,
 	)
 	return metrics
 }
