@@ -97,7 +97,10 @@ func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T
 		query.WriteString(strings.Join(r.Columns, ","))
 		query.WriteString(" FROM ")
 		query.WriteString(r.TableName)
-		query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
+
+		if len(columns) > 0 {
+			query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
+		}
 
 		rows, err := r.Client.Query(ctx, query.String(), values...)
 		if err != nil {
@@ -139,7 +142,10 @@ func (r *RepoImpl[T]) Delete(ctx context.Context, conditions Fields) error {
 		// Build the query
 		query.WriteString("DELETE FROM ")
 		query.WriteString(r.TableName)
-		query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
+
+		if len(columns) > 0 {
+			query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
+		}
 
 		// Execute the query
 		_, err = r.Client.Exec(ctx, query.String(), values...)

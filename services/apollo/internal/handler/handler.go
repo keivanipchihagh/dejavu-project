@@ -5,23 +5,27 @@ import (
 	"net/http"
 	"text/template"
 
-	"github.com/dejavu-project/services/apollo/internal/services"
+	"github.com/dejavu-project/pkg/postgres"
+	"github.com/dejavu-project/services/apollo/pkg/repositories"
+	artemisRepo "github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/sirupsen/logrus"
 )
 
 type Handler struct {
-	templates   *template.Template
-	Mux         *http.ServeMux
-	userService *services.UserService
-	ctx         context.Context
+	templates    *template.Template
+	Mux          *http.ServeMux
+	userRepo     repositories.UserRepository
+	backtestRepo artemisRepo.BacktestRepository
+	ctx          context.Context
 }
 
-func NewHandler(userService *services.UserService) *Handler {
+func NewHandler(userRepo repositories.UserRepository, backtestRepo artemisRepo.BacktestRepository) *Handler {
 
 	h := &Handler{
-		templates:   template.Must(template.ParseGlob("services/apollo/internal/templates/*.html")),
-		userService: userService,
-		ctx:         context.Background(),
+		templates:    template.Must(template.ParseGlob("services/apollo/internal/templates/*.html")),
+		userRepo:     userRepo,
+		backtestRepo: backtestRepo,
+		ctx:          context.Background(),
 	}
 
 	h.Mux = http.NewServeMux()
@@ -41,7 +45,7 @@ func NewHandler(userService *services.UserService) *Handler {
 // OverviewHandler renders the `overview.html` template
 func (h *Handler) OverviewHandler(w http.ResponseWriter, r *http.Request) {
 	// Get the user information
-	user, err := h.userService.GetUserByID(h.ctx, 1)
+	user, err := h.userRepo.GetByID(h.ctx, 1)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to get user")
@@ -61,7 +65,7 @@ func (h *Handler) OverviewHandler(w http.ResponseWriter, r *http.Request) {
 // ChartHandler renders the `chart.html` template
 func (h *Handler) ChartHandler(w http.ResponseWriter, r *http.Request) {
 	// Get the user information
-	user, err := h.userService.GetUserByID(h.ctx, 1)
+	user, err := h.userRepo.GetByID(h.ctx, 1)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to get user")
@@ -81,14 +85,21 @@ func (h *Handler) ChartHandler(w http.ResponseWriter, r *http.Request) {
 // BacktestsHandler renders the `backtests.html` template
 func (h *Handler) BacktestsHandler(w http.ResponseWriter, r *http.Request) {
 	// Get the user information
-	user, err := h.userService.GetUserByID(h.ctx, 1)
+	user, err := h.userRepo.GetByID(h.ctx, 1)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to get user")
 	}
 
+	backtests, err := h.backtestRepo.List(h.ctx, postgres.Fields{})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		logrus.WithError(err).Error("failed to get backtests")
+	}
+
 	data := map[string]interface{}{
-		"User": user,
+		"User":      user,
+		"Backtests": backtests,
 	}
 
 	err = h.templates.ExecuteTemplate(w, "backtests.html", data)

@@ -9,15 +9,14 @@ import (
 	"github.com/dejavu-project/pkg/service"
 	"github.com/dejavu-project/services/apollo/internal/config"
 	"github.com/dejavu-project/services/apollo/internal/handler"
-	"github.com/dejavu-project/services/apollo/internal/services"
 	"github.com/dejavu-project/services/apollo/pkg/repositories"
+	artemisRepo "github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/sirupsen/logrus"
 )
 
 type Service struct {
-	server         *http.Server
-	ctx            context.Context
-	userRepository repositories.UserRepository
+	server *http.Server
+	ctx    context.Context
 }
 
 func (s *Service) Start(service *service.Service) {
@@ -34,14 +33,12 @@ func (s *Service) Start(service *service.Service) {
 	}
 
 	// Initialize repositories
-	s.userRepository = repositories.NewUserRepository(service.Name, postgresClient)
+	userRepo := repositories.NewUserRepository(service.Name, postgresClient)
+	backtestRepo := artemisRepo.NewBacktestRepository(service.Name, postgresClient)
 
 	s.ctx = service.Ctx
 
-	// Initialize services
-	userService := services.NewUserService(s.userRepository)
-
-	handler := handler.NewHandler(userService)
+	handler := handler.NewHandler(userRepo, backtestRepo)
 	Addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	logrus.WithFields(logrus.Fields{
 		"host": cfg.Server.Host,
