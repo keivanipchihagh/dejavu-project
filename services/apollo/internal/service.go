@@ -5,15 +5,19 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/pkg/service"
 	"github.com/dejavu-project/services/apollo/internal/config"
 	"github.com/dejavu-project/services/apollo/internal/handler"
+	"github.com/dejavu-project/services/apollo/internal/services"
+	"github.com/dejavu-project/services/apollo/pkg/repositories"
 	"github.com/sirupsen/logrus"
 )
 
 type Service struct {
-	server *http.Server
-	ctx    context.Context
+	server         *http.Server
+	ctx            context.Context
+	userRepository repositories.UserRepository
 }
 
 func (s *Service) Start(service *service.Service) {
@@ -23,9 +27,21 @@ func (s *Service) Start(service *service.Service) {
 		logrus.Fatalf("failed to load service config: %v", err)
 	}
 
+	// Initialize PostgreSQL client
+	postgresClient, err := postgres.NewPostgresClient(service.Ctx, service.Config.Postgres)
+	if err != nil {
+		logrus.Fatalf("failed to create postgres client: %v", err)
+	}
+
+	// Initialize repositories
+	s.userRepository = repositories.NewUserRepository(service.Name, postgresClient)
+
 	s.ctx = service.Ctx
 
-	handler := handler.NewHandler()
+	// Initialize services
+	userService := services.NewUserService(s.userRepository)
+
+	handler := handler.NewHandler(userService)
 	Addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	logrus.WithFields(logrus.Fields{
 		"host": cfg.Server.Host,

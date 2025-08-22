@@ -3,8 +3,9 @@ package models
 import "time"
 
 type User struct {
-	ID        string     `json:"id"`
+	ID        int64      `json:"id"`
 	Username  string     `json:"username"`
+	Password  string     `json:"password"`
 	Email     string     `json:"email"`
 	FirstName string     `json:"first_name"`
 	LastName  string     `json:"last_name"`
