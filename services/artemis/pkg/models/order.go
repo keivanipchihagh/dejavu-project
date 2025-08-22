@@ -16,7 +16,7 @@ import (
 // different markets and trading strategies.
 type Order struct {
 	// ID is the unique identifier for the order.
-	ID string `json:"id" validate:"required"`
+	ID uuid.UUID `json:"id" validate:"required"`
 
 	// Side indicates whether this is a buy or sell order.
 	Side OrderSide `json:"side" validate:"required"`
@@ -91,7 +91,7 @@ func newOrder(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 
 	now := time.Now()
 	return &Order{
-		ID:                fmt.Sprintf("order_%s", uuid.NewString()),
+		ID:                uuid.New(),
 		Side:              side,
 		Type:              orderType,
 		Status:            OrderStatusPending,

@@ -5,6 +5,7 @@ import (
 
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 )
 
@@ -16,28 +17,34 @@ type BacktestRepositoryImpl struct {
 type BacktestRepository interface {
 	Create(ctx context.Context, backtest models.Backtest) error
 	List(ctx context.Context, conditions postgres.Fields) ([]models.Backtest, error)
-	GetByID(ctx context.Context, id int64) (*models.Backtest, error)
+	GetByID(ctx context.Context, id uuid.UUID) (*models.Backtest, error)
 }
 
 var (
 	backtestColumns = []string{
+		"id",
 		"config",
 		"portfolio",
 		"position",
 		"trades",
 		"orders",
+		"signals",
 		"current_price",
+		"created_at",
 	}
-	backtestPrimaryKeys = []string{}
+	backtestPrimaryKeys = []string{"id"}
 	backtestTableName   = "backtests"
 	backtestTableSchema = `
 		CREATE TABLE IF NOT EXISTS backtests (
+			id UUID PRIMARY KEY,
 			config JSONB NOT NULL,
 			portfolio JSONB NOT NULL,
 			position JSONB NOT NULL,
 			trades JSONB NOT NULL,
 			orders JSONB NOT NULL,
-			current_price DECIMAL(20,8) NOT NULL
+			signals JSONB NOT NULL,
+			current_price DECIMAL(20,8) NOT NULL,
+			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);
 	`
 )
@@ -74,7 +81,7 @@ func (r *BacktestRepositoryImpl) List(ctx context.Context, conditions postgres.F
 	return backtests, nil
 }
 
-func (r *BacktestRepositoryImpl) GetByID(ctx context.Context, id int64) (*models.Backtest, error) {
+func (r *BacktestRepositoryImpl) GetByID(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
 	var backtest models.Backtest
 	err := r.repo.Get(ctx, postgres.Fields{"id": id}, &backtest)
 	if err != nil {

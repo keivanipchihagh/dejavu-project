@@ -210,6 +210,8 @@ func (b *Runner) calculateCommission(tradeValue decimal.Decimal) decimal.Decimal
 
 // RunBacktest runs the backtest with the provided signals
 func (b *Runner) RunBacktest(signals []*models.Signal) error {
+	b.Signals = signals
+
 	// Sort signals by timestamp
 	sort.Slice(signals, func(i, j int) bool {
 		return signals[i].Timestamp.Before(signals[j].Timestamp)

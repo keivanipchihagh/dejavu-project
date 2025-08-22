@@ -1,6 +1,9 @@
 package models
 
 import (
+	"time"
+
+	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
 
@@ -29,12 +32,16 @@ type BacktestConfig struct {
 }
 
 type Backtest struct {
+	ID        uuid.UUID       `json:"id"`
 	Config    *BacktestConfig `json:"config"`
 	Portfolio *Portfolio      `json:"portfolio"`
 	Position  *Position       `json:"position"`
 	Trades    []*Trade        `json:"trades"`
 	Orders    []*Order        `json:"orders"`
+	Signals   []*Signal       `json:"signals"`
 
 	// Current state
 	CurrentPrice decimal.Decimal `json:"current_price"`
+
+	CreatedAt time.Time `json:"created_at"`
 }

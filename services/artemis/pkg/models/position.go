@@ -14,7 +14,7 @@ import (
 type Position struct {
 	// ID is the globally unique identifier for this position.
 	// It's required, non-empty, and immutable.
-	ID string `json:"id" validate:"required"`
+	ID uuid.UUID `json:"id" validate:"required"`
 
 	// Side indicates whether this is a long (PositionSideLong) or
 	// short (PositionSideShort) position.
@@ -79,7 +79,7 @@ func NewPosition(side PositionSide, quantity decimal.Decimal, entryPrice decimal
 
 	now := time.Now().UTC()
 	p := &Position{
-		ID:           fmt.Sprintf("position_%s", uuid.NewString()),
+		ID:           uuid.New(),
 		Side:         side,
 		Quantity:     quantity,
 		EntryPrice:   entryPrice,

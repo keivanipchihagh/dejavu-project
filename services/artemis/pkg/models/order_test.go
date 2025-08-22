@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
 
@@ -56,7 +57,7 @@ func TestNewMarketOrder(t *testing.T) {
 				return
 			}
 
-			if order.ID == "" {
+			if order.ID == uuid.Nil {
 				t.Error("Expected order ID to be set")
 			}
 			if order.Side != tt.side {
@@ -145,7 +146,7 @@ func TestNewLimitOrder(t *testing.T) {
 				return
 			}
 
-			if order.ID == "" {
+			if order.ID == uuid.Nil {
 				t.Error("Expected order ID to be set")
 			}
 			if order.Side != tt.side {
@@ -214,7 +215,7 @@ func TestNewStopOrder(t *testing.T) {
 				return
 			}
 
-			if order.ID == "" {
+			if order.ID == uuid.Nil {
 				t.Error("Expected order ID to be set")
 			}
 			if order.Side != tt.side {
@@ -656,7 +657,7 @@ func TestOrder_GetRemainingValue(t *testing.T) {
 
 func TestOrder_CreateTrade(t *testing.T) {
 	order := &Order{
-		ID:   "order_123",
+		ID:   uuid.New(),
 		Side: OrderSideBuy,
 		Type: OrderTypeMarket,
 	}
@@ -737,7 +738,7 @@ func TestOrder_IsSell(t *testing.T) {
 
 func TestOrder_String(t *testing.T) {
 	order := &Order{
-		ID:       "order_123",
+		ID:       uuid.New(),
 		Side:     OrderSideBuy,
 		Type:     OrderTypeMarket,
 		Status:   OrderStatusPending,

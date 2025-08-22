@@ -3,6 +3,7 @@ package models
 import (
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
 
@@ -13,7 +14,7 @@ func TestNewTrade(t *testing.T) {
 		orderType  OrderType
 		quantity   decimal.Decimal
 		price      decimal.Decimal
-		orderID    string
+		orderID    uuid.UUID
 		commission decimal.Decimal
 		expectErr  bool
 	}{
@@ -23,7 +24,7 @@ func TestNewTrade(t *testing.T) {
 			orderType:  OrderTypeMarket,
 			quantity:   decimal.NewFromFloat(100.0),
 			price:      decimal.NewFromFloat(50.25),
-			orderID:    "order_123",
+			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			expectErr:  false,
 		},
@@ -33,7 +34,7 @@ func TestNewTrade(t *testing.T) {
 			orderType:  OrderTypeMarket,
 			quantity:   decimal.Zero,
 			price:      decimal.NewFromFloat(50.25),
-			orderID:    "order_123",
+			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
@@ -43,7 +44,7 @@ func TestNewTrade(t *testing.T) {
 			orderType:  OrderTypeMarket,
 			quantity:   decimal.NewFromFloat(-100.0),
 			price:      decimal.NewFromFloat(50.25),
-			orderID:    "order_123",
+			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
@@ -53,7 +54,7 @@ func TestNewTrade(t *testing.T) {
 			orderType:  OrderTypeMarket,
 			quantity:   decimal.NewFromFloat(100.0),
 			price:      decimal.Zero,
-			orderID:    "order_123",
+			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
@@ -63,7 +64,7 @@ func TestNewTrade(t *testing.T) {
 			orderType:  OrderTypeMarket,
 			quantity:   decimal.NewFromFloat(100.0),
 			price:      decimal.NewFromFloat(-50.25),
-			orderID:    "order_123",
+			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
@@ -73,7 +74,7 @@ func TestNewTrade(t *testing.T) {
 			orderType:  OrderTypeMarket,
 			quantity:   decimal.NewFromFloat(100.0),
 			price:      decimal.NewFromFloat(50.25),
-			orderID:    "order_123",
+			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(-2.50),
 			expectErr:  true,
 		},
@@ -83,7 +84,7 @@ func TestNewTrade(t *testing.T) {
 			orderType:  OrderTypeMarket,
 			quantity:   decimal.NewFromFloat(100.0),
 			price:      decimal.NewFromFloat(50.25),
-			orderID:    "",
+			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
@@ -105,7 +106,7 @@ func TestNewTrade(t *testing.T) {
 				return
 			}
 
-			if trade.ID == "" {
+			if trade.ID == uuid.Nil {
 				t.Error("Expected trade ID to be set")
 			}
 			if trade.Side != tt.side {
@@ -287,7 +288,7 @@ func TestTrade_GetCommissionPercentage(t *testing.T) {
 
 func TestTrade_String(t *testing.T) {
 	trade := &Trade{
-		ID:         "trade_123",
+		ID:         uuid.New(),
 		Side:       OrderSideBuy,
 		Type:       OrderTypeMarket,
 		Quantity:   decimal.NewFromFloat(100.0),

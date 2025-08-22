@@ -22,9 +22,7 @@ import (
 type Trade struct {
 	// ID is the unique identifier for this specific trade execution.
 	// Each trade gets its own unique ID, separate from the order ID.
-	// Format: "trade_" + UUID string
-	// Used for database storage, audit trails, and trade reconciliation.
-	ID string `json:"id" validate:"required"`
+	ID uuid.UUID `json:"id" validate:"required"`
 
 	// Side indicates whether this was a buy or sell trade execution.
 	// This field is required and must match the side from the originating order.
@@ -69,7 +67,7 @@ type Trade struct {
 	// This field is required and creates a link between the trade and its originating order.
 	// Multiple trades can have the same OrderID if the order was partially filled.
 	// Used for order-trade reconciliation and audit trails.
-	OrderID string `json:"order_id" validate:"required"`
+	OrderID uuid.UUID `json:"order_id" validate:"required"`
 
 	// CreatedAt is the timestamp when this trade record was first created in the system.
 	// This field is automatically set when the trade is recorded.
@@ -86,14 +84,14 @@ type Trade struct {
 // NewTrade creates a new Trade with default values and validation.
 // This constructor ensures all required fields are properly initialized
 // and validates the input parameters according to business rules.
-func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, price decimal.Decimal, orderID string, commission decimal.Decimal) (*Trade, error) {
+func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, price decimal.Decimal, orderID uuid.UUID, commission decimal.Decimal) (*Trade, error) {
 	if quantity.LessThanOrEqual(decimal.Zero) {
 		return nil, fmt.Errorf("quantity must be greater than 0")
 	}
 	if price.LessThanOrEqual(decimal.Zero) {
 		return nil, fmt.Errorf("price must be greater than 0")
 	}
-	if orderID == "" {
+	if orderID == uuid.Nil {
 		return nil, fmt.Errorf("order ID cannot be empty")
 	}
 	if commission.LessThan(decimal.Zero) {
@@ -102,7 +100,7 @@ func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 
 	now := time.Now()
 	return &Trade{
-		ID:         fmt.Sprintf("trade_%s", uuid.NewString()),
+		ID:         uuid.New(),
 		Side:       side,
 		Type:       orderType,
 		Quantity:   quantity,

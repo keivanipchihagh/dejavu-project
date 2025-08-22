@@ -27,9 +27,7 @@ import (
 type Portfolio struct {
 	// ID is the unique identifier for this portfolio.
 	// Used to reference this portfolio across the trading system.
-	// Format: "portfolio_" + UUID string
-	// Enables portfolio tracking across multiple sessions and systems.
-	ID string `json:"id" validate:"required"`
+	ID uuid.UUID `json:"id" validate:"required"`
 
 	// Cash is the amount of uninvested cash available in the portfolio.
 	// Represents investment power available for new positions. Updated when trades are executed or cash is deposited/withdrawn.
@@ -150,7 +148,7 @@ func NewPortfolio(initialCash decimal.Decimal) (*Portfolio, error) {
 	}
 
 	return &Portfolio{
-		ID:              fmt.Sprintf("portfolio_%s", uuid.NewString()),
+		ID:              uuid.New(),
 		Cash:            initialCash,
 		TotalValue:      initialCash,
 		PeakValue:       initialCash,

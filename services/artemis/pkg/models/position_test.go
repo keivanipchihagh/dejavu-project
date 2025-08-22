@@ -3,6 +3,7 @@ package models
 import (
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
 
@@ -85,7 +86,7 @@ func TestNewPosition(t *testing.T) {
 				return
 			}
 
-			if position.ID == "" {
+			if position.ID == uuid.Nil {
 				t.Error("Expected position ID to be set")
 			}
 			if position.Side != tt.side {
@@ -1038,7 +1039,7 @@ func TestPosition_IsShort(t *testing.T) {
 
 func TestPosition_String(t *testing.T) {
 	position := &Position{
-		ID:           "position_123",
+		ID:           uuid.New(),
 		Side:         PositionSideLong,
 		Quantity:     decimal.NewFromFloat(100.0),
 		EntryPrice:   decimal.NewFromFloat(50.0),
