@@ -40,7 +40,7 @@ func NewHandler(userService *services.UserService) *Handler {
 
 // OverviewHandler renders the `overview.html` template
 func (h *Handler) OverviewHandler(w http.ResponseWriter, r *http.Request) {
-
+	// Get the user information
 	user, err := h.userService.GetUserByID(h.ctx, 1)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -60,8 +60,18 @@ func (h *Handler) OverviewHandler(w http.ResponseWriter, r *http.Request) {
 
 // ChartHandler renders the `chart.html` template
 func (h *Handler) ChartHandler(w http.ResponseWriter, r *http.Request) {
-	data := map[string]interface{}{}
-	err := h.templates.ExecuteTemplate(w, "chart.html", data)
+	// Get the user information
+	user, err := h.userService.GetUserByID(h.ctx, 1)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		logrus.WithError(err).Error("failed to get user")
+	}
+
+	data := map[string]interface{}{
+		"User": user,
+	}
+
+	err = h.templates.ExecuteTemplate(w, "chart.html", data)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to execute template")
@@ -70,8 +80,18 @@ func (h *Handler) ChartHandler(w http.ResponseWriter, r *http.Request) {
 
 // BacktestsHandler renders the `backtests.html` template
 func (h *Handler) BacktestsHandler(w http.ResponseWriter, r *http.Request) {
-	data := map[string]interface{}{}
-	err := h.templates.ExecuteTemplate(w, "backtests.html", data)
+	// Get the user information
+	user, err := h.userService.GetUserByID(h.ctx, 1)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		logrus.WithError(err).Error("failed to get user")
+	}
+
+	data := map[string]interface{}{
+		"User": user,
+	}
+
+	err = h.templates.ExecuteTemplate(w, "backtests.html", data)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to execute template")
