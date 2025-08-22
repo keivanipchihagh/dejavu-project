@@ -18,18 +18,17 @@ var (
 )
 
 type RepoImpl[T any] struct {
-	ServiceName          string
-	TableName            string
-	TableSchema          string
-	PrimaryKeys          []string
-	NonPrimaryKeyColumns []string
-	Columns              []string
-	Client               *PostgresClient
+	ServiceName string
+	TableName   string
+	TableSchema string
+	PrimaryKeys []string
+	Columns     []string
+	Client      *PostgresClient
 }
 
 type Repo[T any] interface {
-	Create(ctx context.Context, entity T) (T, error)
-	List(ctx context.Context, conditions Fields, bindList *[]T) error
+	Create(ctx context.Context, entity T) error
+	List(ctx context.Context, conditions Fields, bindStructs *[]T) error
 	Get(ctx context.Context, conditions Fields, bindStruct *T) error
 	Delete(ctx context.Context, conditions Fields) error
 	InitTable(ctx context.Context) error
@@ -56,10 +55,8 @@ func (r *RepoImpl[T]) metricWrapper(fn func() error) (err error) {
 	return
 }
 
-func (r *RepoImpl[T]) Create(ctx context.Context, entity T) (*T, error) {
-	var result T
-
-	err := r.metricWrapper(func() error {
+func (r *RepoImpl[T]) Create(ctx context.Context, entity T) error {
+	return r.metricWrapper(func() error {
 		var query strings.Builder
 		var placeholders []string
 		var values []interface{}
@@ -76,23 +73,12 @@ func (r *RepoImpl[T]) Create(ctx context.Context, entity T) (*T, error) {
 		query.WriteString(strings.Join(r.Columns, ","))
 		query.WriteString(") VALUES (")
 		query.WriteString(strings.Join(placeholders, ","))
-		query.WriteString(") RETURNING ")
-		query.WriteString(strings.Join(r.Columns, ","))
+		query.WriteString(")")
 
-		// Prepare scan args for all columns
-		scanArgs := make([]interface{}, len(r.Columns))
-		// Use reflection to get pointers to the fields of result
-		for i, col := range r.Columns {
-			scanArgs[i] = reflection.GetFieldAddr(&result, col)
-		}
-
-		return r.Client.QueryRow(ctx, query.String(), values...).Scan(scanArgs...)
+		// No RETURNING clause, no need to scan result
+		_, err := r.Client.Exec(ctx, query.String(), values...)
+		return err
 	})
-
-	if err != nil {
-		return nil, err
-	}
-	return &result, nil
 }
 
 func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T) error {
@@ -100,27 +86,18 @@ func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T
 		var query strings.Builder
 		var values []interface{}
 
+		// Separate columns and values from conditions
+		columns, values, err := r.separateColumnsAndValues(conditions)
+		if err != nil {
+			return err
+		}
+
+		// Build the query
 		query.WriteString("SELECT ")
 		query.WriteString(strings.Join(r.Columns, ","))
 		query.WriteString(" FROM ")
 		query.WriteString(r.TableName)
-
-		// Add WHERE clause if conditions are provided
-		if len(conditions) > 0 {
-			columns, conditionValues, err := r.separateColumnsAndValues(conditions)
-			if err != nil {
-				return err
-			}
-
-			var whereConditions []string
-			for i, col := range columns {
-				whereConditions = append(whereConditions, col+"=$"+strconv.Itoa(i+1))
-			}
-			values = append(values, conditionValues...)
-
-			query.WriteString(" WHERE ")
-			query.WriteString(strings.Join(whereConditions, " AND "))
-		}
+		query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
 
 		rows, err := r.Client.Query(ctx, query.String(), values...)
 		if err != nil {
@@ -140,6 +117,8 @@ func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T
 			if err := rows.Scan(scanArgs...); err != nil {
 				return err
 			}
+
+			// Append the entity to the bind slice
 			*bindList = append(*bindList, entity)
 		}
 
@@ -150,16 +129,19 @@ func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T
 func (r *RepoImpl[T]) Delete(ctx context.Context, conditions Fields) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
+
+		// Separate columns and values from conditions
 		columns, values, err := r.separateColumnsAndValues(conditions)
 		if err != nil {
 			return err
 		}
 
+		// Build the query
 		query.WriteString("DELETE FROM ")
 		query.WriteString(r.TableName)
-		query.WriteString(" WHERE ")
-		query.WriteString(strings.Join(columns, " AND "))
+		query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
 
+		// Execute the query
 		_, err = r.Client.Exec(ctx, query.String(), values...)
 		return err
 	})
@@ -170,38 +152,28 @@ func (r *RepoImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T)
 		var query strings.Builder
 		var values []interface{}
 
+		// Separate columns and values from conditions
+		columns, values, err := r.separateColumnsAndValues(conditions)
+		if err != nil {
+			return err
+		}
+
+		// Build the query
 		query.WriteString("SELECT ")
 		query.WriteString(strings.Join(r.Columns, ","))
 		query.WriteString(" FROM ")
 		query.WriteString(r.TableName)
-
-		// Add WHERE clause if conditions are provided
-		if len(conditions) > 0 {
-			columns, conditionValues, err := r.separateColumnsAndValues(conditions)
-			if err != nil {
-				return err
-			}
-
-			var whereConditions []string
-			for i, col := range columns {
-				whereConditions = append(whereConditions, col+"=$"+strconv.Itoa(i+1))
-			}
-			values = append(values, conditionValues...)
-
-			query.WriteString(" WHERE ")
-			query.WriteString(strings.Join(whereConditions, " AND "))
-		}
-
+		query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
 		query.WriteString(" LIMIT 1")
 
 		// Prepare scan args for all columns
-		scanArgs := make([]interface{}, len(r.Columns))
+		dest := make([]interface{}, len(r.Columns))
 		// Use reflection to get pointers to the fields of bindStruct
 		for i, col := range r.Columns {
-			scanArgs[i] = reflection.GetFieldAddr(bindStruct, col)
+			dest[i] = reflection.GetFieldAddr(bindStruct, col)
 		}
 
-		return r.Client.QueryRow(ctx, query.String(), values...).Scan(scanArgs...)
+		return r.Client.QueryRow(ctx, query.String(), values...).Scan(dest...)
 	})
 }
 
