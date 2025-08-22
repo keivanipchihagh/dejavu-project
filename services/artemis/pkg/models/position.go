@@ -12,9 +12,9 @@ import (
 
 // Position represents an active trading position in a single instrument.
 type Position struct {
-	// ID is the globally unique identifier for this position.
+	// Id is the globally unique identifier for this position.
 	// It's required, non-empty, and immutable.
-	ID uuid.UUID `json:"id" validate:"required"`
+	Id uuid.UUID `json:"id" validate:"required"`
 
 	// Side indicates whether this is a long (PositionSideLong) or
 	// short (PositionSideShort) position.
@@ -79,7 +79,7 @@ func NewPosition(side PositionSide, quantity decimal.Decimal, entryPrice decimal
 
 	now := time.Now().UTC()
 	p := &Position{
-		ID:           uuid.New(),
+		Id:           uuid.New(),
 		Side:         side,
 		Quantity:     quantity,
 		EntryPrice:   entryPrice,
@@ -353,6 +353,6 @@ func (p *Position) IsShort() bool {
 
 // String returns a string representation of the position.
 func (p *Position) String() string {
-	return fmt.Sprintf("Position{ID: %s, Side: %v, Quantity: %s, EntryPrice: %s, CurrentPrice: %s}",
-		p.ID, p.Side, p.Quantity.String(), p.EntryPrice.String(), p.CurrentPrice.String())
+	return fmt.Sprintf("Position{Id: %s, Side: %v, Quantity: %s, EntryPrice: %s, CurrentPrice: %s}",
+		p.Id, p.Side, p.Quantity.String(), p.EntryPrice.String(), p.CurrentPrice.String())
 }

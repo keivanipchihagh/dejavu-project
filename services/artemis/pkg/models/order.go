@@ -15,8 +15,8 @@ import (
 // This struct is used for creating, tracking, and managing trading orders across
 // different markets and trading strategies.
 type Order struct {
-	// ID is the unique identifier for the order.
-	ID uuid.UUID `json:"id" validate:"required"`
+	// Id is the unique identifier for the order.
+	Id uuid.UUID `json:"id" validate:"required"`
 
 	// Side indicates whether this is a buy or sell order.
 	Side OrderSide `json:"side" validate:"required"`
@@ -91,7 +91,7 @@ func newOrder(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 
 	now := time.Now()
 	return &Order{
-		ID:                uuid.New(),
+		Id:                uuid.New(),
 		Side:              side,
 		Type:              orderType,
 		Status:            OrderStatusPending,
@@ -217,7 +217,7 @@ func (o *Order) GetRemainingValue() decimal.Decimal {
 
 // CreateTrade creates a new trade from this order
 func (o *Order) CreateTrade(quantity decimal.Decimal, price decimal.Decimal, commission decimal.Decimal) (*Trade, error) {
-	return NewTrade(o.Side, o.Type, quantity, price, o.ID, commission)
+	return NewTrade(o.Side, o.Type, quantity, price, o.Id, commission)
 }
 
 // IsBuy returns true if the order is a buy order
@@ -232,8 +232,8 @@ func (o *Order) IsSell() bool {
 
 // String returns a string representation of the order
 func (o *Order) String() string {
-	return fmt.Sprintf("Order{ID: %s, Side: %v, Type: %v, Status: %v, Quantity: %s, Price: %s}",
-		o.ID, o.Side, o.Type, o.Status, o.Quantity.String(), o.Price.String())
+	return fmt.Sprintf("Order{Id: %s, Side: %v, Type: %v, Status: %v, Quantity: %s, Price: %s}",
+		o.Id, o.Side, o.Type, o.Status, o.Quantity.String(), o.Price.String())
 }
 
 func (o *Order) IsExpiredAt(t time.Time) bool {

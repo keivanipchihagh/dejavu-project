@@ -4,8 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
 
@@ -23,11 +25,15 @@ func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
 
 	return &Runner{
 		&models.Backtest{
-			Config:    config,
-			Portfolio: portfolio,
-			Position:  nil,
-			Trades:    make([]*models.Trade, 0),
-			Orders:    make([]*models.Order, 0),
+			Id:           uuid.New(),
+			Config:       config,
+			Portfolio:    portfolio,
+			Position:     nil,
+			Trades:       make([]*models.Trade, 0),
+			Orders:       make([]*models.Order, 0),
+			Signals:      make([]*models.Signal, 0),
+			CurrentPrice: decimal.Zero,
+			CreatedAt:    time.Now().UTC(),
 		},
 	}, nil
 }
@@ -163,7 +169,7 @@ func (b *Runner) executeOrder(order *models.Order, quantity decimal.Decimal, pri
 	commission := b.calculateCommission(price.Mul(quantity))
 
 	// Create trade
-	trade, err := models.NewTrade(order.Side, order.Type, quantity, price, order.ID, commission)
+	trade, err := models.NewTrade(order.Side, order.Type, quantity, price, order.Id, commission)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create trade: %w", err)
 	}

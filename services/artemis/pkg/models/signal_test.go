@@ -14,7 +14,7 @@ func TestNewSignal(t *testing.T) {
 
 	signal := NewSignal(SignalTypeBuy, timestamp, price)
 
-	if signal.ID == uuid.Nil {
+	if signal.Id == uuid.Nil {
 		t.Error("Expected signal ID to be set")
 	}
 	if signal.Type != SignalTypeBuy {
@@ -301,7 +301,7 @@ func TestSignal_GetTakeProfit(t *testing.T) {
 func TestSignal_String(t *testing.T) {
 	price := decimal.NewFromFloat(100.0)
 	signal := &Signal{
-		ID:        uuid.New(),
+		Id:        uuid.New(),
 		Type:      SignalTypeBuy,
 		Timestamp: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 		Price:     price,

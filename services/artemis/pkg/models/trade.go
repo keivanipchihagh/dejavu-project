@@ -20,9 +20,9 @@ import (
 // 3. Links back to the originating order via OrderID
 // 4. Used for P&L calculations, position tracking, and audit trails
 type Trade struct {
-	// ID is the unique identifier for this specific trade execution.
+	// Id is the unique identifier for this specific trade execution.
 	// Each trade gets its own unique ID, separate from the order ID.
-	ID uuid.UUID `json:"id" validate:"required"`
+	Id uuid.UUID `json:"id" validate:"required"`
 
 	// Side indicates whether this was a buy or sell trade execution.
 	// This field is required and must match the side from the originating order.
@@ -63,11 +63,11 @@ type Trade struct {
 	// Stored in UTC to ensure consistency across time zones.
 	Timestamp time.Time `json:"timestamp" validate:"required"`
 
-	// OrderID is the unique identifier of the order that generated this trade.
+	// OrderId is the unique identifier of the order that generated this trade.
 	// This field is required and creates a link between the trade and its originating order.
-	// Multiple trades can have the same OrderID if the order was partially filled.
+	// Multiple trades can have the same OrderId if the order was partially filled.
 	// Used for order-trade reconciliation and audit trails.
-	OrderID uuid.UUID `json:"order_id" validate:"required"`
+	OrderId uuid.UUID `json:"order_id" validate:"required"`
 
 	// CreatedAt is the timestamp when this trade record was first created in the system.
 	// This field is automatically set when the trade is recorded.
@@ -84,14 +84,14 @@ type Trade struct {
 // NewTrade creates a new Trade with default values and validation.
 // This constructor ensures all required fields are properly initialized
 // and validates the input parameters according to business rules.
-func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, price decimal.Decimal, orderID uuid.UUID, commission decimal.Decimal) (*Trade, error) {
+func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, price decimal.Decimal, orderId uuid.UUID, commission decimal.Decimal) (*Trade, error) {
 	if quantity.LessThanOrEqual(decimal.Zero) {
 		return nil, fmt.Errorf("quantity must be greater than 0")
 	}
 	if price.LessThanOrEqual(decimal.Zero) {
 		return nil, fmt.Errorf("price must be greater than 0")
 	}
-	if orderID == uuid.Nil {
+	if orderId == uuid.Nil {
 		return nil, fmt.Errorf("order ID cannot be empty")
 	}
 	if commission.LessThan(decimal.Zero) {
@@ -100,14 +100,14 @@ func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 
 	now := time.Now()
 	return &Trade{
-		ID:         uuid.New(),
+		Id:         uuid.New(),
 		Side:       side,
 		Type:       orderType,
 		Quantity:   quantity,
 		Price:      price,
 		Commission: commission,
 		Timestamp:  now,
-		OrderID:    orderID,
+		OrderId:    orderId,
 		CreatedAt:  now,
 		UpdatedAt:  now,
 	}, nil
@@ -155,6 +155,6 @@ func (t *Trade) GetCommissionPercentage() decimal.Decimal {
 
 // String returns a string representation of the trade
 func (t *Trade) String() string {
-	return fmt.Sprintf("Trade{ID: %s, Side: %v, Type: %v, Quantity: %s, Price: %s, Commission: %s}",
-		t.ID, t.Side, t.Type, t.Quantity.String(), t.Price.String(), t.Commission.String())
+	return fmt.Sprintf("Trade{Id: %s, Side: %v, Type: %v, Quantity: %s, Price: %s, Commission: %s}",
+		t.Id, t.Side, t.Type, t.Quantity.String(), t.Price.String(), t.Commission.String())
 }

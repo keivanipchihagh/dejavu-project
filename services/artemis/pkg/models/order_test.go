@@ -57,7 +57,7 @@ func TestNewMarketOrder(t *testing.T) {
 				return
 			}
 
-			if order.ID == uuid.Nil {
+			if order.Id == uuid.Nil {
 				t.Error("Expected order ID to be set")
 			}
 			if order.Side != tt.side {
@@ -146,7 +146,7 @@ func TestNewLimitOrder(t *testing.T) {
 				return
 			}
 
-			if order.ID == uuid.Nil {
+			if order.Id == uuid.Nil {
 				t.Error("Expected order ID to be set")
 			}
 			if order.Side != tt.side {
@@ -215,7 +215,7 @@ func TestNewStopOrder(t *testing.T) {
 				return
 			}
 
-			if order.ID == uuid.Nil {
+			if order.Id == uuid.Nil {
 				t.Error("Expected order ID to be set")
 			}
 			if order.Side != tt.side {
@@ -657,7 +657,7 @@ func TestOrder_GetRemainingValue(t *testing.T) {
 
 func TestOrder_CreateTrade(t *testing.T) {
 	order := &Order{
-		ID:   uuid.New(),
+		Id:   uuid.New(),
 		Side: OrderSideBuy,
 		Type: OrderTypeMarket,
 	}
@@ -669,8 +669,8 @@ func TestOrder_CreateTrade(t *testing.T) {
 		return
 	}
 
-	if trade.OrderID != order.ID {
-		t.Errorf("Expected order ID to be %v, got %v", order.ID, trade.OrderID)
+	if trade.OrderId != order.Id {
+		t.Errorf("Expected order ID to be %v, got %v", order.Id, trade.OrderId)
 	}
 	if trade.Side != order.Side {
 		t.Errorf("Expected side to be %v, got %v", order.Side, trade.Side)
@@ -738,7 +738,7 @@ func TestOrder_IsSell(t *testing.T) {
 
 func TestOrder_String(t *testing.T) {
 	order := &Order{
-		ID:       uuid.New(),
+		Id:       uuid.New(),
 		Side:     OrderSideBuy,
 		Type:     OrderTypeMarket,
 		Status:   OrderStatusPending,

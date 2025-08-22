@@ -106,7 +106,7 @@ func TestNewTrade(t *testing.T) {
 				return
 			}
 
-			if trade.ID == uuid.Nil {
+			if trade.Id == uuid.Nil {
 				t.Error("Expected trade ID to be set")
 			}
 			if trade.Side != tt.side {
@@ -124,8 +124,8 @@ func TestNewTrade(t *testing.T) {
 			if !trade.Commission.Equal(tt.commission) {
 				t.Errorf("Expected commission to be %v, got %v", tt.commission, trade.Commission)
 			}
-			if trade.OrderID != tt.orderID {
-				t.Errorf("Expected order ID to be %v, got %v", tt.orderID, trade.OrderID)
+			if trade.OrderId != tt.orderID {
+				t.Errorf("Expected order ID to be %v, got %v", tt.orderID, trade.OrderId)
 			}
 			if trade.CreatedAt.IsZero() {
 				t.Error("Expected CreatedAt to be set")
@@ -288,7 +288,7 @@ func TestTrade_GetCommissionPercentage(t *testing.T) {
 
 func TestTrade_String(t *testing.T) {
 	trade := &Trade{
-		ID:         uuid.New(),
+		Id:         uuid.New(),
 		Side:       OrderSideBuy,
 		Type:       OrderTypeMarket,
 		Quantity:   decimal.NewFromFloat(100.0),

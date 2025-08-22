@@ -32,7 +32,7 @@ type BacktestConfig struct {
 }
 
 type Backtest struct {
-	ID        uuid.UUID       `json:"id"`
+	Id        uuid.UUID       `json:"id"`
 	Config    *BacktestConfig `json:"config"`
 	Portfolio *Portfolio      `json:"portfolio"`
 	Position  *Position       `json:"position"`
