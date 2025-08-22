@@ -22,6 +22,7 @@ func NewHandler() *Handler {
 
 	// Route handlers
 	h.Mux.HandleFunc("/", h.IndexHandler)
+	h.Mux.HandleFunc("/chart", h.ChartHandler)
 
 	// Static files
 	fs := http.FileServer(http.Dir("services/apollo/internal/static"))
@@ -30,12 +31,20 @@ func NewHandler() *Handler {
 	return h
 }
 
+// IndexHandler renders the `index.html` template
 func (h *Handler) IndexHandler(w http.ResponseWriter, r *http.Request) {
-	data := map[string]string{
-		"Title": "Crypto & Forex Backtester",
-		"Name":  "TraderX",
-	}
+	data := map[string]string{}
 	err := h.templates.ExecuteTemplate(w, "index.html", data)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		logrus.WithError(err).Error("failed to execute template")
+	}
+}
+
+// ChartHandler renders the `chart.html` template
+func (h *Handler) ChartHandler(w http.ResponseWriter, r *http.Request) {
+	data := map[string]string{}
+	err := h.templates.ExecuteTemplate(w, "chart.html", data)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to execute template")
