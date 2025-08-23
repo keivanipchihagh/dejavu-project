@@ -1,6 +1,7 @@
 package reflection
 
 import (
+	"fmt"
 	"reflect"
 
 	"github.com/iancoleman/strcase"
@@ -12,7 +13,13 @@ func GetFieldValue(entity interface{}, fieldName string) interface{} {
 	if v.Kind() == reflect.Ptr {
 		v = v.Elem()
 	}
-	return v.FieldByName(strcase.ToCamel(fieldName)).Interface()
+
+	f := v.FieldByName(strcase.ToCamel(fieldName))
+	if !f.IsValid() {
+		panic(fmt.Sprintf("no such field '%s' in type %s", strcase.ToCamel(fieldName), v.Type().Name()))
+	}
+
+	return f.Interface()
 }
 
 // GetFieldAddr uses reflection to get the address of a field from a struct by name

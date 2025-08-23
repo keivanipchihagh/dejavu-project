@@ -15,8 +15,8 @@ type UserRepositoryImpl struct {
 
 type UserRepository interface {
 	Create(ctx context.Context, user models.User) error
-	List(ctx context.Context, conditions postgres.Fields) ([]models.User, error)
-	GetByID(ctx context.Context, id int64) (*models.User, error)
+	List(ctx context.Context) ([]models.User, error)
+	GetById(ctx context.Context, id int64) (*models.User, error)
 }
 
 var (
@@ -61,19 +61,17 @@ func (r *UserRepositoryImpl) Create(ctx context.Context, user models.User) error
 	return r.repo.Create(ctx, user)
 }
 
-func (r *UserRepositoryImpl) List(ctx context.Context, conditions postgres.Fields) ([]models.User, error) {
+func (r *UserRepositoryImpl) List(ctx context.Context) ([]models.User, error) {
 	var users []models.User
-	err := r.repo.List(ctx, conditions, &users)
-	if err != nil {
+	if err := r.repo.List(ctx, postgres.Fields{}, &users); err != nil {
 		return nil, err
 	}
 	return users, nil
 }
 
-func (r *UserRepositoryImpl) GetByID(ctx context.Context, id int64) (*models.User, error) {
+func (r *UserRepositoryImpl) GetById(ctx context.Context, id int64) (*models.User, error) {
 	var user models.User
-	err := r.repo.Get(ctx, postgres.Fields{"id": id}, &user)
-	if err != nil {
+	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &user); err != nil {
 		return nil, err
 	}
 	return &user, nil

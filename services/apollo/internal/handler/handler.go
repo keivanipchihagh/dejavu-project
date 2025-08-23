@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"text/template"
 
-	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/services/apollo/pkg/repositories"
 	artemisRepo "github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/sirupsen/logrus"
@@ -45,7 +44,7 @@ func NewHandler(userRepo repositories.UserRepository, backtestRepo artemisRepo.B
 // OverviewHandler renders the `overview.html` template
 func (h *Handler) OverviewHandler(w http.ResponseWriter, r *http.Request) {
 	// Get the user information
-	user, err := h.userRepo.GetByID(h.ctx, 1)
+	user, err := h.userRepo.GetById(h.ctx, 1)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to get user")
@@ -65,7 +64,7 @@ func (h *Handler) OverviewHandler(w http.ResponseWriter, r *http.Request) {
 // ChartHandler renders the `chart.html` template
 func (h *Handler) ChartHandler(w http.ResponseWriter, r *http.Request) {
 	// Get the user information
-	user, err := h.userRepo.GetByID(h.ctx, 1)
+	user, err := h.userRepo.GetById(h.ctx, 1)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to get user")
@@ -85,13 +84,13 @@ func (h *Handler) ChartHandler(w http.ResponseWriter, r *http.Request) {
 // BacktestsHandler renders the `backtests.html` template
 func (h *Handler) BacktestsHandler(w http.ResponseWriter, r *http.Request) {
 	// Get the user information
-	user, err := h.userRepo.GetByID(h.ctx, 1)
+	user, err := h.userRepo.GetById(h.ctx, 1)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to get user")
 	}
 
-	backtests, err := h.backtestRepo.List(h.ctx, postgres.Fields{})
+	backtests, err := h.backtestRepo.List(h.ctx)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to get backtests")
