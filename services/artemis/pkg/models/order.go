@@ -12,58 +12,47 @@ import (
 )
 
 // Order represents a trading order with all its associated details and metadata.
-// This struct is used for creating, tracking, and managing trading orders across
-// different markets and trading strategies.
 type Order struct {
-	// Id is the unique identifier for the order.
+	// Unique identifier for the order
 	Id uuid.UUID `json:"id" validate:"required"`
 
-	// Side indicates whether this is a buy or sell order.
+	// Whether this is a buy or sell order
 	Side OrderSide `json:"side" validate:"required"`
 
-	// Type specifies the order type (e.g., market, limit, stop, stop-limit).
+	// Order type (market, limit, stop, stop-limit)
 	Type OrderType `json:"type" validate:"required"`
 
-	// Status represents the current state of the order (e.g., pending, filled, cancelled).
+	// Current state of the order (pending, filled, cancelled)
 	Status OrderStatus `json:"status" validate:"required"`
 
-	// Quantity is the total amount to buy or sell.
+	// Total amount to buy or sell
 	Quantity decimal.Decimal `json:"quantity" validate:"required"`
 
-	// Price is the limit price for limit orders or the execution price for market orders.
-	// For market orders, this field will be 0 initially and updated with the average executed price
-	// upon partial or full fill. For limit and stop-limit orders, it represents the target price.
+	// Limit price for limit orders, execution price for market orders
 	Price decimal.Decimal `json:"price" validate:"gte=0"`
 
-	// StopPrice is the trigger price for stop orders and stop-limit orders.
-	// This field is optional and only relevant for stop orders.
+	// Trigger price for stop orders and stop-limit orders
 	StopPrice decimal.Decimal `json:"stop_price,omitempty" validate:"gte=0"`
 
-	// StopLoss is the stop-loss trigger price for this order.
-	// This field is optional and represents the price at which the position should be closed to limit losses.
+	// Stop-loss trigger price (optional)
 	StopLoss *decimal.Decimal `json:"stop_loss_price,omitempty" validate:"omitempty,gte=0"`
 
-	// TakeProfit is the take-profit trigger price for this order.
-	// This field is optional and represents the price at which the position should be closed to lock in profits.
+	// Take-profit trigger price (optional)
 	TakeProfit *decimal.Decimal `json:"take_profit_price,omitempty" validate:"omitempty,gte=0"`
 
-	// FilledQuantity is the amount of the order that has been executed.
-	// For partially filled orders, this will be less than Quantity.
+	// Amount of the order that has been executed
 	FilledQuantity decimal.Decimal `json:"filled_quantity" validate:"gte=0"`
 
-	// RemainingQuantity is the amount of the order that has not yet been executed.
-	// This should equal Quantity - FilledQuantity.
+	// Amount of the order that has not yet been executed
 	RemainingQuantity decimal.Decimal `json:"remaining_quantity" validate:"gte=0"`
 
-	// CreatedAt is the timestamp when the order was first created.
+	// When the order was first created
 	CreatedAt time.Time `json:"created_at"`
 
-	// UpdatedAt is the timestamp of the last modification to the order.
-	// This field is updated whenever any order field changes (status, fills, etc.).
+	// Last modification timestamp
 	UpdatedAt time.Time `json:"updated_at"`
 
-	// ExpiresAt is the optional expiration timestamp for the order.
-	// If set, the order will be automatically cancelled when this time is reached.
+	// Optional expiration timestamp
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 
 	mu sync.RWMutex

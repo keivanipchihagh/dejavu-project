@@ -12,55 +12,40 @@ import (
 
 // Position represents an active trading position in a single instrument.
 type Position struct {
-	// Id is the globally unique identifier for this position.
-	// It's required, non-empty, and immutable.
+	// Globally unique identifier for this position
 	Id uuid.UUID `json:"id" validate:"required"`
 
-	// Side indicates whether this is a long (PositionSideLong) or
-	// short (PositionSideShort) position.
-	// This field is required and set at creation.
+	// Whether this is a long or short position
 	Side PositionSide `json:"side" validate:"required"`
 
-	// Quantity is the net number of units held.
-	// Positive for long, positive for "units sold" when short.
-	// When zero, the position is closed.
+	// Net number of units held (positive for long, positive for short)
 	Quantity decimal.Decimal `json:"quantity" validate:"required"`
 
-	// EntryPrice is the weighted average price of all opening trades.
-	// Used as the P&L baseline.
+	// Weighted average price of all opening trades
 	EntryPrice decimal.Decimal `json:"entry_price" validate:"gte=0"`
 
-	// CurrentPrice is the most recent market price used for real-time P&L.
-	// Updated via UpdateCurrentPrice.
+	// Most recent market price used for real-time P&L
 	CurrentPrice decimal.Decimal `json:"current_price" validate:"gte=0"`
 
-	// Signal is the trading signal that opened this position.
-	// It must be actionable (buy or sell), and determines Side validity.
+	// Trading signal that opened this position
 	Signal Signal `json:"signal" validate:"required"`
 
-	// Status is the current lifecycle stage (Open, PartiallyClosed, Closed).
-	// It drives IsOpen/IsClosed checks and is updated on quantity changes.
+	// Current lifecycle stage (Open, PartiallyClosed, Closed)
 	Status PositionStatus `json:"status" validate:"required"`
 
-	// StopLoss is an optional stop-loss trigger price.
-	// If set, must satisfy:
-	//   - long: 0 ≤ StopLoss < EntryPrice
-	//   - short: EntryPrice < StopLoss
+	// Optional stop-loss trigger price
 	StopLoss *decimal.Decimal `json:"stop_loss,omitempty" validate:"omitempty,gte=0"`
 
-	// TakeProfit is an optional take-profit trigger price.
-	// If set, must satisfy:
-	//   - long: TakeProfit > EntryPrice
-	//   - short: 0 ≤ TakeProfit < EntryPrice
+	// Optional take-profit trigger price
 	TakeProfit *decimal.Decimal `json:"take_profit,omitempty" validate:"omitempty,gte=0"`
 
-	// CreatedAt is the UTC timestamp when the position was opened.
+	// When the position was opened (UTC)
 	CreatedAt time.Time `json:"created_at"`
 
-	// UpdatedAt is the UTC timestamp of the last mutation.
+	// Last mutation timestamp (UTC)
 	UpdatedAt time.Time `json:"updated_at"`
 
-	// mu guards all mutable fields for concurrent access.
+	// Guards mutable fields for concurrent access
 	mu sync.RWMutex `json:"-"`
 }
 

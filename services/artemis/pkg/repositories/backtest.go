@@ -16,8 +16,8 @@ type BacktestRepositoryImpl struct {
 
 type BacktestRepository interface {
 	Create(ctx context.Context, backtest models.Backtest) error
-	List(ctx context.Context, conditions postgres.Fields) ([]models.Backtest, error)
-	GetByID(ctx context.Context, id uuid.UUID) (*models.Backtest, error)
+	List(ctx context.Context) ([]models.Backtest, error)
+	GetById(ctx context.Context, id uuid.UUID) (*models.Backtest, error)
 }
 
 var (
@@ -72,19 +72,17 @@ func (r *BacktestRepositoryImpl) Create(ctx context.Context, backtest models.Bac
 	return r.repo.Create(ctx, backtest)
 }
 
-func (r *BacktestRepositoryImpl) List(ctx context.Context, conditions postgres.Fields) ([]models.Backtest, error) {
+func (r *BacktestRepositoryImpl) List(ctx context.Context) ([]models.Backtest, error) {
 	var backtests []models.Backtest
-	err := r.repo.List(ctx, conditions, &backtests)
-	if err != nil {
+	if err := r.repo.List(ctx, postgres.Fields{}, &backtests); err != nil {
 		return nil, err
 	}
 	return backtests, nil
 }
 
-func (r *BacktestRepositoryImpl) GetByID(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
+func (r *BacktestRepositoryImpl) GetById(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
 	var backtest models.Backtest
-	err := r.repo.Get(ctx, postgres.Fields{"id": id}, &backtest)
-	if err != nil {
+	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &backtest); err != nil {
 		return nil, err
 	}
 	return &backtest, nil
