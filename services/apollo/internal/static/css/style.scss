@@ -66,26 +66,26 @@ td {
     display: flex;
     align-items: center;
     gap: 10px;
-    border-bottom: 1px solid $stroke;
     padding-bottom: 16px;
     margin-bottom: 16px;
+    border-bottom: 1px solid $stroke;
 
     &-avatar {
+      @include flex-center;
       background: $stroke;
       width: 36px;
       height: 36px;
       border-radius: 8px;
-      @include flex-center;
       font-weight: 700;
     }
 
     &-name {
-      font-size: 14px;
+      font-size: $font-size-md;
       font-weight: 600;
     }
 
     &-tier {
-      font-size: 12px;
+      font-size: $font-size-sm;
       color: $text-muted;
     }
   }
@@ -104,11 +104,7 @@ td {
       text-decoration: none;
       color: $text-dim;
 
-      &:hover {
-        background: $stroke;
-        color: $text;
-      }
-
+      &:hover,
       &.active {
         background: $stroke;
         color: $text;
@@ -129,7 +125,6 @@ td {
 }
 
 .grid {
-  background: $background;
   display: flex;
   gap: 20px;
   margin: 20px 25px;
@@ -137,9 +132,9 @@ td {
   .box {
     flex: 1;
     padding: 10px 20px;
+    text-align: center;
     background: $stroke;
     color: $text;
-    text-align: center;
     border-radius: $border-radius;
   }
 }
@@ -159,17 +154,17 @@ td {
 }
 
 .tab {
+  padding-bottom: 4px;
   color: $text-dim;
   text-decoration: none;
-  padding-bottom: 4px;
 
+  &:hover,
   &.active {
     color: $text;
-    border-bottom: 2px solid $text;
   }
 
-  &:hover {
-    color: $text;
+  &.active {
+    border-bottom: 2px solid $text;
   }
 
   &-content {
@@ -185,34 +180,34 @@ td {
 .card {
   background: $stroke;
   padding: 2vh 1vw;
-  border-radius: $border-radius;
   margin: 20px 25px;
+  border-radius: $border-radius;
 
   &-title {
-    font-size: 18px;
-    font-weight: 700;
     margin-bottom: 10px;
+    font-size: $font-size-lg;
+    font-weight: 700;
     color: $text;
   }
 
   &-subtitle {
+    margin-bottom: 10px;
     font-size: $font-size-sm;
     color: $text-muted;
-    margin-bottom: 10px;
   }
 
   &-note {
+    margin-bottom: 10px;
     font-size: $font-size-md;
     color: $text-dim;
-    margin-bottom: 10px;
   }
 
-  // Card Table
+  // --- Table ---
   &-table {
     width: 100%;
+    margin: 20px 0;
     border-collapse: collapse;
     font-size: $font-size-sm;
-    margin: 20px 0px;
 
     th,
     td {
@@ -273,12 +268,13 @@ td {
     &-options {
       display: none;
       position: absolute;
+      min-width: 120px;
+      margin-top: 4px;
+
       background: $background;
       border: 1px solid $stroke;
       border-radius: $border-radius;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      min-width: 120px;
-      margin-top: 4px;
 
       &.show {
         display: block;
@@ -318,8 +314,8 @@ td {
   align-items: center;
 
   &-info {
-    color: $text-dim;
     font-size: $font-size-sm;
+    color: $text-dim;
   }
 
   &-controls {
@@ -337,19 +333,19 @@ td {
   }
 
   &-info {
-    color: $text-dim;
-    font-size: $font-size-sm;
     margin: 0 8px;
+    font-size: $font-size-sm;
+    color: $text-dim;
   }
 }
 
 .nav-btn {
+  @include flex-center;
   background: transparent;
   border: none;
-  color: $text-dim;
   border-radius: $border-radius;
+  color: $text-dim;
   cursor: pointer;
-  @include flex-center;
 
   &:hover {
     background: $background;
@@ -373,25 +369,27 @@ td {
   margin: auto;
 }
 
+
 // ================== BUTTONS ==================
 .buttons {
   display: flex;
-  gap: 8px;
   justify-content: center;
   align-items: center;
   justify-self: center;
+  gap: 8px;
 }
 
 .button {
-  background: $stroke;
-  border: 1px solid $stroke;
-  color: $text-muted;
-  padding: 6px 8px;
-  border-radius: 6px;
-  cursor: pointer;
   @include flex-center;
   min-width: 32px;
   height: 32px;
+  padding: 6px 8px;
+
+  background: $stroke;
+  border: 1px solid $stroke;
+  border-radius: 6px;
+  color: $text-muted;
+  cursor: pointer;
 
   &:hover {
     color: $text;
