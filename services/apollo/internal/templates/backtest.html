@@ -24,18 +24,44 @@
       <header class="topbar">
         <!-- Tab -->
         <div class="tabs">
-          <a href="#" class="tab active" data-tab="positions">Positions</a>
-          <a href="#" class="tab" data-tab="orders">Orders</a>
-          <a href="#" class="tab" data-tab="trades">Trades</a>
-          <a href="#" class="tab" data-tab="signals">Signals</a>
+          <a href="#" class="tab active" data-tab="portfolio">Portfolio</a>
+          <a href="#" class="tab" data-tab="positions">Positions</a>
+          <a href="#" class="tab" data-tab="orders">Orders ({{ len .Backtest.Orders }})</a>
+          <a href="#" class="tab" data-tab="trades">Trades ({{ len .Backtest.Trades }})</a>
+          <a href="#" class="tab" data-tab="signals">Signals ({{ len .Backtest.Signals }})</a>
         </div>
       </header>
+
+      <!-- Portfolio Tab Content -->
+      <section id="portfolio-tab" class="tab-content active">
+        <div class="card">
+          <h1 class="card-title">Backtest Portfolio</h1>
+          <p class="card-subtitle">Overview of all trades from backtest {{ .Id }}</p>
+        </div>
+
+        <div class="grid">
+          <div class="box">
+            <div>
+              <h1>Cash</h1>
+            </div>
+            <div>
+              <p>{{ formatCurrency .Backtest.Portfolio.Cash }} <span>+36.5%</span></p>
+            </div>
+          </div>
+          <div class="box">asd</div>
+          <div class="box">asd</div>
+          <div class="box">asd</div>
+          <div class="box">asd</div>
+          <div class="box">asd</div>
+        </div>
+      </section>
 
       <!-- Orders Tab Content -->
       <section id="orders-tab" class="tab-content">
         <div class="card">
           <h1 class="card-title">Orders History</h1>
           <p class="card-subtitle">Overview of all orders from backtest {{ .Id }}</p>
+          <p class="card-note"></p>
 
           <!-- Export Dropdown -->
           <div class="card-dropdown-container">
@@ -102,6 +128,7 @@
         <div class="card">
           <h1 class="card-title">Trades History</h1>
           <p class="card-subtitle">Overview of all trades from backtest {{ .Id }}</p>
+          <p class="card-note"></p>
 
           <!-- Export Dropdown -->
           <div class="card-dropdown-container">
@@ -166,6 +193,7 @@
         <div class="card">
           <h1 class="card-title">Signals History</h1>
           <p class="card-subtitle">Overview of all signals from backtest {{ .Id }}</p>
+          <p class="card-note"></p>
 
           <!-- Export Dropdown -->
           <div class="card-dropdown-container">
