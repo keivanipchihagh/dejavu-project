@@ -22,15 +22,6 @@
     <main class="content">
       <!-- Header -->
       <header class="topbar">
-        <!-- Tab -->
-        <div class="tabs">
-          <a href="#" class="tab active">Positions</a>
-          <a href="#" class="tab">Orders</a>
-          <a href="#" class="tab">Trades</a>
-          <a href="#" class="tab">Signals</a>
-        </div>
-      </header>
-
       <section>
         <div class="card">
           <h1 class="card-title">Backtests History</h1>
@@ -88,7 +79,7 @@
                   <td>{{ .CreatedAt.Format "Jan 02, 2006" }}</td>
                   <td>
                     <div class="buttons">
-                      <a class="button" title="View Details" href="/backtest/{{ .Id }}" target="_blank">
+                      <a class="button" title="View Details" href="/backtests/{{ .Id }}" target="_blank">
                         <i class="fas fa-eye"></i>
                       </a>
                     </div>

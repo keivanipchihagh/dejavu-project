@@ -9,7 +9,7 @@ import (
 	"github.com/dejavu-project/services/apollo/pkg/models"
 	"github.com/dejavu-project/services/apollo/pkg/repositories"
 	artemisModels "github.com/dejavu-project/services/artemis/pkg/models"
-	artemisRepo "github.com/dejavu-project/services/artemis/pkg/repositories"
+	artemisRepositories "github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
@@ -19,11 +19,11 @@ type Handler struct {
 	templates    *template.Template
 	Mux          *http.ServeMux
 	userRepo     repositories.UserRepository
-	backtestRepo artemisRepo.BacktestRepository
+	backtestRepo artemisRepositories.BacktestRepository
 	ctx          context.Context
 }
 
-func NewHandler(userRepo repositories.UserRepository, backtestRepo artemisRepo.BacktestRepository) *Handler {
+func NewHandler(userRepo repositories.UserRepository, backtestRepo artemisRepositories.BacktestRepository) *Handler {
 
 	// Create template with custom functions
 	tmpl := template.New("").Funcs(template.FuncMap{
