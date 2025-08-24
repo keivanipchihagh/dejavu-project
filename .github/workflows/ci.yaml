@@ -200,7 +200,7 @@ jobs:
 
       - name: Test manual Docker login
         run: |
-          echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login registry.keivanipchihagh.com -u "${{ secrets.REGISTRY_USERNAME }}" --password-stdin
+          echo "docker login registry.keivanipchihagh.com -u keivanipchihagh -p LUbYmh37vZr4LmHaCjVpEBtSRrn5fEZ2"
           docker info
 
       - name: Log in to GitHub Container Registry
