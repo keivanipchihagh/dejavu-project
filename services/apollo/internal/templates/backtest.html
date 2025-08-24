@@ -210,7 +210,7 @@
             <thead>
               <tr>
                 <th class="left">ID</th>
-                <th>Type</th>
+                <th>Side</th>
                 <th>Price</th>
                 <th>Stop Loss</th>
                 <th>Take Profit</th>
@@ -222,7 +222,7 @@
                 {{ range .Backtest.Signals }}
                   <tr>
                     <td class="left">{{ .Id }}</td>
-                    <td class="{{ if .Type.IsBuy }}green{{ else }}red{{ end }}">{{ .Type.String }}</td>
+                    <td class="{{ if .Side.IsBuy }}green{{ else }}red{{ end }}">{{ .Side.String }}</td>
                     <td>{{ formatCurrency .Price }}</td>
                     <td>{{ if .StopLoss }}{{ formatCurrency .StopLoss }}{{ else }}N/A{{ end }}</td>
                     <td>{{ if .TakeProfit }}{{ formatCurrency .TakeProfit }}{{ else }}N/A{{ end }}</td>
