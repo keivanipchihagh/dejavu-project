@@ -183,12 +183,17 @@ func generateRandomCandlestick(baseTime time.Time, offsetHours int, prevClose de
 	volume := decimal.NewFromFloat(500000 + rand.Float64()*2000000) // 500k-2.5M volume
 
 	return hermesModels.CandleStick{
-		Timestamp: baseTime.Add(time.Duration(offsetHours) * time.Hour),
-		Open:      openPrice,
-		High:      high,
-		Low:       low,
-		Close:     close,
-		Volume:    volume,
+		Timestamp:      baseTime.Add(time.Duration(offsetHours) * time.Hour),
+		EventTime:      baseTime.Add(time.Duration(offsetHours) * time.Hour),
+		Interval:       "1m",
+		Broker:         "binance",
+		Symbol:         "btcusdt",
+		Open:           openPrice,
+		High:           high,
+		Low:            low,
+		Close:          close,
+		Volume:         volume,
+		NumberOfTrades: rand.Int64N(100),
 	}
 }
 

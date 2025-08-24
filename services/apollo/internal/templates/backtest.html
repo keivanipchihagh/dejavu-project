@@ -84,7 +84,6 @@
                 <th class="left">ID</th>
                 <th>Type</th>
                 <th>Side</th>
-                <th>Symbol</th>
                 <th>Quantity</th>
                 <th>Price</th>
                 <th>Status</th>
@@ -98,8 +97,7 @@
                   <tr>
                     <td class="left">{{ .Id }}</td>
                     <td>{{ .Type }}</td>
-                    <td>{{ .Side }}</td>
-                    <td>N/A</td>
+                    <td class="{{ if .Side.IsBuy }}green{{ else }}red{{ end }}">{{ .Side.String }}</td>
                     <td>{{ .Quantity }}</td>
                     <td>{{ if .Price }}{{ formatCurrency .Price }}{{ else }}Market{{ end }}</td>
                     <td>{{ .Status }}</td>
@@ -149,7 +147,6 @@
             <thead>
               <tr>
                 <th class="left">ID</th>
-                <th>Symbol</th>
                 <th>Side</th>
                 <th>Type</th>
                 <th>Quantity</th>
@@ -163,8 +160,7 @@
                 {{ range .Backtest.Trades }}
                   <tr>
                     <td class="left">{{ .Id }}</td>
-                    <td>N/A</td>
-                    <td>{{ .Side }}</td>
+                    <td class="{{ if .Side.IsBuy }}green{{ else }}red{{ end }}">{{ .Side.String }}</td>
                     <td>{{ .Type }}</td>
                     <td>{{ .Quantity }}</td>
                     <td>{{ formatCurrency .Price }}</td>
@@ -214,7 +210,6 @@
             <thead>
               <tr>
                 <th class="left">ID</th>
-                <th>Symbol</th>
                 <th>Type</th>
                 <th>Price</th>
                 <th>Stop Loss</th>
@@ -227,8 +222,7 @@
                 {{ range .Backtest.Signals }}
                   <tr>
                     <td class="left">{{ .Id }}</td>
-                    <td>N/A</td>
-                    <td>{{ .Type }}</td>
+                    <td class="{{ if .Type.IsBuy }}green{{ else }}red{{ end }}">{{ .Type.String }}</td>
                     <td>{{ formatCurrency .Price }}</td>
                     <td>{{ if .StopLoss }}{{ formatCurrency .StopLoss }}{{ else }}N/A{{ end }}</td>
                     <td>{{ if .TakeProfit }}{{ formatCurrency .TakeProfit }}{{ else }}N/A{{ end }}</td>
