@@ -1,0 +1,371 @@
+// Variables
+$background: #16181c;
+$stroke: #ffffff0a;
+$text: #fff;
+$text-dim: #b7c3d3;
+$text-muted: #8b97a6;
+$font-family: Arial;
+$border-radius: 0.5rem;
+$font-size-sm: 12px;
+$font-size-md: 14px;
+$font-size-lg: 18px;
+
+// Mixins
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin transition {
+  transition: all 0.2s ease;
+}
+
+// Base styles
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  @include transition;
+}
+
+body {
+  background: $background;
+  font-family: $font-family;
+  color: $text;
+  font-size: $font-size-md;
+  padding: 10rem;
+}
+
+// Layout
+.container {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+}
+
+// Sidebar
+.sidebar {
+  background: $background;
+  padding: 20px 16px;
+}
+
+// Workspace
+.workspace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid $stroke;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+
+  &-avatar {
+    background: $stroke;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    @include flex-center;
+    font-weight: 700;
+  }
+
+  &-name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &-tier {
+    font-size: 12px;
+    color: $text-muted;
+  }
+}
+
+// Menu
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: $border-radius;
+    text-decoration: none;
+    color: $text-dim;
+
+    &:hover {
+      background: $stroke;
+      color: $text;
+    }
+
+    &.active {
+      background: $stroke;
+      color: $text;
+    }
+  }
+
+  &-separator {
+    border-color: $stroke;
+  }
+}
+
+// Content
+.content {
+  background: $background;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid $stroke;
+}
+
+// Tabs
+.tabs {
+  display: flex;
+  gap: 16px;
+}
+
+.tab {
+  color: $text-dim;
+  text-decoration: none;
+  padding-bottom: 4px;
+
+  &.active {
+    color: $text;
+    border-bottom: 2px solid $text;
+  }
+
+  &-content {
+    display: none;
+
+    &.active {
+      display: block;
+    }
+  }
+}
+
+// Card
+.card {
+  background: $stroke;
+  padding: 2vh 1vw;
+  border-radius: $border-radius;
+  margin: 20px 25px;
+
+  &-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: $text;
+  }
+
+  &-subtitle {
+    font-size: $font-size-sm;
+    color: $text-muted;
+    margin-bottom: 10px;
+  }
+
+  &-note {
+    font-size: $font-size-md;
+    color: $text-dim;
+    margin-bottom: 10px;
+  }
+
+  // Card Table
+  &-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: $font-size-sm;
+    margin: 20px 0px;
+
+    th,
+    td {
+      padding: 10px 14px;
+      text-align: right;
+      border-bottom: 1px solid $stroke;
+
+      &.left {
+        text-align: left;
+      }
+    }
+
+    th {
+      text-transform: uppercase;
+      color: $text-muted;
+    }
+
+    tr:hover td {
+      background: $stroke;
+    }
+  }
+
+  // Card Dropdown
+  &-dropdown {
+    &-container {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }
+
+    &-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    &-btn {
+      background: $stroke;
+      border: 1px solid $stroke;
+      color: $text;
+      padding: 8px 10px;
+      border-radius: $border-radius;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: $font-size-sm;
+
+      &:hover {
+        background: $text-dim;
+        border-color: $text-dim;
+      }
+
+      i {
+        font-size: 14px;
+      }
+    }
+
+    &-options {
+      display: none;
+      position: absolute;
+      background: $background;
+      border: 1px solid $stroke;
+      border-radius: $border-radius;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      min-width: 120px;
+      margin-top: 4px;
+
+      &.show {
+        display: block;
+      }
+    }
+
+    &-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      color: $text-dim;
+      text-decoration: none;
+      border-bottom: 1px solid $stroke;
+      border-radius: 0 0 $border-radius $border-radius;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover {
+        background: $stroke;
+        color: $text;
+      }
+
+      i {
+        font-size: $font-size-sm;
+      }
+    }
+  }
+}
+
+// Pagination
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  &-info {
+    color: $text-dim;
+    font-size: $font-size-sm;
+  }
+
+  &-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+}
+
+.page {
+  &-navigation {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &-info {
+    color: $text-dim;
+    font-size: $font-size-sm;
+    margin: 0 8px;
+  }
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: $text-dim;
+  border-radius: $border-radius;
+  cursor: pointer;
+  @include flex-center;
+
+  &:hover {
+    background: $background;
+    color: $text;
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  i {
+    font-size: 14px;
+  }
+}
+
+// Chart
+#chart {
+  width: 100%;
+  height: 600px;
+  margin: auto;
+}
+
+// Buttons
+.buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  justify-self: center;
+}
+
+.button {
+  background: $stroke;
+  border: 1px solid $stroke;
+  color: $text-muted;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  @include flex-center;
+  min-width: 32px;
+  height: 32px;
+
+  &:hover {
+    color: $text;
+  }
+
+  i {
+    font-size: 14px;
+  }
+}
