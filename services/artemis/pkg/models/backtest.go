@@ -37,6 +37,7 @@ type Backtest struct {
 	Config       *BacktestConfig            `json:"config"`
 	Portfolio    *Portfolio                 `json:"portfolio"`
 	Position     *Position                  `json:"position"`
+	Positions    []*Position                `json:"positions"`
 	Trades       []*Trade                   `json:"trades"`
 	Orders       []*Order                   `json:"orders"`
 	Signals      []*Signal                  `json:"signals"`

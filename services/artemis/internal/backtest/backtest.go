@@ -29,6 +29,7 @@ func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
 			Config:       config,
 			Portfolio:    portfolio,
 			Position:     nil,
+			Positions:    make([]*models.Position, 0),
 			Trades:       make([]*models.Trade, 0),
 			Orders:       make([]*models.Order, 0),
 			Signals:      make([]*models.Signal, 0),

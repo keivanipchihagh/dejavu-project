@@ -27,9 +27,6 @@ type Position struct {
 	// Most recent market price used for real-time P&L
 	CurrentPrice decimal.Decimal `json:"current_price" validate:"gte=0"`
 
-	// Trading signal that opened this position
-	Signal Signal `json:"signal" validate:"required"`
-
 	// Current lifecycle stage (Open, PartiallyClosed, Closed)
 	Status PositionStatus `json:"status" validate:"required"`
 
@@ -69,7 +66,6 @@ func NewPosition(side PositionSide, quantity decimal.Decimal, entryPrice decimal
 		Quantity:     quantity,
 		EntryPrice:   entryPrice,
 		CurrentPrice: entryPrice,
-		Signal:       signal,
 		Status:       PositionStatusOpen,
 		CreatedAt:    now,
 		UpdatedAt:    now,

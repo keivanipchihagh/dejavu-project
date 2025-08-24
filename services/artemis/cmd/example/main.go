@@ -197,6 +197,27 @@ func generateRandomCandlestick(baseTime time.Time, offsetHours int, prevClose de
 	}
 }
 
+func generateRandomPosition(baseTime time.Time, offsetHours int) *models.Position {
+	positionSide := models.PositionSideLong
+	if rand.Float64() > 0.5 {
+		positionSide = models.PositionSideShort
+	}
+
+	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0) // Price between 140-200
+	size := decimal.NewFromFloat(0.01 + rand.Float64()*0.1)    // Size between 0.01-0.1 BTC
+
+	return &models.Position{
+		Id:           uuid.New(),
+		Side:         positionSide,
+		Quantity:     size.Mul(decimal.NewFromInt(1e8)),
+		EntryPrice:   price,
+		CurrentPrice: price,
+		Status:       models.PositionStatusOpen,
+		CreatedAt:    baseTime.Add(time.Duration(offsetHours) * time.Hour),
+		UpdatedAt:    baseTime.Add(time.Duration(offsetHours) * time.Hour),
+	}
+}
+
 func CreateMockBacktest() *models.Backtest {
 	now := time.Now()
 	baseTime := now.AddDate(0, -1, 0) // 1 month ago
@@ -232,6 +253,13 @@ func CreateMockBacktest() *models.Backtest {
 		currentClose = candle.Close
 	}
 
+	// Generate positions (10 items - daily data for a month)
+	var positions []*models.Position
+	for i := 0; i < 10; i++ {
+		position := generateRandomPosition(baseTime, i*24)
+		positions = append(positions, position)
+	}
+
 	// Calculate portfolio metrics from generated trades
 	var totalPnL decimal.Decimal
 	var totalCommission decimal.Decimal
@@ -242,20 +270,6 @@ func CreateMockBacktest() *models.Backtest {
 
 	initialCash := decimal.NewFromFloat(10000)
 	finalCash := initialCash.Add(totalPnL)
-
-	currentPosition := &models.Position{
-		Id:           uuid.New(),
-		Side:         models.PositionSideLong,
-		Quantity:     decimal.NewFromFloat(100),
-		EntryPrice:   decimal.NewFromFloat(100),
-		CurrentPrice: candlesticks[len(candlesticks)-1].Close,
-		Signal:       *signals[len(signals)-1],
-		Status:       models.PositionStatusOpen,
-		StopLoss:     signals[len(signals)-1].StopLoss,
-		TakeProfit:   signals[len(signals)-1].TakeProfit,
-		CreatedAt:    signals[len(signals)-1].Timestamp,
-		UpdatedAt:    now,
-	}
 
 	// Create portfolio with calculated metrics
 	portfolio := &models.Portfolio{
@@ -268,17 +282,8 @@ func CreateMockBacktest() *models.Backtest {
 		TotalPnL:        totalPnL,
 		CurrentDrawdown: decimal.NewFromFloat(-0.02 - rand.Float64()*0.03), // -2% to -5%
 		MaxDrawdown:     decimal.NewFromFloat(-0.05 - rand.Float64()*0.05), // -5% to -10%
-		Position:        currentPosition,
+		Position:        positions[len(positions)-1],
 	}
-
-	// Update total value if there's a position
-	if currentPosition != nil {
-		positionValue := currentPosition.Quantity.Mul(currentPosition.CurrentPrice)
-		portfolio.TotalValue = portfolio.Cash.Add(positionValue)
-		portfolio.UnrealizedPnL = currentPosition.Quantity.Mul(currentPosition.CurrentPrice.Sub(currentPosition.EntryPrice))
-		portfolio.TotalPnL = portfolio.RealizedPnL.Add(portfolio.UnrealizedPnL)
-	}
-
 	// Create config
 	config := &models.BacktestConfig{
 		InitialCapital: decimal.NewFromFloat(10000.0), // $10,000 starting capital
@@ -291,7 +296,8 @@ func CreateMockBacktest() *models.Backtest {
 		Id:           uuid.New(),
 		Config:       config,
 		Portfolio:    portfolio,
-		Position:     currentPosition,
+		Position:     positions[len(positions)-1],
+		Positions:    positions,
 		Trades:       trades,
 		Orders:       orders,
 		Signals:      signals,
