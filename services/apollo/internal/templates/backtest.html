@@ -23,31 +23,27 @@
       <!-- Header -->
       <header class="topbar">
         <!-- Tab -->
-        <div class="tabs-nav">
-          <a href="#" class="tab-nav active" data-tab="positions">Positions</a>
-          <a href="#" class="tab-nav" data-tab="orders">Orders</a>
-          <a href="#" class="tab-nav" data-tab="trades">Trades</a>
-          <a href="#" class="tab-nav" data-tab="signals">Signals</a>
+        <div class="tabs">
+          <a href="#" class="tab active" data-tab="positions">Positions</a>
+          <a href="#" class="tab" data-tab="orders">Orders</a>
+          <a href="#" class="tab" data-tab="trades">Trades</a>
+          <a href="#" class="tab" data-tab="signals">Signals</a>
         </div>
       </header>
 
-      <!-- Positions Tab Content -->
-      <section id="positions-tab" class="tab-content active">
+      <!-- Orders Tab Content -->
+      <section id="orders-tab" class="tab-content">
         <div class="card">
-          <h1 class="card-title">Positions History</h1>
-          <p class="card-subtitle">Overview of all historical positions</p>
-          <p class="card-note">
-            ...
-          </p>
+          <h1 class="card-title">Orders History</h1>
+          <p class="card-subtitle">Overview of all orders from backtest {{ .Id }}</p>
 
           <!-- Export Dropdown -->
           <div class="card-dropdown-container">
             <div class="card-dropdown-dropdown">
-              <button class="card-dropdown-btn" id="exportButton">
+              <button class="card-dropdown-btn">
                 <i class="fas fa-download"></i>Export<i class="fas fa-chevron-down"></i>
               </button>
-              <!-- Dropdown Options -->
-              <div class="card-dropdown-options" id="exportOptions">
+              <div class="card-dropdown-options">
                 <a href="#" class="card-dropdown-option"><i class="fas fa-file-csv"></i>CSV</a>
                 <a href="#" class="card-dropdown-option"><i class="fas fa-file-excel"></i>Excel</a>
                 <a href="#" class="card-dropdown-option"><i class="fas fa-file-code"></i>JSON</a>
@@ -59,97 +55,6 @@
             <thead>
               <tr>
                 <th class="left">ID</th>
-                <th>Initial Capital</th>
-                <th>Total Value</th>
-                <th>Total PnL</th>
-                <th>Realized PnL</th>
-                <th>Unrealized PnL</th>
-                <th>Max Drawdown</th>
-                <th>Trades</th>
-                <th>Signals</th>
-                <th>Created At</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {{ if and .Backtests (gt (len .Backtests) 0) }}
-                {{ range .Backtests }}
-                <tr>
-                  <td class="left">{{ .Id }}</td>
-                  <td>{{ if hasValue .Config }}{{ formatCurrency .Config.InitialCapital }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ if hasValue .Portfolio }}{{ formatCurrency .Portfolio.TotalValue }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ if hasValue .Portfolio }}{{ formatCurrency .Portfolio.TotalPnL }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ if hasValue .Portfolio }}{{ formatCurrency .Portfolio.RealizedPnL }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ if hasValue .Portfolio }}{{ formatCurrency .Portfolio.UnrealizedPnL }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ if hasValue .Portfolio }}{{ formatPercentage .Portfolio.MaxDrawdown }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ len .Trades }}</td>
-                  <td>{{ len .Signals }}</td>
-                  <td>{{ .CreatedAt.Format "Jan 02, 2006" }}</td>
-                  <td>
-                    <button class="btn-sm btn-primary">View</button>
-                    <button class="btn-sm btn-danger">Delete</button>
-                  </td>
-                </tr>
-                {{ end }}
-              {{ else }}
-                <tr>
-                  <td colspan="11" class="text-center">No backtests found</td>
-                </tr>
-              {{ end }}
-            </tbody>
-          </table>
-
-          <!-- Pagination -->
-          <div class="pagination">
-            <div class="pagination-info">
-              <span>Showing {{ if and .Backtests (gt (len .Backtests) 0) }}{{ len .Backtests }}{{ else }}0{{ end }} items</span>
-            </div>
-            <div class="pagination-controls">
-              <div class="page-navigation">
-                <button class="nav-btn" title="First page" disabled>
-                  <i class="fas fa-angle-double-left"></i>
-                </button>
-                <button class="nav-btn" title="Previous page" disabled>
-                  <i class="fas fa-angle-left"></i>
-                </button>
-                <span class="page-info">Page 1 of 1</span>
-                <button class="nav-btn" title="Next page">
-                  <i class="fas fa-angle-right"></i>
-                </button>
-                <button class="nav-btn" title="Last page">
-                  <i class="fas fa-angle-double-right"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Orders Tab Content -->
-      <section id="orders-tab" class="tab-content">
-        <div class="card">
-          <h1 class="card-title">Orders History</h1>
-          <p class="card-subtitle">Overview of all historical orders</p>
-
-          <!-- Export Dropdown -->
-          <div class="card-dropdown-container">
-            <div class="card-dropdown-dropdown">
-              <button class="card-dropdown-btn">
-                <i class="fas fa-download"></i>Export<i class="fas fa-chevron-down"></i>
-              </button>
-              <div class="card-dropdown-options">
-                <a href="#" class="card-dropdown-option"><i class="fas fa-file-csv"></i>CSV</a>
-                <a href="#" class="card-dropdown-option"><i class="fas fa-file-excel"></i>Excel</a>
-                <a href="#" class="card-dropdown-option"><i class="fas fa-file-code"></i>JSON</a>
-              </div>
-            </div>
-          </div>
-
-          <table class="card-table">
-            <thead>
-              <tr>
-                <th class="left">Order ID</th>
-                <th>Backtest ID</th>
                 <th>Type</th>
                 <th>Side</th>
                 <th>Symbol</th>
@@ -158,32 +63,24 @@
                 <th>Status</th>
                 <th>Created At</th>
                 <th>Filled At</th>
-                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {{ $hasOrders := false }}
-              {{ range .Backtests }}
-                {{ range .Orders }}
-                  {{ $hasOrders = true }}
+              {{ if gt (len .Backtest.Orders) 0 }}
+                {{ range .Backtest.Orders }}
                   <tr>
                     <td class="left">{{ .Id }}</td>
-                    <td>{{ $.Id }}</td>
                     <td>{{ .Type }}</td>
                     <td>{{ .Side }}</td>
-                    <td>{{ .Symbol }}</td>
+                    <td>N/A</td>
                     <td>{{ .Quantity }}</td>
-                    <td>{{ if hasValue .Price }}{{ formatCurrency .Price }}{{ else }}Market{{ end }}</td>
+                    <td>{{ if .Price }}{{ formatCurrency .Price }}{{ else }}Market{{ end }}</td>
                     <td>{{ .Status }}</td>
                     <td>{{ .CreatedAt.Format "Jan 02, 2006 15:04" }}</td>
-                    <td>{{ if hasValue .FilledAt }}{{ .FilledAt.Format "Jan 02, 2006 15:04" }}{{ else }}N/A{{ end }}</td>
-                    <td>
-                      <button class="btn-sm btn-primary">View</button>
-                    </td>
+                    <td>N/A</td>
                   </tr>
                 {{ end }}
-              {{ end }}
-              {{ if not $hasOrders }}
+              {{ else }}
                 <tr>
                   <td colspan="11" class="text-center">No orders found</td>
                 </tr>
@@ -194,7 +91,7 @@
           <!-- Pagination -->
           <div class="pagination">
             <div class="pagination-info">
-              <span>Showing orders</span>
+              <span>Showing {{ len .Backtest.Orders }} items</span>
             </div>
           </div>
         </div>
@@ -204,7 +101,7 @@
       <section id="trades-tab" class="tab-content">
         <div class="card">
           <h1 class="card-title">Trades History</h1>
-          <p class="card-subtitle">Overview of all historical trades</p>
+          <p class="card-subtitle">Overview of all trades from backtest {{ .Id }}</p>
 
           <!-- Export Dropdown -->
           <div class="card-dropdown-container">
@@ -223,46 +120,31 @@
           <table class="card-table">
             <thead>
               <tr>
-                <th class="left">Trade ID</th>
-                <th>Backtest ID</th>
+                <th class="left">ID</th>
                 <th>Symbol</th>
                 <th>Side</th>
+                <th>Type</th>
                 <th>Quantity</th>
-                <th>Entry Price</th>
-                <th>Exit Price</th>
+                <th>Price</th>
+                <th>Commission</th>
                 <th>PnL</th>
-                <th>Duration</th>
-                <th>Entry Time</th>
-                <th>Exit Time</th>
-                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {{ $hasTrades := false }}
-              {{ range .Backtests }}
-                {{ range .Trades }}
-                  {{ $hasTrades = true }}
+              {{ if gt (len .Backtest.Trades) 0 }}
+                {{ range .Backtest.Trades }}
                   <tr>
                     <td class="left">{{ .Id }}</td>
-                    <td>{{ $.Id }}</td>
-                    <td>{{ .Symbol }}</td>
+                    <td>N/A</td>
                     <td>{{ .Side }}</td>
+                    <td>{{ .Type }}</td>
                     <td>{{ .Quantity }}</td>
-                    <td>{{ formatCurrency .EntryPrice }}</td>
-                    <td>{{ if hasValue .ExitPrice }}{{ formatCurrency .ExitPrice }}{{ else }}Open{{ end }}</td>
-                    <td class="{{ if gt .PnL 0 }}text-success{{ else if lt .PnL 0 }}text-danger{{ end }}">
-                      {{ formatCurrency .PnL }}
-                    </td>
-                    <td>{{ if hasValue .Duration }}{{ .Duration }}{{ else }}Ongoing{{ end }}</td>
-                    <td>{{ .EntryTime.Format "Jan 02, 2006 15:04" }}</td>
-                    <td>{{ if hasValue .ExitTime }}{{ .ExitTime.Format "Jan 02, 2006 15:04" }}{{ else }}Open{{ end }}</td>
-                    <td>
-                      <button class="btn-sm btn-primary">View</button>
-                    </td>
+                    <td>{{ formatCurrency .Price }}</td>
+                    <td>{{ formatCurrency .Commission }}</td>
+                    <td>N/A</td>
                   </tr>
                 {{ end }}
-              {{ end }}
-              {{ if not $hasTrades }}
+              {{ else }}
                 <tr>
                   <td colspan="12" class="text-center">No trades found</td>
                 </tr>
@@ -273,7 +155,7 @@
           <!-- Pagination -->
           <div class="pagination">
             <div class="pagination-info">
-              <span>Showing trades</span>
+              <span>Showing {{ len .Backtest.Trades }} items</span>
             </div>
           </div>
         </div>
@@ -283,7 +165,7 @@
       <section id="signals-tab" class="tab-content">
         <div class="card">
           <h1 class="card-title">Signals History</h1>
-          <p class="card-subtitle">Overview of all historical signals</p>
+          <p class="card-subtitle">Overview of all signals from backtest {{ .Id }}</p>
 
           <!-- Export Dropdown -->
           <div class="card-dropdown-container">
@@ -302,46 +184,29 @@
           <table class="card-table">
             <thead>
               <tr>
-                <th class="left">Signal ID</th>
-                <th>Backtest ID</th>
+                <th class="left">ID</th>
                 <th>Symbol</th>
                 <th>Type</th>
-                <th>Action</th>
                 <th>Price</th>
-                <th>Strength</th>
-                <th>Confidence</th>
-                <th>Status</th>
+                <th>Stop Loss</th>
+                <th>Take Profit</th>
                 <th>Created At</th>
-                <th>Processed At</th>
-                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {{ $hasSignals := false }}
-              {{ range .Backtests }}
-                {{ range .Signals }}
-                  {{ $hasSignals = true }}
+              {{ if gt (len .Backtest.Signals) 0 }}
+                {{ range .Backtest.Signals }}
                   <tr>
                     <td class="left">{{ .Id }}</td>
-                    <td>{{ $.Id }}</td>
-                    <td>{{ .Symbol }}</td>
+                    <td>N/A</td>
                     <td>{{ .Type }}</td>
-                    <td class="{{ if eq .Action "BUY" }}text-success{{ else if eq .Action "SELL" }}text-danger{{ else }}text-warning{{ end }}">
-                      {{ .Action }}
-                    </td>
                     <td>{{ formatCurrency .Price }}</td>
-                    <td>{{ if hasValue .Strength }}{{ .Strength }}{{ else }}N/A{{ end }}</td>
-                    <td>{{ if hasValue .Confidence }}{{ formatPercentage .Confidence }}{{ else }}N/A{{ end }}</td>
-                    <td>{{ .Status }}</td>
-                    <td>{{ .CreatedAt.Format "Jan 02, 2006 15:04" }}</td>
-                    <td>{{ if hasValue .ProcessedAt }}{{ .ProcessedAt.Format "Jan 02, 2006 15:04" }}{{ else }}Pending{{ end }}</td>
-                    <td>
-                      <button class="btn-sm btn-primary">View</button>
-                    </td>
+                    <td>{{ if .StopLoss }}{{ formatCurrency .StopLoss }}{{ else }}N/A{{ end }}</td>
+                    <td>{{ if .TakeProfit }}{{ formatCurrency .TakeProfit }}{{ else }}N/A{{ end }}</td>
+                    <td>N/A</td>
                   </tr>
                 {{ end }}
-              {{ end }}
-              {{ if not $hasSignals }}
+              {{ else }}
                 <tr>
                   <td colspan="12" class="text-center">No signals found</td>
                 </tr>
@@ -352,7 +217,7 @@
           <!-- Pagination -->
           <div class="pagination">
             <div class="pagination-info">
-              <span>Showing signals</span>
+              <span>Showing {{ len .Backtest.Signals }} items</span>
             </div>
           </div>
         </div>

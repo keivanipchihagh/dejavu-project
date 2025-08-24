@@ -6,22 +6,22 @@ $(document).ready(function () {
     });
 
     // Tab switching functionality
-    $('.tab-nav').on('click', function (e) {
+      $('.tab').on('click', function(e) {
         e.preventDefault();
-
+        
         // Get the target tab from data attribute
         const targetTab = $(this).data('tab');
-
+        
         // Remove active class from all tabs and tab contents
         $('.tab').removeClass('active');
-        $('.tab-content').removeClass('active');
-
+        $('.tab-content').removeClass('active').hide();
+        
         // Add active class to clicked tab
         $(this).addClass('active');
-
+        
         // Show corresponding tab content
-        $('#' + targetTab + '-tab').addClass('active');
-    });
+        $('#' + targetTab + '-tab').addClass('active').show();
+      });
 
 });
 

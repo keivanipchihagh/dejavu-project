@@ -52,6 +52,9 @@ type Order struct {
 	// Last modification timestamp
 	UpdatedAt time.Time `json:"updated_at"`
 
+	// Timestamp when the order was filled
+	FilledAt time.Time `json:filled_at"`
+
 	// Optional expiration timestamp
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 

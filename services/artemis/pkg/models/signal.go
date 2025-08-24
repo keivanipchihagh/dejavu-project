@@ -28,6 +28,8 @@ type Signal struct {
 
 	// Take-profit percentage from entry price (optional)
 	TakeProfit *decimal.Decimal `json:"take_profit_ptc,omitempty" validate:"omitempty,gte=0"`
+
+	CreatedAt time.Time `json:"created_at"`
 }
 
 // NewSignal creates a new Signal with default values

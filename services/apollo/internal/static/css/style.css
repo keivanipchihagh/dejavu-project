@@ -119,18 +119,18 @@ body {
 
 /* Tab */
 
-.tabs-nav {
+.tabs {
     display: flex;
     gap: 16px;
 }
 
-.tab-nav {
+.tab {
     color: var(--text-dim);
     text-decoration: none;
     padding-bottom: 4px;
 }
 
-.tab-nav.active {
+.tab.active {
     color: #fff;
     border-bottom: 2px solid var(--text);
 }

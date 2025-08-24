@@ -32,6 +32,9 @@ type Trade struct {
 	// Exact time when this trade was executed on the exchange
 	Timestamp time.Time `json:"timestamp" validate:"required"`
 
+	// Profit and loss (PnL) of this trade
+	PnL decimal.Decimal `json:"pnl"`
+
 	// Unique identifier of the order that generated this trade
 	OrderId uuid.UUID `json:"order_id" validate:"required"`
 
