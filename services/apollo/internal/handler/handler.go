@@ -6,8 +6,9 @@ import (
 	"strings"
 	"text/template"
 
+	"github.com/dejavu-project/services/apollo/pkg/models"
 	"github.com/dejavu-project/services/apollo/pkg/repositories"
-	"github.com/dejavu-project/services/artemis/pkg/models"
+	artemisModels "github.com/dejavu-project/services/artemis/pkg/models"
 	artemisRepo "github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
@@ -47,10 +48,10 @@ func NewHandler(userRepo repositories.UserRepository, backtestRepo artemisRepo.B
 	h.Mux = http.NewServeMux()
 
 	// Route handlers
-	h.Mux.HandleFunc("/", h.OverviewHandler)
-	h.Mux.HandleFunc("/chart", h.ChartHandler)
-	h.Mux.HandleFunc("/backtests", h.BacktestsHandler)
-	h.Mux.HandleFunc("/backtests/", h.BacktestHandler)
+	h.Mux.HandleFunc("/", h.withMiddleware(h.OverviewHandler))
+	h.Mux.HandleFunc("/chart", h.withMiddleware(h.ChartHandler))
+	h.Mux.HandleFunc("/backtests", h.withMiddleware(h.BacktestsHandler))
+	h.Mux.HandleFunc("/backtests/", h.withMiddleware(h.BacktestHandler))
 
 	// Static files
 	fs := http.FileServer(http.Dir("services/apollo/internal/static"))
@@ -61,18 +62,13 @@ func NewHandler(userRepo repositories.UserRepository, backtestRepo artemisRepo.B
 
 // OverviewHandler renders the `overview.html` template
 func (h *Handler) OverviewHandler(w http.ResponseWriter, r *http.Request) {
-	// Get the user information
-	user, err := h.userRepo.GetById(h.ctx, 1)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		logrus.WithError(err).Error("failed to get user")
-	}
+	user := h.getUserFromContext(r).(*models.User)
 
 	data := map[string]interface{}{
 		"User": user,
 	}
 
-	err = h.templates.ExecuteTemplate(w, "overview.html", data)
+	err := h.templates.ExecuteTemplate(w, "overview.html", data)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to execute template")
@@ -81,18 +77,13 @@ func (h *Handler) OverviewHandler(w http.ResponseWriter, r *http.Request) {
 
 // ChartHandler renders the `chart.html` template
 func (h *Handler) ChartHandler(w http.ResponseWriter, r *http.Request) {
-	// Get the user information
-	user, err := h.userRepo.GetById(h.ctx, 1)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		logrus.WithError(err).Error("failed to get user")
-	}
+	user := h.getUserFromContext(r).(*models.User)
 
 	data := map[string]interface{}{
 		"User": user,
 	}
 
-	err = h.templates.ExecuteTemplate(w, "chart.html", data)
+	err := h.templates.ExecuteTemplate(w, "chart.html", data)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to execute template")
@@ -101,18 +92,13 @@ func (h *Handler) ChartHandler(w http.ResponseWriter, r *http.Request) {
 
 // BacktestsHandler renders the `backtests.html` template
 func (h *Handler) BacktestsHandler(w http.ResponseWriter, r *http.Request) {
-	// Get the user information
-	user, err := h.userRepo.GetById(h.ctx, 1)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		logrus.WithError(err).Error("failed to get user")
-	}
+	user := h.getUserFromContext(r).(*models.User)
 
 	// Get backtests
 	backtests, err := h.backtestRepo.List(h.ctx)
 	if err != nil {
 		logrus.WithError(err).Error("failed to get backtests")
-		backtests = []models.Backtest{}
+		backtests = []artemisModels.Backtest{}
 	}
 
 	data := map[string]interface{}{
@@ -143,13 +129,7 @@ func (h *Handler) BacktestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Get the user information
-	user, err := h.userRepo.GetById(h.ctx, 1)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		logrus.WithError(err).Error("failed to get user")
-		return
-	}
+	user := h.getUserFromContext(r).(*models.User)
 
 	// Get the specific backtest
 	backtest, err := h.backtestRepo.GetById(h.ctx, backtestId)
