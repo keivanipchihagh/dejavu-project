@@ -12,13 +12,13 @@ func TestNewSignal(t *testing.T) {
 	timestamp := time.Now()
 	price := decimal.NewFromFloat(100.0)
 
-	signal := NewSignal(SignalTypeBuy, timestamp, price)
+	signal := NewSignal(SignalSideBuy, timestamp, price)
 
 	if signal.Id == uuid.Nil {
 		t.Error("Expected signal ID to be set")
 	}
-	if signal.Type != SignalTypeBuy {
-		t.Errorf("Expected signal type to be SignalTypeBuy, got %v", signal.Type)
+	if signal.Side != SignalSideBuy {
+		t.Errorf("Expected signal type to be SignalSideBuy, got %v", signal.Side)
 	}
 	if signal.Timestamp != timestamp {
 		t.Errorf("Expected timestamp to be %v, got %v", timestamp, signal.Timestamp)
@@ -36,12 +36,12 @@ func TestSignal_IsBuy(t *testing.T) {
 	}{
 		{
 			name:     "Buy signal is buy",
-			signal:   &Signal{Type: SignalTypeBuy},
+			signal:   &Signal{Side: SignalSideBuy},
 			expected: true,
 		},
 		{
 			name:     "Sell signal is not buy",
-			signal:   &Signal{Type: SignalTypeSell},
+			signal:   &Signal{Side: SignalSideSell},
 			expected: false,
 		},
 	}
@@ -64,12 +64,12 @@ func TestSignal_IsSell(t *testing.T) {
 	}{
 		{
 			name:     "Buy signal is not sell",
-			signal:   &Signal{Type: SignalTypeBuy},
+			signal:   &Signal{Side: SignalSideBuy},
 			expected: false,
 		},
 		{
 			name:     "Sell signal is sell",
-			signal:   &Signal{Type: SignalTypeSell},
+			signal:   &Signal{Side: SignalSideSell},
 			expected: true,
 		},
 	}
@@ -92,12 +92,12 @@ func TestSignal_GetOrderSide(t *testing.T) {
 	}{
 		{
 			name:     "Buy signal returns buy order side",
-			signal:   &Signal{Type: SignalTypeBuy},
+			signal:   &Signal{Side: SignalSideBuy},
 			expected: OrderSideBuy,
 		},
 		{
 			name:     "Sell signal returns sell order side",
-			signal:   &Signal{Type: SignalTypeSell},
+			signal:   &Signal{Side: SignalSideSell},
 			expected: OrderSideSell,
 		},
 	}
@@ -120,12 +120,12 @@ func TestSignal_GetPositionSide(t *testing.T) {
 	}{
 		{
 			name:     "Buy signal returns long position side",
-			signal:   &Signal{Type: SignalTypeBuy},
+			signal:   &Signal{Side: SignalSideBuy},
 			expected: PositionSideLong,
 		},
 		{
 			name:     "Sell signal returns short position side",
-			signal:   &Signal{Type: SignalTypeSell},
+			signal:   &Signal{Side: SignalSideSell},
 			expected: PositionSideShort,
 		},
 	}

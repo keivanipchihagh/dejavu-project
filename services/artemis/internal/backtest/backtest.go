@@ -59,19 +59,19 @@ func (b *Runner) updatePosition() {
 
 // processSignal processes a single signal
 func (b *Runner) processSignal(signal *models.Signal) error {
-	switch signal.Type {
-	case models.SignalTypeBuy:
+	switch signal.Side {
+	case models.SignalSideBuy:
 		if !b.hasPosition() || b.Position.IsClosed() {
 			// Open new long position
 			return b.openPosition(signal, models.PositionSideLong)
 		}
-	case models.SignalTypeSell:
+	case models.SignalSideSell:
 		if !b.hasPosition() || b.Position.IsClosed() {
 			// Open new short position
 			return b.openPosition(signal, models.PositionSideShort)
 		}
 	default:
-		return fmt.Errorf("unknown signal type: %v", signal.Type)
+		return fmt.Errorf("unknown signal type: %v", signal.Side)
 	}
 
 	return nil

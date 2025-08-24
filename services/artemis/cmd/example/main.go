@@ -50,9 +50,9 @@ func generateRandomSignal(baseTime time.Time, offsetHours int) *models.Signal {
 	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0) // Price between 140-200
 	var stopLoss, takeProfit *decimal.Decimal
 
-	signalType := models.SignalTypeBuy
+	signalSide := models.SignalSideBuy
 	if rand.Float64() > 0.5 {
-		signalType = models.SignalTypeSell
+		signalSide = models.SignalSideSell
 	}
 
 	if rand.Float64() > 0.3 { // 70% chance of having stop loss
@@ -68,7 +68,7 @@ func generateRandomSignal(baseTime time.Time, offsetHours int) *models.Signal {
 	timestamp := baseTime.Add(time.Duration(offsetHours) * time.Hour)
 	return &models.Signal{
 		Id:         uuid.New(),
-		Type:       signalType,
+		Side:       signalSide,
 		Timestamp:  timestamp,
 		Price:      price,
 		StopLoss:   stopLoss,

@@ -6,39 +6,39 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 )
 
-// SignalType represents the recommended trading action for a given signal.
+// SignalSide represents the recommended trading action for a given signal.
 // It indicates whether to buy or sell.
-type SignalType int
+type SignalSide int
 
-// Supported SignalType values.
+// Supported SignalSide values.
 const (
-	// SignalTypeBuy indicates a buy signal: enter or increase a long position.
-	SignalTypeBuy SignalType = iota
+	// SignalSideBuy indicates a buy signal: enter or increase a long position.
+	SignalSideBuy SignalSide = iota
 
-	// SignalTypeSell indicates a sell signal: exit or reduce a long position,
+	// SignalSideSell indicates a sell signal: exit or reduce a long position,
 	// or enter/increase a short position.
-	SignalTypeSell
+	SignalSideSell
 )
 
 // IsBuy reports whether st is a buy signal.
-func (st SignalType) IsBuy() bool {
-	return st == SignalTypeBuy
+func (st SignalSide) IsBuy() bool {
+	return st == SignalSideBuy
 }
 
 // IsSell reports whether st is a sell signal.
-func (st SignalType) IsSell() bool {
-	return st == SignalTypeSell
+func (st SignalSide) IsSell() bool {
+	return st == SignalSideSell
 }
 
-// String returns the human-readable name of the SignalType.
+// String returns the human-readable name of the SignalSide.
 // It panics if st is not one of the defined constants.
-func (st SignalType) String() string {
+func (st SignalSide) String() string {
 	switch st {
-	case SignalTypeBuy:
+	case SignalSideBuy:
 		return "Buy"
-	case SignalTypeSell:
+	case SignalSideSell:
 		return "Sell"
 	default:
-		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidSignalType, int(st)))
+		panic(fmt.Errorf("%w: %d", pkg.ErrInvalidSignalSide, int(st)))
 	}
 }

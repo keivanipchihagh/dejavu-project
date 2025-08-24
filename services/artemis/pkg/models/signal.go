@@ -14,8 +14,8 @@ type Signal struct {
 	// Unique identifier for this signal
 	Id uuid.UUID `json:"id" validate:"required"`
 
-	// Type of signal (buy, sell, etc.)
-	Type SignalType `json:"type" validate:"required"`
+	// Side of signal (buy, sell, etc.)
+	Side SignalSide `json:"side" validate:"required"`
 
 	// When the signal was generated
 	Timestamp time.Time `json:"timestamp"`
@@ -33,10 +33,10 @@ type Signal struct {
 }
 
 // NewSignal creates a new Signal with default values
-func NewSignal(signalType SignalType, timestamp time.Time, price decimal.Decimal) *Signal {
+func NewSignal(signalSide SignalSide, timestamp time.Time, price decimal.Decimal) *Signal {
 	return &Signal{
 		Id:        uuid.New(),
-		Type:      signalType,
+		Side:      signalSide,
 		Timestamp: timestamp,
 		Price:     price,
 	}
@@ -44,43 +44,43 @@ func NewSignal(signalType SignalType, timestamp time.Time, price decimal.Decimal
 
 // IsBuy returns true if the signal is a buy signal
 func (s *Signal) IsBuy() bool {
-	return s.Type.IsBuy()
+	return s.Side.IsBuy()
 }
 
 // IsSell returns true if the signal is a sell signal
 func (s *Signal) IsSell() bool {
-	return s.Type.IsSell()
+	return s.Side.IsSell()
 }
 
 // GetOrderSide returns the corresponding order side for this signal
 func (s *Signal) GetOrderSide() OrderSide {
-	switch s.Type {
-	case SignalTypeBuy:
+	switch s.Side {
+	case SignalSideBuy:
 		return OrderSideBuy
-	case SignalTypeSell:
+	case SignalSideSell:
 		return OrderSideSell
 	default:
 		// This case should ideally not be reached with valid signal types
-		panic(fmt.Errorf("unknown signal type: %v", s.Type))
+		panic(fmt.Errorf("unknown signal type: %v", s.Side))
 	}
 }
 
 // GetPositionSide returns the corresponding position side for this signal
 func (s *Signal) GetPositionSide() PositionSide {
-	switch s.Type {
-	case SignalTypeBuy:
+	switch s.Side {
+	case SignalSideBuy:
 		return PositionSideLong
-	case SignalTypeSell:
+	case SignalSideSell:
 		return PositionSideShort
 	default:
-		panic(fmt.Errorf("unknown signal type: %v", s.Type))
+		panic(fmt.Errorf("unknown signal type: %v", s.Side))
 	}
 }
 
 // String returns a string representation of the signal
 func (s *Signal) String() string {
-	return fmt.Sprintf("Signal{Id: %s, Type: %v, Timestamp: %v, Price: %s}",
-		s.Id, s.Type, s.Timestamp, s.Price.String())
+	return fmt.Sprintf("Signal{Id: %s, Side: %v, Timestamp: %v, Price: %s}",
+		s.Id, s.Side, s.Timestamp, s.Price.String())
 }
 
 // SetStopLoss sets the stop-loss price for this signal

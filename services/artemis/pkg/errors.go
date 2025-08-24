@@ -17,9 +17,9 @@ var (
 	// Position Status
 	ErrInvalidPositionStatus = errors.New("invalid position status")
 	ErrUnknownPositionStatus = errors.New("unknown position status value")
-	// Signal Type
-	ErrInvalidSignalType = errors.New("invalid signal type")
-	ErrUnknownSignalType = errors.New("unknown signal type value")
+	// Signal Side
+	ErrInvalidSignalSide = errors.New("invalid signal side")
+	ErrUnknownSignalSide = errors.New("unknown signal side value")
 	// Position
 	ErrInvalidPosition = errors.New("invalid position")
 	ErrClosedPosition  = errors.New("position is closed")

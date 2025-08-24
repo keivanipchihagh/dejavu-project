@@ -4,19 +4,19 @@ import (
 	"testing"
 )
 
-func TestSignalType_IsBuy(t *testing.T) {
+func TestSignalSide_IsBuy(t *testing.T) {
 	tests := []struct {
 		name       string
-		signalType SignalType
+		signalSide SignalSide
 		expected   bool
 	}{
-		{"Buy signal is buy", SignalTypeBuy, true},
-		{"Sell signal is not buy", SignalTypeSell, false},
+		{"Buy signal is buy", SignalSideBuy, true},
+		{"Sell signal is not buy", SignalSideSell, false},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signalType.IsBuy()
+			result := tt.signalSide.IsBuy()
 			if result != tt.expected {
 				t.Errorf("IsBuy() = %v, want %v", result, tt.expected)
 			}
@@ -24,19 +24,19 @@ func TestSignalType_IsBuy(t *testing.T) {
 	}
 }
 
-func TestSignalType_IsSell(t *testing.T) {
+func TestSignalSide_IsSell(t *testing.T) {
 	tests := []struct {
 		name       string
-		signalType SignalType
+		signalSide SignalSide
 		expected   bool
 	}{
-		{"Buy signal is not sell", SignalTypeBuy, false},
-		{"Sell signal is sell", SignalTypeSell, true},
+		{"Buy signal is not sell", SignalSideBuy, false},
+		{"Sell signal is sell", SignalSideSell, true},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signalType.IsSell()
+			result := tt.signalSide.IsSell()
 			if result != tt.expected {
 				t.Errorf("IsSell() = %v, want %v", result, tt.expected)
 			}
@@ -44,19 +44,19 @@ func TestSignalType_IsSell(t *testing.T) {
 	}
 }
 
-func TestSignalType_String(t *testing.T) {
+func TestSignalSide_String(t *testing.T) {
 	tests := []struct {
 		name       string
-		signalType SignalType
+		signalSide SignalSide
 		expected   string
 	}{
-		{"Buy signal string", SignalTypeBuy, "Buy"},
-		{"Sell signal string", SignalTypeSell, "Sell"},
+		{"Buy signal string", SignalSideBuy, "Buy"},
+		{"Sell signal string", SignalSideSell, "Sell"},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signalType.String()
+			result := tt.signalSide.String()
 			if result != tt.expected {
 				t.Errorf("String() = %v, want %v", result, tt.expected)
 			}
@@ -64,13 +64,13 @@ func TestSignalType_String(t *testing.T) {
 	}
 }
 
-func TestSignalType_String_Invalid(t *testing.T) {
+func TestSignalSide_String_Invalid(t *testing.T) {
 	defer func() {
 		if r := recover(); r == nil {
-			t.Errorf("Expected panic for invalid SignalType")
+			t.Errorf("Expected panic for invalid SignalSide")
 		}
 	}()
 
-	invalidSignalType := SignalType(999)
-	_ = invalidSignalType.String()
+	invalidSignalSide := SignalSide(999)
+	_ = invalidSignalSide.String()
 }

@@ -9,7 +9,7 @@ import (
 
 func TestNewPosition(t *testing.T) {
 	signal := &Signal{
-		Type: SignalTypeBuy,
+		Side: SignalSideBuy,
 	}
 
 	tests := []struct {
@@ -33,7 +33,7 @@ func TestNewPosition(t *testing.T) {
 			side:       PositionSideShort,
 			quantity:   decimal.NewFromFloat(100.0),
 			entryPrice: decimal.NewFromFloat(50.25),
-			signal:     Signal{Type: SignalTypeSell},
+			signal:     Signal{Side: SignalSideSell},
 			expectErr:  false,
 		},
 		{
@@ -65,7 +65,7 @@ func TestNewPosition(t *testing.T) {
 			side:       PositionSideLong,
 			quantity:   decimal.NewFromFloat(100.0),
 			entryPrice: decimal.NewFromFloat(50.25),
-			signal:     Signal{Type: SignalTypeSell}, // Sell signal with long position
+			signal:     Signal{Side: SignalSideSell}, // Sell signal with long position
 			expectErr:  true,
 		},
 	}

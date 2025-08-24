@@ -74,15 +74,15 @@ func (m *MovingAverageCrossover) Calculate(candlesticks []hermes.CandleStick) ([
 		ma := maValues[i]
 		candlestick := candlesticks[priceIndex]
 
-		var signalType models.SignalType
+		var signalSide models.SignalSide
 		if price.GreaterThan(ma) {
-			signalType = models.SignalTypeBuy // Bullish: price above MA
+			signalSide = models.SignalSideBuy // Bullish: price above MA
 		} else if price.LessThan(ma) {
-			signalType = models.SignalTypeSell // Bearish: price below MA
+			signalSide = models.SignalSideSell // Bearish: price below MA
 		}
 
 		// Create a new signal with the candlestick's timestamp and close price
-		signal := models.NewSignal(signalType, candlestick.Timestamp, candlestick.Close)
+		signal := models.NewSignal(signalSide, candlestick.Timestamp, candlestick.Close)
 		signals = append(signals, *signal)
 	}
 
