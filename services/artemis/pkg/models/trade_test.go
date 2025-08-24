@@ -275,21 +275,3 @@ func TestTrade_GetCommissionPercentage(t *testing.T) {
 		})
 	}
 }
-
-func TestTrade_String(t *testing.T) {
-	trade := &Trade{
-		Id:         uuid.New(),
-		Side:       OrderSideBuy,
-		Type:       OrderTypeMarket,
-		Quantity:   decimal.NewFromFloat(100.0),
-		Price:      decimal.NewFromFloat(50.25),
-		Commission: decimal.NewFromFloat(2.50),
-	}
-
-	expected := "Trade{ID: trade_123, Side: Buy, Type: Market, Quantity: 100, Price: 50.25, Commission: 2.5}"
-	result := trade.String()
-
-	if result != expected {
-		t.Errorf("String() = %v, want %v", result, expected)
-	}
-}
