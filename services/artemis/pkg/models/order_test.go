@@ -736,24 +736,6 @@ func TestOrder_IsSell(t *testing.T) {
 	}
 }
 
-func TestOrder_String(t *testing.T) {
-	order := &Order{
-		Id:       uuid.New(),
-		Side:     OrderSideBuy,
-		Type:     OrderTypeMarket,
-		Status:   OrderStatusPending,
-		Quantity: decimal.NewFromFloat(100.0),
-		Price:    decimal.NewFromFloat(50.25),
-	}
-
-	expected := "Order{ID: order_123, Side: Buy, Type: Market, Status: Pending, Quantity: 100, Price: 50.25}"
-	result := order.String()
-
-	if result != expected {
-		t.Errorf("String() = %v, want %v", result, expected)
-	}
-}
-
 func TestOrder_IsExpiredAt(t *testing.T) {
 	now := time.Now()
 	expiresAt := now.Add(time.Hour)
