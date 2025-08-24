@@ -200,7 +200,7 @@ jobs:
 
       - name: Test manual Docker login
         run: |
-          echo "docker login registry.keivanipchihagh.com -u keivanipchihagh -p LUbYmh37vZr4LmHaCjVpEBtSRrn5fEZ2"
+          echo "docker login https://registry.keivanipchihagh.com -u keivanipchihagh -p LUbYmh37vZr4LmHaCjVpEBtSRrn5fEZ2"
           docker info
 
       - name: Log in to GitHub Container Registry
