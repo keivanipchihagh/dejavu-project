@@ -190,6 +190,9 @@ jobs:
     name: Build Image “${{ needs.setup.outputs.service }}”
     needs: [lint, test, security]
     runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
     timeout-minutes: 20
     steps:
       - name: Checkout repository
@@ -209,7 +212,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: myregistry.example.com/${{ github.repository }}/${{ needs.setup.outputs.service }}
+          images: registry.keivanipchihagh.com/${{ github.repository }}/${{ needs.setup.outputs.service }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v5

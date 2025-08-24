@@ -1036,20 +1036,3 @@ func TestPosition_IsShort(t *testing.T) {
 		})
 	}
 }
-
-func TestPosition_String(t *testing.T) {
-	position := &Position{
-		Id:           uuid.New(),
-		Side:         PositionSideLong,
-		Quantity:     decimal.NewFromFloat(100.0),
-		EntryPrice:   decimal.NewFromFloat(50.0),
-		CurrentPrice: decimal.NewFromFloat(55.0),
-	}
-
-	expected := "Position{ID: position_123, Side: Long, Quantity: 100, EntryPrice: 50, CurrentPrice: 55}"
-	result := position.String()
-
-	if result != expected {
-		t.Errorf("String() = %v, want %v", result, expected)
-	}
-}

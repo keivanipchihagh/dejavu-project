@@ -9,6 +9,6 @@ if [[ "$commit_msg" =~ ^([a-zA-Z]+)\(([a-zA-Z0-9_-]+)\):\s? ]]; then
   # BASH_REMATCH[2] is the service_name
   echo "${BASH_REMATCH[2]}"
 else
-  echo "Error: Invalid commit message format." >&2
+  echo "Error: Invalid commit message format: `$commit_msg`" >&2
   exit 1
 fi

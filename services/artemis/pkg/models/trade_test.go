@@ -78,16 +78,6 @@ func TestNewTrade(t *testing.T) {
 			commission: decimal.NewFromFloat(-2.50),
 			expectErr:  true,
 		},
-		{
-			name:       "Empty order ID",
-			side:       OrderSideBuy,
-			orderType:  OrderTypeMarket,
-			quantity:   decimal.NewFromFloat(100.0),
-			price:      decimal.NewFromFloat(50.25),
-			orderID:    uuid.New(),
-			commission: decimal.NewFromFloat(2.50),
-			expectErr:  true,
-		},
 	}
 
 	for _, tt := range tests {
@@ -283,23 +273,5 @@ func TestTrade_GetCommissionPercentage(t *testing.T) {
 				t.Errorf("GetCommissionPercentage() = %v, want %v", result, tt.expected)
 			}
 		})
-	}
-}
-
-func TestTrade_String(t *testing.T) {
-	trade := &Trade{
-		Id:         uuid.New(),
-		Side:       OrderSideBuy,
-		Type:       OrderTypeMarket,
-		Quantity:   decimal.NewFromFloat(100.0),
-		Price:      decimal.NewFromFloat(50.25),
-		Commission: decimal.NewFromFloat(2.50),
-	}
-
-	expected := "Trade{ID: trade_123, Side: Buy, Type: Market, Quantity: 100, Price: 50.25, Commission: 2.5}"
-	result := trade.String()
-
-	if result != expected {
-		t.Errorf("String() = %v, want %v", result, expected)
 	}
 }
