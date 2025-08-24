@@ -4,16 +4,15 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"math/rand/v2"
 	"time"
 
 	"github.com/dejavu-project/pkg/configs"
 	"github.com/dejavu-project/pkg/postgres"
-	"github.com/dejavu-project/services/artemis/internal/backtest"
-	"github.com/dejavu-project/services/artemis/internal/indicators"
-	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
-	hermes "github.com/dejavu-project/services/hermes/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
@@ -39,231 +38,262 @@ func main() {
 	// Initialize repositories
 	backtestRepo := repositories.NewBacktestRepository("artemis", postgresClient)
 
-	// 1. Create mock list of Candlesticks
-	candlesticks := createMockCandlesticks()
-	fmt.Printf("Created %d mock candlesticks\n", len(candlesticks))
-	fmt.Printf("Price range: $%.2f - $%.2f\n\n",
-		getMinPrice(candlesticks), getMaxPrice(candlesticks))
+	backtest := CreateMockBacktest()
 
-	// 2. Create and run the MA crossover strategy
-	signals, err := runMACrossoverStrategy(candlesticks)
+	err = backtestRepo.Create(context.Background(), *backtest)
 	if err != nil {
-		log.Fatalf("Failed to run MA crossover strategy: %v", err)
+		log.Fatalf("Failed to create backtest: %v", err)
 	}
-	fmt.Printf("Generated %d trading signals\n", len(signals))
-	printSignals(signals)
+}
 
-	// 3. Create backtest configuration and run backtest
-	backtestConfig := &models.BacktestConfig{
+func generateRandomSignal(baseTime time.Time, offsetHours int) *models.Signal {
+	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0) // Price between 140-200
+	var stopLoss, takeProfit *decimal.Decimal
+
+	signalType := models.SignalTypeBuy
+	if rand.Float64() > 0.5 {
+		signalType = models.SignalTypeSell
+	}
+
+	if rand.Float64() > 0.3 { // 70% chance of having stop loss
+		sl := decimal.NewFromFloat(0.03 + rand.Float64()*0.07) // 3-10% stop loss
+		stopLoss = &sl
+	}
+
+	if rand.Float64() > 0.4 { // 60% chance of having take profit
+		tp := decimal.NewFromFloat(0.05 + rand.Float64()*0.15) // 5-20% take profit
+		takeProfit = &tp
+	}
+
+	timestamp := baseTime.Add(time.Duration(offsetHours) * time.Hour)
+	return &models.Signal{
+		Id:         uuid.New(),
+		Type:       signalType,
+		Timestamp:  timestamp,
+		Price:      price,
+		StopLoss:   stopLoss,
+		TakeProfit: takeProfit,
+		CreatedAt:  timestamp,
+	}
+}
+
+func generateRandomOrder(baseTime time.Time, offsetHours int) *models.Order {
+	side := models.OrderSideBuy
+	if rand.Float64() > 0.5 {
+		side = models.OrderSideSell
+	}
+
+	orderTypes := []models.OrderType{models.OrderTypeMarket, models.OrderTypeLimit, models.OrderTypeStop}
+	orderType := orderTypes[rand.IntN(len(orderTypes))]
+
+	statuses := []models.OrderStatus{models.OrderStatusFilled, models.OrderStatusPending, models.OrderStatusCancelled}
+	status := statuses[rand.IntN(len(statuses))]
+
+	quantity := decimal.NewFromFloat(50 + rand.Float64()*200) // 50-250 shares
+	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0)
+
+	var filledQty decimal.Decimal
+	if status == models.OrderStatusFilled {
+		filledQty = quantity
+	} else if status == models.OrderStatusPending {
+		filledQty = quantity.Mul(decimal.NewFromFloat(rand.Float64() * 0.5)) // 0-50% filled
+	}
+
+	timestamp := baseTime.Add(time.Duration(offsetHours) * time.Hour)
+
+	order := &models.Order{
+		Id:                uuid.New(),
+		Side:              side,
+		Type:              orderType,
+		Status:            status,
+		Quantity:          quantity,
+		Price:             price,
+		StopPrice:         decimal.Zero,
+		StopLoss:          nil,
+		TakeProfit:        nil,
+		FilledQuantity:    filledQty,
+		RemainingQuantity: quantity.Sub(filledQty),
+		CreatedAt:         timestamp,
+		UpdatedAt:         timestamp.Add(time.Minute * time.Duration(rand.IntN(30))),
+		FilledAt:          timestamp.Add(time.Minute * time.Duration(rand.IntN(10))),
+		ExpiresAt:         nil,
+	}
+
+	if rand.Float64() > 0.7 { // 30% chance of having stop loss
+		sl := price.Mul(decimal.NewFromFloat(0.95 + rand.Float64()*0.1))
+		order.StopLoss = &sl
+	}
+
+	if rand.Float64() > 0.6 { // 40% chance of having take profit
+		tp := price.Mul(decimal.NewFromFloat(1.05 + rand.Float64()*0.1))
+		order.TakeProfit = &tp
+	}
+
+	return order
+}
+
+func generateRandomTrade(baseTime time.Time, offsetHours int, orderId uuid.UUID) *models.Trade {
+	side := models.OrderSideBuy
+	if rand.Float64() > 0.5 {
+		side = models.OrderSideSell
+	}
+
+	orderTypes := []models.OrderType{models.OrderTypeMarket, models.OrderTypeLimit, models.OrderTypeStop}
+	orderType := orderTypes[rand.IntN(len(orderTypes))]
+
+	quantity := decimal.NewFromFloat(25 + rand.Float64()*150) // 25-175 shares
+	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0)
+	commission := price.Mul(quantity).Mul(decimal.NewFromFloat(0.001)) // 0.1% commission
+
+	// Calculate random P&L
+	pnl := decimal.NewFromFloat((rand.Float64() - 0.5) * 1000) // -500 to +500
+
+	timestamp := baseTime.Add(time.Duration(offsetHours) * time.Hour)
+
+	return &models.Trade{
+		Id:         uuid.New(),
+		Side:       side,
+		Type:       orderType,
+		Quantity:   quantity,
+		Price:      price,
+		Commission: commission,
+		Timestamp:  timestamp,
+		PnL:        pnl,
+		OrderId:    orderId,
+		CreatedAt:  timestamp,
+		UpdatedAt:  timestamp.Add(time.Second * time.Duration(rand.IntN(300))),
+	}
+}
+
+func generateRandomCandlestick(baseTime time.Time, offsetHours int, prevClose decimal.Decimal) hermesModels.CandleStick {
+	// Generate realistic OHLC data
+	openPrice := prevClose.Add(decimal.NewFromFloat((rand.Float64() - 0.5) * 2)) // +/- $2 from prev close
+
+	highOffset := rand.Float64() * 3 // up to $3 higher than open
+	lowOffset := rand.Float64() * 3  // up to $3 lower than open
+
+	high := openPrice.Add(decimal.NewFromFloat(highOffset))
+	low := openPrice.Sub(decimal.NewFromFloat(lowOffset))
+
+	// Close price somewhere between low and high
+	closeRange := high.Sub(low)
+	closePct := decimal.NewFromFloat(rand.Float64())
+	close := low.Add(closeRange.Mul(closePct))
+
+	volume := decimal.NewFromFloat(500000 + rand.Float64()*2000000) // 500k-2.5M volume
+
+	return hermesModels.CandleStick{
+		Timestamp: baseTime.Add(time.Duration(offsetHours) * time.Hour),
+		Open:      openPrice,
+		High:      high,
+		Low:       low,
+		Close:     close,
+		Volume:    volume,
+	}
+}
+
+func CreateMockBacktest() *models.Backtest {
+	now := time.Now()
+	baseTime := now.AddDate(0, -1, 0) // 1 month ago
+
+	// Generate multiple signals (15 items)
+	var signals []*models.Signal
+	for i := 0; i < 15; i++ {
+		signal := generateRandomSignal(baseTime, i*12+rand.IntN(12)) // Every ~12 hours with randomness
+		signals = append(signals, signal)
+	}
+
+	// Generate multiple orders (12 items)
+	var orders []*models.Order
+	for i := 0; i < 12; i++ {
+		order := generateRandomOrder(baseTime, i*15+rand.IntN(10))
+		orders = append(orders, order)
+	}
+
+	// Generate multiple trades (10 items)
+	var trades []*models.Trade
+	for i := 0; i < 10; i++ {
+		orderIdx := rand.IntN(len(orders))
+		trade := generateRandomTrade(baseTime, i*18+rand.IntN(8), orders[orderIdx].Id)
+		trades = append(trades, trade)
+	}
+
+	// Generate candlesticks (30 items - daily data for a month)
+	var candlesticks []hermesModels.CandleStick
+	currentClose := decimal.NewFromFloat(150.0)
+	for i := 0; i < 30; i++ {
+		candle := generateRandomCandlestick(baseTime, i*24, currentClose) // Daily candles
+		candlesticks = append(candlesticks, candle)
+		currentClose = candle.Close
+	}
+
+	// Calculate portfolio metrics from generated trades
+	var totalPnL decimal.Decimal
+	var totalCommission decimal.Decimal
+	for _, trade := range trades {
+		totalPnL = totalPnL.Add(trade.PnL)
+		totalCommission = totalCommission.Add(trade.Commission)
+	}
+
+	initialCash := decimal.NewFromFloat(10000)
+	finalCash := initialCash.Add(totalPnL)
+
+	currentPosition := &models.Position{
+		Id:           uuid.New(),
+		Side:         models.PositionSideLong,
+		Quantity:     decimal.NewFromFloat(100),
+		EntryPrice:   decimal.NewFromFloat(100),
+		CurrentPrice: candlesticks[len(candlesticks)-1].Close,
+		Signal:       *signals[len(signals)-1],
+		Status:       models.PositionStatusOpen,
+		StopLoss:     signals[len(signals)-1].StopLoss,
+		TakeProfit:   signals[len(signals)-1].TakeProfit,
+		CreatedAt:    signals[len(signals)-1].Timestamp,
+		UpdatedAt:    now,
+	}
+
+	// Create portfolio with calculated metrics
+	portfolio := &models.Portfolio{
+		Id:              uuid.New(),
+		Cash:            finalCash,
+		TotalValue:      finalCash,
+		PeakValue:       finalCash.Add(decimal.NewFromFloat(500)),       // Simulate peak
+		UnrealizedPnL:   decimal.NewFromFloat(rand.Float64()*200 - 100), // -100 to +100
+		RealizedPnL:     totalPnL,
+		TotalPnL:        totalPnL,
+		CurrentDrawdown: decimal.NewFromFloat(-0.02 - rand.Float64()*0.03), // -2% to -5%
+		MaxDrawdown:     decimal.NewFromFloat(-0.05 - rand.Float64()*0.05), // -5% to -10%
+		Position:        currentPosition,
+	}
+
+	// Update total value if there's a position
+	if currentPosition != nil {
+		positionValue := currentPosition.Quantity.Mul(currentPosition.CurrentPrice)
+		portfolio.TotalValue = portfolio.Cash.Add(positionValue)
+		portfolio.UnrealizedPnL = currentPosition.Quantity.Mul(currentPosition.CurrentPrice.Sub(currentPosition.EntryPrice))
+		portfolio.TotalPnL = portfolio.RealizedPnL.Add(portfolio.UnrealizedPnL)
+	}
+
+	// Create config
+	config := &models.BacktestConfig{
 		InitialCapital: decimal.NewFromFloat(10000.0), // $10,000 starting capital
 		CommissionPtc:  decimal.NewFromFloat(0.001),   // 0.1% commission
 		SlippagePtc:    decimal.NewFromFloat(0.0005),  // 0.05% slippage
 	}
 
-	bt, err := backtest.NewBacktest(backtestConfig)
-	if err != nil {
-		log.Fatalf("Failed to create backtest: %v", err)
+	// Create the main backtest object
+	backtest := &models.Backtest{
+		Id:           uuid.New(),
+		Config:       config,
+		Portfolio:    portfolio,
+		Position:     currentPosition,
+		Trades:       trades,
+		Orders:       orders,
+		Signals:      signals,
+		Candlesticks: candlesticks,
+		CurrentPrice: candlesticks[len(candlesticks)-1].Close,
+		CreatedAt:    baseTime,
 	}
 
-	// Convert signals to pointers for the backtest
-	signalPtrs := make([]*models.Signal, len(signals))
-	for i := range signals {
-		signalPtrs[i] = &signals[i]
-	}
-
-	fmt.Println("\n=== Running Backtest ===")
-	err = bt.RunBacktest(signalPtrs)
-	if err != nil {
-		log.Fatalf("Failed to run backtest: %v", err)
-	}
-
-	// 4. Print portfolio results
-	fmt.Println("\n=== Backtest Results ===")
-	printPortfolioResults(bt)
-	printTradeHistory(bt)
-
-	err = backtestRepo.Create(context.Background(), *bt.Backtest)
-	if err != nil {
-		log.Fatalf("Failed to create backtest: %v", err)
-	}
-
-	fmt.Println("Backtest created successfully")
-}
-
-// createMockCandlesticks creates realistic mock candlestick data
-func createMockCandlesticks() []hermes.CandleStick {
-	// Start with a base price and create realistic price movements
-	basePrice := decimal.NewFromFloat(50000.0) // $50,000 starting price
-	currentPrice := basePrice
-
-	// Create candlesticks with realistic price movements
-	candlesticks := make([]hermes.CandleStick, 100)
-	startTime := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
-
-	for i := 0; i < 100; i++ {
-		// Simulate realistic price movements with some volatility
-		priceChange := decimal.NewFromFloat(0.02)                  // 2% max change
-		randomFactor := decimal.NewFromFloat(float64(i%20) / 20.0) // 0 to 1
-
-		// Create some trending behavior
-		trend := decimal.NewFromFloat(0.001) // Small upward trend
-		if i > 50 {
-			trend = decimal.NewFromFloat(-0.001) // Downward trend after midpoint
-		}
-
-		// Calculate price change
-		change := priceChange.Mul(randomFactor).Mul(trend)
-		if i%3 == 0 { // Every 3rd candle, reverse direction
-			change = change.Neg()
-		}
-
-		// Apply price change
-		currentPrice = currentPrice.Add(currentPrice.Mul(change))
-
-		// Ensure price doesn't go negative
-		if currentPrice.LessThan(decimal.NewFromFloat(1000.0)) {
-			currentPrice = decimal.NewFromFloat(1000.0)
-		}
-
-		// Create OHLC values
-		open := currentPrice
-		high := currentPrice.Add(currentPrice.Mul(decimal.NewFromFloat(0.01)))
-		low := currentPrice.Sub(currentPrice.Mul(decimal.NewFromFloat(0.01)))
-		close := currentPrice.Add(currentPrice.Mul(change))
-
-		// Ensure high >= low and high >= open, close
-		if high.LessThan(open) {
-			high = open
-		}
-		if high.LessThan(close) {
-			high = close
-		}
-		if low.GreaterThan(open) {
-			low = open
-		}
-		if low.GreaterThan(close) {
-			low = close
-		}
-
-		// Create candlestick
-		candlesticks[i] = hermes.CandleStick{
-			EventTime:      startTime.Add(time.Duration(i) * time.Hour),
-			Broker:         "mock",
-			Symbol:         "BTCUSDT",
-			Timestamp:      startTime.Add(time.Duration(i) * time.Hour),
-			Interval:       "1h",
-			Open:           open,
-			High:           high,
-			Low:            low,
-			Close:          close,
-			Volume:         decimal.NewFromFloat(100.0 + float64(i)),
-			NumberOfTrades: int64(1000 + i*10),
-		}
-	}
-
-	return candlesticks
-}
-
-// runMACrossoverStrategy creates and runs the moving average crossover strategy
-func runMACrossoverStrategy(candlesticks []hermes.CandleStick) ([]models.Signal, error) {
-	// Create a Simple Moving Average indicator with 20-period
-	smaParams := indicators.SMAParams{Period: 20}
-	sma, err := indicators.NewSMA(smaParams)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create SMA indicator: %w", err)
-	}
-
-	// Create the Moving Average Crossover strategy
-	strategy := strategies.NewMovingAverageCrossover(sma)
-
-	// Calculate signals
-	signals, err := strategy.Calculate(candlesticks)
-	if err != nil {
-		return nil, fmt.Errorf("failed to calculate signals: %w", err)
-	}
-
-	return signals, nil
-}
-
-// Helper functions
-func getMinPrice(candlesticks []hermes.CandleStick) float64 {
-	if len(candlesticks) == 0 {
-		return 0
-	}
-	min := candlesticks[0].Low
-	for _, cs := range candlesticks {
-		if cs.Low.LessThan(min) {
-			min = cs.Low
-		}
-	}
-	f, _ := min.Float64()
-	return f
-}
-
-func getMaxPrice(candlesticks []hermes.CandleStick) float64 {
-	if len(candlesticks) == 0 {
-		return 0
-	}
-	max := candlesticks[0].High
-	for _, cs := range candlesticks {
-		if cs.High.GreaterThan(max) {
-			max = cs.High
-		}
-	}
-	f, _ := max.Float64()
-	return f
-}
-
-func printSignals(signals []models.Signal) {
-	fmt.Println("Sample signals:")
-	for i, signal := range signals {
-		if i >= 5 { // Show only first 5 signals
-			break
-		}
-		signalType := "BUY"
-		if signal.Type == models.SignalTypeSell {
-			signalType = "SELL"
-		}
-		price, _ := signal.Price.Float64()
-		fmt.Printf("  %s: %s at $%.2f on %s\n",
-			signalType, signalType, price, signal.Timestamp.Format("2006-01-02 15:04"))
-	}
-}
-
-func printPortfolioResults(bt *backtest.Runner) {
-	fmt.Println("Backtest completed successfully!")
-	fmt.Printf("Total trades executed: %d\n", len(bt.Trades))
-	fmt.Printf("Total orders placed: %d\n", len(bt.Orders))
-
-	// Show current position if any
-	position := bt.Position
-	if position != nil {
-		fmt.Printf("Current position: %s\n", position.Side)
-		quantity, _ := position.Quantity.Float64()
-		fmt.Printf("Position size: %.4f\n", quantity)
-	} else {
-		fmt.Println("No current position")
-	}
-}
-
-func printTradeHistory(bt *backtest.Runner) {
-	trades := bt.Trades
-	if len(trades) == 0 {
-		fmt.Println("No trades executed")
-		return
-	}
-
-	fmt.Println("\nTrade History:")
-	for i, trade := range trades {
-		side := "BUY"
-		if trade.Side == models.OrderSideSell {
-			side = "SELL"
-		}
-		quantity, _ := trade.Quantity.Float64()
-		price, _ := trade.Price.Float64()
-		commission, _ := trade.Commission.Float64()
-
-		fmt.Printf("  Trade %d: %s %.4f @ $%.2f (Commission: $%.2f)\n",
-			i+1, side, quantity, price, commission)
-	}
+	return backtest
 }

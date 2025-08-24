@@ -29,6 +29,7 @@ var (
 		"trades",
 		"orders",
 		"signals",
+		"candlesticks",
 		"current_price",
 		"created_at",
 	}
@@ -43,6 +44,7 @@ var (
 			trades JSONB NOT NULL,
 			orders JSONB NOT NULL,
 			signals JSONB NOT NULL,
+			candlesticks JSONB NOT NULL,
 			current_price DECIMAL(20,8) NOT NULL,
 			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);

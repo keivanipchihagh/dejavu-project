@@ -3,6 +3,7 @@ package models
 import (
 	"time"
 
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
@@ -32,13 +33,14 @@ type BacktestConfig struct {
 }
 
 type Backtest struct {
-	Id        uuid.UUID       `json:"id"`
-	Config    *BacktestConfig `json:"config"`
-	Portfolio *Portfolio      `json:"portfolio"`
-	Position  *Position       `json:"position"`
-	Trades    []*Trade        `json:"trades"`
-	Orders    []*Order        `json:"orders"`
-	Signals   []*Signal       `json:"signals"`
+	Id           uuid.UUID                  `json:"id"`
+	Config       *BacktestConfig            `json:"config"`
+	Portfolio    *Portfolio                 `json:"portfolio"`
+	Position     *Position                  `json:"position"`
+	Trades       []*Trade                   `json:"trades"`
+	Orders       []*Order                   `json:"orders"`
+	Signals      []*Signal                  `json:"signals"`
+	Candlesticks []hermesModels.CandleStick `json:"candlesticks"`
 
 	// Current state
 	CurrentPrice decimal.Decimal `json:"current_price"`
