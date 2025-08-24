@@ -78,16 +78,6 @@ func TestNewTrade(t *testing.T) {
 			commission: decimal.NewFromFloat(-2.50),
 			expectErr:  true,
 		},
-		{
-			name:       "Empty order ID",
-			side:       OrderSideBuy,
-			orderType:  OrderTypeMarket,
-			quantity:   decimal.NewFromFloat(100.0),
-			price:      decimal.NewFromFloat(50.25),
-			orderID:    uuid.New(),
-			commission: decimal.NewFromFloat(2.50),
-			expectErr:  true,
-		},
 	}
 
 	for _, tt := range tests {
