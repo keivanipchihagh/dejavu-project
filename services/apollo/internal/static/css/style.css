@@ -1,3 +1,4 @@
+@charset "UTF-8";
 * {
   box-sizing: border-box;
   margin: 0;
@@ -116,7 +117,7 @@ td {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 20px;
+  padding: 20px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.0392156863);
 }
 
@@ -184,6 +185,12 @@ td {
 .card-table th {
   text-transform: uppercase;
   color: #8b97a6;
+}
+.card-table th.asc::after {
+  content: " ▲";
+}
+.card-table th.desc::after {
+  content: " ▼";
 }
 .card-table tr:hover td {
   background: rgba(255, 255, 255, 0.0392156863);
