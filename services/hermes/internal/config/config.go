@@ -3,14 +3,17 @@ package config
 import (
 	"time"
 
+	"github.com/dejavu-project/pkg/configs"
 	"github.com/joho/godotenv"
 	"github.com/kelseyhightower/envconfig"
 	"github.com/sirupsen/logrus"
 )
 
 type Config struct {
-	Symbols   []string        `envconfig:"symbols"`
-	Websocket WebsocketConfig `envconfig:"websocket"`
+	Symbols   []string               `envconfig:"symbols"`
+	Websocket WebsocketConfig        `envconfig:"websocket"`
+	Postgres  configs.PostgresConfig `envconfig:"postgres"`
+	Logger    configs.LoggerConfig   `envconfig:"logger"`
 }
 
 // WebsocketConfig represents the configuration for the WebSocket connection.

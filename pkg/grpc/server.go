@@ -4,6 +4,7 @@ import (
 	"context"
 	"net"
 	"path"
+	"strconv"
 	"time"
 
 	"github.com/dejavu-project/pkg/prometheus"
@@ -40,7 +41,8 @@ func NewGrpcServer(serviceName string) *GrpcServer {
 // Start begins serving the gRPC service on the given address.
 // It listens for incoming connections, and logs a fatal error
 // if the service fails to start or serve.
-func (s *GrpcServer) Start(address string) {
+func (s *GrpcServer) Start(host string, port int) {
+	address := net.JoinHostPort(host, strconv.Itoa(port))
 	lis, err := net.Listen("tcp", address)
 	if err != nil {
 		logrus.Fatalf("failed to listen: %v", err)
@@ -51,7 +53,7 @@ func (s *GrpcServer) Start(address string) {
 			logrus.Fatalf("failed to serve: %v", err)
 		}
 	}()
-	logrus.Infof("gRPC server listening on %s", address)
+	logrus.Infof("gRPC server listening on host: %s, port: %v", host, port)
 }
 
 // Close gracefully stops the gRPC server, ensuring that all ongoing RPCs are completed

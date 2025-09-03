@@ -1,18 +1,16 @@
 package config
 
 import (
+	"github.com/dejavu-project/pkg/configs"
 	"github.com/joho/godotenv"
 	"github.com/kelseyhightower/envconfig"
 	"github.com/sirupsen/logrus"
 )
 
 type Config struct {
-	Server Server `envconfig:"server"`
-}
-
-type Server struct {
-	Host string `envconfig:"host"`
-	Port int    `envconfig:"port"`
+	HttpServer configs.HttpServerConfig `envconfig:"http_server"`
+	Postgres   configs.PostgresConfig   `envconfig:"postgres"`
+	Logger     configs.LoggerConfig     `envconfig:"logger"`
 }
 
 func NewConfig() (Config, error) {

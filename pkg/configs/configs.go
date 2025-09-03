@@ -1,26 +1,5 @@
 package configs
 
-import (
-	"fmt"
-
-	"github.com/joho/godotenv"
-	"github.com/kelseyhightower/envconfig"
-)
-
-// Config aggregates the configuration for all major subsystems.
-// Each field corresponds to a subsystem's configuration.
-type Config struct {
-	Version string `envconfig:"version"`
-
-	Kafka      KafkaConfig      `envconfig:"kafka"`       // Kafka client configuration
-	Redis      RedisConfig      `envconfig:"redis"`       // Redis client configuration
-	Postgres   PostgresConfig   `envconfig:"postgres"`    // PostgreSQL database configuration
-	Logger     LoggerConfig     `envconfig:"logger"`      // Logger configuration
-	Prometheus PrometheusConfig `envconfig:"prometheus"`  // Prometheus metrics configuration
-	GrpcServer GrpcServerConfig `envconfig:"grpc_server"` // Grpc server configuration
-	HttpServer HttpServerConfig `envconfig:"http_server"` // Http server configuration
-}
-
 // KafkaConfig contains configuration settings for connecting to Kafka.
 type KafkaConfig struct {
 	BootstrapServers       []string `envconfig:"bootstrap_servers"`
@@ -74,25 +53,12 @@ type RedisConfig struct {
 
 // GrpcServerConfig contains configuration settings for the gRPC server.
 type GrpcServerConfig struct {
-	Address string `envconfig:"address"`
+	Host string `envconfig:"host"`
+	Port int    `envconfig:"port"`
 }
 
 // HttpServerConfig contains configuration settings for the HTTP server.
 type HttpServerConfig struct {
-	Address string `envconfig:"address"`
-}
-
-func NewBaseConfigs() (*Config, error) {
-	// Load variables from .env file into OS environment
-	if err := godotenv.Load(); err != nil {
-		return nil, fmt.Errorf("could not find .env file: %w", err)
-	}
-
-	// Parse environment variables into the Config struct
-	config := &Config{}
-	if err := envconfig.Process("", config); err != nil {
-		return nil, fmt.Errorf("failed to parse environment variables: %w", err)
-	}
-
-	return config, nil
+	Host string `envconfig:"host"`
+	Port int    `envconfig:"port"`
 }

@@ -6,8 +6,6 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/dejavu-project/pkg/configs"
-	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/prometheus"
 	"github.com/sirupsen/logrus"
 )
@@ -17,10 +15,8 @@ import (
 // references to supporting components like Prometheus metrics.
 type Service struct {
 	Name       string
-	Version    string
 	Ctx        context.Context
 	Metrics    *prometheus.Metrics
-	Config     *configs.Config
 	Prometheus *prometheus.Prometheus
 }
 
@@ -39,32 +35,19 @@ func Run(name string, service ServiceInterface) {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	// Load base configurations
-	config, err := configs.NewBaseConfigs()
-	if err != nil {
-		panic(err)
-	}
-
-	// Configure logging
-	logger.SetLogFormat(config.Logger.Format)
-	logger.SetLogLevel(config.Logger.Level)
-
 	// Run Prometheus server
-	pm := prometheus.NewPrometheus(config.Prometheus.Port)
+	pm := prometheus.NewPrometheus(9090)
 	go pm.RunHTTPServer()
 
 	logrus.WithFields(logrus.Fields{
 		"service": name,
-		"version": config.Version,
 		"pid":     os.Getpid(),
 	}).Info("Starting service")
 
 	// Build and start the service
 	go service.Start(&Service{
 		Name:       name,
-		Version:    config.Version,
 		Ctx:        ctx,
-		Config:     config,
 		Prometheus: pm,
 	})
 
