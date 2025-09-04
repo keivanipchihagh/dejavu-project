@@ -9,10 +9,10 @@ import (
 )
 
 func TestNewSignal(t *testing.T) {
-	timestamp := time.Now()
+	createdAt := time.Now()
 	price := decimal.NewFromFloat(100.0)
 
-	signal := NewSignal(SignalSideBuy, timestamp, price)
+	signal := NewSignal(SignalSideBuy, createdAt, price)
 
 	if signal.Id == uuid.Nil {
 		t.Error("Expected signal ID to be set")
@@ -20,8 +20,8 @@ func TestNewSignal(t *testing.T) {
 	if signal.Side != SignalSideBuy {
 		t.Errorf("Expected signal type to be SignalSideBuy, got %v", signal.Side)
 	}
-	if signal.Timestamp != timestamp {
-		t.Errorf("Expected timestamp to be %v, got %v", timestamp, signal.Timestamp)
+	if signal.CreatedAt != createdAt {
+		t.Errorf("Expected timestamp to be %v, got %v", createdAt, signal.CreatedAt)
 	}
 	if signal.Price != price {
 		t.Errorf("Expected price to be %v, got %v", price, signal.Price)

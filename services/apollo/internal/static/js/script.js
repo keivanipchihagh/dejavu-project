@@ -25,7 +25,6 @@ $(document).ready(function () {
 
   // Sort tables on header click
   $(".card-table th").click(function () {
-    console.log("ASD")
     const table = $(this).closest("table");
     const tbody = table.find("tbody");
     const index = $(this).index();
@@ -39,7 +38,7 @@ $(document).ready(function () {
 
     rows.sort(function (a, b) {
       let x = $(a).children("td").eq(index).text().trim();
-      let y = $(b).children("td").eq(index).text().trim();
+      let y = $(b).children("td").eq(index).text().trim();  
 
       // numeric check
       if ($.isNumeric(x) && $.isNumeric(y)) {

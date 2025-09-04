@@ -17,9 +17,6 @@ type Signal struct {
 	// Side of signal (buy, sell, etc.)
 	Side SignalSide `json:"side" validate:"required"`
 
-	// When the signal was generated
-	Timestamp time.Time `json:"timestamp"`
-
 	// Price at which the signal was generated
 	Price decimal.Decimal `json:"price"`
 
@@ -28,15 +25,18 @@ type Signal struct {
 
 	// Take-profit percentage from entry price (optional)
 	TakeProfit *decimal.Decimal `json:"take_profit_ptc,omitempty" validate:"omitempty,gte=0"`
+
+	// When the signal was generated
+	CreatedAt time.Time `json:"created_at"`
 }
 
 // NewSignal creates a new Signal with default values
-func NewSignal(signalSide SignalSide, timestamp time.Time, price decimal.Decimal) *Signal {
+func NewSignal(signalSide SignalSide, createdAt time.Time, price decimal.Decimal) *Signal {
 	return &Signal{
 		Id:        uuid.New(),
 		Side:      signalSide,
-		Timestamp: timestamp,
 		Price:     price,
+		CreatedAt: createdAt,
 	}
 }
 
@@ -67,8 +67,8 @@ func (s *Signal) GetPositionSide() PositionSide {
 
 // String returns a string representation of the signal
 func (s *Signal) String() string {
-	return fmt.Sprintf("Signal{Id: %s, Side: %v, Timestamp: %v, Price: %s}",
-		s.Id, s.Side, s.Timestamp, s.Price.String())
+	return fmt.Sprintf("Signal{Id: %s, Side: %v, CreatedAt: %v, Price: %s}",
+		s.Id, s.Side, s.CreatedAt, s.Price.String())
 }
 
 // SetStopLoss sets the stop-loss price for this signal

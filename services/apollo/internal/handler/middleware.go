@@ -17,7 +17,7 @@ var (
 func (h *Handler) withMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Get the user information
-		user, err := h.userRepo.GetById(h.ctx, 1)
+		user, err := h.userRepo.GetById(h.ctx, 0)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			logrus.WithError(err).Error("failed to get user")

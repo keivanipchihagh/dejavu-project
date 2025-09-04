@@ -6,7 +6,6 @@ import (
 	"sort"
 	"time"
 
-	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
@@ -30,6 +29,7 @@ func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
 			Orders:       make([]*models.Order, 0),
 			Signals:      make([]*models.Signal, 0),
 			CurrentPrice: decimal.Zero,
+			CurrentTime:  time.Now().UTC(),
 			CreatedAt:    time.Now().UTC(),
 			Cash:         config.InitialCapital,
 		},
@@ -37,8 +37,9 @@ func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
 }
 
 // SetCurrentPrice sets the current market price for the symbol
-func (b *Runner) SetCurrentPrice(price decimal.Decimal) {
+func (b *Runner) SetCurrentPriceAndTime(price decimal.Decimal, time time.Time) {
 	b.CurrentPrice = price
+	b.CurrentTime = time
 	b.updatePosition()
 }
 
@@ -55,21 +56,39 @@ func (b *Runner) updatePosition() {
 	}
 }
 
-// processSignal processes a single signal
+// processSignal processes a single trading signal and determines whether to open or close a position.
+// The logic is as follows:
+// - If the signal is a Buy:
+//   - If there is no open position or the current position is closed, open a new long position.
+//   - If there is an open position, close it.
+//
+// - If the signal is a Sell:
+//   - If there is no open position or the current position is closed, open a new short position.
+//   - If there is an open position, close it.
 func (b *Runner) processSignal(signal *models.Signal) error {
-	switch signal.Side {
-	case models.SignalSideBuy:
+
+	if signal.Side == models.SignalSideBuy {
+		// Buy signal
 		if !b.hasPosition() || b.Position.IsClosed() {
 			// Open new long position
 			return b.openPosition(signal, models.PositionSideLong)
+		} else {
+			// Close existing long position
+			if err := b.closePosition(b.Position); err != nil {
+				return fmt.Errorf("failed to close long position: %w", err)
+			}
 		}
-	case models.SignalSideSell:
+	} else {
+		// Sell signal
 		if !b.hasPosition() || b.Position.IsClosed() {
 			// Open new short position
 			return b.openPosition(signal, models.PositionSideShort)
+		} else {
+			// Close existing short position
+			if err := b.closePosition(b.Position); err != nil {
+				return fmt.Errorf("failed to close short position: %w", err)
+			}
 		}
-	default:
-		return fmt.Errorf("%w: %v", pkg.ErrUnknownSignalSide, signal.Side)
 	}
 
 	return nil
@@ -92,7 +111,7 @@ func (b *Runner) openPosition(signal *models.Signal, side models.PositionSide) e
 
 	// Create order for the position
 	orderSide := position.GetOrderSide()
-	order, err := models.NewMarketOrder(orderSide, quantity)
+	order, err := models.NewMarketOrder(orderSide, quantity, b.CurrentTime)
 	if err != nil {
 		return fmt.Errorf("failed to create order: %w", err)
 	}
@@ -134,7 +153,7 @@ func (b *Runner) closePosition(position *models.Position) error {
 
 	// Create closing order
 	orderSide := position.GetOppositeOrderSide()
-	order, err := models.NewMarketOrder(orderSide, quantity)
+	order, err := models.NewMarketOrder(orderSide, quantity, b.CurrentTime)
 	if err != nil {
 		return fmt.Errorf("failed to create closing order: %w", err)
 	}
@@ -165,13 +184,13 @@ func (b *Runner) executeOrder(order *models.Order, quantity decimal.Decimal, pri
 	quantityAfterCommission := b.GetQuantityAfterCommission(price, quantity, commission)
 
 	// Create trade
-	trade, err := models.NewTrade(order.Side, order.Type, quantityAfterCommission, price, order.Id, commission)
+	trade, err := order.CreateTrade(quantityAfterCommission, price, commission, b.CurrentTime)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create trade: %w", err)
 	}
 
 	// Fill the order
-	if err := order.Fill(quantityAfterCommission, price); err != nil {
+	if err := order.Fill(quantityAfterCommission, price, b.CurrentTime); err != nil {
 		return nil, fmt.Errorf("failed to fill order: %w", err)
 	}
 
@@ -219,13 +238,13 @@ func (b *Runner) RunBacktest(signals []*models.Signal) error {
 
 	// Sort signals by timestamp
 	sort.Slice(signals, func(i, j int) bool {
-		return signals[i].Timestamp.Before(signals[j].Timestamp)
+		return signals[i].CreatedAt.Before(signals[j].CreatedAt)
 	})
 
 	// Process each signal
 	for _, signal := range signals {
 		logrus.Debugf("Received signal: %v", signal)
-		b.SetCurrentPrice(signal.Price)
+		b.SetCurrentPriceAndTime(signal.Price, signal.CreatedAt)
 
 		if b.Backtest.GetCash().Equal(decimal.Zero) {
 			logrus.Debugf("Insufficient cash to continue")
@@ -234,7 +253,7 @@ func (b *Runner) RunBacktest(signals []*models.Signal) error {
 
 		// Process the signal
 		if err := b.processSignal(signal); err != nil {
-			return fmt.Errorf("failed to process signal at %v: %w", signal.Timestamp, err)
+			return fmt.Errorf("failed to process signal at %v: %w", signal.CreatedAt, err)
 		}
 	}
 

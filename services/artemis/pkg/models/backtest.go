@@ -49,7 +49,8 @@ type Backtest struct {
 	// Current state
 	CurrentPrice decimal.Decimal `json:"current_price"`
 
-	CreatedAt time.Time `json:"created_at"`
+	CurrentTime time.Time `json:"current_time"`
+	CreatedAt   time.Time `json:"created_at"`
 
 	// Guards mutable fields for concurrent access
 	mu sync.RWMutex `json:"-"`

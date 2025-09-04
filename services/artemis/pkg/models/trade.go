@@ -18,9 +18,6 @@ type Trade struct {
 	// Whether this was a buy or sell trade execution
 	Side OrderSide `json:"side" validate:"required"`
 
-	// Order type that generated this trade (market, limit, stop)
-	Type OrderType `json:"type" validate:"required"`
-
 	// Amount that was actually executed in this trade
 	Quantity decimal.Decimal `json:"quantity" validate:"required,gt=0"`
 
@@ -29,12 +26,6 @@ type Trade struct {
 
 	// Total trading fees charged for this specific trade
 	Commission decimal.Decimal `json:"commission" validate:"gte=0"`
-
-	// Exact time when this trade was executed on the exchange
-	Timestamp time.Time `json:"timestamp" validate:"required"`
-
-	// Profit and loss (PnL) of this trade
-	PnL decimal.Decimal `json:"pnl"`
 
 	// Unique identifier of the order that generated this trade
 	OrderId uuid.UUID `json:"order_id" validate:"required"`
@@ -46,7 +37,15 @@ type Trade struct {
 // NewTrade creates a new Trade with default values and validation.
 // This constructor ensures all required fields are properly initialized
 // and validates the input parameters according to business rules.
-func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, price decimal.Decimal, orderId uuid.UUID, commission decimal.Decimal) (*Trade, error) {
+func NewTrade(
+	side OrderSide,
+	quantity decimal.Decimal,
+	price decimal.Decimal,
+	orderId uuid.UUID,
+	commission decimal.Decimal,
+	createdAt time.Time,
+) (*Trade, error) {
+
 	if quantity.LessThanOrEqual(decimal.Zero) {
 		return nil, fmt.Errorf("quantity must be greater than 0")
 	}
@@ -60,17 +59,14 @@ func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 		return nil, fmt.Errorf("commission cannot be negative")
 	}
 
-	now := time.Now()
 	trade := &Trade{
 		Id:         uuid.New(),
 		Side:       side,
-		Type:       orderType,
 		Quantity:   quantity,
 		Price:      price,
 		Commission: commission,
-		Timestamp:  now,
 		OrderId:    orderId,
-		CreatedAt:  now,
+		CreatedAt:  createdAt,
 	}
 	logrus.Debugf("Trade created: %v", trade)
 	return trade, nil
@@ -108,6 +104,6 @@ func (t *Trade) GetCommissionPercentage() decimal.Decimal {
 
 // String returns a string representation of the trade
 func (t *Trade) String() string {
-	return fmt.Sprintf("Trade{Id: %s, Side: %v, Type: %v, Quantity: %s, Price: %s, Commission: %s}",
-		t.Id, t.Side, t.Type, t.Quantity.String(), t.Price.String(), t.Commission.String())
+	return fmt.Sprintf("Trade{Id: %s, Side: %v, Quantity: %s, Price: %s, Commission: %s}",
+		t.Id, t.Side, t.Quantity.String(), t.Price.String(), t.Commission.String())
 }

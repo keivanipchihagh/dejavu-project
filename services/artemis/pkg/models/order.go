@@ -53,7 +53,7 @@ type Order struct {
 }
 
 // newOrder creates a new Order with default values
-func newOrder(side OrderSide, orderType OrderType, quantity decimal.Decimal, price decimal.Decimal) (*Order, error) {
+func newOrder(side OrderSide, orderType OrderType, quantity decimal.Decimal, price decimal.Decimal, createdAt time.Time) (*Order, error) {
 	if quantity.LessThanOrEqual(decimal.Zero) {
 		return nil, fmt.Errorf("quantity must be greater than 0")
 	}
@@ -72,7 +72,6 @@ func newOrder(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 		return nil, fmt.Errorf("invalid order type: %v", orderType)
 	}
 
-	now := time.Now()
 	order := &Order{
 		Id:        uuid.New(),
 		Side:      side,
@@ -80,22 +79,22 @@ func newOrder(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 		Status:    OrderStatusPending,
 		Quantity:  quantity,
 		Price:     price,
-		CreatedAt: now,
+		CreatedAt: createdAt,
 	}
 	logrus.Debugf("Order created: %v", order)
 	return order, nil
 }
 
-func NewMarketOrder(side OrderSide, quantity decimal.Decimal) (*Order, error) {
-	return newOrder(side, OrderTypeMarket, quantity, decimal.Zero)
+func NewMarketOrder(side OrderSide, quantity decimal.Decimal, createdAt time.Time) (*Order, error) {
+	return newOrder(side, OrderTypeMarket, quantity, decimal.Zero, createdAt)
 }
 
-func NewLimitOrder(side OrderSide, quantity, price decimal.Decimal) (*Order, error) {
-	return newOrder(side, OrderTypeLimit, quantity, price)
+func NewLimitOrder(side OrderSide, quantity, price decimal.Decimal, createdAt time.Time) (*Order, error) {
+	return newOrder(side, OrderTypeLimit, quantity, price, createdAt)
 }
 
-func NewStopOrder(side OrderSide, quantity, stopPrice decimal.Decimal) (*Order, error) {
-	order, err := newOrder(side, OrderTypeStop, quantity, decimal.Zero)
+func NewStopOrder(side OrderSide, quantity, stopPrice decimal.Decimal, createdAt time.Time) (*Order, error) {
+	order, err := newOrder(side, OrderTypeStop, quantity, decimal.Zero, time.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -104,7 +103,7 @@ func NewStopOrder(side OrderSide, quantity, stopPrice decimal.Decimal) (*Order, 
 }
 
 // Fill updates the filled quantity and recalculates remaining quantity
-func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal) error {
+func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal, filledAt time.Time) error {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 
@@ -123,7 +122,7 @@ func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal) error {
 
 	// Update status
 	o.Status = OrderStatusFilled
-	o.FilledAt = time.Now()
+	o.FilledAt = filledAt
 
 	return nil
 }
@@ -134,8 +133,8 @@ func (o *Order) GetTotalValue() decimal.Decimal {
 }
 
 // CreateTrade creates a new trade from this order
-func (o *Order) CreateTrade(quantity decimal.Decimal, price decimal.Decimal, commission decimal.Decimal) (*Trade, error) {
-	return NewTrade(o.Side, o.Type, quantity, price, o.Id, commission)
+func (o *Order) CreateTrade(quantity decimal.Decimal, price decimal.Decimal, commission decimal.Decimal, createdAt time.Time) (*Trade, error) {
+	return NewTrade(o.Side, quantity, price, o.Id, commission, createdAt)
 }
 
 func (o *Order) IsExpiredAt(t time.Time) bool {

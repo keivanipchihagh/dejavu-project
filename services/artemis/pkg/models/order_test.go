@@ -43,7 +43,7 @@ func TestNewMarketOrder(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			order, err := NewMarketOrder(tt.side, tt.quantity)
+			order, err := NewMarketOrder(tt.side, tt.quantity, time.Now())
 
 			if tt.expectErr {
 				if err == nil {
@@ -126,7 +126,7 @@ func TestNewLimitOrder(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			order, err := NewLimitOrder(tt.side, tt.quantity, tt.price)
+			order, err := NewLimitOrder(tt.side, tt.quantity, tt.price, time.Now())
 
 			if tt.expectErr {
 				if err == nil {
@@ -195,7 +195,7 @@ func TestNewStopOrder(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			order, err := NewStopOrder(tt.side, tt.quantity, tt.stopPrice)
+			order, err := NewStopOrder(tt.side, tt.quantity, tt.stopPrice, time.Now())
 
 			if tt.expectErr {
 				if err == nil {
@@ -417,12 +417,13 @@ func TestOrder_GetTotalValue(t *testing.T) {
 
 func TestOrder_CreateTrade(t *testing.T) {
 	order := &Order{
-		Id:   uuid.New(),
-		Side: OrderSideBuy,
-		Type: OrderTypeMarket,
+		Id:        uuid.New(),
+		Side:      OrderSideBuy,
+		Type:      OrderTypeMarket,
+		CreatedAt: time.Now(),
 	}
 
-	trade, err := order.CreateTrade(decimal.NewFromFloat(50.0), decimal.NewFromFloat(50.25), decimal.NewFromFloat(2.50))
+	trade, err := order.CreateTrade(decimal.NewFromFloat(50.0), decimal.NewFromFloat(50.25), decimal.NewFromFloat(2.50), time.Now())
 
 	if err != nil {
 		t.Errorf("Expected no error, got %v", err)
@@ -435,8 +436,8 @@ func TestOrder_CreateTrade(t *testing.T) {
 	if trade.Side != order.Side {
 		t.Errorf("Expected side to be %v, got %v", order.Side, trade.Side)
 	}
-	if trade.Type != order.Type {
-		t.Errorf("Expected type to be %v, got %v", order.Type, trade.Type)
+	if trade.CreatedAt.IsZero() {
+		t.Error("Expected CreatedAt to be set")
 	}
 }
 
