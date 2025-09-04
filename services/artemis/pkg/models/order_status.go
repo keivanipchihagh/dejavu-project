@@ -41,13 +41,6 @@ const (
 	// Cancellation is a terminal state.
 	OrderStatusCancelled
 
-	// OrderStatusPartiallyFilled indicates that some, but not all, of the
-	// order's quantity has been executed.
-	//
-	// A partially filled order remains active; it may fill again,
-	// be cancelled, or expire.
-	OrderStatusPartiallyFilled
-
 	// OrderStatusRejected indicates the order failed validation or was
 	// refused by the exchange/broker.
 	//
@@ -76,11 +69,6 @@ func (os OrderStatus) IsCancelled() bool {
 	return os == OrderStatusCancelled
 }
 
-// IsPartiallyFilled reports whether os is OrderStatusPartiallyFilled.
-func (os OrderStatus) IsPartiallyFilled() bool {
-	return os == OrderStatusPartiallyFilled
-}
-
 // IsRejected reports whether os is OrderStatusRejected.
 func (os OrderStatus) IsRejected() bool {
 	return os == OrderStatusRejected
@@ -95,7 +83,7 @@ func (os OrderStatus) IsExpired() bool {
 //
 // Active statuses are Pending or PartiallyFilled.
 func (os OrderStatus) IsActive() bool {
-	return os.IsPending() || os.IsPartiallyFilled()
+	return os.IsPending()
 }
 
 // IsFinal reports whether the order is in a terminal state: it can no longer
@@ -110,7 +98,7 @@ func (os OrderStatus) IsFinal() bool {
 //
 // Executed statuses include Filled or PartiallyFilled.
 func (os OrderStatus) IsExecuted() bool {
-	return os == OrderStatusFilled || os == OrderStatusPartiallyFilled
+	return os == OrderStatusFilled
 }
 
 // String returns the human-readable name of the OrderStatus.
@@ -124,8 +112,6 @@ func (os OrderStatus) String() string {
 		return "Filled"
 	case OrderStatusCancelled:
 		return "Cancelled"
-	case OrderStatusPartiallyFilled:
-		return "PartiallyFilled"
 	case OrderStatusRejected:
 		return "Rejected"
 	case OrderStatusExpired:

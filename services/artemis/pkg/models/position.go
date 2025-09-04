@@ -8,6 +8,7 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
+	"github.com/sirupsen/logrus"
 )
 
 // Position represents an active trading position in a single instrument.
@@ -60,7 +61,7 @@ func NewPosition(side PositionSide, quantity decimal.Decimal, entryPrice decimal
 	}
 
 	now := time.Now().UTC()
-	p := &Position{
+	position := &Position{
 		Id:           uuid.New(),
 		Side:         side,
 		Quantity:     quantity,
@@ -70,7 +71,8 @@ func NewPosition(side PositionSide, quantity decimal.Decimal, entryPrice decimal
 		CreatedAt:    now,
 		UpdatedAt:    now,
 	}
-	return p, nil
+	logrus.Debugf("Position created: %v", position)
+	return position, nil
 }
 
 // GetPositionValue returns Quantity * CurrentPrice (thread-safe).
@@ -237,11 +239,12 @@ func (p *Position) SetStopLoss(price decimal.Decimal) error {
 		return fmt.Errorf("%w: stop-loss price cannot be negative", pkg.ErrInvalidStopLoss)
 	}
 
-	if p.Side == PositionSideLong {
+	switch p.Side {
+	case PositionSideLong:
 		if price.GreaterThanOrEqual(p.EntryPrice) {
 			return fmt.Errorf("%w: long position stop-loss must be below entry price", pkg.ErrInvalidStopLoss)
 		}
-	} else if p.Side == PositionSideShort {
+	case PositionSideShort:
 		if price.LessThanOrEqual(p.EntryPrice) {
 			return fmt.Errorf("%w: short position stop-loss must be above entry price", pkg.ErrInvalidStopLoss)
 		}
@@ -264,11 +267,12 @@ func (p *Position) SetTakeProfit(price decimal.Decimal) error {
 		return fmt.Errorf("%w: take-profit price cannot be negative", pkg.ErrInvalidTakeProfit)
 	}
 
-	if p.Side == PositionSideLong {
+	switch p.Side {
+	case PositionSideLong:
 		if price.LessThanOrEqual(p.EntryPrice) {
 			return fmt.Errorf("%w: long position take-profit must be above entry price", pkg.ErrInvalidTakeProfit)
 		}
-	} else if p.Side == PositionSideShort {
+	case PositionSideShort:
 		if price.GreaterThanOrEqual(p.EntryPrice) {
 			return fmt.Errorf("%w: short position take-profit must be below entry price", pkg.ErrInvalidTakeProfit)
 		}
@@ -334,6 +338,20 @@ func (p *Position) IsShort() bool {
 
 // String returns a string representation of the position.
 func (p *Position) String() string {
-	return fmt.Sprintf("Position{Id: %s, Side: %v, Quantity: %s, EntryPrice: %s, CurrentPrice: %s}",
-		p.Id, p.Side, p.Quantity.String(), p.EntryPrice.String(), p.CurrentPrice.String())
+	var stopLossStr, takeProfitStr string
+	if p.StopLoss != nil {
+		stopLossStr = p.StopLoss.String()
+	} else {
+		stopLossStr = "nil"
+	}
+	if p.TakeProfit != nil {
+		takeProfitStr = p.TakeProfit.String()
+	} else {
+		takeProfitStr = "nil"
+	}
+
+	return fmt.Sprintf(
+		"Position{Id: %s, Side: %v, Quantity: %s, EntryPrice: %s, CurrentPrice: %s, Status: %v, StopLoss: %s, TakeProfit: %s}",
+		p.Id, p.Side, p.Quantity.String(), p.EntryPrice.String(), p.CurrentPrice.String(), p.Status, stopLossStr, takeProfitStr,
+	)
 }

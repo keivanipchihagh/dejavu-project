@@ -78,9 +78,6 @@ func TestNewMarketOrder(t *testing.T) {
 			if !order.FilledQuantity.Equal(decimal.Zero) {
 				t.Errorf("Expected filled quantity to be 0, got %v", order.FilledQuantity)
 			}
-			if !order.RemainingQuantity.Equal(tt.quantity) {
-				t.Errorf("Expected remaining quantity to be %v, got %v", tt.quantity, order.RemainingQuantity)
-			}
 		})
 	}
 }
@@ -247,15 +244,6 @@ func TestOrder_IsFilled(t *testing.T) {
 			expected: true,
 		},
 		{
-			name: "Partially filled order",
-			order: &Order{
-				Status:         OrderStatusPartiallyFilled,
-				Quantity:       decimal.NewFromFloat(100.0),
-				FilledQuantity: decimal.NewFromFloat(50.0),
-			},
-			expected: false,
-		},
-		{
 			name: "Pending order",
 			order: &Order{
 				Status:         OrderStatusPending,
@@ -271,51 +259,6 @@ func TestOrder_IsFilled(t *testing.T) {
 			result := tt.order.IsFilled()
 			if result != tt.expected {
 				t.Errorf("IsFilled() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestOrder_IsPartiallyFilled(t *testing.T) {
-	tests := []struct {
-		name     string
-		order    *Order
-		expected bool
-	}{
-		{
-			name: "Partially filled order",
-			order: &Order{
-				Status:         OrderStatusPartiallyFilled,
-				Quantity:       decimal.NewFromFloat(100.0),
-				FilledQuantity: decimal.NewFromFloat(50.0),
-			},
-			expected: true,
-		},
-		{
-			name: "Filled order",
-			order: &Order{
-				Status:         OrderStatusFilled,
-				Quantity:       decimal.NewFromFloat(100.0),
-				FilledQuantity: decimal.NewFromFloat(100.0),
-			},
-			expected: false,
-		},
-		{
-			name: "Pending order with some fills",
-			order: &Order{
-				Status:         OrderStatusPending,
-				Quantity:       decimal.NewFromFloat(100.0),
-				FilledQuantity: decimal.NewFromFloat(50.0),
-			},
-			expected: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsPartiallyFilled()
-			if result != tt.expected {
-				t.Errorf("IsPartiallyFilled() = %v, want %v", result, tt.expected)
 			}
 		})
 	}
@@ -602,11 +545,6 @@ func TestOrder_Fill(t *testing.T) {
 			if !tt.order.FilledQuantity.Equal(expectedFilled) {
 				t.Errorf("Expected filled quantity to be %v, got %v", expectedFilled, tt.order.FilledQuantity)
 			}
-
-			expectedRemaining := tt.order.Quantity.Sub(tt.order.FilledQuantity)
-			if !tt.order.RemainingQuantity.Equal(expectedRemaining) {
-				t.Errorf("Expected remaining quantity to be %v, got %v", expectedRemaining, tt.order.RemainingQuantity)
-			}
 		})
 	}
 }
@@ -637,21 +575,6 @@ func TestOrder_GetFilledValue(t *testing.T) {
 
 	if !result.Equal(expected) {
 		t.Errorf("GetFilledValue() = %v, want %v", result, expected)
-	}
-}
-
-func TestOrder_GetRemainingValue(t *testing.T) {
-	order := &Order{
-		Quantity:          decimal.NewFromFloat(100.0),
-		Price:             decimal.NewFromFloat(50.25),
-		RemainingQuantity: decimal.NewFromFloat(40.0),
-	}
-
-	expected := decimal.NewFromFloat(40.0).Mul(decimal.NewFromFloat(50.25))
-	result := order.GetRemainingValue()
-
-	if !result.Equal(expected) {
-		t.Errorf("GetRemainingValue() = %v, want %v", result, expected)
 	}
 }
 
@@ -792,13 +715,6 @@ func TestOrder_Cancel(t *testing.T) {
 			name: "Cancel pending order",
 			order: &Order{
 				Status: OrderStatusPending,
-			},
-			expectErr: false,
-		},
-		{
-			name: "Cancel partially filled order",
-			order: &Order{
-				Status: OrderStatusPartiallyFilled,
 			},
 			expectErr: false,
 		},

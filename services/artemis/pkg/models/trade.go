@@ -7,6 +7,7 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
+	"github.com/sirupsen/logrus"
 )
 
 // Trade represents a completed trading transaction that results from order execution.
@@ -63,7 +64,7 @@ func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 	}
 
 	now := time.Now()
-	return &Trade{
+	trade := &Trade{
 		Id:         uuid.New(),
 		Side:       side,
 		Type:       orderType,
@@ -74,7 +75,9 @@ func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 		OrderId:    orderId,
 		CreatedAt:  now,
 		UpdatedAt:  now,
-	}, nil
+	}
+	logrus.Debugf("Trade created: %v", trade)
+	return trade, nil
 }
 
 // GetTotalValue returns the total value of the trade (quantity * price)

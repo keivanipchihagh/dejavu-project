@@ -9,6 +9,7 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
+	"github.com/sirupsen/logrus"
 )
 
 // Order represents a trading order with all its associated details and metadata.
@@ -42,9 +43,6 @@ type Order struct {
 
 	// Amount of the order that has been executed
 	FilledQuantity decimal.Decimal `json:"filled_quantity" validate:"gte=0"`
-
-	// Amount of the order that has not yet been executed
-	RemainingQuantity decimal.Decimal `json:"remaining_quantity" validate:"gte=0"`
 
 	// When the order was first created
 	CreatedAt time.Time `json:"created_at"`
@@ -82,18 +80,19 @@ func newOrder(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 	}
 
 	now := time.Now()
-	return &Order{
-		Id:                uuid.New(),
-		Side:              side,
-		Type:              orderType,
-		Status:            OrderStatusPending,
-		Quantity:          quantity,
-		Price:             price,
-		FilledQuantity:    decimal.Zero,
-		RemainingQuantity: quantity,
-		CreatedAt:         now,
-		UpdatedAt:         now,
-	}, nil
+	order := &Order{
+		Id:             uuid.New(),
+		Side:           side,
+		Type:           orderType,
+		Status:         OrderStatusPending,
+		Quantity:       quantity,
+		Price:          price,
+		FilledQuantity: decimal.Zero,
+		CreatedAt:      now,
+		UpdatedAt:      now,
+	}
+	logrus.Debugf("Order created: %v", order)
+	return order, nil
 }
 
 func NewMarketOrder(side OrderSide, quantity decimal.Decimal) (*Order, error) {
@@ -116,11 +115,6 @@ func NewStopOrder(side OrderSide, quantity, stopPrice decimal.Decimal) (*Order, 
 // IsFilled returns true if the order is completely filled
 func (o *Order) IsFilled() bool {
 	return o.Status == OrderStatusFilled || o.FilledQuantity.GreaterThanOrEqual(o.Quantity)
-}
-
-// IsPartiallyFilled returns true if the order is partially filled
-func (o *Order) IsPartiallyFilled() bool {
-	return o.Status == OrderStatusPartiallyFilled || (o.FilledQuantity.GreaterThan(decimal.Zero) && o.FilledQuantity.LessThan(o.Quantity))
 }
 
 // IsPending returns true if the order is pending
@@ -174,7 +168,6 @@ func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal) error {
 	}
 
 	o.FilledQuantity = o.FilledQuantity.Add(quantity)
-	o.RemainingQuantity = o.Quantity.Sub(o.FilledQuantity)
 	o.UpdatedAt = time.Now()
 
 	// Update average fill price
@@ -183,11 +176,7 @@ func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal) error {
 	}
 
 	// Update status
-	if o.RemainingQuantity.Equal(decimal.Zero) {
-		o.Status = OrderStatusFilled
-	} else {
-		o.Status = OrderStatusPartiallyFilled
-	}
+	o.Status = OrderStatusFilled
 
 	return nil
 }
@@ -200,11 +189,6 @@ func (o *Order) GetTotalValue() decimal.Decimal {
 // GetFilledValue returns the value of the filled portion of the order
 func (o *Order) GetFilledValue() decimal.Decimal {
 	return o.FilledQuantity.Mul(o.Price)
-}
-
-// GetRemainingValue returns the value of the remaining portion of the order
-func (o *Order) GetRemainingValue() decimal.Decimal {
-	return o.RemainingQuantity.Mul(o.Price)
 }
 
 // CreateTrade creates a new trade from this order
@@ -224,8 +208,21 @@ func (o *Order) IsSell() bool {
 
 // String returns a string representation of the order
 func (o *Order) String() string {
-	return fmt.Sprintf("Order{Id: %s, Side: %v, Type: %v, Status: %v, Quantity: %s, Price: %s}",
-		o.Id, o.Side, o.Type, o.Status, o.Quantity.String(), o.Price.String())
+	var stopLossStr, takeProfitStr string
+	if o.StopLoss != nil {
+		stopLossStr = o.StopLoss.String()
+	} else {
+		stopLossStr = "nil"
+	}
+	if o.TakeProfit != nil {
+		takeProfitStr = o.TakeProfit.String()
+	} else {
+		takeProfitStr = "nil"
+	}
+
+	return fmt.Sprintf("Order{Id: %s, Side: %v, Type: %v, Status: %v, Quantity: %s, Price: %s, StopPrice: %s, StopLoss: %s, TakeProfit: %s}",
+		o.Id, o.Side, o.Type, o.Status, o.Quantity.String(), o.Price.String(), o.StopPrice.String(), stopLossStr, takeProfitStr,
+	)
 }
 
 func (o *Order) IsExpiredAt(t time.Time) bool {
