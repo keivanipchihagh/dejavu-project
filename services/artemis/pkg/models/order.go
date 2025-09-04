@@ -41,9 +41,6 @@ type Order struct {
 	// Take-profit trigger price (optional)
 	TakeProfit *decimal.Decimal `json:"take_profit_price,omitempty" validate:"omitempty,gte=0"`
 
-	// Amount of the order that has been executed
-	FilledQuantity decimal.Decimal `json:"filled_quantity" validate:"gte=0"`
-
 	// When the order was first created
 	CreatedAt time.Time `json:"created_at"`
 
@@ -87,7 +84,6 @@ func newOrder(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 		Status:         OrderStatusPending,
 		Quantity:       quantity,
 		Price:          price,
-		FilledQuantity: decimal.Zero,
 		CreatedAt:      now,
 		UpdatedAt:      now,
 	}
@@ -114,7 +110,7 @@ func NewStopOrder(side OrderSide, quantity, stopPrice decimal.Decimal) (*Order, 
 
 // IsFilled returns true if the order is completely filled
 func (o *Order) IsFilled() bool {
-	return o.Status == OrderStatusFilled || o.FilledQuantity.GreaterThanOrEqual(o.Quantity)
+	return o.Status == OrderStatusFilled
 }
 
 // IsPending returns true if the order is pending
@@ -137,14 +133,6 @@ func (o *Order) IsExpired() bool {
 	return o.Status == OrderStatusExpired
 }
 
-// GetFillPercentage returns the percentage of the order that has been filled
-func (o *Order) GetFillPercentage() decimal.Decimal {
-	if o.Quantity.Equal(decimal.Zero) {
-		return decimal.Zero
-	}
-	return o.FilledQuantity.Div(o.Quantity).Mul(decimal.NewFromInt(100))
-}
-
 // UpdateStatus updates the order status and sets the updated timestamp
 func (o *Order) UpdateStatus(status OrderStatus) {
 	o.Status = status
@@ -160,14 +148,10 @@ func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal) error {
 	if quantity.LessThanOrEqual(decimal.Zero) {
 		return errors.New("fill quantity must be greater than 0")
 	}
-	if o.FilledQuantity.Add(quantity).GreaterThan(o.Quantity) {
-		return errors.New("fill quantity would exceed total order quantity")
-	}
 	if !o.Status.IsActive() {
 		return errors.New("cannot fill inactive order")
 	}
 
-	o.FilledQuantity = o.FilledQuantity.Add(quantity)
 	o.UpdatedAt = time.Now()
 
 	// Update average fill price
@@ -184,11 +168,6 @@ func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal) error {
 // GetTotalValue returns the total value of the order (quantity * price)
 func (o *Order) GetTotalValue() decimal.Decimal {
 	return o.Quantity.Mul(o.Price)
-}
-
-// GetFilledValue returns the value of the filled portion of the order
-func (o *Order) GetFilledValue() decimal.Decimal {
-	return o.FilledQuantity.Mul(o.Price)
 }
 
 // CreateTrade creates a new trade from this order
