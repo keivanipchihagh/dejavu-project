@@ -10,6 +10,7 @@ import (
 type Config struct {
 	GrpcServer configs.GrpcServerConfig `envconfig:"grpc_server"`
 	Logger     configs.LoggerConfig     `envconfig:"logger"`
+	Postgres   configs.PostgresConfig   `envconfig:"postgres"`
 }
 
 func NewConfig() (Config, error) {

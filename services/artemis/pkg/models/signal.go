@@ -49,7 +49,7 @@ func (s *Signal) GetOrderSide() OrderSide {
 		return OrderSideSell
 	default:
 		// This case should ideally not be reached with valid signal types
-		panic(fmt.Errorf("unknown signal type: %v", s.Side))
+		panic(fmt.Errorf("%w: %v", pkg.ErrUnknownSignalSide, s.Side))
 	}
 }
 
@@ -61,7 +61,7 @@ func (s *Signal) GetPositionSide() PositionSide {
 	case SignalSideSell:
 		return PositionSideShort
 	default:
-		panic(fmt.Errorf("unknown signal type: %v", s.Side))
+		panic(fmt.Errorf("%w: %v", pkg.ErrUnknownSignalSide, s.Side))
 	}
 }
 

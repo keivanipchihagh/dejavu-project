@@ -73,7 +73,6 @@ func generateRandomSignal(baseTime time.Time, offsetHours int) *models.Signal {
 		Price:      price,
 		StopLoss:   stopLoss,
 		TakeProfit: takeProfit,
-		CreatedAt:  timestamp,
 	}
 }
 
@@ -92,31 +91,21 @@ func generateRandomOrder(baseTime time.Time, offsetHours int) *models.Order {
 	quantity := decimal.NewFromFloat(50 + rand.Float64()*200) // 50-250 shares
 	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0)
 
-	var filledQty decimal.Decimal
-	if status == models.OrderStatusFilled {
-		filledQty = quantity
-	} else if status == models.OrderStatusPending {
-		filledQty = quantity.Mul(decimal.NewFromFloat(rand.Float64() * 0.5)) // 0-50% filled
-	}
-
 	timestamp := baseTime.Add(time.Duration(offsetHours) * time.Hour)
 
 	order := &models.Order{
-		Id:                uuid.New(),
-		Side:              side,
-		Type:              orderType,
-		Status:            status,
-		Quantity:          quantity,
-		Price:             price,
-		StopPrice:         decimal.Zero,
-		StopLoss:          nil,
-		TakeProfit:        nil,
-		FilledQuantity:    filledQty,
-		RemainingQuantity: quantity.Sub(filledQty),
-		CreatedAt:         timestamp,
-		UpdatedAt:         timestamp.Add(time.Minute * time.Duration(rand.IntN(30))),
-		FilledAt:          timestamp.Add(time.Minute * time.Duration(rand.IntN(10))),
-		ExpiresAt:         nil,
+		Id:         uuid.New(),
+		Side:       side,
+		Type:       orderType,
+		Status:     status,
+		Quantity:   quantity,
+		Price:      price,
+		StopPrice:  decimal.Zero,
+		StopLoss:   nil,
+		TakeProfit: nil,
+		CreatedAt:  timestamp,
+		FilledAt:   timestamp.Add(time.Minute * time.Duration(rand.IntN(10))),
+		ExpiresAt:  nil,
 	}
 
 	if rand.Float64() > 0.7 { // 30% chance of having stop loss
@@ -161,7 +150,6 @@ func generateRandomTrade(baseTime time.Time, offsetHours int, orderId uuid.UUID)
 		PnL:        pnl,
 		OrderId:    orderId,
 		CreatedAt:  timestamp,
-		UpdatedAt:  timestamp.Add(time.Second * time.Duration(rand.IntN(300))),
 	}
 }
 
@@ -214,7 +202,6 @@ func generateRandomPosition(baseTime time.Time, offsetHours int) *models.Positio
 		CurrentPrice: price,
 		Status:       models.PositionStatusOpen,
 		CreatedAt:    baseTime.Add(time.Duration(offsetHours) * time.Hour),
-		UpdatedAt:    baseTime.Add(time.Duration(offsetHours) * time.Hour),
 	}
 }
 
@@ -268,22 +255,6 @@ func CreateMockBacktest() *models.Backtest {
 		totalCommission = totalCommission.Add(trade.Commission)
 	}
 
-	initialCash := decimal.NewFromFloat(10000)
-	finalCash := initialCash.Add(totalPnL)
-
-	// Create portfolio with calculated metrics
-	portfolio := &models.Portfolio{
-		Id:              uuid.New(),
-		Cash:            finalCash,
-		TotalValue:      finalCash,
-		PeakValue:       finalCash.Add(decimal.NewFromFloat(500)),       // Simulate peak
-		UnrealizedPnL:   decimal.NewFromFloat(rand.Float64()*200 - 100), // -100 to +100
-		RealizedPnL:     totalPnL,
-		TotalPnL:        totalPnL,
-		CurrentDrawdown: decimal.NewFromFloat(-0.02 - rand.Float64()*0.03), // -2% to -5%
-		MaxDrawdown:     decimal.NewFromFloat(-0.05 - rand.Float64()*0.05), // -5% to -10%
-		Position:        positions[len(positions)-1],
-	}
 	// Create config
 	config := &models.BacktestConfig{
 		InitialCapital: decimal.NewFromFloat(10000.0), // $10,000 starting capital
@@ -295,7 +266,6 @@ func CreateMockBacktest() *models.Backtest {
 	backtest := &models.Backtest{
 		Id:           uuid.New(),
 		Config:       config,
-		Portfolio:    portfolio,
 		Position:     positions[len(positions)-1],
 		Positions:    positions,
 		Trades:       trades,

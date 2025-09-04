@@ -6,9 +6,11 @@ import (
 	"sort"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
+	"github.com/sirupsen/logrus"
 )
 
 type Runner struct {
@@ -17,17 +19,11 @@ type Runner struct {
 
 // NewBacktest creates a new backtest instance
 func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
-	// Create portfolio
-	portfolio, err := models.NewPortfolio(config.InitialCapital)
-	if err != nil {
-		return nil, err
-	}
 
 	return &Runner{
 		&models.Backtest{
 			Id:           uuid.New(),
 			Config:       config,
-			Portfolio:    portfolio,
 			Position:     nil,
 			Positions:    make([]*models.Position, 0),
 			Trades:       make([]*models.Trade, 0),
@@ -35,6 +31,7 @@ func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
 			Signals:      make([]*models.Signal, 0),
 			CurrentPrice: decimal.Zero,
 			CreatedAt:    time.Now().UTC(),
+			Cash:         config.InitialCapital,
 		},
 	}, nil
 }
@@ -72,7 +69,7 @@ func (b *Runner) processSignal(signal *models.Signal) error {
 			return b.openPosition(signal, models.PositionSideShort)
 		}
 	default:
-		return fmt.Errorf("unknown signal type: %v", signal.Side)
+		return fmt.Errorf("%w: %v", pkg.ErrUnknownSignalSide, signal.Side)
 	}
 
 	return nil
@@ -80,35 +77,34 @@ func (b *Runner) processSignal(signal *models.Signal) error {
 
 // openPosition opens a new position based on the signal
 func (b *Runner) openPosition(signal *models.Signal, side models.PositionSide) error {
-	// Calculate position size based on available cash
-	positionSize := b.calculatePositionSize(b.CurrentPrice)
-	if positionSize.Equal(decimal.Zero) {
+
+	// Calculate position quantity based on available cash
+	quantity := b.calculateQuantity(b.CurrentPrice)
+	if quantity.Equal(decimal.Zero) {
 		return errors.New("insufficient cash to open position")
 	}
 
 	// Create new position
-	position, err := models.NewPosition(side, positionSize, b.CurrentPrice, *signal)
+	position, err := models.NewPosition(side, quantity, b.CurrentPrice, *signal)
 	if err != nil {
 		return fmt.Errorf("failed to create position: %w", err)
 	}
 
 	// Create order for the position
 	orderSide := position.GetOrderSide()
-	order, err := models.NewMarketOrder(orderSide, positionSize)
+	order, err := models.NewMarketOrder(orderSide, quantity)
 	if err != nil {
 		return fmt.Errorf("failed to create order: %w", err)
 	}
 
 	// Execute the order
-	trade, err := b.executeOrder(order, positionSize, b.CurrentPrice)
+	trade, err := b.executeOrder(order, quantity, b.CurrentPrice)
 	if err != nil {
 		return fmt.Errorf("failed to execute order: %w", err)
 	}
 
 	// Update portfolio
-	if err := b.Portfolio.AddPosition(position); err != nil {
-		return fmt.Errorf("failed to add position to portfolio: %w", err)
-	}
+	b.Backtest.Position = position
 
 	// Update position with current price
 	_, _, err = position.UpdateCurrentPrice(b.CurrentPrice)
@@ -119,10 +115,10 @@ func (b *Runner) openPosition(signal *models.Signal, side models.PositionSide) e
 	// Store order and trade
 	b.Orders = append(b.Orders, order)
 	b.Trades = append(b.Trades, trade)
+	b.Positions = append(b.Positions, position)
 	b.Position = position
 
-	// Update portfolio metrics
-	b.Portfolio.UpdateMetrics()
+	fmt.Println(b.Position)
 
 	return nil
 }
@@ -158,39 +154,38 @@ func (b *Runner) closePosition(position *models.Position) error {
 	b.Orders = append(b.Orders, order)
 	b.Trades = append(b.Trades, trade)
 
-	// Update portfolio metrics
-	b.Portfolio.UpdateMetrics()
-
 	return nil
 }
 
 // executeOrder executes an order and creates a trade
 func (b *Runner) executeOrder(order *models.Order, quantity decimal.Decimal, price decimal.Decimal) (*models.Trade, error) {
-	// Calculate commission
-	commission := b.calculateCommission(price.Mul(quantity))
+
+	totalValue := price.Mul(quantity)
+	commission := b.calculateCommission(totalValue)
+	quantityAfterCommission := b.GetQuantityAfterCommission(price, quantity, commission)
 
 	// Create trade
-	trade, err := models.NewTrade(order.Side, order.Type, quantity, price, order.Id, commission)
+	trade, err := models.NewTrade(order.Side, order.Type, quantityAfterCommission, price, order.Id, commission)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create trade: %w", err)
 	}
 
 	// Fill the order
-	if err := order.Fill(quantity, price); err != nil {
+	if err := order.Fill(quantityAfterCommission, price); err != nil {
 		return nil, fmt.Errorf("failed to fill order: %w", err)
 	}
 
 	// Update portfolio cash
 	if order.Side == models.OrderSideBuy {
 		// Deduct cash for buy order
-		totalCost := price.Mul(quantity).Add(commission)
-		if err := b.Portfolio.DeductCash(totalCost); err != nil {
+		amount := totalValue.Sub(commission)
+		if err := b.Backtest.DeductCash(amount); err != nil {
 			return nil, fmt.Errorf("failed to deduct cash: %w", err)
 		}
 	} else {
 		// Add cash for sell order
-		totalProceeds := price.Mul(quantity).Sub(commission)
-		if err := b.Portfolio.AddCash(totalProceeds); err != nil {
+		amount := totalValue.Sub(commission)
+		if err := b.Backtest.AddCash(amount); err != nil {
 			return nil, fmt.Errorf("failed to add cash: %w", err)
 		}
 	}
@@ -198,21 +193,24 @@ func (b *Runner) executeOrder(order *models.Order, quantity decimal.Decimal, pri
 	return trade, nil
 }
 
-// calculatePositionSize calculates the position size based on available cash
-func (b *Runner) calculatePositionSize(price decimal.Decimal) decimal.Decimal {
-	availableCash := b.Portfolio.GetAvailableCash()
-	if availableCash.Equal(decimal.Zero) || price.Equal(decimal.Zero) {
-		return decimal.Zero
-	}
-
-	// Use 95% of available cash to leave some buffer
-	usableCash := availableCash.Mul(decimal.NewFromFloat(0.95))
-	return usableCash.Div(price)
+// calculateQuantity calculates the position size based on available cash
+func (b *Runner) calculateQuantity(price decimal.Decimal) decimal.Decimal {
+	cash := b.Backtest.GetCash()
+	return cash.Div(price)
 }
 
 // calculateCommission calculates the commission for a trade
 func (b *Runner) calculateCommission(tradeValue decimal.Decimal) decimal.Decimal {
 	return tradeValue.Mul(b.Config.CommissionPtc)
+}
+
+// GetQuantityAfterCommission determines the actual quantity of an asset that can be bought or sold after accounting for commission fees.
+// It takes the intended price and quantity, calculates the total trade value, subtracts the commission, and then divides the remaining value by the price.
+// This gives the effective quantity that can be transacted after deducting commission costs from the trade.
+func (b *Runner) GetQuantityAfterCommission(price decimal.Decimal, quantity decimal.Decimal, commission decimal.Decimal) decimal.Decimal {
+	totalValue := price.Mul(quantity)
+	totalValue = totalValue.Sub(commission)
+	return totalValue.Div(price)
 }
 
 // RunBacktest runs the backtest with the provided signals
@@ -226,7 +224,13 @@ func (b *Runner) RunBacktest(signals []*models.Signal) error {
 
 	// Process each signal
 	for _, signal := range signals {
+		logrus.Debugf("Received signal: %v", signal)
 		b.SetCurrentPrice(signal.Price)
+
+		if b.Backtest.GetCash().Equal(decimal.Zero) {
+			logrus.Debugf("Insufficient cash to continue")
+			break
+		}
 
 		// Process the signal
 		if err := b.processSignal(signal); err != nil {
