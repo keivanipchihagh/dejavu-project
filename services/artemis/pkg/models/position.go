@@ -316,16 +316,6 @@ func (p *Position) GetOppositeOrderSide() OrderSide {
 	return OrderSideBuy
 }
 
-// IsLong returns true if the position is long.
-func (p *Position) IsLong() bool {
-	return p.Side == PositionSideLong
-}
-
-// IsShort returns true if the position is short.
-func (p *Position) IsShort() bool {
-	return p.Side == PositionSideShort
-}
-
 // String returns a string representation of the position.
 func (p *Position) String() string {
 	var stopLossStr, takeProfitStr string

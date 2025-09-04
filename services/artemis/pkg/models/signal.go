@@ -40,16 +40,6 @@ func NewSignal(signalSide SignalSide, timestamp time.Time, price decimal.Decimal
 	}
 }
 
-// IsBuy returns true if the signal is a buy signal
-func (s *Signal) IsBuy() bool {
-	return s.Side.IsBuy()
-}
-
-// IsSell returns true if the signal is a sell signal
-func (s *Signal) IsSell() bool {
-	return s.Side.IsSell()
-}
-
 // GetOrderSide returns the corresponding order side for this signal
 func (s *Signal) GetOrderSide() OrderSide {
 	switch s.Side {

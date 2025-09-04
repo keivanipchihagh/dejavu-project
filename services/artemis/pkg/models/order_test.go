@@ -251,7 +251,7 @@ func TestOrder_IsFilled(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsFilled()
+			result := tt.order.Status.IsFilled()
 			if result != tt.expected {
 				t.Errorf("IsFilled() = %v, want %v", result, tt.expected)
 			}
@@ -290,7 +290,7 @@ func TestOrder_IsPending(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsPending()
+			result := tt.order.Status.IsPending()
 			if result != tt.expected {
 				t.Errorf("IsPending() = %v, want %v", result, tt.expected)
 			}
@@ -329,7 +329,7 @@ func TestOrder_IsCancelled(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsCancelled()
+			result := tt.order.Status.IsCancelled()
 			if result != tt.expected {
 				t.Errorf("IsCancelled() = %v, want %v", result, tt.expected)
 			}
@@ -361,7 +361,7 @@ func TestOrder_IsRejected(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsRejected()
+			result := tt.order.Status.IsRejected()
 			if result != tt.expected {
 				t.Errorf("IsRejected() = %v, want %v", result, tt.expected)
 			}
@@ -393,23 +393,11 @@ func TestOrder_IsExpired(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsExpired()
+			result := tt.order.Status.IsExpired()
 			if result != tt.expected {
 				t.Errorf("IsExpired() = %v, want %v", result, tt.expected)
 			}
 		})
-	}
-}
-
-func TestOrder_UpdateStatus(t *testing.T) {
-	order := &Order{
-		Status: OrderStatusPending,
-	}
-
-	order.UpdateStatus(OrderStatusFilled)
-
-	if order.Status != OrderStatusFilled {
-		t.Errorf("Expected status to be OrderStatusFilled, got %v", order.Status)
 	}
 }
 
@@ -472,7 +460,7 @@ func TestOrder_IsBuy(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsBuy()
+			result := tt.order.Side.IsBuy()
 			if result != tt.expected {
 				t.Errorf("IsBuy() = %v, want %v", result, tt.expected)
 			}
@@ -500,7 +488,7 @@ func TestOrder_IsSell(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsSell()
+			result := tt.order.Side.IsSell()
 			if result != tt.expected {
 				t.Errorf("IsSell() = %v, want %v", result, tt.expected)
 			}

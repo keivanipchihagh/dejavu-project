@@ -1001,7 +1001,7 @@ func TestPosition_IsLong(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.position.IsLong()
+			result := tt.position.Side.IsLong()
 			if result != tt.expected {
 				t.Errorf("IsLong() = %v, want %v", result, tt.expected)
 			}
@@ -1029,7 +1029,7 @@ func TestPosition_IsShort(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.position.IsShort()
+			result := tt.position.Side.IsShort()
 			if result != tt.expected {
 				t.Errorf("IsShort() = %v, want %v", result, tt.expected)
 			}

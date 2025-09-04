@@ -13,11 +13,11 @@ import (
 // Order Lifecycle:
 // 1. Pending: Initial state after order submission
 // 2. Transitions:
-//    - Success path: Pending -> PartiallyFilled -> Filled
-//    - Cancel path: Pending/PartiallyFilled -> Cancelled
-//    - Failure paths:
-//      * Pending -> Rejected (validation/broker refusal)
-//      * Pending/PartiallyFilled -> Expired (time limit reached)
+//   - Success path: Pending -> PartiallyFilled -> Filled
+//   - Cancel path: Pending/PartiallyFilled -> Cancelled
+//   - Failure paths:
+//   - Pending -> Rejected (validation/broker refusal)
+//   - Pending/PartiallyFilled -> Expired (time limit reached)
 type OrderStatus int
 
 // Valid OrderStatus values.
@@ -77,13 +77,6 @@ func (os OrderStatus) IsRejected() bool {
 // IsExpired reports whether os is OrderStatusExpired.
 func (os OrderStatus) IsExpired() bool {
 	return os == OrderStatusExpired
-}
-
-// IsActive reports whether the order is still active (open for further execution).
-//
-// Active statuses are Pending or PartiallyFilled.
-func (os OrderStatus) IsActive() bool {
-	return os.IsPending()
 }
 
 // IsFinal reports whether the order is in a terminal state: it can no longer

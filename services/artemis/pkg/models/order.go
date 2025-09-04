@@ -6,7 +6,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
@@ -75,13 +74,13 @@ func newOrder(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 
 	now := time.Now()
 	order := &Order{
-		Id:             uuid.New(),
-		Side:           side,
-		Type:           orderType,
-		Status:         OrderStatusPending,
-		Quantity:       quantity,
-		Price:          price,
-		CreatedAt:      now,
+		Id:        uuid.New(),
+		Side:      side,
+		Type:      orderType,
+		Status:    OrderStatusPending,
+		Quantity:  quantity,
+		Price:     price,
+		CreatedAt: now,
 	}
 	logrus.Debugf("Order created: %v", order)
 	return order, nil
@@ -104,36 +103,6 @@ func NewStopOrder(side OrderSide, quantity, stopPrice decimal.Decimal) (*Order, 
 	return order, nil
 }
 
-// IsFilled returns true if the order is completely filled
-func (o *Order) IsFilled() bool {
-	return o.Status == OrderStatusFilled
-}
-
-// IsPending returns true if the order is pending
-func (o *Order) IsPending() bool {
-	return o.Status == OrderStatusPending
-}
-
-// IsCancelled returns true if the order is cancelled
-func (o *Order) IsCancelled() bool {
-	return o.Status == OrderStatusCancelled
-}
-
-// IsRejected returns true if the order is rejected
-func (o *Order) IsRejected() bool {
-	return o.Status == OrderStatusRejected
-}
-
-// IsExpired returns true if the order is expired
-func (o *Order) IsExpired() bool {
-	return o.Status == OrderStatusExpired
-}
-
-// UpdateStatus updates the order status and sets the updated timestamp
-func (o *Order) UpdateStatus(status OrderStatus) {
-	o.Status = status
-}
-
 // Fill updates the filled quantity and recalculates remaining quantity
 func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal) error {
 	o.mu.Lock()
@@ -143,7 +112,7 @@ func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal) error {
 	if quantity.LessThanOrEqual(decimal.Zero) {
 		return errors.New("fill quantity must be greater than 0")
 	}
-	if !o.Status.IsActive() {
+	if !o.Status.IsPending() {
 		return errors.New("cannot fill inactive order")
 	}
 
@@ -154,6 +123,7 @@ func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal) error {
 
 	// Update status
 	o.Status = OrderStatusFilled
+	o.FilledAt = time.Now()
 
 	return nil
 }
@@ -168,35 +138,6 @@ func (o *Order) CreateTrade(quantity decimal.Decimal, price decimal.Decimal, com
 	return NewTrade(o.Side, o.Type, quantity, price, o.Id, commission)
 }
 
-// IsBuy returns true if the order is a buy order
-func (o *Order) IsBuy() bool {
-	return o.Side == OrderSideBuy
-}
-
-// IsSell returns true if the order is a sell order
-func (o *Order) IsSell() bool {
-	return o.Side == OrderSideSell
-}
-
-// String returns a string representation of the order
-func (o *Order) String() string {
-	var stopLossStr, takeProfitStr string
-	if o.StopLoss != nil {
-		stopLossStr = o.StopLoss.String()
-	} else {
-		stopLossStr = "nil"
-	}
-	if o.TakeProfit != nil {
-		takeProfitStr = o.TakeProfit.String()
-	} else {
-		takeProfitStr = "nil"
-	}
-
-	return fmt.Sprintf("Order{Id: %s, Side: %v, Type: %v, Status: %v, Quantity: %s, Price: %s, StopPrice: %s, StopLoss: %s, TakeProfit: %s}",
-		o.Id, o.Side, o.Type, o.Status, o.Quantity.String(), o.Price.String(), o.StopPrice.String(), stopLossStr, takeProfitStr,
-	)
-}
-
 func (o *Order) IsExpiredAt(t time.Time) bool {
 	return o.ExpiresAt != nil && t.After(*o.ExpiresAt)
 }
@@ -206,7 +147,7 @@ func (o *Order) Cancel(reason string) error {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 
-	if !o.Status.IsActive() {
+	if !o.Status.IsPending() {
 		return errors.New("cannot cancel inactive order")
 	}
 
@@ -219,7 +160,7 @@ func (o *Order) Reject(reason string) error {
 	o.mu.Lock()
 	defer o.mu.Unlock()
 
-	if o.Status != OrderStatusPending {
+	if !o.Status.IsPending() {
 		return errors.New("can only reject pending orders")
 	}
 
@@ -231,11 +172,6 @@ func (o *Order) Reject(reason string) error {
 func (o *Order) SetStopLoss(price decimal.Decimal) error {
 	o.mu.Lock()
 	defer o.mu.Unlock()
-
-	if price.LessThan(decimal.Zero) {
-		return pkg.ErrInvalidStopLoss
-	}
-
 	o.StopLoss = &price
 	return nil
 }
@@ -244,11 +180,6 @@ func (o *Order) SetStopLoss(price decimal.Decimal) error {
 func (o *Order) SetTakeProfit(price decimal.Decimal) error {
 	o.mu.Lock()
 	defer o.mu.Unlock()
-
-	if price.LessThan(decimal.Zero) {
-		return pkg.ErrInvalidTakeProfit
-	}
-
 	o.TakeProfit = &price
 	return nil
 }
@@ -271,18 +202,31 @@ func (o *Order) HasTakeProfit() bool {
 func (o *Order) GetStopLoss() *decimal.Decimal {
 	o.mu.RLock()
 	defer o.mu.RUnlock()
-	if o.StopLoss != nil {
-		return o.StopLoss
-	}
-	return nil
+	return o.StopLoss
 }
 
 // GetTakeProfit returns the take-profit price if set, otherwise nil
 func (o *Order) GetTakeProfit() *decimal.Decimal {
 	o.mu.RLock()
 	defer o.mu.RUnlock()
-	if o.TakeProfit != nil {
-		return o.TakeProfit
+	return o.TakeProfit
+}
+
+// String returns a string representation of the order
+func (o *Order) String() string {
+	var stopLossStr, takeProfitStr string
+	if o.StopLoss != nil {
+		stopLossStr = o.StopLoss.String()
+	} else {
+		stopLossStr = "nil"
 	}
-	return nil
+	if o.TakeProfit != nil {
+		takeProfitStr = o.TakeProfit.String()
+	} else {
+		takeProfitStr = "nil"
+	}
+
+	return fmt.Sprintf("Order{Id: %s, Side: %v, Type: %v, Status: %v, Quantity: %s, Price: %s, StopPrice: %s, StopLoss: %s, TakeProfit: %s}",
+		o.Id, o.Side, o.Type, o.Status, o.Quantity.String(), o.Price.String(), o.StopPrice.String(), stopLossStr, takeProfitStr,
+	)
 }

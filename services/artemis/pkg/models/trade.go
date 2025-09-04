@@ -86,16 +86,6 @@ func (t *Trade) GetNetValue() decimal.Decimal {
 	return t.GetTotalValue().Sub(t.Commission)
 }
 
-// IsBuy returns true if the trade is a buy trade
-func (t *Trade) IsBuy() bool {
-	return t.Side == OrderSideBuy
-}
-
-// IsSell returns true if the trade is a sell trade
-func (t *Trade) IsSell() bool {
-	return t.Side == OrderSideSell
-}
-
 // GetPositionSide returns the position side that this trade would create or modify
 func (t *Trade) GetPositionSide() PositionSide {
 	switch t.Side {

@@ -6,9 +6,9 @@ import (
 
 func TestOrderStatus_IsPending(t *testing.T) {
 	tests := []struct {
-		name       string
+		name        string
 		orderStatus OrderStatus
-		expected   bool
+		expected    bool
 	}{
 		{"Pending status is pending", OrderStatusPending, true},
 		{"Filled status is not pending", OrderStatusFilled, false},
@@ -29,9 +29,9 @@ func TestOrderStatus_IsPending(t *testing.T) {
 
 func TestOrderStatus_IsFilled(t *testing.T) {
 	tests := []struct {
-		name       string
+		name        string
 		orderStatus OrderStatus
-		expected   bool
+		expected    bool
 	}{
 		{"Pending status is not filled", OrderStatusPending, false},
 		{"Filled status is filled", OrderStatusFilled, true},
@@ -52,9 +52,9 @@ func TestOrderStatus_IsFilled(t *testing.T) {
 
 func TestOrderStatus_IsCancelled(t *testing.T) {
 	tests := []struct {
-		name       string
+		name        string
 		orderStatus OrderStatus
-		expected   bool
+		expected    bool
 	}{
 		{"Pending status is not cancelled", OrderStatusPending, false},
 		{"Filled status is not cancelled", OrderStatusFilled, false},
@@ -75,9 +75,9 @@ func TestOrderStatus_IsCancelled(t *testing.T) {
 
 func TestOrderStatus_IsRejected(t *testing.T) {
 	tests := []struct {
-		name       string
+		name        string
 		orderStatus OrderStatus
-		expected   bool
+		expected    bool
 	}{
 		{"Pending status is not rejected", OrderStatusPending, false},
 		{"Filled status is not rejected", OrderStatusFilled, false},
@@ -98,9 +98,9 @@ func TestOrderStatus_IsRejected(t *testing.T) {
 
 func TestOrderStatus_IsExpired(t *testing.T) {
 	tests := []struct {
-		name       string
+		name        string
 		orderStatus OrderStatus
-		expected   bool
+		expected    bool
 	}{
 		{"Pending status is not expired", OrderStatusPending, false},
 		{"Filled status is not expired", OrderStatusFilled, false},
@@ -119,34 +119,11 @@ func TestOrderStatus_IsExpired(t *testing.T) {
 	}
 }
 
-func TestOrderStatus_IsActive(t *testing.T) {
-	tests := []struct {
-		name       string
-		orderStatus OrderStatus
-		expected   bool
-	}{
-		{"Pending status is active", OrderStatusPending, true},
-		{"Filled status is not active", OrderStatusFilled, false},
-		{"Cancelled status is not active", OrderStatusCancelled, false},
-		{"Rejected status is not active", OrderStatusRejected, false},
-		{"Expired status is not active", OrderStatusExpired, false},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.orderStatus.IsActive()
-			if result != tt.expected {
-				t.Errorf("IsActive() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
 func TestOrderStatus_IsFinal(t *testing.T) {
 	tests := []struct {
-		name       string
+		name        string
 		orderStatus OrderStatus
-		expected   bool
+		expected    bool
 	}{
 		{"Pending status is not final", OrderStatusPending, false},
 		{"Filled status is final", OrderStatusFilled, true},
@@ -167,9 +144,9 @@ func TestOrderStatus_IsFinal(t *testing.T) {
 
 func TestOrderStatus_IsExecuted(t *testing.T) {
 	tests := []struct {
-		name       string
+		name        string
 		orderStatus OrderStatus
-		expected   bool
+		expected    bool
 	}{
 		{"Pending status is not executed", OrderStatusPending, false},
 		{"Filled status is executed", OrderStatusFilled, true},
@@ -190,9 +167,9 @@ func TestOrderStatus_IsExecuted(t *testing.T) {
 
 func TestOrderStatus_String(t *testing.T) {
 	tests := []struct {
-		name       string
+		name        string
 		orderStatus OrderStatus
-		expected   string
+		expected    string
 	}{
 		{"Pending status string", OrderStatusPending, "Pending"},
 		{"Filled status string", OrderStatusFilled, "Filled"},
