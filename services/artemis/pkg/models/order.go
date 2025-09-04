@@ -44,9 +44,6 @@ type Order struct {
 	// When the order was first created
 	CreatedAt time.Time `json:"created_at"`
 
-	// Last modification timestamp
-	UpdatedAt time.Time `json:"updated_at"`
-
 	// Timestamp when the order was filled
 	FilledAt time.Time `json:"filled_at"`
 
@@ -85,7 +82,6 @@ func newOrder(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 		Quantity:       quantity,
 		Price:          price,
 		CreatedAt:      now,
-		UpdatedAt:      now,
 	}
 	logrus.Debugf("Order created: %v", order)
 	return order, nil
@@ -136,7 +132,6 @@ func (o *Order) IsExpired() bool {
 // UpdateStatus updates the order status and sets the updated timestamp
 func (o *Order) UpdateStatus(status OrderStatus) {
 	o.Status = status
-	o.UpdatedAt = time.Now()
 }
 
 // Fill updates the filled quantity and recalculates remaining quantity
@@ -151,8 +146,6 @@ func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal) error {
 	if !o.Status.IsActive() {
 		return errors.New("cannot fill inactive order")
 	}
-
-	o.UpdatedAt = time.Now()
 
 	// Update average fill price
 	if o.Type == OrderTypeMarket {
@@ -218,7 +211,6 @@ func (o *Order) Cancel(reason string) error {
 	}
 
 	o.Status = OrderStatusCancelled
-	o.UpdatedAt = time.Now()
 	return nil
 }
 
@@ -232,7 +224,6 @@ func (o *Order) Reject(reason string) error {
 	}
 
 	o.Status = OrderStatusRejected
-	o.UpdatedAt = time.Now()
 	return nil
 }
 
@@ -246,7 +237,6 @@ func (o *Order) SetStopLoss(price decimal.Decimal) error {
 	}
 
 	o.StopLoss = &price
-	o.UpdatedAt = time.Now()
 	return nil
 }
 
@@ -260,7 +250,6 @@ func (o *Order) SetTakeProfit(price decimal.Decimal) error {
 	}
 
 	o.TakeProfit = &price
-	o.UpdatedAt = time.Now()
 	return nil
 }
 

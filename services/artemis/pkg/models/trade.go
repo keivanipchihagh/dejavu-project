@@ -41,9 +41,6 @@ type Trade struct {
 
 	// When this trade record was first created in the system
 	CreatedAt time.Time `json:"created_at"`
-
-	// Last modification timestamp
-	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // NewTrade creates a new Trade with default values and validation.
@@ -74,7 +71,6 @@ func NewTrade(side OrderSide, orderType OrderType, quantity decimal.Decimal, pri
 		Timestamp:  now,
 		OrderId:    orderId,
 		CreatedAt:  now,
-		UpdatedAt:  now,
 	}
 	logrus.Debugf("Trade created: %v", trade)
 	return trade, nil

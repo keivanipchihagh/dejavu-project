@@ -120,9 +120,6 @@ func TestNewTrade(t *testing.T) {
 			if trade.CreatedAt.IsZero() {
 				t.Error("Expected CreatedAt to be set")
 			}
-			if trade.UpdatedAt.IsZero() {
-				t.Error("Expected UpdatedAt to be set")
-			}
 		})
 	}
 }

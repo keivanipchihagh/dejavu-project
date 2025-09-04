@@ -234,16 +234,16 @@ func TestOrder_IsFilled(t *testing.T) {
 		{
 			name: "Filled order",
 			order: &Order{
-				Status:         OrderStatusFilled,
-				Quantity:       decimal.NewFromFloat(100.0),
+				Status:   OrderStatusFilled,
+				Quantity: decimal.NewFromFloat(100.0),
 			},
 			expected: true,
 		},
 		{
 			name: "Pending order",
 			order: &Order{
-				Status:         OrderStatusPending,
-				Quantity:       decimal.NewFromFloat(100.0),
+				Status:   OrderStatusPending,
+				Quantity: decimal.NewFromFloat(100.0),
 			},
 			expected: false,
 		},
@@ -403,18 +403,13 @@ func TestOrder_IsExpired(t *testing.T) {
 
 func TestOrder_UpdateStatus(t *testing.T) {
 	order := &Order{
-		Status:    OrderStatusPending,
-		UpdatedAt: time.Now().Add(-time.Hour),
+		Status: OrderStatusPending,
 	}
 
-	oldUpdatedAt := order.UpdatedAt
 	order.UpdateStatus(OrderStatusFilled)
 
 	if order.Status != OrderStatusFilled {
 		t.Errorf("Expected status to be OrderStatusFilled, got %v", order.Status)
-	}
-	if !order.UpdatedAt.After(oldUpdatedAt) {
-		t.Error("Expected UpdatedAt to be updated")
 	}
 }
 

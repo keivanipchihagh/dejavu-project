@@ -40,9 +40,6 @@ type Position struct {
 	// When the position was opened (UTC)
 	CreatedAt time.Time `json:"created_at"`
 
-	// Last mutation timestamp (UTC)
-	UpdatedAt time.Time `json:"updated_at"`
-
 	// Guards mutable fields for concurrent access
 	mu sync.RWMutex `json:"-"`
 }
@@ -69,7 +66,6 @@ func NewPosition(side PositionSide, quantity decimal.Decimal, entryPrice decimal
 		CurrentPrice: entryPrice,
 		Status:       PositionStatusOpen,
 		CreatedAt:    now,
-		UpdatedAt:    now,
 	}
 	logrus.Debugf("Position created: %v", position)
 	return position, nil
@@ -117,7 +113,6 @@ func (p *Position) UpdateCurrentPrice(price decimal.Decimal) (stopLossHit, takeP
 	}
 
 	p.CurrentPrice = price
-	p.UpdatedAt = time.Now().UTC()
 
 	// Check stop-loss trigger
 	if p.StopLoss != nil {
@@ -162,7 +157,6 @@ func (p *Position) AddQuantity(deltaQty decimal.Decimal, price decimal.Decimal) 
 	p.Quantity = p.Quantity.Add(deltaQty)
 	p.EntryPrice = totalValue.Div(p.Quantity)
 	p.CurrentPrice = price
-	p.UpdatedAt = time.Now().UTC()
 
 	return nil
 }
@@ -182,7 +176,6 @@ func (p *Position) ReduceQuantity(delta decimal.Decimal) error {
 	}
 
 	p.Quantity = p.Quantity.Sub(delta)
-	p.UpdatedAt = time.Now().UTC()
 
 	// Update status based on remaining quantity
 	if p.Quantity.Equal(decimal.Zero) {
@@ -201,7 +194,6 @@ func (p *Position) ClosePosition() error {
 
 	p.Quantity = decimal.Zero
 	p.Status = PositionStatusClosed
-	p.UpdatedAt = time.Now().UTC()
 
 	return nil
 }
@@ -251,7 +243,6 @@ func (p *Position) SetStopLoss(price decimal.Decimal) error {
 	}
 
 	p.StopLoss = &price
-	p.UpdatedAt = time.Now().UTC()
 	return nil
 }
 
@@ -279,7 +270,6 @@ func (p *Position) SetTakeProfit(price decimal.Decimal) error {
 	}
 
 	p.TakeProfit = &price
-	p.UpdatedAt = time.Now().UTC()
 	return nil
 }
 
