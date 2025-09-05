@@ -548,7 +548,7 @@ func TestPosition_ClosePosition(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.position.ClosePosition()
+			err := tt.position.ClosePosition(decimal.NewFromFloat(100.0))
 
 			if tt.expectErr {
 				if err == nil {
@@ -568,6 +568,10 @@ func TestPosition_ClosePosition(t *testing.T) {
 
 			if tt.position.Status != PositionStatusClosed {
 				t.Errorf("Expected status to be PositionStatusClosed, got %v", tt.position.Status)
+			}
+
+			if tt.position.ExitPrice == nil || !tt.position.ExitPrice.Equal(decimal.NewFromFloat(100.0)) {
+				t.Errorf("Expected exit price to be %v, got %v", decimal.NewFromFloat(100.0), tt.position.ExitPrice)
 			}
 		})
 	}

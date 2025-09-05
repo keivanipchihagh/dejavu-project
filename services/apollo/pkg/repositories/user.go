@@ -20,7 +20,7 @@ type UserRepository interface {
 }
 
 var (
-	userColumns     = []string{"id", "username", "password", "email", "first_name", "last_name", "created_at", "updated_at", "deleted_at"}
+	userColumns     = []string{"id", "username", "password", "email", "first_name", "last_name", "created_at", "deleted_at"}
 	userPrimaryKeys = []string{"id"}
 	userTableName   = "users"
 	userTableSchema = `
@@ -32,7 +32,6 @@ var (
 			first_name VARCHAR(255) NOT NULL,
 			last_name VARCHAR(255) NOT NULL,
 			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			deleted_at TIMESTAMP NULL
 		);
 	`

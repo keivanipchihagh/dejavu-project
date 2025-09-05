@@ -85,7 +85,7 @@
                 <th>Side</th>
                 <th>Quantity</th>
                 <th>Entry Price</th>
-                <th>Current Price</th>
+                <th>Exit Price</th>
                 <th>Status</th>
                 <th>Stop Loss</th>
                 <th>Take Profit</th>
@@ -100,7 +100,7 @@
                     <td class="{{ if .Side.IsLong }}green{{ else }}red{{ end }}">{{ .Side.String }}</td>
                     <td>{{ .Quantity }}</td>
                     <td>{{ formatCurrency .EntryPrice }}</td>
-                    <td>{{ formatCurrency .CurrentPrice }}</td>
+                    <td>{{ formatCurrency .ExitPrice }}</td>
                     <td>{{ .Status }}</td>
                     <td>{{ if .StopLoss }}{{ formatCurrency .StopLoss }}{{ else }}N/A{{ end }}</td>
                     <td>{{ if .TakeProfit }}{{ formatCurrency .TakeProfit }}{{ else }}N/A{{ end }}</td>

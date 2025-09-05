@@ -165,7 +165,7 @@ func (b *Runner) closePosition(position *models.Position) error {
 	}
 
 	// Close the position
-	if err := position.ClosePosition(); err != nil {
+	if err := position.ClosePosition(b.CurrentPrice); err != nil {
 		return fmt.Errorf("failed to close position: %w", err)
 	}
 

@@ -40,6 +40,9 @@ type Position struct {
 	// When the position was opened (UTC)
 	CreatedAt time.Time `json:"created_at"`
 
+	// Optional exit price
+	ExitPrice *decimal.Decimal `json:"exit_price,omitempty" validate:"omitempty,gte=0"`
+
 	// Guards mutable fields for concurrent access
 	mu sync.RWMutex `json:"-"`
 }
@@ -188,12 +191,12 @@ func (p *Position) ReduceQuantity(delta decimal.Decimal) error {
 }
 
 // ClosePosition sets the position quantity to zero and status to closed.
-func (p *Position) ClosePosition() error {
+func (p *Position) ClosePosition(price decimal.Decimal) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	p.Quantity = decimal.Zero
 	p.Status = PositionStatusClosed
+	p.ExitPrice = &price
 
 	return nil
 }

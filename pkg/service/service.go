@@ -2,12 +2,12 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
 
 	"github.com/dejavu-project/pkg/prometheus"
-	"github.com/sirupsen/logrus"
 )
 
 // Service contains metadata, configuration, and runtime context
@@ -39,11 +39,6 @@ func Run(name string, service ServiceInterface) {
 	pm := prometheus.NewPrometheus(9090)
 	go pm.RunHTTPServer()
 
-	logrus.WithFields(logrus.Fields{
-		"service": name,
-		"pid":     os.Getpid(),
-	}).Info("Starting service")
-
 	// Build and start the service
 	go service.Start(&Service{
 		Name:       name,
@@ -53,7 +48,7 @@ func Run(name string, service ServiceInterface) {
 
 	// Wait for termination signal
 	<-ctx.Done()
-	logrus.Info("Termination signal received, shutting down...")
+	fmt.Println("Termination signal received, shutting down...")
 
 	// Clean up before exit
 	service.Close()
