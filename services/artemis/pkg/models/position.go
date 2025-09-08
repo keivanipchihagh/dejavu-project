@@ -40,6 +40,9 @@ type Position struct {
 	// When the position was opened (UTC)
 	CreatedAt time.Time `json:"created_at"`
 
+	// When the position was closed (UTC)
+	ClosedAt *time.Time `json:"closed_at,omitempty"`
+
 	// Optional exit price
 	ExitPrice *decimal.Decimal `json:"exit_price,omitempty" validate:"omitempty,gte=0"`
 
@@ -100,9 +103,20 @@ func (p *Position) GetUnrealizedPnL() decimal.Decimal {
 	return p.EntryPrice.Sub(p.CurrentPrice).Mul(p.Quantity)
 }
 
-// GetPnL returns the realized profit/loss (thread-safe).
-func (p *Position) GetPnL() decimal.Decimal {
-	return p.GetUnrealizedPnL()
+// GetRealizedPnL returns the realized profit/loss (thread-safe).
+// For long positions: (ExitPrice - EntryPrice) * Quantity
+// For short positions: (EntryPrice - ExitPrice) * Quantity
+func (p *Position) GetRealizedPnL() decimal.Decimal {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	if p.ExitPrice == nil || p.ClosedAt == nil {
+		return decimal.Zero
+	}
+
+	if p.Side == PositionSideLong {
+		return p.ExitPrice.Sub(p.EntryPrice).Mul(p.Quantity)
+	}
+	return p.EntryPrice.Sub(*p.ExitPrice).Mul(p.Quantity)
 }
 
 // UpdateCurrentPrice updates the current price and checks for stop-loss/take-profit triggers.
@@ -191,12 +205,13 @@ func (p *Position) ReduceQuantity(delta decimal.Decimal) error {
 }
 
 // ClosePosition sets the position quantity to zero and status to closed.
-func (p *Position) ClosePosition(price decimal.Decimal) error {
+func (p *Position) ClosePosition(price decimal.Decimal, closedAt time.Time) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
 	p.Status = PositionStatusClosed
 	p.ExitPrice = &price
+	p.ClosedAt = &closedAt
 
 	return nil
 }

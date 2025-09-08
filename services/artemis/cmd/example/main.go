@@ -65,14 +65,14 @@ func generateRandomSignal(baseTime time.Time, offsetHours int) *models.Signal {
 		takeProfit = &tp
 	}
 
-	timestamp := baseTime.Add(time.Duration(offsetHours) * time.Hour)
+	createdAt := baseTime.Add(time.Duration(offsetHours) * time.Hour)
 	return &models.Signal{
 		Id:         uuid.New(),
 		Side:       signalSide,
-		Timestamp:  timestamp,
 		Price:      price,
 		StopLoss:   stopLoss,
 		TakeProfit: takeProfit,
+		CreatedAt:  createdAt,
 	}
 }
 
@@ -127,29 +127,20 @@ func generateRandomTrade(baseTime time.Time, offsetHours int, orderId uuid.UUID)
 		side = models.OrderSideSell
 	}
 
-	orderTypes := []models.OrderType{models.OrderTypeMarket, models.OrderTypeLimit, models.OrderTypeStop}
-	orderType := orderTypes[rand.IntN(len(orderTypes))]
-
 	quantity := decimal.NewFromFloat(25 + rand.Float64()*150) // 25-175 shares
 	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0)
 	commission := price.Mul(quantity).Mul(decimal.NewFromFloat(0.001)) // 0.1% commission
 
-	// Calculate random P&L
-	pnl := decimal.NewFromFloat((rand.Float64() - 0.5) * 1000) // -500 to +500
-
-	timestamp := baseTime.Add(time.Duration(offsetHours) * time.Hour)
+	createdAt := baseTime.Add(time.Duration(offsetHours) * time.Hour)
 
 	return &models.Trade{
 		Id:         uuid.New(),
 		Side:       side,
-		Type:       orderType,
 		Quantity:   quantity,
 		Price:      price,
 		Commission: commission,
-		Timestamp:  timestamp,
-		PnL:        pnl,
 		OrderId:    orderId,
-		CreatedAt:  timestamp,
+		CreatedAt:  createdAt,
 	}
 }
 
@@ -245,14 +236,6 @@ func CreateMockBacktest() *models.Backtest {
 	for i := 0; i < 10; i++ {
 		position := generateRandomPosition(baseTime, i*24)
 		positions = append(positions, position)
-	}
-
-	// Calculate portfolio metrics from generated trades
-	var totalPnL decimal.Decimal
-	var totalCommission decimal.Decimal
-	for _, trade := range trades {
-		totalPnL = totalPnL.Add(trade.PnL)
-		totalCommission = totalCommission.Add(trade.Commission)
 	}
 
 	// Create config

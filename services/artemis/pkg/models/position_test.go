@@ -2,6 +2,7 @@ package models
 
 import (
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
@@ -194,7 +195,7 @@ func TestPosition_GetUnrealizedPnL(t *testing.T) {
 	}
 }
 
-func TestPosition_GetPnL(t *testing.T) {
+func TestPosition_GetRealizedPnL(t *testing.T) {
 	position := &Position{
 		Side:         PositionSideLong,
 		Quantity:     decimal.NewFromFloat(100.0),
@@ -203,10 +204,10 @@ func TestPosition_GetPnL(t *testing.T) {
 	}
 
 	expected := decimal.NewFromFloat(55.0).Sub(decimal.NewFromFloat(50.0)).Mul(decimal.NewFromFloat(100.0))
-	result := position.GetPnL()
+	result := position.GetRealizedPnL()
 
 	if !result.Equal(expected) {
-		t.Errorf("GetPnL() = %v, want %v", result, expected)
+		t.Errorf("GetRealizedPnL() = %v, want %v", result, expected)
 	}
 }
 
@@ -548,7 +549,7 @@ func TestPosition_ClosePosition(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.position.ClosePosition(decimal.NewFromFloat(100.0))
+			err := tt.position.ClosePosition(decimal.NewFromFloat(100.0), time.Now().UTC())
 
 			if tt.expectErr {
 				if err == nil {
