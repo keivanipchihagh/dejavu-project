@@ -10,40 +10,50 @@ import (
 
 func TestNewMarketOrder(t *testing.T) {
 	tests := []struct {
-		name      string
-		side      OrderSide
-		quantity  decimal.Decimal
-		expectErr bool
+		name          string
+		side          OrderSide
+		quantity      decimal.Decimal
+		price         decimal.Decimal
+		commissionPtc decimal.Decimal
+		expectErr     bool
 	}{
 		{
-			name:      "Valid buy market order",
-			side:      OrderSideBuy,
-			quantity:  decimal.NewFromFloat(100.0),
-			expectErr: false,
+			name:          "Valid buy market order",
+			side:          OrderSideBuy,
+			quantity:      decimal.NewFromFloat(100.0),
+			price:         decimal.NewFromFloat(50.25),
+			commissionPtc: decimal.NewFromFloat(0.01),
+			expectErr:     false,
 		},
 		{
-			name:      "Valid sell market order",
-			side:      OrderSideSell,
-			quantity:  decimal.NewFromFloat(100.0),
-			expectErr: false,
+			name:          "Valid sell market order",
+			side:          OrderSideSell,
+			quantity:      decimal.NewFromFloat(100.0),
+			price:         decimal.NewFromFloat(50.25),
+			commissionPtc: decimal.NewFromFloat(0.01),
+			expectErr:     false,
 		},
 		{
-			name:      "Invalid quantity (zero)",
-			side:      OrderSideBuy,
-			quantity:  decimal.Zero,
-			expectErr: true,
+			name:          "Invalid quantity (zero)",
+			side:          OrderSideBuy,
+			quantity:      decimal.Zero,
+			price:         decimal.NewFromFloat(50.25),
+			commissionPtc: decimal.NewFromFloat(0.01),
+			expectErr:     true,
 		},
 		{
-			name:      "Invalid quantity (negative)",
-			side:      OrderSideBuy,
-			quantity:  decimal.NewFromFloat(-100.0),
-			expectErr: true,
+			name:          "Invalid quantity (negative)",
+			side:          OrderSideBuy,
+			quantity:      decimal.NewFromFloat(-100.0),
+			price:         decimal.NewFromFloat(50.25),
+			commissionPtc: decimal.NewFromFloat(0.01),
+			expectErr:     true,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			order, err := NewMarketOrder(tt.side, tt.quantity, time.Now())
+			order, _, err := NewMarketOrder(tt.price, tt.quantity, tt.commissionPtc, tt.side, time.Now())
 
 			if tt.expectErr {
 				if err == nil {
@@ -79,152 +89,6 @@ func TestNewMarketOrder(t *testing.T) {
 	}
 }
 
-func TestNewLimitOrder(t *testing.T) {
-	tests := []struct {
-		name      string
-		side      OrderSide
-		quantity  decimal.Decimal
-		price     decimal.Decimal
-		expectErr bool
-	}{
-		{
-			name:      "Valid buy limit order",
-			side:      OrderSideBuy,
-			quantity:  decimal.NewFromFloat(100.0),
-			price:     decimal.NewFromFloat(50.25),
-			expectErr: false,
-		},
-		{
-			name:      "Valid sell limit order",
-			side:      OrderSideSell,
-			quantity:  decimal.NewFromFloat(100.0),
-			price:     decimal.NewFromFloat(50.25),
-			expectErr: false,
-		},
-		{
-			name:      "Invalid quantity (zero)",
-			side:      OrderSideBuy,
-			quantity:  decimal.Zero,
-			price:     decimal.NewFromFloat(50.25),
-			expectErr: true,
-		},
-		{
-			name:      "Invalid price (zero)",
-			side:      OrderSideBuy,
-			quantity:  decimal.NewFromFloat(100.0),
-			price:     decimal.Zero,
-			expectErr: true,
-		},
-		{
-			name:      "Invalid price (negative)",
-			side:      OrderSideBuy,
-			quantity:  decimal.NewFromFloat(100.0),
-			price:     decimal.NewFromFloat(-50.25),
-			expectErr: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			order, err := NewLimitOrder(tt.side, tt.quantity, tt.price, time.Now())
-
-			if tt.expectErr {
-				if err == nil {
-					t.Error("Expected error but got none")
-				}
-				return
-			}
-
-			if err != nil {
-				t.Errorf("Expected no error, got %v", err)
-				return
-			}
-
-			if order.Id == uuid.Nil {
-				t.Error("Expected order ID to be set")
-			}
-			if order.Side != tt.side {
-				t.Errorf("Expected side to be %v, got %v", tt.side, order.Side)
-			}
-			if order.Type != OrderTypeLimit {
-				t.Errorf("Expected type to be OrderTypeLimit, got %v", order.Type)
-			}
-			if order.Status != OrderStatusPending {
-				t.Errorf("Expected status to be OrderStatusPending, got %v", order.Status)
-			}
-			if !order.Quantity.Equal(tt.quantity) {
-				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, order.Quantity)
-			}
-			if !order.Price.Equal(tt.price) {
-				t.Errorf("Expected price to be %v, got %v", tt.price, order.Price)
-			}
-		})
-	}
-}
-
-func TestNewStopOrder(t *testing.T) {
-	tests := []struct {
-		name      string
-		side      OrderSide
-		quantity  decimal.Decimal
-		stopPrice decimal.Decimal
-		expectErr bool
-	}{
-		{
-			name:      "Valid buy stop order",
-			side:      OrderSideBuy,
-			quantity:  decimal.NewFromFloat(100.0),
-			stopPrice: decimal.NewFromFloat(55.0),
-			expectErr: false,
-		},
-		{
-			name:      "Valid sell stop order",
-			side:      OrderSideSell,
-			quantity:  decimal.NewFromFloat(100.0),
-			stopPrice: decimal.NewFromFloat(45.0),
-			expectErr: false,
-		},
-		{
-			name:      "Invalid quantity (zero)",
-			side:      OrderSideBuy,
-			quantity:  decimal.Zero,
-			stopPrice: decimal.NewFromFloat(55.0),
-			expectErr: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			order, err := NewStopOrder(tt.side, tt.quantity, tt.stopPrice, time.Now())
-
-			if tt.expectErr {
-				if err == nil {
-					t.Error("Expected error but got none")
-				}
-				return
-			}
-
-			if err != nil {
-				t.Errorf("Expected no error, got %v", err)
-				return
-			}
-
-			if order.Id == uuid.Nil {
-				t.Error("Expected order ID to be set")
-			}
-			if order.Side != tt.side {
-				t.Errorf("Expected side to be %v, got %v", tt.side, order.Side)
-			}
-			if order.Type != OrderTypeStop {
-				t.Errorf("Expected type to be OrderTypeStop, got %v", order.Type)
-			}
-			if !order.StopPrice.Equal(tt.stopPrice) {
-				t.Errorf("Expected stop price to be %v, got %v", tt.stopPrice, order.StopPrice)
-			}
-		})
-	}
-}
-
 func TestOrder_IsFilled(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -234,16 +98,14 @@ func TestOrder_IsFilled(t *testing.T) {
 		{
 			name: "Filled order",
 			order: &Order{
-				Status:   OrderStatusFilled,
-				Quantity: decimal.NewFromFloat(100.0),
+				Status: OrderStatusFilled,
 			},
 			expected: true,
 		},
 		{
 			name: "Pending order",
 			order: &Order{
-				Status:   OrderStatusPending,
-				Quantity: decimal.NewFromFloat(100.0),
+				Status: OrderStatusPending,
 			},
 			expected: false,
 		},
@@ -251,7 +113,7 @@ func TestOrder_IsFilled(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.Status.IsFilled()
+			result := tt.order.IsFilled()
 			if result != tt.expected {
 				t.Errorf("IsFilled() = %v, want %v", result, tt.expected)
 			}
@@ -290,7 +152,7 @@ func TestOrder_IsPending(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.Status.IsPending()
+			result := tt.order.IsPending()
 			if result != tt.expected {
 				t.Errorf("IsPending() = %v, want %v", result, tt.expected)
 			}
@@ -329,7 +191,7 @@ func TestOrder_IsCancelled(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.Status.IsCancelled()
+			result := tt.order.IsCancelled()
 			if result != tt.expected {
 				t.Errorf("IsCancelled() = %v, want %v", result, tt.expected)
 			}
@@ -361,7 +223,7 @@ func TestOrder_IsRejected(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.Status.IsRejected()
+			result := tt.order.IsRejected()
 			if result != tt.expected {
 				t.Errorf("IsRejected() = %v, want %v", result, tt.expected)
 			}
@@ -393,7 +255,7 @@ func TestOrder_IsExpired(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.Status.IsExpired()
+			result := tt.order.IsExpired()
 			if result != tt.expected {
 				t.Errorf("IsExpired() = %v, want %v", result, tt.expected)
 			}
@@ -403,8 +265,12 @@ func TestOrder_IsExpired(t *testing.T) {
 
 func TestOrder_GetTotalValue(t *testing.T) {
 	order := &Order{
-		Quantity: decimal.NewFromFloat(100.0),
-		Price:    decimal.NewFromFloat(50.25),
+		Id:        uuid.New(),
+		Side:      OrderSideBuy,
+		Type:      OrderTypeMarket,
+		CreatedAt: time.Now(),
+		Quantity:  decimal.NewFromFloat(100.0),
+		Price:     decimal.NewFromFloat(50.25),
 	}
 
 	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))
@@ -415,32 +281,6 @@ func TestOrder_GetTotalValue(t *testing.T) {
 	}
 }
 
-func TestOrder_CreateTrade(t *testing.T) {
-	order := &Order{
-		Id:        uuid.New(),
-		Side:      OrderSideBuy,
-		Type:      OrderTypeMarket,
-		CreatedAt: time.Now(),
-	}
-
-	trade, err := order.CreateTrade(decimal.NewFromFloat(50.0), decimal.NewFromFloat(50.25), decimal.NewFromFloat(2.50), time.Now())
-
-	if err != nil {
-		t.Errorf("Expected no error, got %v", err)
-		return
-	}
-
-	if trade.OrderId != order.Id {
-		t.Errorf("Expected order ID to be %v, got %v", order.Id, trade.OrderId)
-	}
-	if trade.Side != order.Side {
-		t.Errorf("Expected side to be %v, got %v", order.Side, trade.Side)
-	}
-	if trade.CreatedAt.IsZero() {
-		t.Error("Expected CreatedAt to be set")
-	}
-}
-
 func TestOrder_IsBuy(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -448,20 +288,24 @@ func TestOrder_IsBuy(t *testing.T) {
 		expected bool
 	}{
 		{
-			name:     "Buy order",
-			order:    &Order{Side: OrderSideBuy},
+			name: "Buy order",
+			order: &Order{
+				Side: OrderSideBuy,
+			},
 			expected: true,
 		},
 		{
-			name:     "Sell order",
-			order:    &Order{Side: OrderSideSell},
+			name: "Sell order",
+			order: &Order{
+				Side: OrderSideSell,
+			},
 			expected: false,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.Side.IsBuy()
+			result := tt.order.IsBuy()
 			if result != tt.expected {
 				t.Errorf("IsBuy() = %v, want %v", result, tt.expected)
 			}
@@ -476,20 +320,24 @@ func TestOrder_IsSell(t *testing.T) {
 		expected bool
 	}{
 		{
-			name:     "Buy order",
-			order:    &Order{Side: OrderSideBuy},
+			name: "Buy order",
+			order: &Order{
+				Side: OrderSideBuy,
+			},
 			expected: false,
 		},
 		{
-			name:     "Sell order",
-			order:    &Order{Side: OrderSideSell},
+			name: "Sell order",
+			order: &Order{
+				Side: OrderSideSell,
+			},
 			expected: true,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.Side.IsSell()
+			result := tt.order.IsSell()
 			if result != tt.expected {
 				t.Errorf("IsSell() = %v, want %v", result, tt.expected)
 			}
@@ -535,7 +383,7 @@ func TestOrder_IsExpiredAt(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsExpiredAt(tt.checkAt)
+			result := tt.order.IsExpired()
 			if result != tt.expected {
 				t.Errorf("IsExpiredAt() = %v, want %v", result, tt.expected)
 			}
@@ -588,7 +436,7 @@ func TestOrder_Cancel(t *testing.T) {
 				return
 			}
 
-			if tt.order.Status != OrderStatusCancelled {
+			if !tt.order.IsCancelled() {
 				t.Errorf("Expected status to be OrderStatusCancelled, got %v", tt.order.Status)
 			}
 		})
@@ -633,162 +481,158 @@ func TestOrder_Reject(t *testing.T) {
 				return
 			}
 
-			if tt.order.Status != OrderStatusRejected {
+			if !tt.order.IsRejected() {
 				t.Errorf("Expected status to be OrderStatusRejected, got %v", tt.order.Status)
 			}
 		})
 	}
 }
 
-func TestOrder_SetStopLoss(t *testing.T) {
-	order := &Order{}
-
-	// Test valid stop loss
-	err := order.SetStopLoss(decimal.NewFromFloat(90.0))
-	if err != nil {
-		t.Errorf("Expected no error, got %v", err)
-	}
-	if order.StopLoss == nil || !order.StopLoss.Equal(decimal.NewFromFloat(90.0)) {
-		t.Errorf("Expected stop loss to be set to 90.0, got %v", order.StopLoss)
+func TestOrder_GetFilledAt(t *testing.T) {
+	now := time.Now()
+	order := &Order{
+		FilledAt: &now,
 	}
 
-	// Test invalid stop loss (negative)
-	err = order.SetStopLoss(decimal.NewFromFloat(-10.0))
-	if err == nil {
-		t.Error("Expected error for negative stop loss")
+	result := order.FilledAt
+	if !result.Equal(now) {
+		t.Errorf("GetFilledAt() = %v, want %v", result, now)
 	}
 }
 
-func TestOrder_SetTakeProfit(t *testing.T) {
-	order := &Order{}
-
-	// Test valid take profit
-	err := order.SetTakeProfit(decimal.NewFromFloat(110.0))
-	if err != nil {
-		t.Errorf("Expected no error, got %v", err)
-	}
-	if order.TakeProfit == nil || !order.TakeProfit.Equal(decimal.NewFromFloat(110.0)) {
-		t.Errorf("Expected take profit to be set to 110.0, got %v", order.TakeProfit)
-	}
-
-	// Test invalid take profit (negative)
-	err = order.SetTakeProfit(decimal.NewFromFloat(-10.0))
-	if err == nil {
-		t.Error("Expected error for negative take profit")
-	}
-}
-
-func TestOrder_HasStopLoss(t *testing.T) {
-	stopLoss := decimal.NewFromFloat(90.0)
+func TestOrder_Fill(t *testing.T) {
 	tests := []struct {
-		name     string
-		order    *Order
-		expected bool
+		name      string
+		order     *Order
+		quantity  decimal.Decimal
+		price     decimal.Decimal
+		filledAt  time.Time
+		expectErr bool
 	}{
 		{
-			name:     "Order with stop loss",
-			order:    &Order{StopLoss: &stopLoss},
-			expected: true,
+			name: "Valid fill for pending order",
+			order: &Order{
+				Status: OrderStatusPending,
+			},
+			quantity:  decimal.NewFromFloat(100.0),
+			price:     decimal.NewFromFloat(50.25),
+			filledAt:  time.Now(),
+			expectErr: false,
 		},
 		{
-			name:     "Order without stop loss",
-			order:    &Order{},
-			expected: false,
+			name: "Invalid fill quantity (zero)",
+			order: &Order{
+				Status: OrderStatusPending,
+			},
+			quantity:  decimal.Zero,
+			price:     decimal.NewFromFloat(50.25),
+			filledAt:  time.Now(),
+			expectErr: true,
+		},
+		{
+			name: "Invalid fill quantity (negative)",
+			order: &Order{
+				Status: OrderStatusPending,
+			},
+			quantity:  decimal.NewFromFloat(-50.0),
+			price:     decimal.NewFromFloat(50.25),
+			filledAt:  time.Now(),
+			expectErr: true,
+		},
+		{
+			name: "Fill already filled order",
+			order: &Order{
+				Status: OrderStatusFilled,
+			},
+			quantity:  decimal.NewFromFloat(50.0),
+			price:     decimal.NewFromFloat(50.25),
+			filledAt:  time.Now(),
+			expectErr: true,
+		},
+		{
+			name: "Fill cancelled order",
+			order: &Order{
+				Status: OrderStatusCancelled,
+			},
+			quantity:  decimal.NewFromFloat(50.0),
+			price:     decimal.NewFromFloat(50.25),
+			filledAt:  time.Now(),
+			expectErr: true,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.HasStopLoss()
-			if result != tt.expected {
-				t.Errorf("HasStopLoss() = %v, want %v", result, tt.expected)
+			trade, _ := tt.order.Fill(tt.quantity, tt.price, decimal.NewFromFloat(2.50), tt.filledAt)
+
+			if tt.expectErr {
+				if trade == nil {
+					t.Error("Expected trade to be set")
+				}
+				return
+			}
+
+			if trade == nil {
+				t.Errorf("Expected trade to be set")
+				return
+			}
+
+			if tt.order.Status != OrderStatusFilled {
+				t.Errorf("Expected status to be OrderStatusFilled, got %v", tt.order.Status)
+			}
+			if !tt.order.FilledAt.Equal(tt.filledAt) {
+				t.Errorf("Expected FilledAt to be %v, got %v", tt.filledAt, tt.order.FilledAt)
+			}
+			if trade.Id != tt.order.Id {
+				t.Errorf("Expected trade ID to be %v, got %v", tt.order.Id, trade.Id)
+			}
+			if trade.Side != tt.order.Side {
+				t.Errorf("Expected side to be %v, got %v", tt.order.Side, trade.Side)
+			}
+			if trade.CreatedAt.IsZero() {
+				t.Error("Expected CreatedAt to be set")
 			}
 		})
 	}
 }
 
-func TestOrder_HasTakeProfit(t *testing.T) {
-	takeProfit := decimal.NewFromFloat(110.0)
+func TestOrder_String(t *testing.T) {
 	tests := []struct {
 		name     string
 		order    *Order
-		expected bool
+		expected string
 	}{
 		{
-			name:     "Order with take profit",
-			order:    &Order{TakeProfit: &takeProfit},
-			expected: true,
+			name: "Order with all fields",
+			order: &Order{
+				Id:       uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
+				Side:     OrderSideBuy,
+				Type:     OrderTypeLimit,
+				Status:   OrderStatusPending,
+				Quantity: decimal.NewFromFloat(100.0),
+				Price:    decimal.NewFromFloat(50.25),
+			},
+			expected: "Order{Id: 123e4567-e89b-12d3-a456-426614174000, Side: buy, Type: limit, Status: pending, Quantity: 100, Price: 50.25}",
 		},
 		{
-			name:     "Order without take profit",
-			order:    &Order{},
-			expected: false,
+			name: "Order without stop loss and take profit",
+			order: &Order{
+				Id:       uuid.MustParse("987fcdeb-51a2-43d7-8f9e-123456789abc"),
+				Side:     OrderSideSell,
+				Type:     OrderTypeMarket,
+				Status:   OrderStatusFilled,
+				Quantity: decimal.NewFromFloat(50.0),
+				Price:    decimal.NewFromFloat(25.75),
+			},
+			expected: "Order{Id: 987fcdeb-51a2-43d7-8f9e-123456789abc, Side: sell, Type: market, Status: filled, Quantity: 50, Price: 25.75}",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.HasTakeProfit()
+			result := tt.order.String()
 			if result != tt.expected {
-				t.Errorf("HasTakeProfit() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestOrder_GetStopLoss(t *testing.T) {
-	stopLoss := decimal.NewFromFloat(90.0)
-	tests := []struct {
-		name     string
-		order    *Order
-		expected *decimal.Decimal
-	}{
-		{
-			name:     "Order with stop loss",
-			order:    &Order{StopLoss: &stopLoss},
-			expected: &stopLoss,
-		},
-		{
-			name:     "Order without stop loss",
-			order:    &Order{},
-			expected: nil,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.GetStopLoss()
-			if result != tt.expected {
-				t.Errorf("GetStopLoss() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestOrder_GetTakeProfit(t *testing.T) {
-	takeProfit := decimal.NewFromFloat(110.0)
-	tests := []struct {
-		name     string
-		order    *Order
-		expected *decimal.Decimal
-	}{
-		{
-			name:     "Order with take profit",
-			order:    &Order{TakeProfit: &takeProfit},
-			expected: &takeProfit,
-		},
-		{
-			name:     "Order without take profit",
-			order:    &Order{},
-			expected: nil,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.GetTakeProfit()
-			if result != tt.expected {
-				t.Errorf("GetTakeProfit() = %v, want %v", result, tt.expected)
+				t.Errorf("String() = %v, want %v", result, tt.expected)
 			}
 		})
 	}

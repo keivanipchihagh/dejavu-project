@@ -12,7 +12,10 @@ func TestNewSignal(t *testing.T) {
 	createdAt := time.Now()
 	price := decimal.NewFromFloat(100.0)
 
-	signal := NewSignal(SignalSideBuy, createdAt, price)
+	signal, err := NewSignal(SignalSideBuy, price, createdAt)
+	if err != nil {
+		t.Errorf("Expected no error, got %v", err)
+	}
 
 	if signal.Id == uuid.Nil {
 		t.Error("Expected signal ID to be set")
@@ -48,7 +51,7 @@ func TestSignal_IsBuy(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signal.Side.IsBuy()
+			result := tt.signal.IsBuy()
 			if result != tt.expected {
 				t.Errorf("IsBuy() = %v, want %v", result, tt.expected)
 			}
@@ -76,7 +79,7 @@ func TestSignal_IsSell(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signal.Side.IsSell()
+			result := tt.signal.IsSell()
 			if result != tt.expected {
 				t.Errorf("IsSell() = %v, want %v", result, tt.expected)
 			}
@@ -135,164 +138,6 @@ func TestSignal_GetPositionSide(t *testing.T) {
 			result := tt.signal.GetPositionSide()
 			if result != tt.expected {
 				t.Errorf("GetPositionSide() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestSignal_SetStopLoss(t *testing.T) {
-	signal := &Signal{}
-
-	// Test valid stop loss
-	stopLoss := decimal.NewFromFloat(90.0)
-	err := signal.SetStopLoss(stopLoss)
-	if err != nil {
-		t.Errorf("Expected no error, got %v", err)
-	}
-	if signal.StopLoss == nil || !signal.StopLoss.Equal(stopLoss) {
-		t.Errorf("Expected stop loss to be set to %v, got %v", stopLoss, signal.StopLoss)
-	}
-
-	// Test invalid stop loss (negative)
-	negativeStopLoss := decimal.NewFromFloat(-10.0)
-	err = signal.SetStopLoss(negativeStopLoss)
-	if err == nil {
-		t.Error("Expected error for negative stop loss")
-	}
-}
-
-func TestSignal_SetTakeProfit(t *testing.T) {
-	signal := &Signal{}
-
-	// Test valid take profit
-	takeProfit := decimal.NewFromFloat(110.0)
-	err := signal.SetTakeProfit(takeProfit)
-	if err != nil {
-		t.Errorf("Expected no error, got %v", err)
-	}
-	if signal.TakeProfit == nil || !signal.TakeProfit.Equal(takeProfit) {
-		t.Errorf("Expected take profit to be set to %v, got %v", takeProfit, signal.TakeProfit)
-	}
-
-	// Test invalid take profit (negative)
-	negativeTakeProfit := decimal.NewFromFloat(-10.0)
-	err = signal.SetTakeProfit(negativeTakeProfit)
-	if err == nil {
-		t.Error("Expected error for negative take profit")
-	}
-}
-
-func TestSignal_HasStopLoss(t *testing.T) {
-	stopLoss := decimal.NewFromFloat(90.0)
-	tests := []struct {
-		name     string
-		signal   *Signal
-		expected bool
-	}{
-		{
-			name:     "Signal with stop loss",
-			signal:   &Signal{StopLoss: &stopLoss},
-			expected: true,
-		},
-		{
-			name:     "Signal without stop loss",
-			signal:   &Signal{},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signal.HasStopLoss()
-			if result != tt.expected {
-				t.Errorf("HasStopLoss() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestSignal_HasTakeProfit(t *testing.T) {
-	takeProfit := decimal.NewFromFloat(110.0)
-	tests := []struct {
-		name     string
-		signal   *Signal
-		expected bool
-	}{
-		{
-			name:     "Signal with take profit",
-			signal:   &Signal{TakeProfit: &takeProfit},
-			expected: true,
-		},
-		{
-			name:     "Signal without take profit",
-			signal:   &Signal{},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signal.HasTakeProfit()
-			if result != tt.expected {
-				t.Errorf("HasTakeProfit() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestSignal_GetStopLoss(t *testing.T) {
-	stopLoss := decimal.NewFromFloat(90.0)
-	tests := []struct {
-		name     string
-		signal   *Signal
-		expected *decimal.Decimal
-	}{
-		{
-			name:     "Signal with stop loss",
-			signal:   &Signal{StopLoss: &stopLoss},
-			expected: &stopLoss,
-		},
-		{
-			name:     "Signal without stop loss",
-			signal:   &Signal{},
-			expected: nil,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signal.GetStopLoss()
-			if result != tt.expected {
-				t.Errorf("GetStopLoss() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestSignal_GetTakeProfit(t *testing.T) {
-	takeProfit := decimal.NewFromFloat(110.0)
-	tests := []struct {
-		name     string
-		signal   *Signal
-		expected *decimal.Decimal
-	}{
-		{
-			name:     "Signal with take profit",
-			signal:   &Signal{TakeProfit: &takeProfit},
-			expected: &takeProfit,
-		},
-		{
-			name:     "Signal without take profit",
-			signal:   &Signal{},
-			expected: nil,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.signal.GetTakeProfit()
-			if result != tt.expected {
-				t.Errorf("GetTakeProfit() = %v, want %v", result, tt.expected)
 			}
 		})
 	}

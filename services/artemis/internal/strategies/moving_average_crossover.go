@@ -62,8 +62,7 @@ func (m *MovingAverageCrossover) Calculate(candlesticks []hermes.CandleStick) ([
 	// So we start comparing from the period-1 index of price values
 	maPeriod := len(values) - len(maValues)
 
-	signals := make([]models.Signal, 0, len(maValues))
-
+	var signals []models.Signal
 	for i := range maValues {
 		priceIndex := maPeriod + i
 		if priceIndex >= len(candlesticks) {
@@ -82,7 +81,10 @@ func (m *MovingAverageCrossover) Calculate(candlesticks []hermes.CandleStick) ([
 		}
 
 		// Create a new signal with the candlestick's timestamp and close price
-		signal := models.NewSignal(signalSide, candlestick.Timestamp, candlestick.Close)
+		signal, err := models.NewSignal(signalSide, candlestick.Close, candlestick.Timestamp)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create signal: %w", err)
+		}
 		signals = append(signals, *signal)
 	}
 

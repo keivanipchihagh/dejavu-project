@@ -14,7 +14,6 @@ func TestNewTrade(t *testing.T) {
 		side       OrderSide
 		quantity   decimal.Decimal
 		price      decimal.Decimal
-		orderID    uuid.UUID
 		commission decimal.Decimal
 		createdAt  time.Time
 		expectErr  bool
@@ -24,7 +23,6 @@ func TestNewTrade(t *testing.T) {
 			side:       OrderSideBuy,
 			quantity:   decimal.NewFromFloat(100.0),
 			price:      decimal.NewFromFloat(50.25),
-			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			createdAt:  time.Now(),
 			expectErr:  false,
@@ -34,7 +32,6 @@ func TestNewTrade(t *testing.T) {
 			side:       OrderSideBuy,
 			quantity:   decimal.Zero,
 			price:      decimal.NewFromFloat(50.25),
-			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			createdAt:  time.Now(),
 			expectErr:  true,
@@ -44,7 +41,6 @@ func TestNewTrade(t *testing.T) {
 			side:       OrderSideBuy,
 			quantity:   decimal.NewFromFloat(-100.0),
 			price:      decimal.NewFromFloat(50.25),
-			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			expectErr:  true,
 		},
@@ -53,7 +49,6 @@ func TestNewTrade(t *testing.T) {
 			side:       OrderSideBuy,
 			quantity:   decimal.NewFromFloat(100.0),
 			price:      decimal.Zero,
-			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			createdAt:  time.Now(),
 			expectErr:  true,
@@ -63,7 +58,6 @@ func TestNewTrade(t *testing.T) {
 			side:       OrderSideBuy,
 			quantity:   decimal.NewFromFloat(100.0),
 			price:      decimal.NewFromFloat(-50.25),
-			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(2.50),
 			createdAt:  time.Now(),
 			expectErr:  true,
@@ -73,7 +67,6 @@ func TestNewTrade(t *testing.T) {
 			side:       OrderSideBuy,
 			quantity:   decimal.NewFromFloat(100.0),
 			price:      decimal.NewFromFloat(50.25),
-			orderID:    uuid.New(),
 			commission: decimal.NewFromFloat(-2.50),
 			createdAt:  time.Now(),
 			expectErr:  true,
@@ -82,7 +75,7 @@ func TestNewTrade(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			trade, err := NewTrade(tt.side, tt.quantity, tt.price, tt.orderID, tt.commission, tt.createdAt)
+			trade, err := NewTrade(tt.side, tt.quantity, tt.price, tt.commission, tt.createdAt)
 
 			if tt.expectErr {
 				if err == nil {
@@ -111,9 +104,6 @@ func TestNewTrade(t *testing.T) {
 			if !trade.Commission.Equal(tt.commission) {
 				t.Errorf("Expected commission to be %v, got %v", tt.commission, trade.Commission)
 			}
-			if trade.OrderId != tt.orderID {
-				t.Errorf("Expected order ID to be %v, got %v", tt.orderID, trade.OrderId)
-			}
 			if trade.CreatedAt.IsZero() {
 				t.Error("Expected CreatedAt to be set")
 			}
@@ -123,8 +113,10 @@ func TestNewTrade(t *testing.T) {
 
 func TestTrade_GetTotalValue(t *testing.T) {
 	trade := &Trade{
-		Quantity: decimal.NewFromFloat(100.0),
-		Price:    decimal.NewFromFloat(50.25),
+		Id:         uuid.New(),
+		Quantity:   decimal.NewFromFloat(100.0),
+		Price:      decimal.NewFromFloat(50.25),
+		Commission: decimal.NewFromFloat(2.50),
 	}
 
 	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))
@@ -137,6 +129,7 @@ func TestTrade_GetTotalValue(t *testing.T) {
 
 func TestTrade_GetNetValue(t *testing.T) {
 	trade := &Trade{
+		Id:         uuid.New(),
 		Quantity:   decimal.NewFromFloat(100.0),
 		Price:      decimal.NewFromFloat(50.25),
 		Commission: decimal.NewFromFloat(2.50),
@@ -170,7 +163,7 @@ func TestTrade_IsBuy(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.trade.Side.IsBuy()
+			result := tt.trade.IsBuy()
 			if result != tt.expected {
 				t.Errorf("IsBuy() = %v, want %v", result, tt.expected)
 			}
@@ -198,7 +191,7 @@ func TestTrade_IsSell(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.trade.Side.IsSell()
+			result := tt.trade.IsSell()
 			if result != tt.expected {
 				t.Errorf("IsSell() = %v, want %v", result, tt.expected)
 			}
@@ -206,65 +199,52 @@ func TestTrade_IsSell(t *testing.T) {
 	}
 }
 
-func TestTrade_GetPositionSide(t *testing.T) {
+func TestTrade_String(t *testing.T) {
 	tests := []struct {
 		name     string
 		trade    *Trade
-		expected PositionSide
+		expected string
 	}{
 		{
-			name:     "Buy trade returns long position",
-			trade:    &Trade{Side: OrderSideBuy},
-			expected: PositionSideLong,
-		},
-		{
-			name:     "Sell trade returns short position",
-			trade:    &Trade{Side: OrderSideSell},
-			expected: PositionSideShort,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.trade.GetPositionSide()
-			if result != tt.expected {
-				t.Errorf("GetPositionSide() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestTrade_GetCommissionPercentage(t *testing.T) {
-	tests := []struct {
-		name     string
-		trade    *Trade
-		expected decimal.Decimal
-	}{
-		{
-			name: "Trade with commission",
+			name: "Buy trade string representation",
 			trade: &Trade{
+				Id:         uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
+				Side:       OrderSideBuy,
 				Quantity:   decimal.NewFromFloat(100.0),
 				Price:      decimal.NewFromFloat(50.25),
 				Commission: decimal.NewFromFloat(2.50),
 			},
-			expected: decimal.NewFromFloat(2.50).Div(decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))).Mul(decimal.NewFromInt(100)),
+			expected: "Trade{Id: 123e4567-e89b-12d3-a456-426614174000, Side: buy, Quantity: 100, Price: 50.25, Commission: 2.5}",
 		},
 		{
-			name: "Trade with zero total value",
+			name: "Sell trade string representation",
 			trade: &Trade{
-				Quantity:   decimal.Zero,
-				Price:      decimal.NewFromFloat(50.25),
-				Commission: decimal.NewFromFloat(2.50),
+				Id:         uuid.MustParse("987fcdeb-51a2-43d7-8f9e-123456789abc"),
+				Side:       OrderSideSell,
+				Quantity:   decimal.NewFromFloat(50.0),
+				Price:      decimal.NewFromFloat(25.75),
+				Commission: decimal.NewFromFloat(1.25),
 			},
-			expected: decimal.Zero,
+			expected: "Trade{Id: 987fcdeb-51a2-43d7-8f9e-123456789abc, Side: sell, Quantity: 50, Price: 25.75, Commission: 1.25}",
+		},
+		{
+			name: "Trade with zero commission",
+			trade: &Trade{
+				Id:         uuid.MustParse("456e7890-e89b-12d3-a456-426614174000"),
+				Side:       OrderSideBuy,
+				Quantity:   decimal.NewFromFloat(10.0),
+				Price:      decimal.NewFromFloat(100.0),
+				Commission: decimal.Zero,
+			},
+			expected: "Trade{Id: 456e7890-e89b-12d3-a456-426614174000, Side: buy, Quantity: 10, Price: 100, Commission: 0}",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := tt.trade.GetCommissionPercentage()
-			if !result.Equal(tt.expected) {
-				t.Errorf("GetCommissionPercentage() = %v, want %v", result, tt.expected)
+			result := tt.trade.String()
+			if result != tt.expected {
+				t.Errorf("String() = %v, want %v", result, tt.expected)
 			}
 		})
 	}

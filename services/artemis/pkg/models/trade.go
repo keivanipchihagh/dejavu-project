@@ -10,53 +10,43 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-// Trade represents a completed trading transaction that results from order execution.
 type Trade struct {
-	// Unique identifier for this specific trade execution
+	// Id is the unique identifier for this specific trade execution.
 	Id uuid.UUID `json:"id" validate:"required"`
 
-	// Whether this was a buy or sell trade execution
+	// Side indicates whether this was a buy or sell trade execution.
 	Side OrderSide `json:"side" validate:"required"`
 
-	// Amount that was actually executed in this trade
+	// Quantity represents the amount that was actually executed in this trade.
 	Quantity decimal.Decimal `json:"quantity" validate:"required,gt=0"`
 
-	// Actual execution price at which the trade occurred
+	// Price is the actual execution price at which the trade occurred.
 	Price decimal.Decimal `json:"price" validate:"required,gt=0"`
 
-	// Total trading fees charged for this specific trade
+	// Commission represents the total trading fees charged for this specific trade.
 	Commission decimal.Decimal `json:"commission" validate:"gte=0"`
 
-	// Unique identifier of the order that generated this trade
-	OrderId uuid.UUID `json:"order_id" validate:"required"`
-
-	// When this trade record was first created in the system
+	// CreatedAt is the timestamp when this trade record was first created in the system.
 	CreatedAt time.Time `json:"created_at"`
 }
 
-// NewTrade creates a new Trade with default values and validation.
-// This constructor ensures all required fields are properly initialized
-// and validates the input parameters according to business rules.
+// NewTrade creates a new Trade.
 func NewTrade(
 	side OrderSide,
 	quantity decimal.Decimal,
 	price decimal.Decimal,
-	orderId uuid.UUID,
 	commission decimal.Decimal,
 	createdAt time.Time,
 ) (*Trade, error) {
 
 	if quantity.LessThanOrEqual(decimal.Zero) {
-		return nil, fmt.Errorf("quantity must be greater than 0")
+		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
 	}
 	if price.LessThanOrEqual(decimal.Zero) {
-		return nil, fmt.Errorf("price must be greater than 0")
-	}
-	if orderId == uuid.Nil {
-		return nil, fmt.Errorf("order ID cannot be empty")
+		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
 	}
 	if commission.LessThan(decimal.Zero) {
-		return nil, fmt.Errorf("commission cannot be negative")
+		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidCommission, commission)
 	}
 
 	trade := &Trade{
@@ -65,10 +55,9 @@ func NewTrade(
 		Quantity:   quantity,
 		Price:      price,
 		Commission: commission,
-		OrderId:    orderId,
 		CreatedAt:  createdAt,
 	}
-	logrus.Debugf("Trade created: %v", trade)
+	logrus.Debugf("Trade created: %v", trade.String())
 	return trade, nil
 }
 
@@ -82,24 +71,14 @@ func (t *Trade) GetNetValue() decimal.Decimal {
 	return t.GetTotalValue().Sub(t.Commission)
 }
 
-// GetPositionSide returns the position side that this trade would create or modify
-func (t *Trade) GetPositionSide() PositionSide {
-	switch t.Side {
-	case OrderSideBuy:
-		return PositionSideLong
-	case OrderSideSell:
-		return PositionSideShort
-	default:
-		panic(fmt.Errorf("%w: %d", pkg.ErrUnknownOrderSide, int(t.Side)))
-	}
+// IsBuy returns true if the trade is a buy trade
+func (t *Trade) IsBuy() bool {
+	return t.Side == OrderSideBuy
 }
 
-// GetCommissionPercentage returns the commission as a percentage of the total trade value
-func (t *Trade) GetCommissionPercentage() decimal.Decimal {
-	if t.GetTotalValue().Equal(decimal.Zero) {
-		return decimal.Zero
-	}
-	return t.Commission.Div(t.GetTotalValue()).Mul(decimal.NewFromInt(100))
+// IsSell returns true if the trade is a sell trade
+func (t *Trade) IsSell() bool {
+	return t.Side == OrderSideSell
 }
 
 // String returns a string representation of the trade

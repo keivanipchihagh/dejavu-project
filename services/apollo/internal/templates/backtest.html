@@ -25,7 +25,6 @@
         <!-- Tab -->
         <div class="tabs">
           <a href="#" class="tab active" data-tab="portfolio">Portfolio</a>
-          <a href="#" class="tab" data-tab="positions">Positions ({{ len .Backtest.Positions }})</a>
           <a href="#" class="tab" data-tab="orders">Orders ({{ len .Backtest.Orders }})</a>
           <a href="#" class="tab" data-tab="trades">Trades ({{ len .Backtest.Trades }})</a>
           <a href="#" class="tab" data-tab="signals">Signals ({{ len .Backtest.Signals }})</a>
@@ -54,79 +53,6 @@
           <div class="box">asd</div>
           <div class="box">asd</div>
           <div class="box">asd</div>
-        </div>
-      </section>
-
-      <!-- Positions Tab Content -->
-      <section id="positions-tab" class="tab-content">
-        <div class="card">
-          <h1 class="card-title">Positions History</h1>
-          <p class="card-subtitle">Overview of all positions from backtest {{ .Id }}</p>
-          <p class="card-note"></p>
-
-          <!-- Export Dropdown -->
-          <div class="card-dropdown-container">
-            <div class="card-dropdown-dropdown">
-              <button class="card-dropdown-btn">
-                <i class="fas fa-download"></i>Export<i class="fas fa-chevron-down"></i>
-              </button>
-              <div class="card-dropdown-options">
-                <a href="#" class="card-dropdown-option"><i class="fas fa-file-csv"></i>CSV</a>
-                <a href="#" class="card-dropdown-option"><i class="fas fa-file-excel"></i>Excel</a>
-                <a href="#" class="card-dropdown-option"><i class="fas fa-file-code"></i>JSON</a>
-              </div>
-            </div>
-          </div>
-
-          <table class="card-table">
-            <thead>
-              <tr>
-                <th class="left">ID</th>
-                <th>Side</th>
-                <th>Quantity</th>
-                <th>Entry Price</th>
-                <th>Exit Price</th>
-                <th>Status</th>
-                <th>Stop Loss</th>
-                <th>Take Profit</th>
-                <th>Risk/Reward</th>
-                <th>P&L</th>
-                <th>Closed At</th>
-                <th>Created At</th>
-              </tr>
-            </thead>
-            <tbody>
-              {{ if gt (len .Backtest.Positions) 0 }}
-                {{ range .Backtest.Positions }}
-                  <tr>
-                    <td class="left">{{ .Id }}</td>
-                    <td class="{{ if .Side.IsLong }}green{{ else }}red{{ end }}">{{ .Side.String }}</td>
-                    <td>{{ .Quantity }}</td>
-                    <td>{{ formatCurrency .EntryPrice }}</td>
-                    <td>{{ formatCurrency .ExitPrice }}</td>
-                    <td>{{ .Status }}</td>
-                    <td>{{ if .StopLoss }}{{ formatCurrency .StopLoss }}{{ else }}N/A{{ end }}</td>
-                    <td>{{ if .TakeProfit }}{{ formatCurrency .TakeProfit }}{{ else }}N/A{{ end }}</td>
-                    <td>{{ .GetRiskRewardRatio }}</td>
-                    
-                    <td>{{ if .ClosedAt }}{{ .ClosedAt.Format "Jan 02, 2006 15:04" }}{{ else }}N/A{{ end }}</td>
-                    <td>{{ .CreatedAt.Format "Jan 02, 2006 15:04" }}</td>
-                  </tr>
-                {{ end }}
-              {{ else }}
-                <tr>
-                  <td colspan="12" class="text-center">No positions found</td>
-                </tr>
-              {{ end }}
-            </tbody>
-          </table>
-
-          <!-- Pagination -->
-          <div class="pagination">
-            <div class="pagination-info">
-              <span>Showing {{ len .Backtest.Positions }} items</span>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -170,7 +96,7 @@
                   <tr>
                     <td class="left">{{ .Id }}</td>
                     <td>{{ .Type }}</td>
-                    <td class="{{ if .Side.IsBuy }}green{{ else }}red{{ end }}">{{ .Side.String }}</td>
+                    <td class="{{ if .IsBuy }}green{{ else }}red{{ end }}">{{ .Side }}</td>
                     <td>{{ .Quantity }}</td>
                     <td>{{ if .Price }}{{ formatCurrency .Price }}{{ else }}Market{{ end }}</td>
                     <td>{{ .Status }}</td>
@@ -232,7 +158,7 @@
                 {{ range .Backtest.Trades }}
                   <tr>
                     <td class="left">{{ .Id }}</td>
-                    <td class="{{ if .Side.IsBuy }}green{{ else }}red{{ end }}">{{ .Side.String }}</td>
+                    <td class="{{ if .IsBuy }}green{{ else }}red{{ end }}">{{ .Side }}</td>
                     <td>{{ .Quantity }}</td>
                     <td>{{ formatCurrency .Price }}</td>
                     <td>{{ formatCurrency .Commission }}</td>
@@ -283,8 +209,6 @@
                 <th class="left">ID</th>
                 <th>Side</th>
                 <th>Price</th>
-                <th>Stop Loss</th>
-                <th>Take Profit</th>
                 <th>Created At</th>
               </tr>
             </thead>
@@ -293,10 +217,8 @@
                 {{ range .Backtest.Signals }}
                   <tr>
                     <td class="left">{{ .Id }}</td>
-                    <td class="{{ if .Side.IsBuy }}green{{ else }}red{{ end }}">{{ .Side.String }}</td>
+                    <td class="{{ if .IsBuy }}green{{ else }}red{{ end }}">{{ .Side }}</td>
                     <td>{{ formatCurrency .Price }}</td>
-                    <td>{{ if .StopLoss }}{{ formatCurrency .StopLoss }}{{ else }}N/A{{ end }}</td>
-                    <td>{{ if .TakeProfit }}{{ formatCurrency .TakeProfit }}{{ else }}N/A{{ end }}</td>
                     <td>{{ .CreatedAt.Format "Jan 02, 2006 15:04" }}</td>
                   </tr>
                 {{ end }}
