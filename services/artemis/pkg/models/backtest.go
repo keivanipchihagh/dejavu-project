@@ -1,7 +1,6 @@
 package models
 
 import (
-	"errors"
 	"sync"
 	"time"
 
@@ -38,7 +37,6 @@ type Backtest struct {
 	Id           uuid.UUID                  `json:"id"`
 	Config       *BacktestConfig            `json:"config"`
 	Position     *Position                  `json:"position"`
-	Positions    []*Position                `json:"positions"`
 	Trades       []*Trade                   `json:"trades"`
 	Orders       []*Order                   `json:"orders"`
 	Signals      []*Signal                  `json:"signals"`
@@ -56,49 +54,33 @@ type Backtest struct {
 	mu sync.RWMutex `json:"-"`
 }
 
-// DeductCash reduces the available cash by the specified amount.
-// Returns an error if the deduction would result in negative cash.
-func (b *Backtest) DeductCash(amount decimal.Decimal) error {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-
-	if amount.LessThan(decimal.Zero) {
-		return errors.New("deduction amount cannot be negative")
-	}
-
-	if b.Cash.LessThan(amount) {
-		return errors.New("insufficient cash for deduction")
-	}
-
-	b.Cash = b.Cash.Sub(amount)
-	return nil
-}
-
-// AddCash increases the available cash by the specified amount.
-// Returns an error if the amount is negative.
-func (b *Backtest) AddCash(amount decimal.Decimal) error {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-
-	if amount.LessThan(decimal.Zero) {
-		return errors.New("cash addition amount cannot be negative")
-	}
-
-	b.Cash = b.Cash.Add(amount)
-	return nil
-}
-
-// GetCash returns the current available cash.
-func (b *Backtest) GetCash() decimal.Decimal {
+// GetTotalValue returns the total value of all filled orders (thread-safe).
+func (b *Backtest) GetTotalValue() decimal.Decimal {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
-	return b.Cash
+
+	total := decimal.Zero
+	for _, order := range b.Orders {
+		if order.IsFilled() {
+			total = total.Add(order.GetTotalValue())
+		}
+	}
+	return total
 }
 
-// CanAffordPosition checks if the portfolio has enough cash to afford a position.
-// Returns true if available cash is sufficient for the position value.
-func (b *Backtest) CanAffordPosition(positionValue decimal.Decimal) bool {
-	b.mu.RLock()
-	defer b.mu.RUnlock()
-	return b.Cash.GreaterThanOrEqual(positionValue)
-}
+// // UpdateOrders updates the orders with the current price.
+// func (b *Backtest) UpdateOrders(price decimal.Decimal, t time.Time) error {
+// 	b.mu.Lock()
+// 	defer b.mu.Unlock()
+
+// 	for _, order := range b.Orders {
+// 		if order.IsPending() {
+// 			// Expire the order if it has an expiration date and it has passed
+// 			if order.ExpiresAt != nil && order.ExpiresAt.Before(t) {
+// 				order.Expire(t)
+// 				continue
+// 			}
+// 		}
+// 	}
+// 	return nil
+// }

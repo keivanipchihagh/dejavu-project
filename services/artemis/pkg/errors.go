@@ -3,6 +3,9 @@ package pkg
 import "errors"
 
 var (
+	ErrInvalidQuantity   = errors.New("invalid quantity")
+	ErrInvalidPrice      = errors.New("invalid price")
+	ErrInvalidCommission = errors.New("invalid commission")
 	// Order Status
 	ErrInvalidOrderStatus = errors.New("invalid order status")
 	// Order Side

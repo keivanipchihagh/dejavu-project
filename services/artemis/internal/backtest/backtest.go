@@ -111,13 +111,13 @@ func (b *Runner) openPosition(signal *models.Signal, side models.PositionSide) e
 
 	// Create order for the position
 	orderSide := position.GetOrderSide()
-	order, err := models.NewMarketOrder(orderSide, quantity, b.CurrentTime)
+	order, trade, err := models.NewMarketOrder(orderSide, quantity, b.CurrentTime)
 	if err != nil {
 		return fmt.Errorf("failed to create order: %w", err)
 	}
 
 	// Execute the order
-	trade, err := b.executeOrder(order, quantity, b.CurrentPrice)
+	trade, err = b.executeOrder(order, quantity, b.CurrentPrice)
 	if err != nil {
 		return fmt.Errorf("failed to execute order: %w", err)
 	}
@@ -184,7 +184,7 @@ func (b *Runner) executeOrder(order *models.Order, quantity decimal.Decimal, pri
 	quantityAfterCommission := b.GetQuantityAfterCommission(price, quantity, commission)
 
 	// Create trade
-	trade, err := order.CreateTrade(quantityAfterCommission, price, commission, b.CurrentTime)
+	trade, err := order.Execute(quantityAfterCommission, price, commission, b.CurrentTime)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create trade: %w", err)
 	}
