@@ -54,8 +54,6 @@
                 <th>Initial Capital</th>
                 <th>Total Value</th>
                 <th>Total PnL</th>
-                <th>Realized PnL</th>
-                <th>Unrealized PnL</th>
                 <th>Max Drawdown</th>
                 <th>Trades</th>
                 <th>Signals</th>
@@ -69,11 +67,9 @@
                 <tr>
                   <td class="left">{{ .Id }}</td>
                   <td>{{ if hasValue .Config }}{{ formatCurrency .Config.InitialCapital }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ if hasValue .Portfolio }}{{ formatCurrency .Portfolio.TotalValue }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ if hasValue .Portfolio }}{{ formatCurrency .Portfolio.TotalPnL }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ if hasValue .Portfolio }}{{ formatCurrency .Portfolio.RealizedPnL }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ if hasValue .Portfolio }}{{ formatCurrency .Portfolio.UnrealizedPnL }}{{ else }}N/A{{ end }}</td>
-                  <td>{{ if hasValue .Portfolio }}{{ formatPercentage .Portfolio.MaxDrawdown }}{{ else }}N/A{{ end }}</td>
+                  <td>{{ formatCurrency .TotalValue }}</td>
+                  <td>{{ formatCurrency .TotalPnL }}</td>
+                  <td>{{ formatPercentage .MaxDrawdown }}</td>
                   <td>{{ len .Trades }}</td>
                   <td>{{ len .Signals }}</td>
                   <td>{{ .CreatedAt.Format "Jan 02, 2006" }}</td>

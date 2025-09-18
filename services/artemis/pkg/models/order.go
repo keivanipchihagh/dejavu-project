@@ -2,7 +2,6 @@ package models
 
 import (
 	"fmt"
-	"sync"
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg"
@@ -95,104 +94,84 @@ type Order struct {
 
 	// Optional expiration timestamp
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
-
-	mu sync.RWMutex
 }
 
 // NewOrder creates a new Order with default values
 func NewOrder(
-	price decimal.Decimal,
-	quantity decimal.Decimal,
-	side OrderSide,
-	orderType OrderType,
-	takeProfit *decimal.Decimal,
-	stopLoss *decimal.Decimal,
-	createdAt time.Time,
+    price decimal.Decimal,
+    quantity decimal.Decimal,
+    side OrderSide,
+    orderType OrderType,
+    createdAt time.Time,
 ) (*Order, error) {
 
-	if quantity.LessThanOrEqual(decimal.Zero) {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
-	}
-	if price.LessThanOrEqual(decimal.Zero) {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
-	}
-	if takeProfit != nil && side == OrderSideBuy && takeProfit.LessThan(price) {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidTakeProfit, takeProfit)
-	}
-	if takeProfit != nil && side == OrderSideSell && takeProfit.GreaterThan(price) {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidTakeProfit, takeProfit)
-	}
-	if stopLoss != nil && side == OrderSideBuy && stopLoss.LessThan(price) {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidStopLoss, stopLoss)
-	}
-	if stopLoss != nil && side == OrderSideSell && stopLoss.GreaterThan(price) {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidStopLoss, stopLoss)
-	}
+    if quantity.LessThanOrEqual(decimal.Zero) {
+        return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
+    }
+    // Allow zero price for market orders (no explicit limit price). For all other types, price must be > 0.
+    if orderType == OrderTypeMarket {
+        if price.LessThan(decimal.Zero) {
+            return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
+        }
+    } else {
+        if price.LessThanOrEqual(decimal.Zero) {
+            return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
+        }
+    }
 
-	order := &Order{
-		Id:        uuid.New(),
-		Side:      side,
-		Type:      orderType,
-		Status:    OrderStatusPending,
-		Quantity:  quantity,
-		Price:     price,
-		CreatedAt: createdAt,
-	}
-	logrus.Debugf("Order created: %v", order)
-	return order, nil
+    order := &Order{
+        Id:        uuid.New(),
+        Side:      side,
+        Type:      orderType,
+        Status:    OrderStatusPending,
+        Quantity:  quantity,
+        Price:     price,
+        CreatedAt: createdAt,
+    }
+    logrus.Debugf("Order created: %v", order)
+    return order, nil
 }
 
 // NewMarketOrder creates and fills a market order
 func NewMarketOrder(price, quantity, commissionPtc decimal.Decimal, side OrderSide, createdAt time.Time) (*Order, *Trade, error) {
-	// Create the order
-	order, err := NewOrder(price, quantity, side, OrderTypeMarket, nil, nil, createdAt)
-	if err != nil {
-		return nil, nil, err
-	}
+    // Create the order with zero limit price for market orders.
+    order, err := NewOrder(decimal.Zero, quantity, side, OrderTypeMarket, createdAt)
+    if err != nil {
+        return nil, nil, err
+    }
 
-	totalValue := order.GetTotalValue()
-	commission := totalValue.Mul(commissionPtc)
-	quantity = totalValue.Sub(commission).Div(price) // Quantity after commission
-
-	// Fill the order
-	trade, err := order.Fill(quantity, price, commission, createdAt)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	return order, trade, nil
+    // Do not auto-fill here; caller should invoke Fill when execution occurs.
+    return order, nil, nil
 }
 
-// Fill updates the filled quantity and recalculates remaining quantity
-func (o *Order) Fill(quantity decimal.Decimal, price decimal.Decimal, commission decimal.Decimal, t time.Time) (*Trade, error) {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-
-	if quantity.LessThanOrEqual(decimal.Zero) {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
+// Fill updates the filled quantity
+func (o *Order) Fill(price decimal.Decimal, commissionPtc decimal.Decimal, time time.Time) (*Trade, error) {
+	if o.Quantity.LessThanOrEqual(decimal.Zero) {
+		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, o.Quantity)
 	}
 	if !o.IsPending() {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidOrderStatus, o.Status)
 	}
 
-	// Create trade
-	trade, err := NewTrade(o.Side, quantity, price, commission, t)
+    // Commission is charged on notional executed value; quantity should not be reduced by commission
+    totalValue := o.Quantity.Mul(price)
+    commission := totalValue.Mul(commissionPtc)
+
+    // Create trade with the original order quantity
+    trade, err := NewTrade(o.Side, o.Quantity, price, commission, time)
 	if err != nil {
 		return nil, err
 	}
 
 	// Update status
 	o.Status = OrderStatusFilled
-	o.FilledAt = &t
+	o.FilledAt = &time
 
 	return trade, nil
 }
 
 // Cancel order functionality
 func (o *Order) Cancel(reason string) error {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-
 	if !o.IsPending() {
 		return fmt.Errorf("%w: %s", pkg.ErrInvalidOrderStatus, "can only cancel pending orders")
 	}
@@ -203,9 +182,6 @@ func (o *Order) Cancel(reason string) error {
 
 // Reject order functionality
 func (o *Order) Reject(reason string) error {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-
 	if !o.IsPending() {
 		return fmt.Errorf("%w: %s", pkg.ErrInvalidOrderStatus, "can only reject pending orders")
 	}
@@ -216,9 +192,6 @@ func (o *Order) Reject(reason string) error {
 
 // Expire order functionality
 func (o *Order) Expire(expiresAt time.Time) error {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-
 	if !o.IsPending() {
 		return fmt.Errorf("%w: %s", pkg.ErrInvalidOrderStatus, "can only expire pending orders")
 	}
@@ -286,7 +259,24 @@ func (o *Order) IsRejected() bool {
 
 // IsExpired returns true if the order is expired
 func (o *Order) IsExpired() bool {
-	return o.Status == OrderStatusExpired
+    if o.Status == OrderStatusExpired {
+        return true
+    }
+    if o.ExpiresAt != nil && time.Now().After(*o.ExpiresAt) {
+        return true
+    }
+    return false
+}
+
+// IsExpiredAt returns true if the order is expired as of the provided time.
+func (o *Order) IsExpiredAt(at time.Time) bool {
+    if o.Status == OrderStatusExpired {
+        return true
+    }
+    if o.ExpiresAt != nil && at.After(*o.ExpiresAt) {
+        return true
+    }
+    return false
 }
 
 // OppositeOrderSide returns the opposite order side
@@ -299,7 +289,56 @@ func (o *Order) OppositeOrderSide() OrderSide {
 
 // String returns a string representation of the order
 func (o *Order) String() string {
-	return fmt.Sprintf("Order{Id: %s, Side: %v, Type: %v, Status: %v, Quantity: %s, Price: %s}",
-		o.Id, o.Side, o.Type, o.Status, o.Quantity.String(), o.Price.String(),
-	)
+    return fmt.Sprintf(
+        "Order{Id: %s, Side: %s, Type: %s, Status: %s, Quantity: %s, Price: %s}",
+        o.Id,
+        orderSideToString(o.Side),
+        orderTypeToString(o.Type),
+        orderStatusToString(o.Status),
+        o.Quantity.String(),
+        o.Price.String(),
+    )
+}
+
+func orderSideToString(side OrderSide) string {
+    switch side {
+    case OrderSideBuy:
+        return "buy"
+    case OrderSideSell:
+        return "sell"
+    default:
+        return fmt.Sprintf("%d", side)
+    }
+}
+
+func orderTypeToString(t OrderType) string {
+    switch t {
+    case OrderTypeMarket:
+        return "market"
+    case OrderTypeLimit:
+        return "limit"
+    case OrderTypeStop:
+        return "stop"
+    case OrderTypeStopLimit:
+        return "stop_limit"
+    default:
+        return fmt.Sprintf("%d", t)
+    }
+}
+
+func orderStatusToString(s OrderStatus) string {
+    switch s {
+    case OrderStatusPending:
+        return "pending"
+    case OrderStatusFilled:
+        return "filled"
+    case OrderStatusCancelled:
+        return "cancelled"
+    case OrderStatusRejected:
+        return "rejected"
+    case OrderStatusExpired:
+        return "expired"
+    default:
+        return fmt.Sprintf("%d", s)
+    }
 }

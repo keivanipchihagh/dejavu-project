@@ -50,7 +50,6 @@ func (s *Service) Start(service *service.Service) {
 	b, _ := backtest.NewBacktest(&models.BacktestConfig{
 		InitialCapital: decimal.NewFromInt(10000),
 		CommissionPtc:  decimal.NewFromFloat(0.001),
-		SlippagePtc:    decimal.NewFromFloat(0.0005),
 	})
 	b.RunBacktest([]*models.Signal{
 		{Id: uuid.MustParse("6f1d7f84-2f6f-4f6c-9c3c-9b8b3d5f9e3a"), Side: models.SignalSideBuy, CreatedAt: mustTime("2025-09-04T08:10:00Z"), Price: decimal.NewFromInt(42000)},

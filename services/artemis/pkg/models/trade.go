@@ -83,6 +83,12 @@ func (t *Trade) IsSell() bool {
 
 // String returns a string representation of the trade
 func (t *Trade) String() string {
-	return fmt.Sprintf("Trade{Id: %s, Side: %v, Quantity: %s, Price: %s, Commission: %s}",
-		t.Id, t.Side, t.Quantity.String(), t.Price.String(), t.Commission.String())
+    return fmt.Sprintf(
+        "Trade{Id: %s, Side: %s, Quantity: %s, Price: %s, Commission: %s}",
+        t.Id,
+        orderSideToString(t.Side),
+        t.Quantity.String(),
+        t.Price.String(),
+        t.Commission.String(),
+    )
 }

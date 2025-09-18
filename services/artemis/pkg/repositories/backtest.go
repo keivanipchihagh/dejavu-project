@@ -25,7 +25,6 @@ var (
 		"id",
 		"config",
 		"position",
-		"positions",
 		"trades",
 		"orders",
 		"signals",
@@ -39,8 +38,7 @@ var (
 		CREATE TABLE IF NOT EXISTS backtests (
 			id UUID PRIMARY KEY,
 			config JSONB NOT NULL,
-			position JSONB NOT NULL,
-			positions JSONB NOT NULL,
+			position JSONB,
 			trades JSONB NOT NULL,
 			orders JSONB NOT NULL,
 			signals JSONB NOT NULL,

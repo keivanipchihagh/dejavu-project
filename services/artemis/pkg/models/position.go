@@ -2,7 +2,6 @@ package models
 
 import (
 	"fmt"
-	"sync"
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg"
@@ -60,9 +59,6 @@ type Position struct {
 
 	// Optional exit price
 	ExitPrice *decimal.Decimal `json:"exit_price,omitempty" validate:"omitempty,gte=0"`
-
-	// Guards mutable fields for concurrent access
-	mu sync.RWMutex `json:"-"`
 }
 
 // NewPosition constructs a fresh Position.
@@ -70,8 +66,6 @@ func NewPosition(
 	side PositionSide,
 	quantity decimal.Decimal,
 	price decimal.Decimal,
-	takeProfit *decimal.Decimal,
-	stopLoss *decimal.Decimal,
 	createdAt time.Time,
 ) (*Position, error) {
 
@@ -80,18 +74,6 @@ func NewPosition(
 	}
 	if price.LessThan(decimal.Zero) {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
-	}
-	if takeProfit != nil && side == PositionSideLong && takeProfit.LessThan(price) {
-		return nil, fmt.Errorf("%w: take-profit must be greater than price for long position", pkg.ErrInvalidTakeProfit)
-	}
-	if takeProfit != nil && side == PositionSideShort && takeProfit.GreaterThan(price) {
-		return nil, fmt.Errorf("%w: take-profit must be less than price for short position", pkg.ErrInvalidTakeProfit)
-	}
-	if stopLoss != nil && side == PositionSideLong && stopLoss.LessThan(price) {
-		return nil, fmt.Errorf("%w: stop-loss must be greater than price for long position", pkg.ErrInvalidStopLoss)
-	}
-	if stopLoss != nil && side == PositionSideShort && stopLoss.GreaterThan(price) {
-		return nil, fmt.Errorf("%w: stop-loss must be less than price for short position", pkg.ErrInvalidStopLoss)
 	}
 
 	position := &Position{
@@ -107,10 +89,8 @@ func NewPosition(
 	return position, nil
 }
 
-// GetPositionValue returns Quantity * EntryPrice (thread-safe).
-func (p *Position) GetPositionValue() decimal.Decimal {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
+// GetTotalValue returns Quantity * EntryPrice (thread-safe).
+func (p *Position) GetTotalValue() decimal.Decimal {
 	return p.Quantity.Mul(p.EntryPrice)
 }
 
@@ -118,8 +98,6 @@ func (p *Position) GetPositionValue() decimal.Decimal {
 // For long positions: (price - EntryPrice) * Quantity
 // For short positions: (EntryPrice - price) * Quantity
 func (p *Position) GetUnrealizedPnL(price decimal.Decimal) decimal.Decimal {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
 	if p.Side == PositionSideLong {
 		return price.Sub(p.EntryPrice).Mul(p.Quantity)
 	}
@@ -130,8 +108,6 @@ func (p *Position) GetUnrealizedPnL(price decimal.Decimal) decimal.Decimal {
 // For long positions: (ExitPrice - EntryPrice) * Quantity
 // For short positions: (EntryPrice - ExitPrice) * Quantity
 func (p *Position) GetRealizedPnL() decimal.Decimal {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
 	if p.ExitPrice == nil || p.ClosedAt == nil {
 		return decimal.Zero
 	}
@@ -144,14 +120,12 @@ func (p *Position) GetRealizedPnL() decimal.Decimal {
 
 // Close sets the position quantity to zero and status to closed.
 func (p *Position) Close(price decimal.Decimal, closedAt time.Time) error {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-
-	p.Status = PositionStatusClosed
-	p.ExitPrice = &price
-	p.ClosedAt = &closedAt
-
-	return nil
+    p.Status = PositionStatusClosed
+    p.ExitPrice = &price
+    p.ClosedAt = &closedAt
+    // Set quantity to zero to reflect closed position
+    p.Quantity = decimal.Zero
+    return nil
 }
 
 // GetOrderSide returns the order side needed to open this position.

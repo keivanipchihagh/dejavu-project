@@ -73,7 +73,7 @@ func TestNewPosition(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			position, err := NewPosition(tt.side, tt.quantity, tt.entryPrice, nil, nil, tt.signal.CreatedAt)
+			position, err := NewPosition(tt.side, tt.quantity, tt.entryPrice, tt.signal.CreatedAt)
 
 			if tt.expectErr {
 				if err == nil {
@@ -113,10 +113,10 @@ func TestPosition_GetPositionValue(t *testing.T) {
 	}
 
 	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))
-	result := position.GetPositionValue()
+	result := position.GetTotalValue()
 
 	if !result.Equal(expected) {
-		t.Errorf("GetPositionValue() = %v, want %v", result, expected)
+		t.Errorf("GetTotalValue() = %v, want %v", result, expected)
 	}
 }
 
@@ -127,10 +127,10 @@ func TestPosition_GetEntryValue(t *testing.T) {
 	}
 
 	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))
-	result := position.GetPositionValue()
+	result := position.GetTotalValue()
 
 	if !result.Equal(expected) {
-		t.Errorf("GetPositionValue() = %v, want %v", result, expected)
+		t.Errorf("GetTotalValue() = %v, want %v", result, expected)
 	}
 }
 
