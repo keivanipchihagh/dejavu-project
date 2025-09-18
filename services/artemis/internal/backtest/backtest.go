@@ -14,7 +14,7 @@ import (
 
 type Runner struct {
 	*models.Backtest
-	}
+}
 
 // NewBacktest creates a new backtest instance
 func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
@@ -236,8 +236,8 @@ func (b *Runner) calculateQuantityWithCommission(price decimal.Decimal) decimal.
 // It takes the intended price and quantity, calculates the total trade value, subtracts the commission, and then divides the remaining value by the price.
 // This gives the effective quantity that can be transacted after deducting commission costs from the trade.
 func (b *Runner) GetQuantityAfterCommission(price decimal.Decimal, quantity decimal.Decimal, commission decimal.Decimal) decimal.Decimal {
-    // Deprecated: quantity handling now occurs within order.Fill without mutating quantity
-    return quantity
+	// Deprecated: quantity handling now occurs within order.Fill without mutating quantity
+	return quantity
 }
 
 // RunBacktest runs the backtest with the provided signals

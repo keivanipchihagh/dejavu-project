@@ -2,6 +2,7 @@ package internal
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"time"
 
@@ -11,9 +12,11 @@ import (
 	"github.com/dejavu-project/pkg/service"
 	"github.com/dejavu-project/services/artemis/internal/backtest"
 	"github.com/dejavu-project/services/artemis/internal/config"
+	"github.com/dejavu-project/services/artemis/internal/indicators"
+	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
-	"github.com/google/uuid"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
@@ -47,22 +50,47 @@ func (s *Service) Start(service *service.Service) {
 	s.grpcServer = grpc.NewGrpcServer(service.Name)
 	s.grpcServer.Start(cfg.GrpcServer.Host, cfg.GrpcServer.Port)
 
+	candlesticks := []*hermesModels.CandleStick{
+		{Timestamp: mustTime("2025-09-04T08:00:00Z"), Open: decimal.NewFromInt(40000), High: decimal.NewFromInt(42000), Low: decimal.NewFromInt(40000), Close: decimal.NewFromInt(41000)},
+		{Timestamp: mustTime("2025-09-04T08:05:00Z"), Open: decimal.NewFromInt(41000), High: decimal.NewFromInt(43000), Low: decimal.NewFromInt(41000), Close: decimal.NewFromInt(42000)},
+		{Timestamp: mustTime("2025-09-04T08:10:00Z"), Open: decimal.NewFromInt(42000), High: decimal.NewFromInt(43000), Low: decimal.NewFromInt(42000), Close: decimal.NewFromInt(43000)},
+		{Timestamp: mustTime("2025-09-04T08:15:00Z"), Open: decimal.NewFromInt(43000), High: decimal.NewFromInt(44000), Low: decimal.NewFromInt(43000), Close: decimal.NewFromInt(44000)},
+		{Timestamp: mustTime("2025-09-04T08:20:00Z"), Open: decimal.NewFromInt(44000), High: decimal.NewFromInt(45000), Low: decimal.NewFromInt(44000), Close: decimal.NewFromInt(45000)},
+		{Timestamp: mustTime("2025-09-04T08:25:00Z"), Open: decimal.NewFromInt(45000), High: decimal.NewFromInt(46000), Low: decimal.NewFromInt(45000), Close: decimal.NewFromInt(46000)},
+		{Timestamp: mustTime("2025-09-04T08:30:00Z"), Open: decimal.NewFromInt(46000), High: decimal.NewFromInt(47000), Low: decimal.NewFromInt(46000), Close: decimal.NewFromInt(47000)},
+		{Timestamp: mustTime("2025-09-04T08:35:00Z"), Open: decimal.NewFromInt(47000), High: decimal.NewFromInt(48000), Low: decimal.NewFromInt(47000), Close: decimal.NewFromInt(48000)},
+		{Timestamp: mustTime("2025-09-04T08:40:00Z"), Open: decimal.NewFromInt(48000), High: decimal.NewFromInt(49000), Low: decimal.NewFromInt(48000), Close: decimal.NewFromInt(49000)},
+		{Timestamp: mustTime("2025-09-04T08:45:00Z"), Open: decimal.NewFromInt(49000), High: decimal.NewFromInt(50000), Low: decimal.NewFromInt(49000), Close: decimal.NewFromInt(50000)},
+		{Timestamp: mustTime("2025-09-04T08:50:00Z"), Open: decimal.NewFromInt(50000), High: decimal.NewFromInt(51000), Low: decimal.NewFromInt(50000), Close: decimal.NewFromInt(51000)},
+		{Timestamp: mustTime("2025-09-04T08:55:00Z"), Open: decimal.NewFromInt(51000), High: decimal.NewFromInt(52000), Low: decimal.NewFromInt(51000), Close: decimal.NewFromInt(52000)},
+	}
+	// RSI indicator Params
+	rsiIndicatorParams := indicators.RsiParams{
+		Period: 3,
+	}
+	// RSI indicator
+	rsiIndicator, err := indicators.NewRsi(rsiIndicatorParams) // (14)
+	if err != nil {
+		panic(err)
+	}
+	// RSI Strategy Params
+	rsiStrategyParams := strategies.RsiParams{
+		OverboughtThreshold: decimal.NewFromInt(70),
+		OversoldThreshold:   decimal.NewFromInt(30),
+	}
+	// RSI strategy
+	strategy := strategies.NewRsi(rsiIndicator, rsiStrategyParams)
+	signals, err := strategy.Calculate(candlesticks)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println()
+
 	b, _ := backtest.NewBacktest(&models.BacktestConfig{
 		InitialCapital: decimal.NewFromInt(10000),
 		CommissionPtc:  decimal.NewFromFloat(0.001),
 	})
-	b.RunBacktest([]*models.Signal{
-		{Id: uuid.MustParse("6f1d7f84-2f6f-4f6c-9c3c-9b8b3d5f9e3a"), Side: models.SignalSideBuy, CreatedAt: mustTime("2025-09-04T08:10:00Z"), Price: decimal.NewFromInt(42000)},
-		{Id: uuid.MustParse("e2d4c0c3-1b7f-49e1-b2c4-8f2e9d7c8a10"), Side: models.SignalSideSell, CreatedAt: mustTime("2025-09-04T08:15:00Z"), Price: decimal.NewFromInt(43000)},
-		{Id: uuid.MustParse("b9f85a20-31b5-47f7-8c91-5f4db1f3eae6"), Side: models.SignalSideBuy, CreatedAt: mustTime("2025-09-04T08:20:00Z"), Price: decimal.NewFromInt(41000)},
-		{Id: uuid.MustParse("a3c23f84-5f7b-45d3-b95c-4de42d3bcb22"), Side: models.SignalSideSell, CreatedAt: mustTime("2025-09-04T08:25:00Z"), Price: decimal.NewFromInt(42000)},
-		// {Id: uuid.MustParse("d4e67a93-9afc-4e55-94f0-7c5ad3bcb3f0"), Side: models.SignalSideBuy, CreatedAt: mustTime("2025-09-04T08:30:00Z"), Price: decimal.NewFromInt(41880)},
-		// {Id: uuid.MustParse("7e9d4b64-6b2c-47d7-87d1-4f3a3bcbcc7d"), Side: models.SignalSideSell, CreatedAt: mustTime("2025-09-04T08:35:00Z"), Price: decimal.NewFromInt(42350)},
-		// {Id: uuid.MustParse("f1b84d67-8c3e-41f2-bc5c-3b2e9a6d4f8a"), Side: models.SignalSideBuy, CreatedAt: mustTime("2025-09-04T08:40:00Z"), Price: decimal.NewFromInt(41901)},
-		// {Id: uuid.MustParse("2d6b5f93-4b2d-47a9-b1c5-7c8f3a2e9d4a"), Side: models.SignalSideSell, CreatedAt: mustTime("2025-09-04T08:45:00Z"), Price: decimal.NewFromInt(42400)},
-		// {Id: uuid.MustParse("c4a8f3d2-5e7c-4b9a-9d2c-1b2f3c8d7e4a"), Side: models.SignalSideBuy, CreatedAt: mustTime("2025-09-04T08:50:00Z"), Price: decimal.NewFromInt(41851)},
-		// {Id: uuid.MustParse("e8d3f7a2-9c1b-4b3a-8d2c-7f5a9e3d4b2c"), Side: models.SignalSideSell, CreatedAt: mustTime("2025-09-04T08:55:00Z"), Price: decimal.NewFromInt(42500)},
-	})
+	b.RunBacktest(signals)
 
 	err = backtestRepo.Create(context.Background(), *b.Backtest)
 	if err != nil {

@@ -9,21 +9,21 @@ import (
 // Relative Strength Index (RSI)
 // ===========================================================================
 
-type RSIParams struct {
+type Rsi struct {
+	indicator
+	params RsiParams
+}
+
+type RsiParams struct {
 	Period int `json:"period" validate:"gt=0"`
 }
 
-type RSI struct {
-	indicator
-	params RSIParams
-}
-
-func NewRSI(params RSIParams) (*RSI, error) {
+func NewRsi(params RsiParams) (*Rsi, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
-	rsi := &RSI{
+	rsi := &Rsi{
 		indicator: indicator{
 			Name:        "Relative Strength Index",
 			Acronym:     "RSI",
@@ -37,48 +37,26 @@ func NewRSI(params RSIParams) (*RSI, error) {
 	return rsi, nil
 }
 
-func (i *RSI) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Calculate calculates the Relative Strength Index (RSI) for a given set of values
+func (i *Rsi) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	n := len(values)
 	if n < i.params.Period+1 {
 		return make([]decimal.Decimal, 0), nil
 	}
 
-	// Calculate price changes
-	changes := make([]decimal.Decimal, n-1)
-	for j := 1; j < n; j++ {
-		changes[j-1] = values[j].Sub(values[j-1])
-	}
-
 	// Separate gains and losses
-	gains := make([]decimal.Decimal, len(changes))
-	losses := make([]decimal.Decimal, len(changes))
-	for j, change := range changes {
-		if change.GreaterThan(decimal.Zero) {
-			gains[j] = change
-		} else {
-			losses[j] = change.Abs()
-		}
-	}
+	gains := i.calculateGains(values)
+	losses := i.calculateLosses(values)
 
 	// Calculate initial average gain and loss
-	var avgGain, avgLoss decimal.Decimal
-	for j := 0; j < i.params.Period; j++ {
-		avgGain = avgGain.Add(gains[j])
-		avgLoss = avgLoss.Add(losses[j])
-	}
-	avgGain = avgGain.Div(decimal.NewFromInt(int64(i.params.Period)))
-	avgLoss = avgLoss.Div(decimal.NewFromInt(int64(i.params.Period)))
+	avgGain := i.average(gains)
+	avgLoss := i.average(losses)
 
 	// Calculate RSI values
 	rsi := make([]decimal.Decimal, n-i.params.Period)
 
 	// First RSI value
-	if avgLoss.Equal(decimal.Zero) {
-		rsi[0] = decimal.NewFromInt(100)
-	} else {
-		rs := avgGain.Div(avgLoss)
-		rsi[0] = decimal.NewFromInt(100).Sub(decimal.NewFromInt(100).Div(decimal.NewFromInt(1).Add(rs)))
-	}
+	rsi[0] = i.calculateRSI(avgGain, avgLoss)
 
 	// Calculate subsequent RSI values using smoothing
 	for j := i.params.Period; j < n-1; j++ {
@@ -88,13 +66,31 @@ func (i *RSI) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 		avgGain = avgGain.Mul(decimal.NewFromInt(int64(i.params.Period - 1))).Add(gains[j]).Div(decimal.NewFromInt(int64(i.params.Period)))
 		avgLoss = avgLoss.Mul(decimal.NewFromInt(int64(i.params.Period - 1))).Add(losses[j]).Div(decimal.NewFromInt(int64(i.params.Period)))
 
-		if avgLoss.Equal(decimal.Zero) {
-			rsi[idx+1] = decimal.NewFromInt(100)
-		} else {
-			rs := avgGain.Div(avgLoss)
-			rsi[idx+1] = decimal.NewFromInt(100).Sub(decimal.NewFromInt(100).Div(decimal.NewFromInt(1).Add(rs)))
-		}
+		rsi[idx+1] = i.calculateRSI(avgGain, avgLoss)
 	}
 
 	return rsi, nil
+}
+
+// calculateRSI calculates the RSI from average gain and average loss
+func (i *Rsi) calculateRSI(avgGain, avgLoss decimal.Decimal) decimal.Decimal {
+	// Handle edge cases
+	if avgLoss.Equal(decimal.Zero) {
+		// If there are no losses, RSI should be 100
+		return decimal.NewFromInt(100)
+	}
+
+	if avgGain.Equal(decimal.Zero) {
+		// If there are no gains, RSI should be 0
+		return decimal.Zero
+	}
+
+	// Calculate Relative Strength (RS)
+	rs := avgGain.Div(avgLoss)
+
+	// Calculate RSI using the formula: RSI = 100 - (100 / (1 + RS))
+	// This ensures RSI is always between 0 and 100
+	rsi := decimal.NewFromInt(100).Sub(decimal.NewFromInt(100).Div(decimal.NewFromInt(1).Add(rs)))
+
+	return rsi
 }
