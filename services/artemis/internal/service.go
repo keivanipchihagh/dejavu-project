@@ -2,6 +2,7 @@ package internal
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"time"
@@ -10,9 +11,8 @@ import (
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/pkg/service"
-	"github.com/dejavu-project/services/artemis/internal/backtest"
 	"github.com/dejavu-project/services/artemis/internal/config"
-	"github.com/dejavu-project/services/artemis/internal/indicators"
+	"github.com/dejavu-project/services/artemis/internal/optimizaers"
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
@@ -64,37 +64,36 @@ func (s *Service) Start(service *service.Service) {
 		{Timestamp: mustTime("2025-09-04T08:50:00Z"), Open: decimal.NewFromInt(50000), High: decimal.NewFromInt(51000), Low: decimal.NewFromInt(50000), Close: decimal.NewFromInt(51000)},
 		{Timestamp: mustTime("2025-09-04T08:55:00Z"), Open: decimal.NewFromInt(51000), High: decimal.NewFromInt(52000), Low: decimal.NewFromInt(51000), Close: decimal.NewFromInt(52000)},
 	}
-	// RSI indicator Params
-	rsiIndicatorParams := indicators.RsiParams{
-		Period: 3,
-	}
-	// RSI indicator
-	rsiIndicator, err := indicators.NewRsi(rsiIndicatorParams) // (14)
-	if err != nil {
-		panic(err)
-	}
-	// RSI Strategy Params
-	rsiStrategyParams := strategies.RsiParams{
-		OverboughtThreshold: decimal.NewFromInt(70),
-		OversoldThreshold:   decimal.NewFromInt(30),
-	}
-	// RSI strategy
-	strategy := strategies.NewRsi(rsiIndicator, rsiStrategyParams)
-	signals, err := strategy.Calculate(candlesticks)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Println()
 
-	b, _ := backtest.NewBacktest(&models.BacktestConfig{
+	// Print the fields of strategies.RsiParams in JSON format
+	rsiParamsJSON, err := json.MarshalIndent(&strategies.RsiParams{}, "", "  ")
+	if err != nil {
+		logrus.Errorf("failed to encode strategies.RsiParams to JSON: %v", err)
+	}
+	logrus.Infof("strategies.RsiParams fields:\n%s", string(rsiParamsJSON))
+
+	err = backtestRepo.Create(context.Background(), models.Backtest{})
+	if err != nil {
+		log.Fatalf("Failed to create backtest: %v", err)
+	}
+
+	fmt.Println("!!!")
+	optimizer, err := optimizaers.NewGridSearch(&models.BacktestConfig{
 		InitialCapital: decimal.NewFromInt(10000),
 		CommissionPtc:  decimal.NewFromFloat(0.001),
 	})
-	b.RunBacktest(signals)
-
-	err = backtestRepo.Create(context.Background(), *b.Backtest)
 	if err != nil {
-		log.Fatalf("Failed to create backtest: %v", err)
+		panic(err)
+	}
+
+	params := map[string][]any{
+		"OverboughtThreshold": {70, 80, 90},
+		"OversoldThreshold":   {30, 40, 50},
+		"Period":              {3, 4, 5},
+	}
+	err = optimizer.Optimize("rsi", params, candlesticks)
+	if err != nil {
+		panic(err)
 	}
 }
 

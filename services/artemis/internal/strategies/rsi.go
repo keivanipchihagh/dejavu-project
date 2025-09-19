@@ -16,11 +16,19 @@ type Rsi struct {
 }
 
 type RsiParams struct {
+	indicators.RsiParams
 	OverboughtThreshold decimal.Decimal `json:"overbought_threshold" validate:"gt=0"`
 	OversoldThreshold   decimal.Decimal `json:"oversold_threshold" validate:"gt=0"`
 }
 
-func NewRsi(indicator *indicators.Rsi, params RsiParams) Strategy {
+// NewRsi creates a new Relative Strength Index (RSI) strategy
+func NewRsi(params RsiParams) (Strategy, error) {
+	// Initialize the RSI indicator
+	indicator, err := indicators.NewRsi(params.RsiParams)
+	if err != nil {
+		return nil, err
+	}
+
 	return &Rsi{
 		strategyImpl: strategyImpl{
 			ID:          "rsi",
@@ -32,7 +40,7 @@ func NewRsi(indicator *indicators.Rsi, params RsiParams) Strategy {
 		},
 		indicator: indicator,
 		params:    params,
-	}
+	}, nil
 }
 
 // Calculate generates trading signals based on RSI overbought/oversold conditions
