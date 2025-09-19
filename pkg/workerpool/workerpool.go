@@ -1,4 +1,4 @@
-package pool
+package workerpool
 
 import (
 	"context"
@@ -66,9 +66,9 @@ func NewWorkPool[T any](poolSize int, expiryDuration time.Duration, handler func
 	return wp, nil
 }
 
-// SubmitBlocking enqueues an item for processing.
+// Submit enqueues an item for processing.
 // It blocks if the pool is full, applying backpressure.
-func (wp *WorkerPool[T]) SubmitBlocking(item T) error {
+func (wp *WorkerPool[T]) Submit(item T) error {
 	wp.wg.Add(1)
 	if err := wp.pool.Invoke(item); err != nil {
 		wp.wg.Done()
@@ -86,6 +86,11 @@ func (wp *WorkerPool[T]) Running() int {
 // Waiting returns the number of items waiting in the queue.
 func (wp *WorkerPool[T]) Waiting() int {
 	return wp.pool.Waiting()
+}
+
+// Wait blocks until all submitted work is completed.
+func (wp *WorkerPool[T]) Wait() {
+	wp.wg.Wait()
 }
 
 // Close gracefully shuts down the pool, waiting up to timeout for tasks to finish.
