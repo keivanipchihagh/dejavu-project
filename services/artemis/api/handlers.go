@@ -36,7 +36,6 @@ func (h *Handler) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (
 }
 
 func (h *Handler) GetCandlesticks(ctx context.Context, req *pb.GetCandlesticksRequest) (*pb.GetCandlesticksResponse, error) {
-
 	broker := req.Broker
 	symbol := req.Symbol
 	interval := req.Interval

@@ -1,7 +1,12 @@
 package internal
 
 import (
-	"github.com/dejavu-project/pkg/grpc"
+	"context"
+	"fmt"
+	"net/http"
+	"time"
+
+	pkgGrpc "github.com/dejavu-project/pkg/grpc"
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/pkg/service"
@@ -11,11 +16,15 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/pb/v1"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
+	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"github.com/sirupsen/logrus"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 type Service struct {
-	grpcServer *grpc.GrpcServer
+	grpcServer *pkgGrpc.GrpcServer
+	httpServer *http.Server
 }
 
 func (s *Service) Start(service *service.Service) {
@@ -47,9 +56,14 @@ func (s *Service) Start(service *service.Service) {
 	handler := api.NewHandler(*candlestickModule)
 
 	// Start gRPC server
-	s.grpcServer = grpc.NewGrpcServer(service.Name)
+	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name)
 	pb.RegisterArtemisServiceServer(s.grpcServer.Server, handler)
-	s.grpcServer.Start(cfg.GrpcServer.Host, cfg.GrpcServer.Port)
+
+	grpcAddr := fmt.Sprintf("%s:%d", cfg.GrpcServer.Host, cfg.GrpcServer.Port)
+	httpAddr := fmt.Sprintf("%s:%d", cfg.HttpServer.Host, cfg.HttpServer.Port)
+
+	s.grpcServer.Start(grpcAddr)
+	s.startHTTPGateway(grpcAddr, httpAddr)
 
 	// optimizer, err := optimizaers.NewGridSearch(&models.BacktestConfig{
 	// 	InitialCapital: decimal.NewFromInt(10000),
@@ -71,5 +85,39 @@ func (s *Service) Start(service *service.Service) {
 }
 
 func (s *Service) Close() {
+	if s.httpServer != nil {
+		s.httpServer.Close() // Stop the HTTP server
+	}
 	s.grpcServer.Close() // Stop the gRPC server
+}
+
+func (s *Service) startHTTPGateway(grpcAddr, httpAddr string) {
+	// Create a new gRPC-gateway mux
+	mux := runtime.NewServeMux()
+
+	// Register the gateway - connect to the gRPC server
+	opts := []grpc.DialOption{
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	}
+
+	// Wait for gRPC server to be ready
+	time.Sleep(3 * time.Second)
+
+	ctx := context.Background()
+	if err := pb.RegisterArtemisServiceHandlerFromEndpoint(ctx, mux, grpcAddr, opts); err != nil {
+		logrus.Fatalf("failed to register gateway: %v", err)
+	}
+
+	// Start HTTP server
+	s.httpServer = &http.Server{
+		Addr:    httpAddr,
+		Handler: mux,
+	}
+
+	go func() {
+		if err := s.httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			logrus.Fatalf("failed to serve HTTP: %v", err)
+		}
+	}()
+	logrus.Infof("HTTP gateway listening on %s", httpAddr)
 }

@@ -9,6 +9,7 @@ import (
 
 type Config struct {
 	GrpcServer configs.GrpcServerConfig `envconfig:"grpc_server"`
+	HttpServer configs.HttpServerConfig `envconfig:"http_server"`
 	Logger     configs.LoggerConfig     `envconfig:"logger"`
 	Postgres   configs.PostgresConfig   `envconfig:"postgres"`
 }

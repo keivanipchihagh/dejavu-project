@@ -32,5 +32,7 @@ for svc_path in "$SERVICES_DIR"/*; do
         | xargs -0 protoc-wrapper -I. \
             --go_out=paths=source_relative:/out \
             --go-grpc_out=paths=source_relative:/out \
+            --grpc-gateway_out=paths=source_relative:/out \
+            --openapiv2_out=/out \
     '
 done

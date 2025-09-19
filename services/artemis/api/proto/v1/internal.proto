@@ -9,6 +9,7 @@ option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 import "v1/candlestick.proto";
 import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
 import "google/protobuf/timestamp.proto";
 
 service ArtemisService {
@@ -23,21 +24,18 @@ service ArtemisService {
     rpc ListStrategies(google.protobuf.Empty) returns (ListStrategiesResponse) {
         option (google.api.http) = {
             get: "/v1/strategies"
-            body: "*"
         };
     };
     // Indicators
     rpc ListIndicators (google.protobuf.Empty) returns (ListIndicatorsResponse) {
         option (google.api.http) = {
             get: "/v1/indicators"
-            body: "*"
         };
     };
     // Candlesticks
     rpc GetCandlesticks (GetCandlesticksRequest) returns (GetCandlesticksResponse) {
         option (google.api.http) = {
             get: "/v1/candlesticks"
-            body: "*"
         };
     }
 }
@@ -72,11 +70,11 @@ message RunBacktestResponse {
 //-----------------------------------------------------------------------------
 
 message GetCandlesticksRequest {
-    string symbol                  = 1;
-    string interval                = 2;
-    string broker                  = 3;
-    google.protobuf.Timestamp from = 4;
-    google.protobuf.Timestamp to   = 5;
+    string symbol                  = 1 [(google.api.field_behavior) = REQUIRED];
+    string interval                = 2 [(google.api.field_behavior) = REQUIRED];
+    string broker                  = 3 [(google.api.field_behavior) = REQUIRED];
+    google.protobuf.Timestamp from = 4 [(google.api.field_behavior) = REQUIRED];
+    google.protobuf.Timestamp to   = 5 [(google.api.field_behavior) = REQUIRED];
 }
 
 message GetCandlesticksResponse {
