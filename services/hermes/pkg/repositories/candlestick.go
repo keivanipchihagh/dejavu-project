@@ -4,6 +4,7 @@ package repositories
 
 import (
 	"context"
+	"time"
 
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/services/hermes/pkg/models"
@@ -17,6 +18,7 @@ type CandleStickRepoImpl struct {
 
 type CandleStickRepo interface {
 	CreateBatch(ctx context.Context, candles []models.CandleStick) error
+	List(ctx context.Context, broker, symbol, interval string, from, to time.Time) ([]models.CandleStick, error)
 }
 
 var (
@@ -106,7 +108,8 @@ var (
 					'SELECT add_continuous_aggregate_policy(%L,
 						start_offset => %L::interval,
 						end_offset => %L::interval,
-						schedule_interval => %L::interval
+						schedule_interval => %L::interval,
+						if_not_exists => TRUE
 					);',
 					v.name, start_off::text, v.bucket, sched_int::text
 				);
@@ -120,7 +123,7 @@ var (
 
 				-- Add compression policy
 				EXECUTE format(
-					'SELECT add_compression_policy(%L, INTERVAL %L);',
+					'SELECT add_compression_policy(%L, INTERVAL %L, if_not_exists => TRUE);',
 					v.name, v.compress_after
 				);
 
@@ -150,6 +153,32 @@ func NewCandleStickRepo(serviceName string, client *postgres.PostgresClient) Can
 		panic(err)
 	}
 	return &repo
+}
+
+func (r *CandleStickRepoImpl) List(ctx context.Context, broker, symbol, interval string, from, to time.Time) ([]models.CandleStick, error) {
+	var candlesticks []models.CandleStick
+	query := `
+		SELECT * FROM candlesticks
+		WHERE broker = $1 AND symbol = $2 AND interval = $3
+		AND timestamp >= $4 AND timestamp <= $5
+		LIMIT 1000
+	`
+	rows, err := r.repo.Client.Query(ctx, query, broker, symbol, interval, from, to)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var candlestick models.CandleStick
+		if err := rows.Scan(candlestick); err != nil {
+			return nil, err
+		}
+		if rows.Err() != nil {
+			return nil, rows.Err()
+		}
+		candlesticks = append(candlesticks, candlestick)
+	}
+	return candlesticks, nil
 }
 
 func (r *CandleStickRepoImpl) CreateBatch(ctx context.Context, candles []models.CandleStick) error {

@@ -11,7 +11,7 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-type BacktestRepositoryImpl struct {
+type BacktestRepoImpl struct {
 	repo   *postgres.RepoImpl[models.Backtest]
 	logger *logrus.Entry
 }
@@ -52,7 +52,7 @@ var (
 )
 
 func NewBacktestRepository(serviceName string, client *postgres.PostgresClient) BacktestRepository {
-	repo := BacktestRepositoryImpl{
+	repo := BacktestRepoImpl{
 		repo: &postgres.RepoImpl[models.Backtest]{
 			ServiceName: serviceName,
 			Client:      client,
@@ -70,11 +70,11 @@ func NewBacktestRepository(serviceName string, client *postgres.PostgresClient) 
 	return &repo
 }
 
-func (r *BacktestRepositoryImpl) Create(ctx context.Context, backtest models.Backtest) error {
+func (r *BacktestRepoImpl) Create(ctx context.Context, backtest models.Backtest) error {
 	return r.repo.Create(ctx, backtest)
 }
 
-func (r *BacktestRepositoryImpl) List(ctx context.Context) ([]models.Backtest, error) {
+func (r *BacktestRepoImpl) List(ctx context.Context) ([]models.Backtest, error) {
 	var backtests []models.Backtest
 	if err := r.repo.List(ctx, postgres.Fields{}, &backtests); err != nil {
 		return nil, err
@@ -82,7 +82,7 @@ func (r *BacktestRepositoryImpl) List(ctx context.Context) ([]models.Backtest, e
 	return backtests, nil
 }
 
-func (r *BacktestRepositoryImpl) GetById(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
+func (r *BacktestRepoImpl) GetById(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
 	var backtest models.Backtest
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &backtest); err != nil {
 		return nil, err

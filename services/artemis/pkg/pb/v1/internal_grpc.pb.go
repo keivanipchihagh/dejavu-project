@@ -10,7 +10,6 @@ package pb
 
 import (
 	context "context"
-
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
@@ -23,9 +22,10 @@ import (
 const _ = grpc.SupportPackageIsVersion8
 
 const (
-	ArtemisService_RunBacktest_FullMethodName    = "/strategies.v1.ArtemisService/RunBacktest"
-	ArtemisService_ListStrategies_FullMethodName = "/strategies.v1.ArtemisService/ListStrategies"
-	ArtemisService_ListIndicators_FullMethodName = "/strategies.v1.ArtemisService/ListIndicators"
+	ArtemisService_RunBacktest_FullMethodName     = "/artemis.v1.ArtemisService/RunBacktest"
+	ArtemisService_ListStrategies_FullMethodName  = "/artemis.v1.ArtemisService/ListStrategies"
+	ArtemisService_ListIndicators_FullMethodName  = "/artemis.v1.ArtemisService/ListIndicators"
+	ArtemisService_GetCandlesticks_FullMethodName = "/artemis.v1.ArtemisService/GetCandlesticks"
 )
 
 // ArtemisServiceClient is the client API for ArtemisService service.
@@ -34,10 +34,12 @@ const (
 type ArtemisServiceClient interface {
 	// Backtest
 	RunBacktest(ctx context.Context, in *RunBacktestRequest, opts ...grpc.CallOption) (*RunBacktestResponse, error)
-	// Strategy
+	// Strategies
 	ListStrategies(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListStrategiesResponse, error)
-	// Indicator
+	// Indicators
 	ListIndicators(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIndicatorsResponse, error)
+	// Candlesticks
+	GetCandlesticks(ctx context.Context, in *GetCandlesticksRequest, opts ...grpc.CallOption) (*GetCandlesticksResponse, error)
 }
 
 type artemisServiceClient struct {
@@ -78,16 +80,28 @@ func (c *artemisServiceClient) ListIndicators(ctx context.Context, in *emptypb.E
 	return out, nil
 }
 
+func (c *artemisServiceClient) GetCandlesticks(ctx context.Context, in *GetCandlesticksRequest, opts ...grpc.CallOption) (*GetCandlesticksResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetCandlesticksResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_GetCandlesticks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ArtemisServiceServer is the server API for ArtemisService service.
 // All implementations must embed UnimplementedArtemisServiceServer
 // for forward compatibility
 type ArtemisServiceServer interface {
 	// Backtest
 	RunBacktest(context.Context, *RunBacktestRequest) (*RunBacktestResponse, error)
-	// Strategy
+	// Strategies
 	ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error)
-	// Indicator
+	// Indicators
 	ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error)
+	// Candlesticks
+	GetCandlesticks(context.Context, *GetCandlesticksRequest) (*GetCandlesticksResponse, error)
 	mustEmbedUnimplementedArtemisServiceServer()
 }
 
@@ -103,6 +117,9 @@ func (UnimplementedArtemisServiceServer) ListStrategies(context.Context, *emptyp
 }
 func (UnimplementedArtemisServiceServer) ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListIndicators not implemented")
+}
+func (UnimplementedArtemisServiceServer) GetCandlesticks(context.Context, *GetCandlesticksRequest) (*GetCandlesticksResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetCandlesticks not implemented")
 }
 func (UnimplementedArtemisServiceServer) mustEmbedUnimplementedArtemisServiceServer() {}
 
@@ -171,11 +188,29 @@ func _ArtemisService_ListIndicators_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ArtemisService_GetCandlesticks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCandlesticksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).GetCandlesticks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_GetCandlesticks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).GetCandlesticks(ctx, req.(*GetCandlesticksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ArtemisService_ServiceDesc is the grpc.ServiceDesc for ArtemisService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var ArtemisService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "strategies.v1.ArtemisService",
+	ServiceName: "artemis.v1.ArtemisService",
 	HandlerType: (*ArtemisServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -189,6 +224,10 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListIndicators",
 			Handler:    _ArtemisService_ListIndicators_Handler,
+		},
+		{
+			MethodName: "GetCandlesticks",
+			Handler:    _ArtemisService_GetCandlesticks_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

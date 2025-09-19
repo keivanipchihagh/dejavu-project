@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package artemis.v1;
+
+// Where the generated code will live
+option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
+
+import "google/protobuf/timestamp.proto";
+
+message Candlestick {
+    google.protobuf.Timestamp timestamp = 1;
+    string broker                       = 2;
+    string symbol                       = 3;
+    string interval                     = 4;
+    string open                         = 5;
+    string high                         = 6;
+    string low                          = 7;
+    string close                        = 8;
+    string volume                       = 9;
+}

@@ -1,13 +1,15 @@
 syntax = "proto3";
 
 //go:generate mockgen -source=internal.pb.go -destination=../mock/internal.pb.go
-package strategies.v1;
+package artemis.v1;
 
 // Where the generated code will live
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
+import "v1/candlestick.proto";
 import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
 
 service ArtemisService {
     // Backtest
@@ -17,20 +19,27 @@ service ArtemisService {
             body: "*"
         };
     };
-    // Strategy
+    // Strategies
     rpc ListStrategies(google.protobuf.Empty) returns (ListStrategiesResponse) {
         option (google.api.http) = {
             get: "/v1/strategies"
             body: "*"
         };
     };
-    // Indicator
+    // Indicators
     rpc ListIndicators (google.protobuf.Empty) returns (ListIndicatorsResponse) {
         option (google.api.http) = {
             get: "/v1/indicators"
             body: "*"
         };
     };
+    // Candlesticks
+    rpc GetCandlesticks (GetCandlesticksRequest) returns (GetCandlesticksResponse) {
+        option (google.api.http) = {
+            get: "/v1/candlesticks"
+            body: "*"
+        };
+    }
 }
 
 //-----------------------------------------------------------------------------
@@ -58,3 +67,18 @@ message RunBacktestResponse {
     
 }
 
+//-----------------------------------------------------------------------------
+// Messages: GetCandlesticks
+//-----------------------------------------------------------------------------
+
+message GetCandlesticksRequest {
+    string symbol                  = 1;
+    string interval                = 2;
+    string broker                  = 3;
+    google.protobuf.Timestamp from = 4;
+    google.protobuf.Timestamp to   = 5;
+}
+
+message GetCandlesticksResponse {
+    repeated Candlestick candlesticks = 1;
+}
