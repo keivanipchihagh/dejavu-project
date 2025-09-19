@@ -14,17 +14,18 @@ x-common-env: &common-env
   KAFKA_BATCH_SIZE: "64"
   KAFKA_STATISTICS_INTERVAL_MS: "3000"
   # Postgres
-  POSTGRES_HOST: "localhost"
+  POSTGRES_HOST: "timescaledb"
   POSTGRES_PORT: "5432"
-  POSTGRES_USER: "dbuser"
-  POSTGRES_PASSWORD: "dbpass"
-  POSTGRES_DBNAME: "appdb"
+  POSTGRES_USERNAME: "keivanipchihagh"
+  POSTGRES_PASSWORD: "9vd7S8LEQrjBhTgNsxwsfsWM2acJUmhb"
+  POSTGRES_DATABASE: "timescaledb"
   POSTGRES_SSLMODE: "disable"
   POSTGRES_MIN_CONNS: "3"
   POSTGRES_MAX_CONNS: "10"
   # Logging
   LOGGER_LEVEL: "info"
   LOGGER_FORMAT: "json"
+  # Redis
   REDIS_HOST: "localhost"
   REDIS_PORT: "6379"
   REDIS_DATABASE: "0"
@@ -57,64 +58,69 @@ services:
   #   networks:
   # - private
 
-  # hermes:
-  #   <<: *logging
-  #   image: hermes:latest
-  #   container_name: hermes
-  #   restart: always
-  #   environment:
-  #     <<: *common-env
-  #     SYMBOLS: "btcusdt,ethusdt"
-  #   build:
-  #     context: .
-  #     dockerfile: ./services/hermes/deployment/Dockerfile
-  #   ports:
-  #     - 9090:9090   # Prometheus
-  #   deploy:
-  #     resources:
-  #       limits:
-  #         cpus: 0.2
-  #         memory: 256M
-  #       reservations:
-  #         cpus: 0.1
-  #         memory: 128M
-    # networks:
-    # - private
-
-  redis:
-    image: redis:8-alpine
+  hermes:
+    <<: *logging
+    image: hermes:latest
+    container_name: hermes
     restart: always
+    environment:
+      <<: *common-env
+      SYMBOLS: "btcusdt,ethusdt"
+    build:
+      context: .
+      dockerfile: ./services/hermes/deployment/Dockerfile
     ports:
-      - 6378:6379
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    volumes:
-      - ./volume/redis/data:/data
+      - 9090:9090   # Prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: 0.2
+          memory: 256M
+        reservations:
+          cpus: 0.1
+          memory: 128M
     networks:
       - private
 
-  redis-exporter:
-    image: oliver006/redis_exporter:v1.58.0
-    environment:
-      REDIS_ADDR: "redis://redis:6379"
-    labels:
-      prometheus.scrape: "true"
-      prometheus.port: "9121"
-      prometheus.path: "/metrics"
-      app: "redis-exporter"
-    depends_on:
-      - redis
-    ports:
-      - "9121:9121"
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9121/metrics"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    networks:
-      - private
+  # redis:
+  #   image: redis:8-alpine
+  #   restart: always
+  #   ports:
+  #     - 6378:6379
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 10s
+  #   volumes:
+  #     - ./volume/redis/data:/data
+  #   networks:
+  #     - private
+
+  # redis-exporter:
+  #   image: oliver006/redis_exporter:v1.58.0
+  #   environment:
+  #     REDIS_ADDR: "redis://redis:6379"
+  #   labels:
+  #     prometheus.scrape: "true"
+  #     prometheus.port: "9121"
+  #     prometheus.path: "/metrics"
+  #     app: "redis-exporter"
+  #   depends_on:
+  #     - redis
+  #   ports:
+  #     - "9121:9121"
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--spider", "-q", "http://localhost:9121/metrics"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 10s
+  #   networks:
+  #     - private
+
+networks:
+  private:
+    name: private
+    driver: bridge

@@ -20,13 +20,22 @@ func NewGridSearch(backtestConfig *models.BacktestConfig) (Optimizer, error) {
 	}, nil
 }
 
-func (o *GridSearch) Optimize(strategyname string, paramsGrid map[string][]any, candlesticks []*hermesModels.CandleStick) error {
+// NewGridSearchWithWorkers returns a new instance with custom worker count
+func NewGridSearchWithWorkers(backtestConfig *models.BacktestConfig) (Optimizer, error) {
+	return &GridSearch{
+		OptimizerImpl: OptimizerImpl{
+			BacktestConfig: backtestConfig,
+		},
+	}, nil
+}
 
-	params := getParameterGrid(paramsGrid)
+func (o *GridSearch) Optimize(strategyName string, paramsGrid map[string][]any, candlesticks []*hermesModels.CandleStick) error {
+	paramss := getParameterGrid(paramsGrid)
 
-	for _, param := range params {
+	// Submit all work items to the worker pool
+	for _, params := range paramss {
 		// Parse strategy
-		strategy, err := strategies.Parse(strategyname, param)
+		strategy, err := strategies.Parse(strategyName, params)
 		if err != nil {
 			return err
 		}
@@ -40,9 +49,10 @@ func (o *GridSearch) Optimize(strategyname string, paramsGrid map[string][]any, 
 		if err != nil {
 			return err
 		}
-		backtest.RunBacktest(signals)
-
+		err = backtest.RunBacktest(signals)
+		if err != nil {
+			return err
+		}
 	}
-
 	return nil
 }

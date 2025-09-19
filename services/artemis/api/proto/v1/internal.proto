@@ -1,5 +1,6 @@
 syntax = "proto3";
 
+//go:generate mockgen -source=internal.pb.go -destination=../mock/internal.pb.go
 package strategies.v1;
 
 // Where the generated code will live

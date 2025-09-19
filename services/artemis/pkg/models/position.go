@@ -123,8 +123,6 @@ func (p *Position) Close(price decimal.Decimal, closedAt time.Time) error {
     p.Status = PositionStatusClosed
     p.ExitPrice = &price
     p.ClosedAt = &closedAt
-    // Set quantity to zero to reflect closed position
-    p.Quantity = decimal.Zero
     return nil
 }
 

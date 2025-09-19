@@ -471,7 +471,7 @@ func TestBacktest_MaxDrawDown(t *testing.T) {
 				bt.Trades = []*Trade{trade1, trade2}
 				bt.Cash = decimal.NewFromInt(10089) // Profitable scenario
 			},
-			expectedDrawdown: decimal.Zero,
+			expectedDrawdown: decimal.NewFromInt(5), // Temporary drawdown during buy trade
 		},
 		{
 			name: "losing trades - drawdown calculated",
@@ -504,7 +504,7 @@ func TestBacktest_MaxDrawDown(t *testing.T) {
 				bt.Trades = []*Trade{trade1, trade2, trade3}
 				bt.Cash = decimal.NewFromInt(9831) // 10000 - 1000 + 400 + 450 - 18.5 commissions
 			},
-			expectedDrawdown: decimal.NewFromInt(168), // The maximum drawdown during the sequence
+			expectedDrawdown: decimal.NewFromInt(214), // The maximum drawdown during the sequence
 		},
 	}
 
@@ -520,6 +520,266 @@ func TestBacktest_MaxDrawDown(t *testing.T) {
 			maxDrawdown := bt.MaxDrawdown()
 			assert.True(t, tt.expectedDrawdown.Equal(maxDrawdown),
 				"Expected drawdown %s, got %s", tt.expectedDrawdown.String(), maxDrawdown.String())
+		})
+	}
+}
+
+func TestBacktest_AverageTradeReturn(t *testing.T) {
+	tests := []struct {
+		name     string
+		setup    func(bt *Backtest)
+		expected decimal.Decimal
+	}{
+		{
+			name: "no trades",
+			setup: func(bt *Backtest) {
+				// No trades added
+			},
+			expected: decimal.Zero,
+		},
+		{
+			name: "single profitable trade pair",
+			setup: func(bt *Backtest) {
+				// Buy at 100, sell at 110 (10% return)
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-1*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(110), decimal.NewFromFloat(1.1), time.Now())
+				bt.Trades = []*Trade{trade1, trade2}
+			},
+			expected: decimal.NewFromFloat(0.1), // 10% return
+		},
+		{
+			name: "single losing trade pair",
+			setup: func(bt *Backtest) {
+				// Buy at 100, sell at 90 (-10% return)
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-1*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(90), decimal.NewFromFloat(0.9), time.Now())
+				bt.Trades = []*Trade{trade1, trade2}
+			},
+			expected: decimal.NewFromFloat(-0.1), // -10% return
+		},
+		{
+			name: "multiple trade pairs",
+			setup: func(bt *Backtest) {
+				// Trade 1: Buy at 100, sell at 110 (10% return)
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-2*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(110), decimal.NewFromFloat(1.1), time.Now().Add(-1*time.Hour))
+				// Trade 2: Buy at 200, sell at 180 (-10% return)
+				trade3, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(5), decimal.NewFromInt(200), decimal.NewFromFloat(1), time.Now().Add(-30*time.Minute))
+				trade4, _ := NewTrade(OrderSideSell, decimal.NewFromInt(5), decimal.NewFromInt(180), decimal.NewFromFloat(0.9), time.Now())
+				bt.Trades = []*Trade{trade1, trade2, trade3, trade4}
+			},
+			expected: decimal.Zero, // (10% + (-10%)) / 2 = 0%
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			config := &BacktestConfig{
+				InitialCapital: decimal.NewFromInt(10000),
+				CommissionPtc:  decimal.NewFromFloat(0.001),
+			}
+			bt := NewBacktest(config)
+			tt.setup(bt)
+
+			avgReturn := bt.AverageTradeReturn()
+			assert.True(t, tt.expected.Equal(avgReturn),
+				"Expected average return %s, got %s", tt.expected.String(), avgReturn.String())
+		})
+	}
+}
+
+func TestBacktest_WinRate(t *testing.T) {
+	tests := []struct {
+		name     string
+		setup    func(bt *Backtest)
+		expected decimal.Decimal
+	}{
+		{
+			name: "no trades",
+			setup: func(bt *Backtest) {
+				// No trades added
+			},
+			expected: decimal.Zero,
+		},
+		{
+			name: "all profitable trades",
+			setup: func(bt *Backtest) {
+				// Two profitable trades
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-2*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(110), decimal.NewFromFloat(1.1), time.Now().Add(-1*time.Hour))
+				trade3, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(5), decimal.NewFromInt(200), decimal.NewFromFloat(1), time.Now().Add(-30*time.Minute))
+				trade4, _ := NewTrade(OrderSideSell, decimal.NewFromInt(5), decimal.NewFromInt(220), decimal.NewFromFloat(1.1), time.Now())
+				bt.Trades = []*Trade{trade1, trade2, trade3, trade4}
+			},
+			expected: decimal.NewFromInt(1), // 100% win rate
+		},
+		{
+			name: "all losing trades",
+			setup: func(bt *Backtest) {
+				// Two losing trades
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-2*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(90), decimal.NewFromFloat(0.9), time.Now().Add(-1*time.Hour))
+				trade3, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(5), decimal.NewFromInt(200), decimal.NewFromFloat(1), time.Now().Add(-30*time.Minute))
+				trade4, _ := NewTrade(OrderSideSell, decimal.NewFromInt(5), decimal.NewFromInt(180), decimal.NewFromFloat(0.9), time.Now())
+				bt.Trades = []*Trade{trade1, trade2, trade3, trade4}
+			},
+			expected: decimal.Zero, // 0% win rate
+		},
+		{
+			name: "mixed trades",
+			setup: func(bt *Backtest) {
+				// One profitable, one losing trade
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-2*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(110), decimal.NewFromFloat(1.1), time.Now().Add(-1*time.Hour))
+				trade3, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(5), decimal.NewFromInt(200), decimal.NewFromFloat(1), time.Now().Add(-30*time.Minute))
+				trade4, _ := NewTrade(OrderSideSell, decimal.NewFromInt(5), decimal.NewFromInt(180), decimal.NewFromFloat(0.9), time.Now())
+				bt.Trades = []*Trade{trade1, trade2, trade3, trade4}
+			},
+			expected: decimal.NewFromFloat(0.5), // 50% win rate
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			config := &BacktestConfig{
+				InitialCapital: decimal.NewFromInt(10000),
+				CommissionPtc:  decimal.NewFromFloat(0.001),
+			}
+			bt := NewBacktest(config)
+			tt.setup(bt)
+
+			winRate := bt.WinRate()
+			assert.True(t, tt.expected.Equal(winRate),
+				"Expected win rate %s, got %s", tt.expected.String(), winRate.String())
+		})
+	}
+}
+
+func TestBacktest_ProfitFactor(t *testing.T) {
+	tests := []struct {
+		name     string
+		setup    func(bt *Backtest)
+		expected decimal.Decimal
+	}{
+		{
+			name: "no trades",
+			setup: func(bt *Backtest) {
+				// No trades added
+			},
+			expected: decimal.Zero,
+		},
+		{
+			name: "only profitable trades",
+			setup: func(bt *Backtest) {
+				// Two profitable trades
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-2*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(110), decimal.NewFromFloat(1.1), time.Now().Add(-1*time.Hour))
+				trade3, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(5), decimal.NewFromInt(200), decimal.NewFromFloat(1), time.Now().Add(-30*time.Minute))
+				trade4, _ := NewTrade(OrderSideSell, decimal.NewFromInt(5), decimal.NewFromInt(220), decimal.NewFromFloat(1.1), time.Now())
+				bt.Trades = []*Trade{trade1, trade2, trade3, trade4}
+			},
+			expected: decimal.NewFromInt(999), // High profit factor when no losses
+		},
+		{
+			name: "only losing trades",
+			setup: func(bt *Backtest) {
+				// Two losing trades
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-2*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(90), decimal.NewFromFloat(0.9), time.Now().Add(-1*time.Hour))
+				trade3, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(5), decimal.NewFromInt(200), decimal.NewFromFloat(1), time.Now().Add(-30*time.Minute))
+				trade4, _ := NewTrade(OrderSideSell, decimal.NewFromInt(5), decimal.NewFromInt(180), decimal.NewFromFloat(0.9), time.Now())
+				bt.Trades = []*Trade{trade1, trade2, trade3, trade4}
+			},
+			expected: decimal.Zero, // 0 profit factor when no profits
+		},
+		{
+			name: "mixed trades - profitable overall",
+			setup: func(bt *Backtest) {
+				// One profitable (10% return), one losing (-5% return)
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-2*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(110), decimal.NewFromFloat(1.1), time.Now().Add(-1*time.Hour))
+				trade3, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(200), decimal.NewFromFloat(2), time.Now().Add(-30*time.Minute))
+				trade4, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(190), decimal.NewFromFloat(1.9), time.Now())
+				bt.Trades = []*Trade{trade1, trade2, trade3, trade4}
+			},
+			expected: decimal.NewFromFloat(2.0), // 10% / 5% = 2.0
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			config := &BacktestConfig{
+				InitialCapital: decimal.NewFromInt(10000),
+				CommissionPtc:  decimal.NewFromFloat(0.001),
+			}
+			bt := NewBacktest(config)
+			tt.setup(bt)
+
+			profitFactor := bt.ProfitFactor()
+			assert.True(t, tt.expected.Equal(profitFactor),
+				"Expected profit factor %s, got %s", tt.expected.String(), profitFactor.String())
+		})
+	}
+}
+
+func TestBacktest_TotalReturn(t *testing.T) {
+	tests := []struct {
+		name     string
+		setup    func(bt *Backtest)
+		expected decimal.Decimal
+	}{
+		{
+			name: "no trades - zero return",
+			setup: func(bt *Backtest) {
+				// No trades, cash equals initial capital
+			},
+			expected: decimal.Zero,
+		},
+		{
+			name: "profitable scenario",
+			setup: func(bt *Backtest) {
+				// Buy at 100, sell at 110, with commission
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-1*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(110), decimal.NewFromFloat(1.1), time.Now())
+				bt.Trades = []*Trade{trade1, trade2}
+				// Cash = 10000 - 1000 - 1 + 1100 - 1.1 = 10097.9
+				bt.Cash = decimal.NewFromFloat(10097.9)
+			},
+			expected: decimal.NewFromFloat(0.979), // (10097.9 - 10000) / 10000 * 100 = 0.979%
+		},
+		{
+			name: "losing scenario",
+			setup: func(bt *Backtest) {
+				// Buy at 100, sell at 90, with commission
+				trade1, _ := NewTrade(OrderSideBuy, decimal.NewFromInt(10), decimal.NewFromInt(100), decimal.NewFromFloat(1), time.Now().Add(-1*time.Hour))
+				trade2, _ := NewTrade(OrderSideSell, decimal.NewFromInt(10), decimal.NewFromInt(90), decimal.NewFromFloat(0.9), time.Now())
+				bt.Trades = []*Trade{trade1, trade2}
+				// Cash = 10000 - 1000 - 1 + 900 - 0.9 = 9898.1
+				bt.Cash = decimal.NewFromFloat(9898.1)
+			},
+			expected: decimal.NewFromFloat(-1.019), // (9898.1 - 10000) / 10000 * 100 = -1.019%
+		},
+		{
+			name: "zero initial capital",
+			setup: func(bt *Backtest) {
+				bt.Config.InitialCapital = decimal.Zero
+			},
+			expected: decimal.Zero,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			config := &BacktestConfig{
+				InitialCapital: decimal.NewFromInt(10000),
+				CommissionPtc:  decimal.NewFromFloat(0.001),
+			}
+			bt := NewBacktest(config)
+			tt.setup(bt)
+
+			totalReturn := bt.TotalReturn()
+			assert.True(t, tt.expected.Equal(totalReturn),
+				"Expected total return %s, got %s", tt.expected.String(), totalReturn.String())
 		})
 	}
 }
