@@ -114,16 +114,16 @@
           {
             "name": "from",
             "in": "query",
-            "required": true,
+            "required": false,
             "type": "string",
-            "format": "date-time"
+            "format": "int64"
           },
           {
             "name": "to",
             "in": "query",
-            "required": true,
+            "required": false,
             "type": "string",
-            "format": "date-time"
+            "format": "int64"
           }
         ],
         "tags": [
@@ -247,7 +247,7 @@
       "properties": {
         "timestamp": {
           "type": "string",
-          "format": "date-time"
+          "format": "int64"
         },
         "broker": {
           "type": "string"

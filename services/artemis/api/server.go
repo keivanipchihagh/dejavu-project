@@ -5,13 +5,14 @@ import (
 
 	"github.com/dejavu-project/services/artemis/internal/handlers"
 	"github.com/dejavu-project/services/artemis/pkg/pb/v1"
+	"github.com/sirupsen/logrus"
 	"google.golang.org/protobuf/types/known/emptypb"
-	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type Server struct {
 	pb.UnimplementedArtemisServiceServer
 	handler handlers.Handler
+	logger  *logrus.Entry
 }
 
 // NewServer creates a new artemis handler
@@ -20,6 +21,7 @@ func NewServer(
 ) *Server {
 	return &Server{
 		handler: handler,
+		logger:  logrus.WithField("module", "server"),
 	}
 }
 
@@ -82,18 +84,19 @@ func (s *Server) GetCandlesticks(ctx context.Context, req *pb.GetCandlesticksReq
 	brokerId := req.BrokerId
 	symbolId := req.SymbolId
 	interval := req.Interval
-	from := req.From.AsTime()
-	to := req.To.AsTime()
+	from := req.From
+	to := req.To
 
 	candlesticks, err := s.handler.GetCandlesticks(ctx, brokerId, symbolId, interval, from, to)
 	if err != nil {
+		s.logger.WithError(err).Error("Failed to get candlesticks")
 		return nil, err
 	}
 
 	var candlestickStructs []*pb.Candlestick
 	for _, candlestick := range candlesticks {
 		cs := &pb.Candlestick{
-			Timestamp: timestamppb.New(candlestick.Timestamp),
+			Timestamp: candlestick.Timestamp.Unix(),
 			Broker:    candlestick.Broker,
 			Symbol:    candlestick.Symbol,
 			Interval:  candlestick.Interval,

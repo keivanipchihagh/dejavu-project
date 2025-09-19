@@ -5,10 +5,8 @@ package artemis.v1;
 // Where the generated code will live
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
-import "google/protobuf/timestamp.proto";
-
 message Candlestick {
-    google.protobuf.Timestamp timestamp = 1;
+    int64 timestamp = 1;
     string broker                       = 2;
     string symbol                       = 3;
     string interval                     = 4;

@@ -4,7 +4,6 @@ package repositories
 
 import (
 	"context"
-	"time"
 
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/services/hermes/pkg/models"
@@ -18,7 +17,7 @@ type CandleStickRepoImpl struct {
 
 type CandleStickRepo interface {
 	CreateBatch(ctx context.Context, candles []models.CandleStick) error
-	List(ctx context.Context, broker, symbol, interval string, from, to time.Time) ([]models.CandleStick, error)
+	List(ctx context.Context, broker, symbol, interval string, from, to int64) ([]models.CandleStick, error)
 }
 
 var (
@@ -30,11 +29,11 @@ var (
 	candlestickTableName   = "candlesticks_ticks"
 	candlestickTableSchema = `
 		CREATE TABLE IF NOT EXISTS candlesticks_ticks (
-			event_time TIMESTAMPT NOT NULL,
+			event_time TIMESTAMP WITHOUT TIME ZONE NOT NULL,
 			broker VARCHAR(16) NOT NULL,
 			symbol VARCHAR(16) NOT NULL,
 			interval VARCHAR(4) NOT NULL,
-			timestamp TIMESTAMPT NOT NULL,	
+			timestamp TIMESTAMP WITHOUT TIME ZONE NOT NULL,	
 			open DECIMAL(20,8) NOT NULL,
 			high DECIMAL(20,8) NOT NULL,
 			low DECIMAL(20,8) NOT NULL,
@@ -155,12 +154,14 @@ func NewCandleStickRepo(serviceName string, client *postgres.PostgresClient) Can
 	return &repo
 }
 
-func (r *CandleStickRepoImpl) List(ctx context.Context, broker, symbol, interval string, from, to time.Time) ([]models.CandleStick, error) {
+func (r *CandleStickRepoImpl) List(ctx context.Context, broker, symbol, interval string, from, to int64) ([]models.CandleStick, error) {
 	var candlesticks []models.CandleStick
 	query := `
-		SELECT * FROM candlesticks
+		SELECT event_time, broker, symbol, interval, timestamp, open, high, low, close, volume, number_of_trades
+		FROM candlesticks_ticks
 		WHERE broker = $1 AND symbol = $2 AND interval = $3
-		AND timestamp >= $4 AND timestamp <= $5
+		AND timestamp >= to_timestamp($4) AND timestamp <= to_timestamp($5)
+		ORDER BY timestamp ASC
 		LIMIT 1000
 	`
 	rows, err := r.repo.Client.Query(ctx, query, broker, symbol, interval, from, to)
@@ -170,7 +171,19 @@ func (r *CandleStickRepoImpl) List(ctx context.Context, broker, symbol, interval
 	defer rows.Close()
 	for rows.Next() {
 		var candlestick models.CandleStick
-		if err := rows.Scan(candlestick); err != nil {
+		if err := rows.Scan(
+			&candlestick.EventTime,
+			&candlestick.Broker,
+			&candlestick.Symbol,
+			&candlestick.Interval,
+			&candlestick.Timestamp,
+			&candlestick.Open,
+			&candlestick.High,
+			&candlestick.Low,
+			&candlestick.Close,
+			&candlestick.Volume,
+			&candlestick.NumberOfTrades,
+		); err != nil {
 			return nil, err
 		}
 		if rows.Err() != nil {
