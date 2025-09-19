@@ -28,9 +28,12 @@ type RepoImpl[T any] struct {
 
 type Repo[T any] interface {
 	Create(ctx context.Context, entity T) error
+	CreateBatch(ctx context.Context, entities []T) error
+	CreateOrUpdate(ctx context.Context, entity T) error
 	List(ctx context.Context, conditions Fields, bindStructs *[]T) error
 	Get(ctx context.Context, conditions Fields, bindStruct *T) error
 	Delete(ctx context.Context, conditions Fields) error
+	Exists(ctx context.Context, conditions Fields) (bool, error)
 	InitTable(ctx context.Context) error
 }
 
@@ -55,7 +58,52 @@ func (r *RepoImpl[T]) metricWrapper(fn func() error) (err error) {
 	return
 }
 
+// Create inserts a new entity
 func (r *RepoImpl[T]) Create(ctx context.Context, entity T) error {
+	return r.metricWrapper(func() error {
+		values, query := r.insertQuery(entity)
+
+		// No RETURNING clause, no need to scan result
+		_, err := r.Client.Exec(ctx, query.String(), values...)
+		return err
+	})
+}
+
+// CreateBatch inserts multiple entities at once using transactions
+func (r *RepoImpl[T]) CreateBatch(ctx context.Context, entities []T) error {
+	return r.metricWrapper(func() error {
+		tx, err := r.Client.Begin(ctx)
+		if err != nil {
+			return err
+		}
+		defer func() {
+			// Only rollback if the transaction hasn't been committed yet
+			_ = tx.Rollback(ctx)
+		}()
+
+		for _, entity := range entities {
+			values, query := r.insertQuery(entity)
+
+			// No RETURNING clause, no need to scan result
+			_, err := tx.Exec(ctx, query.String(), values...)
+			if err != nil {
+				// If an error occurs, rollback and return the error
+				_ = tx.Rollback(ctx)
+				return err
+			}
+		}
+
+		// Commit the transaction
+		if err := tx.Commit(ctx); err != nil {
+			return err
+		}
+
+		return nil
+	})
+}
+
+// CreateOrUpdate creates or updates an entity
+func (r *RepoImpl[T]) CreateOrUpdate(ctx context.Context, entity T) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
 		var placeholders []string
@@ -67,13 +115,17 @@ func (r *RepoImpl[T]) Create(ctx context.Context, entity T) error {
 			values = append(values, val)
 		}
 
-		query.WriteString("INSERT INTO ")
-		query.WriteString(r.TableName)
-		query.WriteString(" (")
-		query.WriteString(strings.Join(r.Columns, ","))
-		query.WriteString(") VALUES (")
-		query.WriteString(strings.Join(placeholders, ","))
-		query.WriteString(")")
+		query.WriteString("INSERT INTO " + r.TableName)
+		query.WriteString("(" + strings.Join(r.Columns, ",") + ")")
+		query.WriteString("VALUES (" + strings.Join(placeholders, ",") + ")")
+		query.WriteString("ON CONFLICT (" + strings.Join(r.PrimaryKeys, ",") + ")")
+
+		if len(r.Columns)-len(r.PrimaryKeys) == 0 {
+			// No non-primary keys
+			query.WriteString(" DO NOTHING")
+		} else {
+			query.WriteString(" DO UPDATE SET " + r.getUpdateOnConflictClause())
+		}
 
 		// No RETURNING clause, no need to scan result
 		_, err := r.Client.Exec(ctx, query.String(), values...)
@@ -81,6 +133,7 @@ func (r *RepoImpl[T]) Create(ctx context.Context, entity T) error {
 	})
 }
 
+// List returns a list of entities
 func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
@@ -93,11 +146,8 @@ func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T
 		}
 
 		// Build the query
-		query.WriteString("SELECT ")
-		query.WriteString(strings.Join(r.Columns, ","))
-		query.WriteString(" FROM ")
-		query.WriteString(r.TableName)
-
+		query.WriteString("SELECT " + strings.Join(r.Columns, ","))
+		query.WriteString(" FROM " + r.TableName)
 		if len(columns) > 0 {
 			query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
 		}
@@ -129,6 +179,7 @@ func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T
 	})
 }
 
+// Delete deletes an entity
 func (r *RepoImpl[T]) Delete(ctx context.Context, conditions Fields) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
@@ -140,9 +191,7 @@ func (r *RepoImpl[T]) Delete(ctx context.Context, conditions Fields) error {
 		}
 
 		// Build the query
-		query.WriteString("DELETE FROM ")
-		query.WriteString(r.TableName)
-
+		query.WriteString("DELETE FROM " + r.TableName)
 		if len(columns) > 0 {
 			query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
 		}
@@ -153,6 +202,49 @@ func (r *RepoImpl[T]) Delete(ctx context.Context, conditions Fields) error {
 	})
 }
 
+// DeleteAll deletes all entities
+func (r *RepoImpl[T]) DeleteAll(ctx context.Context) error {
+	return r.metricWrapper(func() error {
+		_, err := r.Client.Exec(ctx, "DELETE FROM "+r.TableName)
+		return err
+	})
+}
+
+// Exists checks if an entity exists
+func (r *RepoImpl[T]) Exists(ctx context.Context, conditions Fields) (bool, error) {
+	var exists bool
+	err := r.metricWrapper(func() error {
+		var query strings.Builder
+
+		// Separate columns and values from conditions
+		columns, values, err := r.separateColumnsAndValues(conditions)
+		if err != nil {
+			return err
+		}
+
+		// Build the query
+		query.WriteString("SELECT COUNT(*)")
+		query.WriteString(" FROM " + r.TableName)
+		if len(columns) > 0 {
+			query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
+		}
+
+		var count int
+		err = r.Client.QueryRow(ctx, query.String(), values...).Scan(&count)
+		if err != nil {
+			return err
+		}
+		exists = count > 0
+		return nil
+	})
+
+	if err != nil {
+		return false, err
+	}
+	return exists, nil
+}
+
+// Get returns a single entity
 func (r *RepoImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
@@ -165,10 +257,8 @@ func (r *RepoImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T)
 		}
 
 		// Build the query
-		query.WriteString("SELECT ")
-		query.WriteString(strings.Join(r.Columns, ","))
-		query.WriteString(" FROM ")
-		query.WriteString(r.TableName)
+		query.WriteString("SELECT " + strings.Join(r.Columns, ","))
+		query.WriteString(" FROM " + r.TableName)
 		query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
 		query.WriteString(" LIMIT 1")
 
@@ -183,6 +273,7 @@ func (r *RepoImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T)
 	})
 }
 
+// InitTable creates the table
 func (r *RepoImpl[T]) InitTable(ctx context.Context) error {
 	return r.metricWrapper(func() error {
 		_, err := r.Client.Exec(ctx, r.TableSchema)

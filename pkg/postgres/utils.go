@@ -4,8 +4,11 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/dejavu-project/pkg/reflection"
 )
 
+// separateColumnsAndValues splits the conditions into columns and values
 func (r *RepoImpl[T]) separateColumnsAndValues(conditions Fields) ([]string, []interface{}, error) {
 	var columns []string
 	var values []interface{}
@@ -19,6 +22,7 @@ func (r *RepoImpl[T]) separateColumnsAndValues(conditions Fields) ([]string, []i
 	return columns, values, nil
 }
 
+// getWhereCondition returns the WHERE condition for the query
 func (r *RepoImpl[T]) getWhereCondition(startIndex int, columns []string) string {
 	idx := startIndex
 	var query strings.Builder
@@ -30,4 +34,62 @@ func (r *RepoImpl[T]) getWhereCondition(startIndex int, columns []string) string
 		idx++
 	}
 	return query.String()
+}
+
+// getUpdateOnConflictClause returns the update clause for the ON CONFLICT clause
+func (r *RepoImpl[T]) getUpdateOnConflictClause() string {
+	nonPrimaryKeys := r.getNonPrimaryKeys()
+
+	if len(nonPrimaryKeys) == 1 {
+		column := nonPrimaryKeys[0]
+		return column + " = excluded." + column
+	}
+
+	var query strings.Builder
+	query.WriteString("(" + strings.Join(nonPrimaryKeys, ",") + ") = (")
+	for i, column := range nonPrimaryKeys {
+		query.WriteString("excluded." + column)
+		if i != len(nonPrimaryKeys)-1 {
+			query.WriteString(",")
+		}
+	}
+	query.WriteString(")")
+	return query.String()
+}
+
+// getNonPrimaryKeys returns the non-primary keys of the table
+func (r *RepoImpl[T]) getNonPrimaryKeys() []string {
+	nonPrimaryKeys := make([]string, 0, len(r.Columns))
+
+	primarySet := make(map[string]struct{}, len(r.PrimaryKeys))
+	for _, pk := range r.PrimaryKeys {
+		primarySet[pk] = struct{}{}
+	}
+
+	for _, column := range r.Columns {
+		if _, found := primarySet[column]; !found {
+			nonPrimaryKeys = append(nonPrimaryKeys, column)
+		}
+	}
+
+	return nonPrimaryKeys
+}
+
+// insertQuery returns the INSERT query and its values
+func (r *RepoImpl[T]) insertQuery(entity T) ([]interface{}, strings.Builder) {
+	var query strings.Builder
+	var placeholders []string
+	var values []interface{}
+
+	for i, col := range r.Columns {
+		placeholders = append(placeholders, "$"+strconv.Itoa(i+1))
+		val := reflection.GetFieldValue(entity, col)
+		values = append(values, val)
+	}
+
+	query.WriteString("INSERT INTO " + r.TableName)
+	query.WriteString(" (" + strings.Join(r.Columns, ",") + ")")
+	query.WriteString(" VALUES (" + strings.Join(placeholders, ",") + ")")
+
+	return values, query
 }
