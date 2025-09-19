@@ -151,7 +151,6 @@ func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T
 		if len(columns) > 0 {
 			query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
 		}
-
 		rows, err := r.Client.Query(ctx, query.String(), values...)
 		if err != nil {
 			return err

@@ -1,0 +1,58 @@
+package handlers
+
+import (
+	"context"
+	"time"
+
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
+	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
+)
+
+type Handler struct {
+	candlestickRepo hermesRepositories.CandleStickRepo
+	symbolRepo      hermesRepositories.SymbolRepo
+	brokerRepo      hermesRepositories.BrokerRepo
+}
+
+// NewHandler creates a new candlesticks module.
+func NewHandler(
+	candlestickRepo hermesRepositories.CandleStickRepo,
+	symbolRepo hermesRepositories.SymbolRepo,
+	brokerRepo hermesRepositories.BrokerRepo,
+) *Handler {
+	return &Handler{
+		candlestickRepo: candlestickRepo,
+		symbolRepo:      symbolRepo,
+		brokerRepo:      brokerRepo,
+	}
+}
+
+// ListBrokers returns a list of brokers
+func (h *Handler) ListBrokers(ctx context.Context) ([]hermesModels.Broker, error) {
+	return h.brokerRepo.List(ctx)
+}
+
+// ListSymbols returns a list of symbols
+func (h *Handler) ListSymbols(ctx context.Context) ([]hermesModels.Symbol, error) {
+	return h.symbolRepo.List(ctx)
+}
+
+// GetCandlesticks returns a list of candlesticks
+func (h *Handler) GetCandlesticks(ctx context.Context, brokerId, symbolId int32, interval string, from, to time.Time) ([]hermesModels.CandleStick, error) {
+	// Get broker
+	broker, err := h.brokerRepo.Get(ctx, brokerId)
+	if err != nil {
+		return nil, err
+	}
+	// Get symbol
+	symbol, err := h.symbolRepo.Get(ctx, symbolId)
+	if err != nil {
+		return nil, err
+	}
+	// Get candlesticks
+	candlesticks, err := h.candlestickRepo.List(ctx, broker.Name, symbol.Name, interval, from, to)
+	if err != nil {
+		return nil, err
+	}
+	return candlesticks, nil
+}

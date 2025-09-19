@@ -7,6 +7,8 @@ package artemis.v1;
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
 import "v1/candlestick.proto";
+import "v1/broker.proto";
+import "v1/symbol.proto";
 import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
@@ -38,6 +40,34 @@ service ArtemisService {
             get: "/v1/candlesticks"
         };
     }
+    // Brokers
+    rpc ListBrokers (google.protobuf.Empty) returns (ListBrokersResponse) {
+        option (google.api.http) = {
+            get: "/v1/brokers"
+        };
+    }
+    // Symbols
+    rpc ListSymbols (google.protobuf.Empty) returns (ListSymbolsResponse) {
+        option (google.api.http) = {
+            get: "/v1/symbols"
+        };
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListBrokers
+//-----------------------------------------------------------------------------
+
+message ListBrokersResponse {
+    repeated Broker brokers = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListSymbols
+//-----------------------------------------------------------------------------
+
+message ListSymbolsResponse {
+    repeated Symbol symbols = 1;
 }
 
 //-----------------------------------------------------------------------------
@@ -70,9 +100,9 @@ message RunBacktestResponse {
 //-----------------------------------------------------------------------------
 
 message GetCandlesticksRequest {
-    string symbol                  = 1 [(google.api.field_behavior) = REQUIRED];
-    string interval                = 2 [(google.api.field_behavior) = REQUIRED];
-    string broker                  = 3 [(google.api.field_behavior) = REQUIRED];
+    int32 symbol_id                = 1 [(google.api.field_behavior) = REQUIRED];
+    int32 broker_id                = 2 [(google.api.field_behavior) = REQUIRED];
+    string interval                = 3 [(google.api.field_behavior) = REQUIRED];
     google.protobuf.Timestamp from = 4 [(google.api.field_behavior) = REQUIRED];
     google.protobuf.Timestamp to   = 5 [(google.api.field_behavior) = REQUIRED];
 }

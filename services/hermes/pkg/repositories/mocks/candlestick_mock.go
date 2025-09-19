@@ -7,6 +7,7 @@ package repositories
 import (
 	context "context"
 	reflect "reflect"
+	time "time"
 
 	models "github.com/dejavu-project/services/hermes/pkg/models"
 	gomock "github.com/golang/mock/gomock"
@@ -47,4 +48,19 @@ func (m *MockCandleStickRepo) CreateBatch(ctx context.Context, candles []models.
 func (mr *MockCandleStickRepoMockRecorder) CreateBatch(ctx, candles interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateBatch", reflect.TypeOf((*MockCandleStickRepo)(nil).CreateBatch), ctx, candles)
+}
+
+// List mocks base method.
+func (m *MockCandleStickRepo) List(ctx context.Context, broker, symbol, interval string, from, to time.Time) ([]models.CandleStick, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "List", ctx, broker, symbol, interval, from, to)
+	ret0, _ := ret[0].([]models.CandleStick)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// List indicates an expected call of List.
+func (mr *MockCandleStickRepoMockRecorder) List(ctx, broker, symbol, interval, from, to interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockCandleStickRepo)(nil).List), ctx, broker, symbol, interval, from, to)
 }
