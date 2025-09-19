@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package strategies.v1;
+
+// Where the generated code will live
+option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
+
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+
+service ArtemisService {
+    // Backtest
+    rpc RunBacktest (RunBacktestRequest) returns (RunBacktestResponse) {
+        option (google.api.http) = {
+            post: "/v1/backtests/run"
+            body: "*"
+        };
+    };
+    // Strategy
+    rpc ListStrategies(google.protobuf.Empty) returns (ListStrategiesResponse) {
+        option (google.api.http) = {
+            get: "/v1/strategies"
+            body: "*"
+        };
+    };
+    // Indicator
+    rpc ListIndicators (google.protobuf.Empty) returns (ListIndicatorsResponse) {
+        option (google.api.http) = {
+            get: "/v1/indicators"
+            body: "*"
+        };
+    };
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListStrategies
+//-----------------------------------------------------------------------------
+
+message ListStrategiesResponse {
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListIndicators
+//-----------------------------------------------------------------------------
+
+message ListIndicatorsResponse {
+}
+
+//-----------------------------------------------------------------------------
+// Messages: RunBacktest
+//-----------------------------------------------------------------------------
+
+message RunBacktestRequest {
+}
+
+message RunBacktestResponse {
+    
+}
+

@@ -4,7 +4,7 @@ set -euo pipefail
 DOCKER_IMG="rvolosatovs/protoc:v5.0.0"
 SERVICES_DIR="./services"
 
-echo "Using Docker image: $DOCKER_IMG"
+echo "=== Generating Go Protobufs ==="
 
 for svc_path in "$SERVICES_DIR"/*; do
   svc_name="$(basename "$svc_path")"
@@ -14,7 +14,7 @@ for svc_path in "$SERVICES_DIR"/*; do
   # Skip if no proto directory
   [ -d "$proto_dir" ] || continue
 
-  echo "🛠  Generating protos for \"$svc_name\": $proto_dir -> $out_dir"
+  echo "- Generating protos for \"$svc_name\": $proto_dir -> $out_dir"
 
   # Make sure output directory exists
   mkdir -p "$out_dir"

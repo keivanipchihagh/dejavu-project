@@ -4,29 +4,25 @@ import (
 	"context"
 
 	"github.com/dejavu-project/services/artemis/pkg/pb/v1"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
-type Server struct {
-	pb.UnimplementedIndicatorServiceServer
-	pb.UnimplementedStrategyServiceServer
+type Handler struct {
+	pb.UnimplementedArtemisServiceServer
 }
 
-func NewServer() *Server {
-	return &Server{}
+func NewHandler() *Handler {
+	return &Handler{}
 }
 
-func (s *Server) ListIndicators(ctx context.Context, req *pb.ListIndicatorsRequest) (*pb.ListIndicatorsResponse, error) {
+func (s *Handler) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.ListIndicatorsResponse, error) {
 	return &pb.ListIndicatorsResponse{}, nil
 }
 
-func (s *Server) CalculateIndicator(ctx context.Context, req *pb.CalculateIndicatorRequest) (*pb.CalculateIndicatorResponse, error) {
-	return &pb.CalculateIndicatorResponse{}, nil
+func (s *Handler) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.ListStrategiesResponse, error) {
+	return &pb.ListStrategiesResponse{}, nil
 }
 
-func (s *Server) GetIndicatorInfo(ctx context.Context, req *pb.GetIndicatorInfoRequest) (*pb.GetIndicatorInfoResponse, error) {
-	return &pb.GetIndicatorInfoResponse{}, nil
-}
-
-func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
+func (s *Handler) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
 	return &pb.RunBacktestResponse{}, nil
 }

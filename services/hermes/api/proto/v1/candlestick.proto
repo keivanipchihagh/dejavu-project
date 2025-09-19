@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package candlestick.v1;
+
+// Where the generated code will live
+option go_package = "github.com/dejavu-project/services/hermes/pkg/pb;pb";
+
+import "google/protobuf/timestamp.proto";
+
+message Candlestick {
+    google.protobuf.Timestamp timestamp = 1;
+    string broker                       = 2;
+    string symbol                       = 3;
+    string interval                     = 4;
+    double open                         = 5;
+    double high                         = 6;
+    double low                          = 7;
+    double close                        = 8;
+    double volume                       = 9;
+}
