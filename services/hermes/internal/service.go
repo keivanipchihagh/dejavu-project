@@ -34,7 +34,7 @@ func (s *Service) Start(service *service.Service) {
 	}
 
 	// Initialize repositories
-	candleStickRepo := repositories.NewCandleStickRepo(postgresClient)
+	candleStickRepo := repositories.NewCandleStickRepo(service.Name, postgresClient)
 
 	// Run Kline Websocket for Bybit
 	bybitKline := kline.NewBybitKline(cfg.Symbols)
