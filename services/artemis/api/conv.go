@@ -7,7 +7,10 @@ import (
 )
 
 // brokerToProto converts a broker to a proto broker
-func brokerToProto(broker hermesModels.Broker) *pb.Broker {
+func brokerToProto(broker *hermesModels.Broker) *pb.Broker {
+	if broker == nil {
+		return &pb.Broker{}
+	}
 	return &pb.Broker{
 		Id:   broker.Id,
 		Name: broker.Name,
@@ -15,7 +18,10 @@ func brokerToProto(broker hermesModels.Broker) *pb.Broker {
 }
 
 // symbolToProto converts a symbol to a proto symbol
-func symbolToProto(symbol hermesModels.Symbol) *pb.Symbol {
+func symbolToProto(symbol *hermesModels.Symbol) *pb.Symbol {
+	if symbol == nil {
+		return &pb.Symbol{}
+	}
 	return &pb.Symbol{
 		Id:   symbol.Id,
 		Name: symbol.Name,
@@ -23,7 +29,10 @@ func symbolToProto(symbol hermesModels.Symbol) *pb.Symbol {
 }
 
 // candlestickToProto converts a candlestick to a proto candlestick
-func candlestickToProto(candlestick hermesModels.CandleStick) *pb.Candlestick {
+func candlestickToProto(candlestick *hermesModels.CandleStick) *pb.Candlestick {
+	if candlestick == nil {
+		return &pb.Candlestick{}
+	}
 	return &pb.Candlestick{
 		Timestamp: candlestick.Timestamp.Unix(),
 		Broker:    candlestick.Broker,
@@ -38,7 +47,10 @@ func candlestickToProto(candlestick hermesModels.CandleStick) *pb.Candlestick {
 }
 
 // tradeToProto converts a trade to a proto trade
-func tradeToProto(trade models.Trade) *pb.Trade {
+func tradeToProto(trade *models.Trade) *pb.Trade {
+	if trade == nil {
+		return &pb.Trade{}
+	}
 	return &pb.Trade{
 		Id:         trade.Id.String(),
 		Side:       pb.OrderSide(trade.Side),
@@ -50,7 +62,10 @@ func tradeToProto(trade models.Trade) *pb.Trade {
 }
 
 // signalToProto converts a signal to a proto signal
-func signalToProto(signal models.Signal) *pb.Signal {
+func signalToProto(signal *models.Signal) *pb.Signal {
+	if signal == nil {
+		return &pb.Signal{}
+	}
 	return &pb.Signal{
 		Id:        signal.Id.String(),
 		Side:      pb.SignalSide(signal.Side),
@@ -60,7 +75,21 @@ func signalToProto(signal models.Signal) *pb.Signal {
 }
 
 // orderToProto converts an order to a proto order
-func orderToProto(order models.Order) *pb.Order {
+func orderToProto(order *models.Order) *pb.Order {
+	if order == nil {
+		return &pb.Order{}
+	}
+
+	var filledAt int64
+	if order.FilledAt != nil {
+		filledAt = order.FilledAt.Unix()
+	}
+
+	var expiresAt int64
+	if order.ExpiresAt != nil {
+		expiresAt = order.ExpiresAt.Unix()
+	}
+
 	return &pb.Order{
 		Id:        order.Id.String(),
 		Side:      pb.OrderSide(order.Side),
@@ -69,13 +98,27 @@ func orderToProto(order models.Order) *pb.Order {
 		Quantity:  order.Quantity.String(),
 		Price:     order.Price.String(),
 		CreatedAt: order.CreatedAt.Unix(),
-		FilledAt:  order.FilledAt.Unix(),
-		ExpiresAt: order.ExpiresAt.Unix(),
+		FilledAt:  filledAt,
+		ExpiresAt: expiresAt,
 	}
 }
 
 // positionToProto converts a position to a proto position
-func positionToProto(position models.Position) *pb.Position {
+func positionToProto(position *models.Position) *pb.Position {
+	if position == nil {
+		return &pb.Position{}
+	}
+
+	var closedAt int64
+	if position.ClosedAt != nil {
+		closedAt = position.ClosedAt.Unix()
+	}
+
+	var exitPrice string
+	if position.ExitPrice != nil {
+		exitPrice = position.ExitPrice.String()
+	}
+
 	return &pb.Position{
 		Id:         position.Id.String(),
 		Side:       pb.PositionSide(position.Side),
@@ -83,20 +126,44 @@ func positionToProto(position models.Position) *pb.Position {
 		EntryPrice: position.EntryPrice.String(),
 		Status:     pb.PositionStatus(position.Status),
 		CreatedAt:  position.CreatedAt.Unix(),
-		ClosedAt:   position.ClosedAt.Unix(),
-		ExitPrice:  position.ExitPrice.String(),
+		ClosedAt:   closedAt,
+		ExitPrice:  exitPrice,
 	}
 }
 
 // backtestToProto converts a backtest to a proto backtest
-func backtestToProto(backtest models.Backtest) *pb.Backtest {
+func backtestToProto(backtest *models.Backtest) *pb.Backtest {
+	if backtest == nil {
+		return &pb.Backtest{}
+	}
+
+	var orders []*pb.Order
+	for _, order := range backtest.Orders {
+		orders = append(orders, orderToProto(order))
+	}
+
+	var trades []*pb.Trade
+	for _, trade := range backtest.Trades {
+		trades = append(trades, tradeToProto(trade))
+	}
+
+	var signals []*pb.Signal
+	for _, signal := range backtest.Signals {
+		signals = append(signals, signalToProto(signal))
+	}
+
+	var candlesticks []*pb.Candlestick
+	for _, candlestick := range backtest.Candlesticks {
+		candlesticks = append(candlesticks, candlestickToProto(candlestick))
+	}
+
 	return &pb.Backtest{
 		Id:           backtest.Id.String(),
-		Position:     positionToProto(*backtest.Position),
-		Trades:       []*pb.Trade{},
-		Orders:       []*pb.Order{},
-		Signals:      []*pb.Signal{},
-		Candlesticks: []*pb.Candlestick{},
+		Position:     positionToProto(backtest.Position),
+		Trades:       trades,
+		Orders:       orders,
+		Signals:      signals,
+		Candlesticks: candlesticks,
 		Cash:         backtest.Cash.String(),
 		CreatedAt:    backtest.CreatedAt.Unix(),
 	}

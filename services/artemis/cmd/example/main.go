@@ -196,11 +196,11 @@ func CreateMockBacktest() *models.Backtest {
 	}
 
 	// Generate candlesticks (30 items - daily data for a month)
-	var candlesticks []hermesModels.CandleStick
+	var candlesticks []*hermesModels.CandleStick
 	currentClose := decimal.NewFromFloat(150.0)
 	for i := 0; i < 30; i++ {
 		candle := generateRandomCandlestick(baseTime, i*24, currentClose) // Daily candles
-		candlesticks = append(candlesticks, candle)
+		candlesticks = append(candlesticks, &candle)
 		currentClose = candle.Close
 	}
 

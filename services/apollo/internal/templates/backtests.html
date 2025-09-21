@@ -12,296 +12,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
     integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  
-  <style>
-    /* Modal Styles */
-    .modal {
-      display: none;
-      position: fixed;
-      z-index: 1000;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      overflow: auto;
-      background-color: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(2px);
-    }
-
-    .modal-content {
-      background-color: #fff;
-      margin: 5% auto;
-      padding: 0;
-      border: none;
-      border-radius: 8px;
-      width: 90%;
-      max-width: 800px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-      animation: modalSlideIn 0.3s ease-out;
-    }
-
-    @keyframes modalSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(-50px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px 24px;
-      border-bottom: 1px solid #e5e7eb;
-      background-color: #f9fafb;
-      border-radius: 8px 8px 0 0;
-    }
-
-    .modal-header h2 {
-      margin: 0;
-      color: #1f2937;
-      font-size: 1.5rem;
-      font-weight: 600;
-    }
-
-    .close {
-      color: #6b7280;
-      font-size: 28px;
-      font-weight: bold;
-      cursor: pointer;
-      line-height: 1;
-      transition: color 0.2s ease;
-    }
-
-    .close:hover,
-    .close:focus {
-      color: #374151;
-      text-decoration: none;
-    }
-
-    .modal-body {
-      padding: 24px;
-      max-height: 60vh;
-      overflow-y: auto;
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 12px;
-      padding: 16px 24px;
-      border-top: 1px solid #e5e7eb;
-      background-color: #f9fafb;
-      border-radius: 0 0 8px 8px;
-    }
-
-    .modal-close-btn {
-      background-color: #6b7280;
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
-      transition: background-color 0.2s ease;
-    }
-
-    .modal-close-btn:hover {
-      background-color: #4b5563;
-    }
-
-    /* Clickable row styles */
-    .clickable-row {
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .clickable-row:hover {
-      background-color: #f8fafc;
-      transform: translateY(-1px);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    /* Modal Sections */
-    .modal-section {
-      margin-top: 20px;
-    }
-
-    /* Portfolio Grid */
-    .portfolio-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .portfolio-box {
-      background-color: #f8fafc;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 16px;
-      text-align: center;
-      transition: all 0.2s ease;
-    }
-
-    .portfolio-box:hover {
-      background-color: #f1f5f9;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    }
-
-    .portfolio-box h3 {
-      margin: 0 0 8px 0;
-      color: #6b7280;
-      font-size: 14px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .portfolio-box p {
-      margin: 0;
-      color: #1f2937;
-      font-size: 18px;
-      font-weight: 600;
-    }
-
-    /* Modal Tabs */
-    .modal-tabs {
-      display: flex;
-      border-bottom: 2px solid #e5e7eb;
-      margin-bottom: 20px;
-      overflow-x: auto;
-    }
-
-    .modal-tab {
-      background: none;
-      border: none;
-      padding: 12px 16px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
-      color: #6b7280;
-      border-bottom: 2px solid transparent;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .modal-tab:hover {
-      color: #374151;
-      background-color: #f9fafb;
-    }
-
-    .modal-tab.active {
-      color: #3b82f6;
-      border-bottom-color: #3b82f6;
-      background-color: #eff6ff;
-    }
-
-    .modal-tab i {
-      font-size: 12px;
-    }
-
-    /* Modal Tab Content */
-    .modal-tab-content {
-      min-height: 300px;
-    }
-
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    /* Modal Tables */
-    .modal-table-container {
-      overflow-x: auto;
-      border-radius: 8px;
-      border: 1px solid #e5e7eb;
-    }
-
-    .modal-table {
-      width: 100%;
-      border-collapse: collapse;
-      background-color: white;
-    }
-
-    .modal-table th {
-      background-color: #f9fafb;
-      padding: 12px 16px;
-      text-align: left;
-      font-weight: 600;
-      color: #374151;
-      border-bottom: 1px solid #e5e7eb;
-      font-size: 14px;
-    }
-
-    .modal-table td {
-      padding: 12px 16px;
-      border-bottom: 1px solid #f3f4f6;
-      color: #374151;
-      font-size: 14px;
-    }
-
-    .modal-table tbody tr:hover {
-      background-color: #f9fafb;
-    }
-
-    .modal-table tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    .modal-table .left {
-      text-align: left;
-    }
-
-    .modal-table .text-center {
-      text-align: center;
-      color: #6b7280;
-      font-style: italic;
-    }
-
-    .modal-table .green {
-      color: #059669;
-      font-weight: 500;
-    }
-
-    .modal-table .red {
-      color: #dc2626;
-      font-weight: 500;
-    }
-
-
-    /* Responsive design */
-    @media (max-width: 768px) {
-      .modal-content {
-        margin: 10% auto;
-        width: 95%;
-      }
-      
-      .modal-header {
-        padding: 16px 20px;
-      }
-      
-      .modal-body {
-        padding: 20px;
-      }
-      
-      .modal-footer {
-        padding: 12px 20px;
-      }
-    }
-  </style>
 </head>
 
 <body>
@@ -394,179 +104,7 @@
     </main>
   </div>
 
-  <!-- Modal -->
-  <div id="backtestModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2>Backtest Details</h2>
-        <span class="close">&times;</span>
-      </div>
-      <div class="modal-body">
-        <div id="modalContent">
-          <p>Loading backtest details...</p>
-        </div>
-        
-        <!-- Portfolio Section -->
-        <div id="portfolioSection" class="modal-section" style="display: none;">
-          <div class="portfolio-grid">
-            <div class="portfolio-box">
-              <div>
-                <h3>Cash</h3>
-              </div>
-              <div>
-                <p id="portfolioCash">$0.00</p>
-              </div>
-            </div>
-            <div class="portfolio-box">
-              <div>
-                <h3>Total Value</h3>
-              </div>
-              <div>
-                <p id="portfolioTotalValue">$0.00</p>
-              </div>
-            </div>
-            <div class="portfolio-box">
-              <div>
-                <h3>Total P&L</h3>
-              </div>
-              <div>
-                <p id="portfolioTotalPnL">$0.00</p>
-              </div>
-            </div>
-            <div class="portfolio-box">
-              <div>
-                <h3>Max Drawdown</h3>
-              </div>
-              <div>
-                <p id="portfolioMaxDrawdown">0%</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Tabs -->
-        <div id="tabsSection" class="modal-section" style="display: none;">
-          <div class="modal-tabs">
-            <button class="modal-tab active" data-tab="orders">
-              <i class="fas fa-shopping-cart"></i> Orders (<span id="ordersCount">0</span>)
-            </button>
-            <button class="modal-tab" data-tab="trades">
-              <i class="fas fa-exchange-alt"></i> Trades (<span id="tradesCount">0</span>)
-            </button>
-            <button class="modal-tab" data-tab="signals">
-              <i class="fas fa-signal"></i> Signals (<span id="signalsCount">0</span>)
-            </button>
-            <button class="modal-tab" data-tab="candlesticks">
-              <i class="fas fa-chart-line"></i> Candlesticks (<span id="candlesticksCount">0</span>)
-            </button>
-          </div>
-          
-          <!-- Tab Content -->
-          <div class="modal-tab-content">
-            <!-- Orders Tab -->
-            <div id="orders-tab-content" class="tab-content active">
-              <div class="modal-table-container">
-                <table class="modal-table">
-                  <thead>
-                    <tr>
-                      <th class="left">ID</th>
-                      <th>Type</th>
-                      <th>Side</th>
-                      <th>Quantity</th>
-                      <th>Price</th>
-                      <th>Status</th>
-                      <th>Filled At</th>
-                      <th>Created At</th>
-                    </tr>
-                  </thead>
-                  <tbody id="ordersTableBody">
-                    <tr>
-                      <td colspan="8" class="text-center">No orders found</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            
-            <!-- Trades Tab -->
-            <div id="trades-tab-content" class="tab-content">
-              <div class="modal-table-container">
-                <table class="modal-table">
-                  <thead>
-                    <tr>
-                      <th class="left">ID</th>
-                      <th>Side</th>
-                      <th>Quantity</th>
-                      <th>Price</th>
-                      <th>Commission</th>
-                      <th>Created At</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tradesTableBody">
-                    <tr>
-                      <td colspan="6" class="text-center">No trades found</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            
-            <!-- Signals Tab -->
-            <div id="signals-tab-content" class="tab-content">
-              <div class="modal-table-container">
-                <table class="modal-table">
-                  <thead>
-                    <tr>
-                      <th class="left">ID</th>
-                      <th>Side</th>
-                      <th>Price</th>
-                      <th>Created At</th>
-                    </tr>
-                  </thead>
-                  <tbody id="signalsTableBody">
-                    <tr>
-                      <td colspan="4" class="text-center">No signals found</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            
-            <!-- Candlesticks Tab -->
-            <div id="candlesticks-tab-content" class="tab-content">
-              <div class="modal-table-container">
-                <table class="modal-table">
-                  <thead>
-                    <tr>
-                      <th class="left">Event Time</th>
-                      <th>Broker</th>
-                      <th>Symbol</th>
-                      <th>Timestamp</th>
-                      <th>Interval</th>
-                      <th>Open</th>
-                      <th>High</th>
-                      <th>Low</th>
-                      <th>Close</th>
-                      <th>Volume</th>
-                      <th>Number Of Trades</th>
-                    </tr>
-                  </thead>
-                  <tbody id="candlesticksTableBody">
-                    <tr>
-                      <td colspan="11" class="text-center">No candlesticks found</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="button modal-close-btn">Close</button>
-      </div>
-    </div>
-  </div>
+  {{ template "backtest_modal.html" . }}
 
   <script src="/static/js/script.js"></script>
   
@@ -592,23 +130,17 @@
         portfolioSection.style.display = 'none';
         tabsSection.style.display = 'none';
         
-        // Fetch backtest details
-        fetch(`/backtests/${backtestId}`)
+        // Fetch backtest details from Artemis API
+        fetch(`http://localhost:82/v1/backtests/${backtestId}`)
           .then(response => {
             if (!response.ok) {
               throw new Error('Failed to fetch backtest details');
             }
-            return response.text();
+            return response.json();
           })
-          .then(html => {
-            // Parse the HTML to extract data
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(html, 'text/html');
-            
-            // Extract backtest data from the page
-            const backtestData = extractBacktestData(doc);
-            
-            // Update modal content
+          .then(response => {
+            // Extract the actual backtest data from the nested structure
+            const backtestData = response.backtest || response;
             updateModalContent(backtestId, backtestData);
           })
           .catch(error => {
@@ -625,102 +157,32 @@
           });
       }
       
-      // Function to extract backtest data from the HTML
-      function extractBacktestData(doc) {
-        // Extract portfolio data from the grid
-        const portfolioData = {};
-        const boxes = doc.querySelectorAll('.box');
-        if (boxes.length > 0) {
-          const cashBox = boxes[0];
-          const cashText = cashBox.querySelector('p');
-          if (cashText) {
-            portfolioData.cash = cashText.textContent.trim().split(' ')[0]; // Extract just the currency value
-          }
+      // Function to format currency values
+      function formatCurrency(value) {
+        if (value === null || value === undefined) return '$0.00';
+        return '$' + parseFloat(value).toFixed(2);
+      }
+
+      // Function to format dates
+      function formatDate(dateString) {
+        if (!dateString) return 'N/A';
+        
+        // Handle Unix timestamp (seconds)
+        let timestamp;
+        if (typeof dateString === 'string' && /^\d+$/.test(dateString)) {
+          timestamp = parseInt(dateString) * 1000; // Convert seconds to milliseconds
+        } else {
+          timestamp = new Date(dateString).getTime();
         }
         
-        // Extract orders data
-        const orders = [];
-        const ordersRows = doc.querySelectorAll('#orders-tab .card-table tbody tr');
-        ordersRows.forEach(row => {
-          const cells = row.querySelectorAll('td');
-          if (cells.length >= 8) {
-            orders.push({
-              id: cells[0].textContent.trim(),
-              type: cells[1].textContent.trim(),
-              side: cells[2].textContent.trim(),
-              quantity: cells[3].textContent.trim(),
-              price: cells[4].textContent.trim(),
-              status: cells[5].textContent.trim(),
-              filledAt: cells[6].textContent.trim(),
-              createdAt: cells[7].textContent.trim(),
-              isBuy: cells[2].classList.contains('green')
-            });
-          }
+        const date = new Date(timestamp);
+        return date.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
         });
-        
-        // Extract trades data
-        const trades = [];
-        const tradesRows = doc.querySelectorAll('#trades-tab .card-table tbody tr');
-        tradesRows.forEach(row => {
-          const cells = row.querySelectorAll('td');
-          if (cells.length >= 6) {
-            trades.push({
-              id: cells[0].textContent.trim(),
-              side: cells[1].textContent.trim(),
-              quantity: cells[2].textContent.trim(),
-              price: cells[3].textContent.trim(),
-              commission: cells[4].textContent.trim(),
-              createdAt: cells[5].textContent.trim(),
-              isBuy: cells[1].classList.contains('green')
-            });
-          }
-        });
-        
-        // Extract signals data
-        const signals = [];
-        const signalsRows = doc.querySelectorAll('#signals-tab .card-table tbody tr');
-        signalsRows.forEach(row => {
-          const cells = row.querySelectorAll('td');
-          if (cells.length >= 4) {
-            signals.push({
-              id: cells[0].textContent.trim(),
-              side: cells[1].textContent.trim(),
-              price: cells[2].textContent.trim(),
-              createdAt: cells[3].textContent.trim(),
-              isBuy: cells[1].classList.contains('green')
-            });
-          }
-        });
-        
-        // Extract candlesticks data
-        const candlesticks = [];
-        const candlesticksRows = doc.querySelectorAll('#candlesticks-tab .card-table tbody tr');
-        candlesticksRows.forEach(row => {
-          const cells = row.querySelectorAll('td');
-          if (cells.length >= 11) {
-            candlesticks.push({
-              eventTime: cells[0].textContent.trim(),
-              broker: cells[1].textContent.trim(),
-              symbol: cells[2].textContent.trim(),
-              timestamp: cells[3].textContent.trim(),
-              interval: cells[4].textContent.trim(),
-              open: cells[5].textContent.trim(),
-              high: cells[6].textContent.trim(),
-              low: cells[7].textContent.trim(),
-              close: cells[8].textContent.trim(),
-              volume: cells[9].textContent.trim(),
-              numberOfTrades: cells[10].textContent.trim()
-            });
-          }
-        });
-        
-        return {
-          portfolio: portfolioData,
-          orders: orders,
-          trades: trades,
-          signals: signals,
-          candlesticks: candlesticks
-        };
       }
       
       // Function to update modal content with backtest data
@@ -729,23 +191,27 @@
         portfolioSection.style.display = 'block';
         tabsSection.style.display = 'block';
         
-        // Update portfolio section
-        document.getElementById('portfolioCash').textContent = data.portfolio.cash || '$0.00';
-        document.getElementById('portfolioTotalValue').textContent = '$1,234.56'; // Placeholder
-        document.getElementById('portfolioTotalPnL').textContent = '+$234.56'; // Placeholder
-        document.getElementById('portfolioMaxDrawdown').textContent = '5.2%'; // Placeholder
+        // Update portfolio section with actual data
+        document.getElementById('portfolioCash').textContent = formatCurrency(data.cash);
+        // Calculate total value from position data
+        const totalValue = data.position ? parseFloat(data.position.quantity) * parseFloat(data.position.entryPrice) : 0;
+        document.getElementById('portfolioTotalValue').textContent = formatCurrency(totalValue);
+        // Calculate P&L (simplified - you might want to enhance this)
+        const totalPnL = totalValue - parseFloat(data.cash || 0);
+        document.getElementById('portfolioTotalPnL').textContent = formatCurrency(totalPnL);
+        document.getElementById('portfolioMaxDrawdown').textContent = '0%'; // This would need to be calculated from historical data
         
         // Update counts
-        document.getElementById('ordersCount').textContent = data.orders.length;
-        document.getElementById('tradesCount').textContent = data.trades.length;
-        document.getElementById('signalsCount').textContent = data.signals.length;
-        document.getElementById('candlesticksCount').textContent = data.candlesticks.length;
+        document.getElementById('ordersCount').textContent = data.orders ? data.orders.length : 0;
+        document.getElementById('tradesCount').textContent = data.trades ? data.trades.length : 0;
+        document.getElementById('signalsCount').textContent = data.signals ? data.signals.length : 0;
+        document.getElementById('candlesticksCount').textContent = data.candlesticks ? data.candlesticks.length : 0;
         
         // Update tables
-        updateOrdersTable(data.orders);
-        updateTradesTable(data.trades);
-        updateSignalsTable(data.signals);
-        updateCandlesticksTable(data.candlesticks);
+        updateOrdersTable(data.orders || []);
+        updateTradesTable(data.trades || []);
+        updateSignalsTable(data.signals || []);
+        updateCandlesticksTable(data.candlesticks || []);
       }
       
       // Function to update orders table
@@ -758,14 +224,14 @@
         
         tbody.innerHTML = orders.map(order => `
           <tr>
-            <td class="left">${order.id}</td>
-            <td>${order.type}</td>
-            <td class="${order.isBuy ? 'green' : 'red'}">${order.side}</td>
-            <td>${order.quantity}</td>
-            <td>${order.price}</td>
-            <td>${order.status}</td>
-            <td>${order.filledAt}</td>
-            <td>${order.createdAt}</td>
+            <td class="left">${order.id || 'N/A'}</td>
+            <td>${order.type || 'N/A'}</td>
+            <td class="${order.side && order.side.includes('BUY') ? 'green' : 'red'}">${order.side || 'N/A'}</td>
+            <td>${order.quantity || 'N/A'}</td>
+            <td>${order.price ? formatCurrency(order.price) : 'Market'}</td>
+            <td>${order.status || 'N/A'}</td>
+            <td>${formatDate(order.filledAt)}</td>
+            <td>${formatDate(order.createdAt)}</td>
           </tr>
         `).join('');
       }
@@ -780,12 +246,12 @@
         
         tbody.innerHTML = trades.map(trade => `
           <tr>
-            <td class="left">${trade.id}</td>
-            <td class="${trade.isBuy ? 'green' : 'red'}">${trade.side}</td>
-            <td>${trade.quantity}</td>
-            <td>${trade.price}</td>
-            <td>${trade.commission}</td>
-            <td>${trade.createdAt}</td>
+            <td class="left">${trade.id || 'N/A'}</td>
+            <td class="${trade.side && trade.side.includes('BUY') ? 'green' : 'red'}">${trade.side || 'N/A'}</td>
+            <td>${trade.quantity || 'N/A'}</td>
+            <td>${formatCurrency(trade.price)}</td>
+            <td>${formatCurrency(trade.commission)}</td>
+            <td>${formatDate(trade.createdAt)}</td>
           </tr>
         `).join('');
       }
@@ -800,10 +266,10 @@
         
         tbody.innerHTML = signals.map(signal => `
           <tr>
-            <td class="left">${signal.id}</td>
-            <td class="${signal.isBuy ? 'green' : 'red'}">${signal.side}</td>
-            <td>${signal.price}</td>
-            <td>${signal.createdAt}</td>
+            <td class="left">${signal.id || 'N/A'}</td>
+            <td class="${signal.side && signal.side.includes('BUY') ? 'green' : 'red'}">${signal.side || 'N/A'}</td>
+            <td>${formatCurrency(signal.price)}</td>
+            <td>${formatDate(signal.createdAt)}</td>
           </tr>
         `).join('');
       }
@@ -818,17 +284,17 @@
         
         tbody.innerHTML = candlesticks.map(candle => `
           <tr>
-            <td class="left">${candle.eventTime}</td>
-            <td>${candle.broker}</td>
-            <td>${candle.symbol}</td>
-            <td>${candle.timestamp}</td>
-            <td>${candle.interval}</td>
-            <td>${candle.open}</td>
-            <td>${candle.high}</td>
-            <td>${candle.low}</td>
-            <td>${candle.close}</td>
-            <td>${candle.volume}</td>
-            <td>${candle.numberOfTrades}</td>
+            <td class="left">${formatDate(candle.timestamp)}</td>
+            <td>${candle.broker || 'N/A'}</td>
+            <td>${candle.symbol || 'N/A'}</td>
+            <td>${formatDate(candle.timestamp)}</td>
+            <td>${candle.interval || 'N/A'}</td>
+            <td>${formatCurrency(candle.open)}</td>
+            <td>${formatCurrency(candle.high)}</td>
+            <td>${formatCurrency(candle.low)}</td>
+            <td>${formatCurrency(candle.close)}</td>
+            <td>${formatCurrency(candle.volume)}</td>
+            <td>N/A</td>
           </tr>
         `).join('');
       }

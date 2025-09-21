@@ -39,30 +39,55 @@ x-common-env: &common-env
   HTTP_SERVER_PORT: "80"
 
 services:
-  # artemis:
-  #   <<: *logging
-  #   image: artemis:latest
-  #   container_name: artemis
-  #   restart: always
-  #   environment:
-  #     <<: *common-env
-  #     GRPC_ADDRESS: "0.0.0.0:50051"
-  #   build:
-  #     context: .
-  #     dockerfile: ./services/artemis/deployment/Dockerfile
-  #   ports:
-  #     - 50051:50051 # gRPC
-  #     - 80:80 # HTTP
-  #   deploy:
-  #     resources:
-  #       limits:
-  #         cpus: 0.2
-  #         memory: 256M
-  #       reservations:
-  #         cpus: 0.1
-  #         memory: 128M
-  #   networks:
-  # - private
+  apollo:
+    <<: *logging
+    image: apollo:latest
+    container_name: apollo
+    restart: always
+    environment:
+      <<: *common-env
+      GRPC_ADDRESS: "0.0.0.0:50051"
+    ports:
+      - "81:80"
+      - "50051:50051"
+    build:
+      context: .
+      dockerfile: ./services/apollo/deployment/Dockerfile
+    deploy:
+      resources:
+        limits:
+          cpus: 0.2
+          memory: 256M
+        reservations:
+          cpus: 0.1
+          memory: 128M
+    networks:
+      - private
+
+  artemis:
+    <<: *logging
+    image: artemis:latest
+    container_name: artemis
+    restart: always
+    environment:
+      <<: *common-env
+      GRPC_ADDRESS: "0.0.0.0:50051"
+    ports:
+      - "82:80"
+      - "50052:50051"
+    build:
+      context: .
+      dockerfile: ./services/artemis/deployment/Dockerfile
+    deploy:
+      resources:
+        limits:
+          cpus: 0.2
+          memory: 256M
+        reservations:
+          cpus: 0.1
+          memory: 128M
+    networks:
+      - private
 
   hermes:
     <<: *logging

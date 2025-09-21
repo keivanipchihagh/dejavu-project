@@ -22,8 +22,7 @@ service ArtemisService {
     };
     rpc GetBacktest (GetBacktestRequest) returns (GetBacktestResponse)  {
         option (google.api.http) = {
-            post: "/v1/backtests/{id}"
-            body: "*"
+            get: "/v1/backtests/{id}"
         };
     }
     // Strategies

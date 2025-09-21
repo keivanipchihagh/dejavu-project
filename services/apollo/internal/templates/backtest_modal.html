@@ -1,0 +1,173 @@
+<!-- Modal -->
+<div id="backtestModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Backtest Details</h2>
+      <span class="close">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div id="modalContent">
+        <p>Loading backtest details...</p>
+      </div>
+      
+      <!-- Portfolio Section -->
+      <div id="portfolioSection" class="modal-section" style="display: none;">
+        <div class="portfolio-grid">
+          <div class="portfolio-box">
+            <div>
+              <h3>Cash</h3>
+            </div>
+            <div>
+              <p id="portfolioCash">$0.00</p>
+            </div>
+          </div>
+          <div class="portfolio-box">
+            <div>
+              <h3>Total Value</h3>
+            </div>
+            <div>
+              <p id="portfolioTotalValue">$0.00</p>
+            </div>
+          </div>
+          <div class="portfolio-box">
+            <div>
+              <h3>Total P&L</h3>
+            </div>
+            <div>
+              <p id="portfolioTotalPnL">$0.00</p>
+            </div>
+          </div>
+          <div class="portfolio-box">
+            <div>
+              <h3>Max Drawdown</h3>
+            </div>
+            <div>
+              <p id="portfolioMaxDrawdown">0%</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Tabs -->
+      <div id="tabsSection" class="modal-section" style="display: none;">
+        <div class="modal-tabs">
+          <button class="modal-tab active" data-tab="orders">
+            <i class="fas fa-shopping-cart"></i> Orders (<span id="ordersCount">0</span>)
+          </button>
+          <button class="modal-tab" data-tab="trades">
+            <i class="fas fa-exchange-alt"></i> Trades (<span id="tradesCount">0</span>)
+          </button>
+          <button class="modal-tab" data-tab="signals">
+            <i class="fas fa-signal"></i> Signals (<span id="signalsCount">0</span>)
+          </button>
+          <button class="modal-tab" data-tab="candlesticks">
+            <i class="fas fa-chart-line"></i> Candlesticks (<span id="candlesticksCount">0</span>)
+          </button>
+        </div>
+        
+        <!-- Tab Content -->
+        <div class="modal-tab-content">
+          <!-- Orders Tab -->
+          <div id="orders-tab-content" class="tab-content active">
+            <div class="modal-table-container">
+              <table class="modal-table">
+                <thead>
+                  <tr>
+                    <th class="left">ID</th>
+                    <th>Type</th>
+                    <th>Side</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Filled At</th>
+                    <th>Created At</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody">
+                  <tr>
+                    <td colspan="8" class="text-center">No orders found</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <!-- Trades Tab -->
+          <div id="trades-tab-content" class="tab-content">
+            <div class="modal-table-container">
+              <table class="modal-table">
+                <thead>
+                  <tr>
+                    <th class="left">ID</th>
+                    <th>Side</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Commission</th>
+                    <th>Created At</th>
+                  </tr>
+                </thead>
+                <tbody id="tradesTableBody">
+                  <tr>
+                    <td colspan="6" class="text-center">No trades found</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <!-- Signals Tab -->
+          <div id="signals-tab-content" class="tab-content">
+            <div class="modal-table-container">
+              <table class="modal-table">
+                <thead>
+                  <tr>
+                    <th class="left">ID</th>
+                    <th>Side</th>
+                    <th>Price</th>
+                    <th>Created At</th>
+                  </tr>
+                </thead>
+                <tbody id="signalsTableBody">
+                  <tr>
+                    <td colspan="4" class="text-center">No signals found</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <!-- Candlesticks Tab -->
+          <div id="candlesticks-tab-content" class="tab-content">
+            <div class="modal-table-container">
+              <table class="modal-table">
+                <thead>
+                  <tr>
+                    <th class="left">Event Time</th>
+                    <th>Broker</th>
+                    <th>Symbol</th>
+                    <th>Timestamp</th>
+                    <th>Interval</th>
+                    <th>Open</th>
+                    <th>High</th>
+                    <th>Low</th>
+                    <th>Close</th>
+                    <th>Volume</th>
+                    <th>Number Of Trades</th>
+                  </tr>
+                </thead>
+                <tbody id="candlesticksTableBody">
+                  <tr>
+                    <td colspan="11" class="text-center">No candlesticks found</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="button modal-close-btn">Close</button>
+    </div>
+  </div>
+</div>

@@ -28,13 +28,13 @@ type BacktestConfig struct {
 }
 
 type Backtest struct {
-	Id           uuid.UUID                  `json:"id"`
-	Config       *BacktestConfig            `json:"config"`
-	Position     *Position                  `json:"position"`
-	Trades       []*Trade                   `json:"trades"`
-	Orders       []*Order                   `json:"orders"`
-	Signals      []*Signal                  `json:"signals"`
-	Candlesticks []hermesModels.CandleStick `json:"candlesticks"`
+	Id           uuid.UUID                   `json:"id"`
+	Config       *BacktestConfig             `json:"config"`
+	Position     *Position                   `json:"position"`
+	Trades       []*Trade                    `json:"trades"`
+	Orders       []*Order                    `json:"orders"`
+	Signals      []*Signal                   `json:"signals"`
+	Candlesticks []*hermesModels.CandleStick `json:"candlesticks"`
 
 	Cash decimal.Decimal `json:"cash"`
 
@@ -52,7 +52,7 @@ func NewBacktest(config *BacktestConfig) *Backtest {
 		Trades:       make([]*Trade, 0),
 		Orders:       make([]*Order, 0),
 		Signals:      make([]*Signal, 0),
-		Candlesticks: make([]hermesModels.CandleStick, 0),
+		Candlesticks: make([]*hermesModels.CandleStick, 0),
 		Cash:         config.InitialCapital,
 		CurrentPrice: decimal.Zero,
 		CurrentTime:  time.Now().UTC(),

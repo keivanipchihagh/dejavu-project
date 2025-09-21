@@ -110,10 +110,30 @@ func (s *Service) startHTTPGateway(grpcAddr, httpAddr string) {
 		logrus.Fatalf("failed to register gateway: %v", err)
 	}
 
-	// Start HTTP server
+	// Add CORS middleware
+	corsHandler := func(h http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Set CORS headers
+			w.Header().Set("Access-Control-Allow-Origin", "*")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
+			w.Header().Set("Access-Control-Max-Age", "86400")
+
+			// Handle preflight OPTIONS request
+			if r.Method == "OPTIONS" {
+				w.WriteHeader(http.StatusOK)
+				return
+			}
+
+			// Call the next handler
+			h.ServeHTTP(w, r)
+		})
+	}
+
+	// Start HTTP server with CORS middleware
 	s.httpServer = &http.Server{
 		Addr:    httpAddr,
-		Handler: mux,
+		Handler: corsHandler(mux),
 	}
 
 	go func() {

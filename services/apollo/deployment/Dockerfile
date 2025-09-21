@@ -17,7 +17,7 @@ COPY . .
 # Build the Go app
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    go build -o main services/hermes/main.go
+    go build -o main services/apollo/main.go
 
 # Start a new stage from a minimal base image (Alpine)
 FROM alpine:3.22

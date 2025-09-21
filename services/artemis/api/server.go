@@ -47,7 +47,7 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 		return nil, err
 	}
 
-	backtestStruct := backtestToProto(*backtest)
+	backtestStruct := backtestToProto(backtest)
 
 	return &pb.GetBacktestResponse{
 		Backtest: backtestStruct,
@@ -62,7 +62,7 @@ func (s *Server) ListBrokers(ctx context.Context, req *emptypb.Empty) (*pb.ListB
 	}
 
 	brokerStructs := lo.Map(brokers, func(broker models.Broker, _ int) *pb.Broker {
-		return brokerToProto(broker)
+		return brokerToProto(&broker)
 	})
 
 	return &pb.ListBrokersResponse{
@@ -78,7 +78,7 @@ func (s *Server) ListSymbols(ctx context.Context, req *emptypb.Empty) (*pb.ListS
 	}
 
 	symbolStructs := lo.Map(symbols, func(symbol models.Symbol, _ int) *pb.Symbol {
-		return symbolToProto(symbol)
+		return symbolToProto(&symbol)
 	})
 
 	return &pb.ListSymbolsResponse{
@@ -101,7 +101,7 @@ func (s *Server) GetCandlesticks(ctx context.Context, req *pb.GetCandlesticksReq
 	}
 
 	candlestickStructs := lo.Map(candlesticks, func(candlestick models.CandleStick, _ int) *pb.Candlestick {
-		return candlestickToProto(candlestick)
+		return candlestickToProto(&candlestick)
 	})
 
 	return &pb.GetCandlesticksResponse{

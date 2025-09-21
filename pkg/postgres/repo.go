@@ -257,12 +257,11 @@ func (r *RepoImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T)
 		query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
 		query.WriteString(" LIMIT 1")
 
-		var entity T
 		// Prepare scan args for all columns
 		scanArgs := make([]interface{}, len(r.Columns))
 		// Use reflection to get pointers to the fields of entity
 		for i, col := range r.Columns {
-			scanArgs[i] = reflection.GetFieldAddr(&entity, col)
+			scanArgs[i] = reflection.GetFieldAddr(bindStruct, col)
 		}
 
 		err = r.Client.QueryRow(ctx, query.String(), values...).Scan(scanArgs...)

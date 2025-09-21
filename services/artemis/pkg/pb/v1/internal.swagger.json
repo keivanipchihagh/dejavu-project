@@ -50,7 +50,7 @@
       }
     },
     "/v1/backtests/{id}": {
-      "post": {
+      "get": {
         "operationId": "ArtemisService_GetBacktest",
         "responses": {
           "200": {
@@ -72,14 +72,6 @@
             "in": "path",
             "required": true,
             "type": "string"
-          },
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/ArtemisServiceGetBacktestBody"
-            }
           }
         ],
         "tags": [
@@ -240,9 +232,6 @@
     }
   },
   "definitions": {
-    "ArtemisServiceGetBacktestBody": {
-      "type": "object"
-    },
     "protobufAny": {
       "type": "object",
       "properties": {
