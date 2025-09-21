@@ -29,7 +29,7 @@ var (
 	symbolTableName   = "symbols"
 	symbolTableSchema = `
 		CREATE TABLE IF NOT EXISTS symbols (
-			id SERIAL PRIMARY KEY,
+			id BIGINT PRIMARY KEY,
 			name VARCHAR(255) NOT NULL UNIQUE
 		);
 	`

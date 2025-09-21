@@ -29,7 +29,7 @@ var (
 	brokerTableName   = "brokers"
 	brokerTableSchema = `
 		CREATE TABLE IF NOT EXISTS brokers (
-			id SERIAL PRIMARY KEY,
+			id BIGINT PRIMARY KEY,
 			name VARCHAR(255) NOT NULL UNIQUE
 		);
 	`

@@ -19,11 +19,11 @@ type Handler struct {
 	templates    *template.Template
 	Mux          *http.ServeMux
 	userRepo     repositories.UserRepository
-	backtestRepo artemisRepositories.BacktestRepository
+	backtestRepo artemisRepositories.BacktestRepo
 	ctx          context.Context
 }
 
-func NewHandler(userRepo repositories.UserRepository, backtestRepo artemisRepositories.BacktestRepository) *Handler {
+func NewHandler(userRepo repositories.UserRepository, backtestRepo artemisRepositories.BacktestRepo) *Handler {
 
 	// Create template with custom functions
 	tmpl := template.New("").Funcs(template.FuncMap{
@@ -132,7 +132,7 @@ func (h *Handler) BacktestHandler(w http.ResponseWriter, r *http.Request) {
 	user := h.getUserFromContext(r).(*models.User)
 
 	// Get the specific backtest
-	backtest, err := h.backtestRepo.GetById(h.ctx, backtestId)
+	backtest, err := h.backtestRepo.Get(h.ctx, backtestId)
 	if err != nil {
 		http.Error(w, "Backtest not found", http.StatusNotFound)
 		logrus.WithError(err).WithField("backtestId", backtestId).Error("failed to get backtest")

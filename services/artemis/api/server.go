@@ -5,6 +5,9 @@ import (
 
 	"github.com/dejavu-project/services/artemis/internal/handlers"
 	"github.com/dejavu-project/services/artemis/pkg/pb/v1"
+	"github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/google/uuid"
+	"github.com/samber/lo"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -37,6 +40,20 @@ func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*
 	return &pb.RunBacktestResponse{}, nil
 }
 
+func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*pb.GetBacktestResponse, error) {
+	id := uuid.MustParse(req.Id)
+	backtest, err := s.handler.GetBacktest(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	backtestStruct := backtestToProto(*backtest)
+
+	return &pb.GetBacktestResponse{
+		Backtest: backtestStruct,
+	}, nil
+}
+
 // ListBrokers returns a list of brokers
 func (s *Server) ListBrokers(ctx context.Context, req *emptypb.Empty) (*pb.ListBrokersResponse, error) {
 	brokers, err := s.handler.ListBrokers(ctx)
@@ -44,14 +61,9 @@ func (s *Server) ListBrokers(ctx context.Context, req *emptypb.Empty) (*pb.ListB
 		return nil, err
 	}
 
-	var brokerStructs []*pb.Broker
-	for _, broker := range brokers {
-		bs := &pb.Broker{
-			Id:   broker.Id,
-			Name: broker.Name,
-		}
-		brokerStructs = append(brokerStructs, bs)
-	}
+	brokerStructs := lo.Map(brokers, func(broker models.Broker, _ int) *pb.Broker {
+		return brokerToProto(broker)
+	})
 
 	return &pb.ListBrokersResponse{
 		Brokers: brokerStructs,
@@ -65,14 +77,9 @@ func (s *Server) ListSymbols(ctx context.Context, req *emptypb.Empty) (*pb.ListS
 		return nil, err
 	}
 
-	var symbolStructs []*pb.Symbol
-	for _, symbol := range symbols {
-		bs := &pb.Symbol{
-			Id:   symbol.Id,
-			Name: symbol.Name,
-		}
-		symbolStructs = append(symbolStructs, bs)
-	}
+	symbolStructs := lo.Map(symbols, func(symbol models.Symbol, _ int) *pb.Symbol {
+		return symbolToProto(symbol)
+	})
 
 	return &pb.ListSymbolsResponse{
 		Symbols: symbolStructs,
@@ -93,21 +100,9 @@ func (s *Server) GetCandlesticks(ctx context.Context, req *pb.GetCandlesticksReq
 		return nil, err
 	}
 
-	var candlestickStructs []*pb.Candlestick
-	for _, candlestick := range candlesticks {
-		cs := &pb.Candlestick{
-			Timestamp: candlestick.Timestamp.Unix(),
-			Broker:    candlestick.Broker,
-			Symbol:    candlestick.Symbol,
-			Interval:  candlestick.Interval,
-			Open:      candlestick.Open.String(),
-			High:      candlestick.High.String(),
-			Low:       candlestick.Low.String(),
-			Close:     candlestick.Close.String(),
-			Volume:    candlestick.Volume.String(),
-		}
-		candlestickStructs = append(candlestickStructs, cs)
-	}
+	candlestickStructs := lo.Map(candlesticks, func(candlestick models.CandleStick, _ int) *pb.Candlestick {
+		return candlestickToProto(candlestick)
+	})
 
 	return &pb.GetCandlesticksResponse{
 		Candlesticks: candlestickStructs,

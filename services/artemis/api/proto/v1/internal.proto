@@ -7,9 +7,7 @@ package artemis.v1;
 // Where the generated code will live
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
-import "v1/candlestick.proto";
-import "v1/broker.proto";
-import "v1/symbol.proto";
+import "v1/internal_structs.proto";
 import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
@@ -22,6 +20,12 @@ service ArtemisService {
             body: "*"
         };
     };
+    rpc GetBacktest (GetBacktestRequest) returns (GetBacktestResponse)  {
+        option (google.api.http) = {
+            post: "/v1/backtests/{id}"
+            body: "*"
+        };
+    }
     // Strategies
     rpc ListStrategies(google.protobuf.Empty) returns (ListStrategiesResponse) {
         option (google.api.http) = {
@@ -52,6 +56,18 @@ service ArtemisService {
             get: "/v1/symbols"
         };
     }
+}
+
+//-----------------------------------------------------------------------------
+// Messages: GetBacktest
+//-----------------------------------------------------------------------------
+
+message GetBacktestRequest {
+    string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetBacktestResponse {
+    Backtest backtest = 1;
 }
 
 //-----------------------------------------------------------------------------

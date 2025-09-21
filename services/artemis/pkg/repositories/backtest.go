@@ -16,10 +16,10 @@ type BacktestRepoImpl struct {
 	logger *logrus.Entry
 }
 
-type BacktestRepository interface {
+type BacktestRepo interface {
 	Create(ctx context.Context, backtest models.Backtest) error
 	List(ctx context.Context) ([]models.Backtest, error)
-	GetById(ctx context.Context, id uuid.UUID) (*models.Backtest, error)
+	Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error)
 }
 
 var (
@@ -51,7 +51,7 @@ var (
 	`
 )
 
-func NewBacktestRepository(serviceName string, client *postgres.PostgresClient) BacktestRepository {
+func NewBacktestRepo(serviceName string, client *postgres.PostgresClient) BacktestRepo {
 	repo := BacktestRepoImpl{
 		repo: &postgres.RepoImpl[models.Backtest]{
 			ServiceName: serviceName,
@@ -82,9 +82,12 @@ func (r *BacktestRepoImpl) List(ctx context.Context) ([]models.Backtest, error) 
 	return backtests, nil
 }
 
-func (r *BacktestRepoImpl) GetById(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
+func (r *BacktestRepoImpl) Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
 	var backtest models.Backtest
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &backtest); err != nil {
+		if err == postgres.ErrRecordNotFound {
+			return nil, nil // Return nil for not found
+		}
 		return nil, err
 	}
 	return &backtest, nil

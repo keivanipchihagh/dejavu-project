@@ -40,7 +40,7 @@ func (s *Service) Start(service *service.Service) {
 
 	// Initialize repositories
 	userRepo := repositories.NewUserRepository(service.Name, postgresClient)
-	backtestRepo := artemisRepo.NewBacktestRepository(service.Name, postgresClient)
+	backtestRepo := artemisRepo.NewBacktestRepo(service.Name, postgresClient)
 
 	s.ctx = service.Ctx
 

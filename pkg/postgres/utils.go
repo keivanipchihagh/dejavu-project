@@ -75,7 +75,7 @@ func (r *RepoImpl[T]) getNonPrimaryKeys() []string {
 	return nonPrimaryKeys
 }
 
-// insertQuery returns the INSERT query and its values
+// insertQuery returns the INSERT query and its values, and appends RETURNING id
 func (r *RepoImpl[T]) insertQuery(entity T) ([]interface{}, strings.Builder) {
 	var query strings.Builder
 	var placeholders []string

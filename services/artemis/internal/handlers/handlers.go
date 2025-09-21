@@ -4,8 +4,11 @@ import (
 	"context"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
+	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 )
 
@@ -13,6 +16,7 @@ type Handler struct {
 	candlestickRepo hermesRepositories.CandleStickRepo
 	symbolRepo      hermesRepositories.SymbolRepo
 	brokerRepo      hermesRepositories.BrokerRepo
+	backtestRepo    repositories.BacktestRepo
 	logger          *logrus.Entry
 }
 
@@ -21,11 +25,13 @@ func NewHandler(
 	candlestickRepo hermesRepositories.CandleStickRepo,
 	symbolRepo hermesRepositories.SymbolRepo,
 	brokerRepo hermesRepositories.BrokerRepo,
+	backtestRepo repositories.BacktestRepo,
 ) *Handler {
 	return &Handler{
 		candlestickRepo: candlestickRepo,
 		symbolRepo:      symbolRepo,
 		brokerRepo:      brokerRepo,
+		backtestRepo:    backtestRepo,
 		logger:          logrus.WithField("module", "handlers"),
 	}
 }
@@ -37,7 +43,16 @@ func (h *Handler) ListBrokers(ctx context.Context) ([]hermesModels.Broker, error
 
 // ListSymbols returns a list of symbols
 func (h *Handler) ListSymbols(ctx context.Context) ([]hermesModels.Symbol, error) {
-	return h.symbolRepo.List(ctx)
+	symbols, err := h.symbolRepo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return symbols, nil
+}
+
+// GetBacktest returns a backtest information
+func (h *Handler) GetBacktest(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
+	return h.backtestRepo.Get(ctx, id)
 }
 
 // GetCandlesticks returns a list of candlesticks

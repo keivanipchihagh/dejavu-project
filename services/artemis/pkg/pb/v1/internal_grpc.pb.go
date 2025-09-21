@@ -4,7 +4,7 @@
 // - protoc             v4.24.4
 // source: v1/internal.proto
 
-//go:generate mockgen -source=internal.pb.go -destination=../mock/internal.pb.go
+//go:generate mockgen -source=candlestick.go -destination=mocks/candlestick_mock.go
 
 package pb
 
@@ -23,6 +23,7 @@ const _ = grpc.SupportPackageIsVersion8
 
 const (
 	ArtemisService_RunBacktest_FullMethodName     = "/artemis.v1.ArtemisService/RunBacktest"
+	ArtemisService_GetBacktest_FullMethodName     = "/artemis.v1.ArtemisService/GetBacktest"
 	ArtemisService_ListStrategies_FullMethodName  = "/artemis.v1.ArtemisService/ListStrategies"
 	ArtemisService_ListIndicators_FullMethodName  = "/artemis.v1.ArtemisService/ListIndicators"
 	ArtemisService_GetCandlesticks_FullMethodName = "/artemis.v1.ArtemisService/GetCandlesticks"
@@ -36,6 +37,7 @@ const (
 type ArtemisServiceClient interface {
 	// Backtest
 	RunBacktest(ctx context.Context, in *RunBacktestRequest, opts ...grpc.CallOption) (*RunBacktestResponse, error)
+	GetBacktest(ctx context.Context, in *GetBacktestRequest, opts ...grpc.CallOption) (*GetBacktestResponse, error)
 	// Strategies
 	ListStrategies(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListStrategiesResponse, error)
 	// Indicators
@@ -60,6 +62,16 @@ func (c *artemisServiceClient) RunBacktest(ctx context.Context, in *RunBacktestR
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(RunBacktestResponse)
 	err := c.cc.Invoke(ctx, ArtemisService_RunBacktest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *artemisServiceClient) GetBacktest(ctx context.Context, in *GetBacktestRequest, opts ...grpc.CallOption) (*GetBacktestResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetBacktestResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_GetBacktest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -122,6 +134,7 @@ func (c *artemisServiceClient) ListSymbols(ctx context.Context, in *emptypb.Empt
 type ArtemisServiceServer interface {
 	// Backtest
 	RunBacktest(context.Context, *RunBacktestRequest) (*RunBacktestResponse, error)
+	GetBacktest(context.Context, *GetBacktestRequest) (*GetBacktestResponse, error)
 	// Strategies
 	ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error)
 	// Indicators
@@ -141,6 +154,9 @@ type UnimplementedArtemisServiceServer struct {
 
 func (UnimplementedArtemisServiceServer) RunBacktest(context.Context, *RunBacktestRequest) (*RunBacktestResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RunBacktest not implemented")
+}
+func (UnimplementedArtemisServiceServer) GetBacktest(context.Context, *GetBacktestRequest) (*GetBacktestResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetBacktest not implemented")
 }
 func (UnimplementedArtemisServiceServer) ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListStrategies not implemented")
@@ -184,6 +200,24 @@ func _ArtemisService_RunBacktest_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ArtemisServiceServer).RunBacktest(ctx, req.(*RunBacktestRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArtemisService_GetBacktest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetBacktestRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).GetBacktest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_GetBacktest_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).GetBacktest(ctx, req.(*GetBacktestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -288,6 +322,10 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RunBacktest",
 			Handler:    _ArtemisService_RunBacktest_Handler,
+		},
+		{
+			MethodName: "GetBacktest",
+			Handler:    _ArtemisService_GetBacktest_Handler,
 		},
 		{
 			MethodName: "ListStrategies",

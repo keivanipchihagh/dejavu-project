@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
@@ -21,7 +20,6 @@ func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
 
 	return &Runner{
 		&models.Backtest{
-			Id:           uuid.New(),
 			Config:       config,
 			Position:     nil,
 			Trades:       make([]*models.Trade, 0),

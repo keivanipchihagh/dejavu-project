@@ -23,10 +23,10 @@ func main() {
 	// Initialize PostgreSQL client
 	postgresClient, err := postgres.NewPostgresClient(context.Background(), configs.PostgresConfig{
 		Host:     "localhost",
-		Port:     5433,
-		Username: "postgres",
+		Port:     5432,
+		Username: "keivanipchihagh",
 		Password: "9vd7S8LEQrjBhTgNsxwsfsWM2acJUmhb",
-		Database: "postgres",
+		Database: "timescaledb",
 		SSLMode:  "disable",
 		MinConns: 3,
 		MaxConns: 10,
@@ -36,7 +36,7 @@ func main() {
 	}
 
 	// Initialize repositories
-	backtestRepo := repositories.NewBacktestRepository("artemis", postgresClient)
+	backtestRepo := repositories.NewBacktestRepo("artemis", postgresClient)
 
 	backtest := CreateMockBacktest()
 

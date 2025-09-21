@@ -13,7 +13,7 @@ import (
 	"github.com/dejavu-project/services/artemis/api"
 	"github.com/dejavu-project/services/artemis/internal/config"
 	"github.com/dejavu-project/services/artemis/internal/handlers"
-	"github.com/dejavu-project/services/artemis/pkg/pb/v1"
+	pb "github.com/dejavu-project/services/artemis/pkg/pb/v1"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
@@ -46,13 +46,13 @@ func (s *Service) Start(service *service.Service) {
 	}
 
 	// Initialize repositories
-	_ = repositories.NewBacktestRepository(service.Name, postgresClient)
+	backtestRepo := repositories.NewBacktestRepo(service.Name, postgresClient)
 	candlestickRepo := hermesRepositories.NewCandleStickRepo(service.Name, postgresClient)
 	symbolRepo := hermesRepositories.NewSymbolRepo(service.Name, postgresClient)
 	brokerRepo := hermesRepositories.NewBrokerRepo(service.Name, postgresClient)
 
 	// Initialize modulesq
-	candlestickModule := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo)
+	candlestickModule := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, backtestRepo)
 
 	// Initialie Handlers
 	handler := api.NewServer(*candlestickModule)

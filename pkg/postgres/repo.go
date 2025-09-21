@@ -2,7 +2,7 @@ package postgres
 
 import (
 	"context"
-	"errors"
+	"database/sql"
 	"strconv"
 	"strings"
 	"time"
@@ -12,10 +12,6 @@ import (
 )
 
 type Fields map[string]interface{}
-
-var (
-	ErrUnknownColumn = errors.New("unknown column")
-)
 
 type RepoImpl[T any] struct {
 	ServiceName string
@@ -261,14 +257,22 @@ func (r *RepoImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T)
 		query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
 		query.WriteString(" LIMIT 1")
 
+		var entity T
 		// Prepare scan args for all columns
-		dest := make([]interface{}, len(r.Columns))
-		// Use reflection to get pointers to the fields of bindStruct
+		scanArgs := make([]interface{}, len(r.Columns))
+		// Use reflection to get pointers to the fields of entity
 		for i, col := range r.Columns {
-			dest[i] = reflection.GetFieldAddr(bindStruct, col)
+			scanArgs[i] = reflection.GetFieldAddr(&entity, col)
 		}
 
-		return r.Client.QueryRow(ctx, query.String(), values...).Scan(dest...)
+		err = r.Client.QueryRow(ctx, query.String(), values...).Scan(scanArgs...)
+		if err != nil {
+			if err == sql.ErrNoRows {
+				return ErrRecordNotFound
+			}
+			return err
+		}
+		return nil
 	})
 }
 

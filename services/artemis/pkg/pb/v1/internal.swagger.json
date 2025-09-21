@@ -1,7 +1,7 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "go:generate mockgen -source=internal.pb.go -destination=../mock/internal.pb.go",
+    "title": "v1/internal.proto",
     "version": "version not set"
   },
   "tags": [
@@ -41,6 +41,44 @@
             "required": true,
             "schema": {
               "$ref": "#/definitions/v1RunBacktestRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/v1/backtests/{id}": {
+      "post": {
+        "operationId": "ArtemisService_GetBacktest",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetBacktestResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ArtemisServiceGetBacktestBody"
             }
           }
         ],
@@ -202,6 +240,9 @@
     }
   },
   "definitions": {
+    "ArtemisServiceGetBacktestBody": {
+      "type": "object"
+    },
     "protobufAny": {
       "type": "object",
       "properties": {
@@ -230,12 +271,58 @@
         }
       }
     },
+    "v1Backtest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/definitions/v1Position"
+        },
+        "trades": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Trade"
+          }
+        },
+        "orders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Order"
+          }
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Signal"
+          }
+        },
+        "candlesticks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Candlestick"
+          }
+        },
+        "cash": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
     "v1Broker": {
       "type": "object",
       "properties": {
         "id": {
-          "type": "integer",
-          "format": "int32"
+          "type": "string",
+          "format": "int64"
         },
         "name": {
           "type": "string"
@@ -272,6 +359,14 @@
         },
         "volume": {
           "type": "string"
+        }
+      }
+    },
+    "v1GetBacktestResponse": {
+      "type": "object",
+      "properties": {
+        "backtest": {
+          "$ref": "#/definitions/v1Backtest"
         }
       }
     },
@@ -317,21 +412,194 @@
         }
       }
     },
+    "v1Order": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/v1OrderSide"
+        },
+        "type": {
+          "$ref": "#/definitions/v1OrderType"
+        },
+        "status": {
+          "$ref": "#/definitions/v1OrderStatus"
+        },
+        "quantity": {
+          "type": "string"
+        },
+        "price": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
+        },
+        "filledAt": {
+          "type": "string",
+          "format": "int64"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "v1OrderSide": {
+      "type": "string",
+      "enum": [
+        "ORDER_SIDE_UNSPECIFIED",
+        "ORDER_SIDE_BUY",
+        "ORDER_SIDE_SELL"
+      ],
+      "default": "ORDER_SIDE_UNSPECIFIED",
+      "title": "Order sides (buy, sell)"
+    },
+    "v1OrderStatus": {
+      "type": "string",
+      "enum": [
+        "ORDER_STATUS_UNSPECIFIED",
+        "ORDER_STATUS_PENDING",
+        "ORDER_STATUS_FILLED",
+        "ORDER_STATUS_CANCELLED",
+        "ORDER_STATUS_REJECTED",
+        "ORDER_STATUS_EXPIRED"
+      ],
+      "default": "ORDER_STATUS_UNSPECIFIED",
+      "title": "Order statuses (lifecycle)"
+    },
+    "v1OrderType": {
+      "type": "string",
+      "enum": [
+        "ORDER_TYPE_UNSPECIFIED",
+        "ORDER_TYPE_MARKET",
+        "ORDER_TYPE_LIMIT",
+        "ORDER_TYPE_STOP",
+        "ORDER_TYPE_STOP_LIMIT"
+      ],
+      "default": "ORDER_TYPE_UNSPECIFIED",
+      "title": "Order types (market, limit, stop, stop-limit)"
+    },
+    "v1Position": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/v1PositionSide"
+        },
+        "quantity": {
+          "type": "string"
+        },
+        "entryPrice": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/v1PositionStatus"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
+        },
+        "closedAt": {
+          "type": "string",
+          "format": "int64"
+        },
+        "exitPrice": {
+          "type": "string"
+        }
+      }
+    },
+    "v1PositionSide": {
+      "type": "string",
+      "enum": [
+        "POSITION_SIDE_UNSPECIFIED",
+        "POSITION_SIDE_LONG",
+        "POSITION_SIDE_SHORT"
+      ],
+      "default": "POSITION_SIDE_UNSPECIFIED",
+      "title": "Position sides (long, short)"
+    },
+    "v1PositionStatus": {
+      "type": "string",
+      "enum": [
+        "POSITION_STATUS_UNSPECIFIED",
+        "POSITION_STATUS_OPEN",
+        "POSITION_STATUS_CLOSED"
+      ],
+      "default": "POSITION_STATUS_UNSPECIFIED",
+      "title": "Position status values"
+    },
     "v1RunBacktestRequest": {
       "type": "object"
     },
     "v1RunBacktestResponse": {
       "type": "object"
     },
+    "v1Signal": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/v1SignalSide"
+        },
+        "price": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "v1SignalSide": {
+      "type": "string",
+      "enum": [
+        "SIGNAL_SIDE_UNSPECIFIED",
+        "SIGNAL_SIDE_BUY",
+        "SIGNAL_SIDE_SELL"
+      ],
+      "default": "SIGNAL_SIDE_UNSPECIFIED",
+      "title": "Signal sides (buy, sell)"
+    },
     "v1Symbol": {
       "type": "object",
       "properties": {
         "id": {
-          "type": "integer",
-          "format": "int32"
+          "type": "string",
+          "format": "int64"
         },
         "name": {
           "type": "string"
+        }
+      }
+    },
+    "v1Trade": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/v1OrderSide"
+        },
+        "quantity": {
+          "type": "string"
+        },
+        "price": {
+          "type": "string"
+        },
+        "commission": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
         }
       }
     }

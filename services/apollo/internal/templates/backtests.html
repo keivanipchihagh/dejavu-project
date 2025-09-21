@@ -12,6 +12,296 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
     integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  
+  <style>
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-content {
+      background-color: #fff;
+      margin: 5% auto;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 800px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      background-color: #f9fafb;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: #1f2937;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .close {
+      color: #6b7280;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.2s ease;
+    }
+
+    .close:hover,
+    .close:focus {
+      color: #374151;
+      text-decoration: none;
+    }
+
+    .modal-body {
+      padding: 24px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 16px 24px;
+      border-top: 1px solid #e5e7eb;
+      background-color: #f9fafb;
+      border-radius: 0 0 8px 8px;
+    }
+
+    .modal-close-btn {
+      background-color: #6b7280;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 0.2s ease;
+    }
+
+    .modal-close-btn:hover {
+      background-color: #4b5563;
+    }
+
+    /* Clickable row styles */
+    .clickable-row {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .clickable-row:hover {
+      background-color: #f8fafc;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Modal Sections */
+    .modal-section {
+      margin-top: 20px;
+    }
+
+    /* Portfolio Grid */
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .portfolio-box {
+      background-color: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .portfolio-box:hover {
+      background-color: #f1f5f9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .portfolio-box h3 {
+      margin: 0 0 8px 0;
+      color: #6b7280;
+      font-size: 14px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .portfolio-box p {
+      margin: 0;
+      color: #1f2937;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* Modal Tabs */
+    .modal-tabs {
+      display: flex;
+      border-bottom: 2px solid #e5e7eb;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .modal-tab {
+      background: none;
+      border: none;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6b7280;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-tab:hover {
+      color: #374151;
+      background-color: #f9fafb;
+    }
+
+    .modal-tab.active {
+      color: #3b82f6;
+      border-bottom-color: #3b82f6;
+      background-color: #eff6ff;
+    }
+
+    .modal-tab i {
+      font-size: 12px;
+    }
+
+    /* Modal Tab Content */
+    .modal-tab-content {
+      min-height: 300px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Modal Tables */
+    .modal-table-container {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .modal-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+    }
+
+    .modal-table th {
+      background-color: #f9fafb;
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: #374151;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+
+    .modal-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f3f4f6;
+      color: #374151;
+      font-size: 14px;
+    }
+
+    .modal-table tbody tr:hover {
+      background-color: #f9fafb;
+    }
+
+    .modal-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .modal-table .left {
+      text-align: left;
+    }
+
+    .modal-table .text-center {
+      text-align: center;
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    .modal-table .green {
+      color: #059669;
+      font-weight: 500;
+    }
+
+    .modal-table .red {
+      color: #dc2626;
+      font-weight: 500;
+    }
+
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .modal-content {
+        margin: 10% auto;
+        width: 95%;
+      }
+      
+      .modal-header {
+        padding: 16px 20px;
+      }
+      
+      .modal-body {
+        padding: 20px;
+      }
+      
+      .modal-footer {
+        padding: 12px 20px;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -51,40 +341,26 @@
             <thead>
               <tr>
                 <th class="left">ID</th>
-                <th>Initial Capital</th>
                 <th>Total Value</th>
-                <th>Total PnL</th>
-                <th>Max Drawdown</th>
                 <th>Trades</th>
                 <th>Signals</th>
                 <th>Created At</th>
-                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {{ if and .Backtests (gt (len .Backtests) 0) }}
                 {{ range .Backtests }}
-                <tr>
+                <tr class="clickable-row" data-backtest-id="{{ .Id }}">
                   <td class="left">{{ .Id }}</td>
-                  <td>{{ if hasValue .Config }}{{ formatCurrency .Config.InitialCapital }}{{ else }}N/A{{ end }}</td>
                   <td>{{ formatCurrency .TotalValue }}</td>
-                  <td>{{ formatCurrency .TotalPnL }}</td>
-                  <td>{{ formatPercentage .MaxDrawdown }}</td>
                   <td>{{ len .Trades }}</td>
                   <td>{{ len .Signals }}</td>
                   <td>{{ .CreatedAt.Format "Jan 02, 2006" }}</td>
-                  <td>
-                    <div class="buttons">
-                      <a class="button" title="View Details" href="/backtests/{{ .Id }}">
-                        <i class="fas fa-eye"></i>
-                      </a>
-                    </div>
-                  </td>
                 </tr>
                 {{ end }}
               {{ else }}
                 <tr>
-                  <td colspan="11" class="text-center">No backtests found</td>
+                  <td colspan="8" class="text-center">No backtests found</td>
                 </tr>
               {{ end }}
             </tbody>
@@ -117,7 +393,495 @@
       </section>
     </main>
   </div>
+
+  <!-- Modal -->
+  <div id="backtestModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Backtest Details</h2>
+        <span class="close">&times;</span>
+      </div>
+      <div class="modal-body">
+        <div id="modalContent">
+          <p>Loading backtest details...</p>
+        </div>
+        
+        <!-- Portfolio Section -->
+        <div id="portfolioSection" class="modal-section" style="display: none;">
+          <div class="portfolio-grid">
+            <div class="portfolio-box">
+              <div>
+                <h3>Cash</h3>
+              </div>
+              <div>
+                <p id="portfolioCash">$0.00</p>
+              </div>
+            </div>
+            <div class="portfolio-box">
+              <div>
+                <h3>Total Value</h3>
+              </div>
+              <div>
+                <p id="portfolioTotalValue">$0.00</p>
+              </div>
+            </div>
+            <div class="portfolio-box">
+              <div>
+                <h3>Total P&L</h3>
+              </div>
+              <div>
+                <p id="portfolioTotalPnL">$0.00</p>
+              </div>
+            </div>
+            <div class="portfolio-box">
+              <div>
+                <h3>Max Drawdown</h3>
+              </div>
+              <div>
+                <p id="portfolioMaxDrawdown">0%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div id="tabsSection" class="modal-section" style="display: none;">
+          <div class="modal-tabs">
+            <button class="modal-tab active" data-tab="orders">
+              <i class="fas fa-shopping-cart"></i> Orders (<span id="ordersCount">0</span>)
+            </button>
+            <button class="modal-tab" data-tab="trades">
+              <i class="fas fa-exchange-alt"></i> Trades (<span id="tradesCount">0</span>)
+            </button>
+            <button class="modal-tab" data-tab="signals">
+              <i class="fas fa-signal"></i> Signals (<span id="signalsCount">0</span>)
+            </button>
+            <button class="modal-tab" data-tab="candlesticks">
+              <i class="fas fa-chart-line"></i> Candlesticks (<span id="candlesticksCount">0</span>)
+            </button>
+          </div>
+          
+          <!-- Tab Content -->
+          <div class="modal-tab-content">
+            <!-- Orders Tab -->
+            <div id="orders-tab-content" class="tab-content active">
+              <div class="modal-table-container">
+                <table class="modal-table">
+                  <thead>
+                    <tr>
+                      <th class="left">ID</th>
+                      <th>Type</th>
+                      <th>Side</th>
+                      <th>Quantity</th>
+                      <th>Price</th>
+                      <th>Status</th>
+                      <th>Filled At</th>
+                      <th>Created At</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ordersTableBody">
+                    <tr>
+                      <td colspan="8" class="text-center">No orders found</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Trades Tab -->
+            <div id="trades-tab-content" class="tab-content">
+              <div class="modal-table-container">
+                <table class="modal-table">
+                  <thead>
+                    <tr>
+                      <th class="left">ID</th>
+                      <th>Side</th>
+                      <th>Quantity</th>
+                      <th>Price</th>
+                      <th>Commission</th>
+                      <th>Created At</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tradesTableBody">
+                    <tr>
+                      <td colspan="6" class="text-center">No trades found</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Signals Tab -->
+            <div id="signals-tab-content" class="tab-content">
+              <div class="modal-table-container">
+                <table class="modal-table">
+                  <thead>
+                    <tr>
+                      <th class="left">ID</th>
+                      <th>Side</th>
+                      <th>Price</th>
+                      <th>Created At</th>
+                    </tr>
+                  </thead>
+                  <tbody id="signalsTableBody">
+                    <tr>
+                      <td colspan="4" class="text-center">No signals found</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Candlesticks Tab -->
+            <div id="candlesticks-tab-content" class="tab-content">
+              <div class="modal-table-container">
+                <table class="modal-table">
+                  <thead>
+                    <tr>
+                      <th class="left">Event Time</th>
+                      <th>Broker</th>
+                      <th>Symbol</th>
+                      <th>Timestamp</th>
+                      <th>Interval</th>
+                      <th>Open</th>
+                      <th>High</th>
+                      <th>Low</th>
+                      <th>Close</th>
+                      <th>Volume</th>
+                      <th>Number Of Trades</th>
+                    </tr>
+                  </thead>
+                  <tbody id="candlesticksTableBody">
+                    <tr>
+                      <td colspan="11" class="text-center">No candlesticks found</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="button modal-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/static/js/script.js"></script>
+  
+  <script>
+    $(document).ready(function() {
+      // Get the modal
+      const modal = document.getElementById('backtestModal');
+      const modalContent = document.getElementById('modalContent');
+      const portfolioSection = document.getElementById('portfolioSection');
+      const tabsSection = document.getElementById('tabsSection');
+      
+      // Get all clickable rows
+      const clickableRows = document.querySelectorAll('.clickable-row');
+      
+      // Get the close button and close span
+      const closeBtn = document.querySelector('.close');
+      const modalCloseBtn = document.querySelector('.modal-close-btn');
+      
+      // Function to show modal
+      function showModal(backtestId) {
+        modal.style.display = 'block';
+        modalContent.innerHTML = '<p>Loading backtest details...</p>';
+        portfolioSection.style.display = 'none';
+        tabsSection.style.display = 'none';
+        
+        // Fetch backtest details
+        fetch(`/backtests/${backtestId}`)
+          .then(response => {
+            if (!response.ok) {
+              throw new Error('Failed to fetch backtest details');
+            }
+            return response.text();
+          })
+          .then(html => {
+            // Parse the HTML to extract data
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            // Extract backtest data from the page
+            const backtestData = extractBacktestData(doc);
+            
+            // Update modal content
+            updateModalContent(backtestId, backtestData);
+          })
+          .catch(error => {
+            console.error('Error fetching backtest details:', error);
+            modalContent.innerHTML = `
+              <div style="text-align: center; padding: 20px; color: #dc2626;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 24px; margin-bottom: 10px;"></i>
+                <p>Error loading backtest details. Please try again.</p>
+                <button class="button" onclick="window.location.href='/backtests/${backtestId}'" style="margin-top: 10px;">
+                  <i class="fas fa-external-link-alt"></i> View Full Details
+                </button>
+              </div>
+            `;
+          });
+      }
+      
+      // Function to extract backtest data from the HTML
+      function extractBacktestData(doc) {
+        // Extract portfolio data from the grid
+        const portfolioData = {};
+        const boxes = doc.querySelectorAll('.box');
+        if (boxes.length > 0) {
+          const cashBox = boxes[0];
+          const cashText = cashBox.querySelector('p');
+          if (cashText) {
+            portfolioData.cash = cashText.textContent.trim().split(' ')[0]; // Extract just the currency value
+          }
+        }
+        
+        // Extract orders data
+        const orders = [];
+        const ordersRows = doc.querySelectorAll('#orders-tab .card-table tbody tr');
+        ordersRows.forEach(row => {
+          const cells = row.querySelectorAll('td');
+          if (cells.length >= 8) {
+            orders.push({
+              id: cells[0].textContent.trim(),
+              type: cells[1].textContent.trim(),
+              side: cells[2].textContent.trim(),
+              quantity: cells[3].textContent.trim(),
+              price: cells[4].textContent.trim(),
+              status: cells[5].textContent.trim(),
+              filledAt: cells[6].textContent.trim(),
+              createdAt: cells[7].textContent.trim(),
+              isBuy: cells[2].classList.contains('green')
+            });
+          }
+        });
+        
+        // Extract trades data
+        const trades = [];
+        const tradesRows = doc.querySelectorAll('#trades-tab .card-table tbody tr');
+        tradesRows.forEach(row => {
+          const cells = row.querySelectorAll('td');
+          if (cells.length >= 6) {
+            trades.push({
+              id: cells[0].textContent.trim(),
+              side: cells[1].textContent.trim(),
+              quantity: cells[2].textContent.trim(),
+              price: cells[3].textContent.trim(),
+              commission: cells[4].textContent.trim(),
+              createdAt: cells[5].textContent.trim(),
+              isBuy: cells[1].classList.contains('green')
+            });
+          }
+        });
+        
+        // Extract signals data
+        const signals = [];
+        const signalsRows = doc.querySelectorAll('#signals-tab .card-table tbody tr');
+        signalsRows.forEach(row => {
+          const cells = row.querySelectorAll('td');
+          if (cells.length >= 4) {
+            signals.push({
+              id: cells[0].textContent.trim(),
+              side: cells[1].textContent.trim(),
+              price: cells[2].textContent.trim(),
+              createdAt: cells[3].textContent.trim(),
+              isBuy: cells[1].classList.contains('green')
+            });
+          }
+        });
+        
+        // Extract candlesticks data
+        const candlesticks = [];
+        const candlesticksRows = doc.querySelectorAll('#candlesticks-tab .card-table tbody tr');
+        candlesticksRows.forEach(row => {
+          const cells = row.querySelectorAll('td');
+          if (cells.length >= 11) {
+            candlesticks.push({
+              eventTime: cells[0].textContent.trim(),
+              broker: cells[1].textContent.trim(),
+              symbol: cells[2].textContent.trim(),
+              timestamp: cells[3].textContent.trim(),
+              interval: cells[4].textContent.trim(),
+              open: cells[5].textContent.trim(),
+              high: cells[6].textContent.trim(),
+              low: cells[7].textContent.trim(),
+              close: cells[8].textContent.trim(),
+              volume: cells[9].textContent.trim(),
+              numberOfTrades: cells[10].textContent.trim()
+            });
+          }
+        });
+        
+        return {
+          portfolio: portfolioData,
+          orders: orders,
+          trades: trades,
+          signals: signals,
+          candlesticks: candlesticks
+        };
+      }
+      
+      // Function to update modal content with backtest data
+      function updateModalContent(backtestId, data) {
+        modalContent.innerHTML = '';
+        portfolioSection.style.display = 'block';
+        tabsSection.style.display = 'block';
+        
+        // Update portfolio section
+        document.getElementById('portfolioCash').textContent = data.portfolio.cash || '$0.00';
+        document.getElementById('portfolioTotalValue').textContent = '$1,234.56'; // Placeholder
+        document.getElementById('portfolioTotalPnL').textContent = '+$234.56'; // Placeholder
+        document.getElementById('portfolioMaxDrawdown').textContent = '5.2%'; // Placeholder
+        
+        // Update counts
+        document.getElementById('ordersCount').textContent = data.orders.length;
+        document.getElementById('tradesCount').textContent = data.trades.length;
+        document.getElementById('signalsCount').textContent = data.signals.length;
+        document.getElementById('candlesticksCount').textContent = data.candlesticks.length;
+        
+        // Update tables
+        updateOrdersTable(data.orders);
+        updateTradesTable(data.trades);
+        updateSignalsTable(data.signals);
+        updateCandlesticksTable(data.candlesticks);
+      }
+      
+      // Function to update orders table
+      function updateOrdersTable(orders) {
+        const tbody = document.getElementById('ordersTableBody');
+        if (orders.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" class="text-center">No orders found</td></tr>';
+          return;
+        }
+        
+        tbody.innerHTML = orders.map(order => `
+          <tr>
+            <td class="left">${order.id}</td>
+            <td>${order.type}</td>
+            <td class="${order.isBuy ? 'green' : 'red'}">${order.side}</td>
+            <td>${order.quantity}</td>
+            <td>${order.price}</td>
+            <td>${order.status}</td>
+            <td>${order.filledAt}</td>
+            <td>${order.createdAt}</td>
+          </tr>
+        `).join('');
+      }
+      
+      // Function to update trades table
+      function updateTradesTable(trades) {
+        const tbody = document.getElementById('tradesTableBody');
+        if (trades.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center">No trades found</td></tr>';
+          return;
+        }
+        
+        tbody.innerHTML = trades.map(trade => `
+          <tr>
+            <td class="left">${trade.id}</td>
+            <td class="${trade.isBuy ? 'green' : 'red'}">${trade.side}</td>
+            <td>${trade.quantity}</td>
+            <td>${trade.price}</td>
+            <td>${trade.commission}</td>
+            <td>${trade.createdAt}</td>
+          </tr>
+        `).join('');
+      }
+      
+      // Function to update signals table
+      function updateSignalsTable(signals) {
+        const tbody = document.getElementById('signalsTableBody');
+        if (signals.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center">No signals found</td></tr>';
+          return;
+        }
+        
+        tbody.innerHTML = signals.map(signal => `
+          <tr>
+            <td class="left">${signal.id}</td>
+            <td class="${signal.isBuy ? 'green' : 'red'}">${signal.side}</td>
+            <td>${signal.price}</td>
+            <td>${signal.createdAt}</td>
+          </tr>
+        `).join('');
+      }
+      
+      // Function to update candlesticks table
+      function updateCandlesticksTable(candlesticks) {
+        const tbody = document.getElementById('candlesticksTableBody');
+        if (candlesticks.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="11" class="text-center">No candlesticks found</td></tr>';
+          return;
+        }
+        
+        tbody.innerHTML = candlesticks.map(candle => `
+          <tr>
+            <td class="left">${candle.eventTime}</td>
+            <td>${candle.broker}</td>
+            <td>${candle.symbol}</td>
+            <td>${candle.timestamp}</td>
+            <td>${candle.interval}</td>
+            <td>${candle.open}</td>
+            <td>${candle.high}</td>
+            <td>${candle.low}</td>
+            <td>${candle.close}</td>
+            <td>${candle.volume}</td>
+            <td>${candle.numberOfTrades}</td>
+          </tr>
+        `).join('');
+      }
+      
+      // Function to hide modal
+      function hideModal() {
+        modal.style.display = 'none';
+      }
+      
+      // Add click event listeners to all clickable rows
+      clickableRows.forEach(row => {
+        row.addEventListener('click', function() {
+          const backtestId = this.getAttribute('data-backtest-id');
+          showModal(backtestId);
+        });
+      });
+      
+      // Tab functionality
+      document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('modal-tab')) {
+          const tabName = e.target.getAttribute('data-tab');
+          
+          // Remove active class from all tabs and content
+          document.querySelectorAll('.modal-tab').forEach(tab => tab.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+          
+          // Add active class to clicked tab and corresponding content
+          e.target.classList.add('active');
+          document.getElementById(`${tabName}-tab-content`).classList.add('active');
+        }
+      });
+      
+      // Close modal when clicking the X
+      closeBtn.addEventListener('click', hideModal);
+      
+      // Close modal when clicking the close button
+      modalCloseBtn.addEventListener('click', hideModal);
+      
+      // Close modal when clicking outside of it
+      window.addEventListener('click', function(event) {
+        if (event.target === modal) {
+          hideModal();
+        }
+      });
+      
+      // Close modal with Escape key
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && modal.style.display === 'block') {
+          hideModal();
+        }
+      });
+    });
+  </script>
 </body>
 
 </html>
