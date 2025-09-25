@@ -20,13 +20,15 @@ import (
 const _ = grpc.SupportPackageIsVersion8
 
 const (
-	ArtemisService_RunBacktest_FullMethodName     = "/artemis.ArtemisService/RunBacktest"
-	ArtemisService_GetBacktest_FullMethodName     = "/artemis.ArtemisService/GetBacktest"
-	ArtemisService_ListStrategies_FullMethodName  = "/artemis.ArtemisService/ListStrategies"
-	ArtemisService_ListIndicators_FullMethodName  = "/artemis.ArtemisService/ListIndicators"
-	ArtemisService_GetCandlesticks_FullMethodName = "/artemis.ArtemisService/GetCandlesticks"
-	ArtemisService_ListBrokers_FullMethodName     = "/artemis.ArtemisService/ListBrokers"
-	ArtemisService_ListSymbols_FullMethodName     = "/artemis.ArtemisService/ListSymbols"
+	ArtemisService_RunBacktest_FullMethodName       = "/artemis.ArtemisService/RunBacktest"
+	ArtemisService_GetBacktest_FullMethodName       = "/artemis.ArtemisService/GetBacktest"
+	ArtemisService_ListStrategies_FullMethodName    = "/artemis.ArtemisService/ListStrategies"
+	ArtemisService_ListIndicators_FullMethodName    = "/artemis.ArtemisService/ListIndicators"
+	ArtemisService_GetCandlesticks_FullMethodName   = "/artemis.ArtemisService/GetCandlesticks"
+	ArtemisService_ListBrokers_FullMethodName       = "/artemis.ArtemisService/ListBrokers"
+	ArtemisService_ListSymbols_FullMethodName       = "/artemis.ArtemisService/ListSymbols"
+	ArtemisService_ListOptimizations_FullMethodName = "/artemis.ArtemisService/ListOptimizations"
+	ArtemisService_GetOptimization_FullMethodName   = "/artemis.ArtemisService/GetOptimization"
 )
 
 // ArtemisServiceClient is the client API for ArtemisService service.
@@ -46,6 +48,9 @@ type ArtemisServiceClient interface {
 	ListBrokers(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListBrokersResponse, error)
 	// Symbols
 	ListSymbols(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListSymbolsResponse, error)
+	// Optimizations
+	ListOptimizations(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListOptimizationsResponse, error)
+	GetOptimization(ctx context.Context, in *GetOptimizationRequest, opts ...grpc.CallOption) (*GetOptimizationResponse, error)
 }
 
 type artemisServiceClient struct {
@@ -126,6 +131,26 @@ func (c *artemisServiceClient) ListSymbols(ctx context.Context, in *emptypb.Empt
 	return out, nil
 }
 
+func (c *artemisServiceClient) ListOptimizations(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListOptimizationsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListOptimizationsResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_ListOptimizations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *artemisServiceClient) GetOptimization(ctx context.Context, in *GetOptimizationRequest, opts ...grpc.CallOption) (*GetOptimizationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetOptimizationResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_GetOptimization_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ArtemisServiceServer is the server API for ArtemisService service.
 // All implementations must embed UnimplementedArtemisServiceServer
 // for forward compatibility
@@ -143,6 +168,9 @@ type ArtemisServiceServer interface {
 	ListBrokers(context.Context, *emptypb.Empty) (*ListBrokersResponse, error)
 	// Symbols
 	ListSymbols(context.Context, *emptypb.Empty) (*ListSymbolsResponse, error)
+	// Optimizations
+	ListOptimizations(context.Context, *emptypb.Empty) (*ListOptimizationsResponse, error)
+	GetOptimization(context.Context, *GetOptimizationRequest) (*GetOptimizationResponse, error)
 	mustEmbedUnimplementedArtemisServiceServer()
 }
 
@@ -170,6 +198,12 @@ func (UnimplementedArtemisServiceServer) ListBrokers(context.Context, *emptypb.E
 }
 func (UnimplementedArtemisServiceServer) ListSymbols(context.Context, *emptypb.Empty) (*ListSymbolsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListSymbols not implemented")
+}
+func (UnimplementedArtemisServiceServer) ListOptimizations(context.Context, *emptypb.Empty) (*ListOptimizationsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListOptimizations not implemented")
+}
+func (UnimplementedArtemisServiceServer) GetOptimization(context.Context, *GetOptimizationRequest) (*GetOptimizationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetOptimization not implemented")
 }
 func (UnimplementedArtemisServiceServer) mustEmbedUnimplementedArtemisServiceServer() {}
 
@@ -310,6 +344,42 @@ func _ArtemisService_ListSymbols_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ArtemisService_ListOptimizations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).ListOptimizations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_ListOptimizations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).ListOptimizations(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArtemisService_GetOptimization_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetOptimizationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).GetOptimization(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_GetOptimization_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).GetOptimization(ctx, req.(*GetOptimizationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ArtemisService_ServiceDesc is the grpc.ServiceDesc for ArtemisService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -344,6 +414,14 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListSymbols",
 			Handler:    _ArtemisService_ListSymbols_Handler,
+		},
+		{
+			MethodName: "ListOptimizations",
+			Handler:    _ArtemisService_ListOptimizations_Handler,
+		},
+		{
+			MethodName: "GetOptimization",
+			Handler:    _ArtemisService_GetOptimization_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

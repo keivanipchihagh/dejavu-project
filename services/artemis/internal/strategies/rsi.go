@@ -31,7 +31,7 @@ func NewRsi(params RsiParams) (Strategy, error) {
 
 	return &Rsi{
 		Strategy: models.Strategy{
-			ID:          "rsi",
+			Id:          "rsi",
 			Name:        "Relative Strength Index",
 			Acronym:     "RSI",
 			Description: "The RSI is a momentum oscillator that measures the speed and magnitude of recent price changes to evaluate overbought or oversold conditions.",

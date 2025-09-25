@@ -53,6 +53,37 @@ service ArtemisService {
             get: "/v1/symbols"
         };
     }
+    // Optimizations
+    rpc ListOptimizations (google.protobuf.Empty) returns (ListOptimizationsResponse) {
+        option (google.api.http) = {
+            get: "/v1/optimizations"
+        };
+    }
+    rpc GetOptimization (GetOptimizationRequest) returns (GetOptimizationResponse)  {
+        option (google.api.http) = {
+            get: "/v1/optimizations/{id}"
+        };
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListOptimizations
+//-----------------------------------------------------------------------------
+
+message ListOptimizationsResponse {
+    repeated Optimization optimizations = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: GetOptimization
+//-----------------------------------------------------------------------------
+
+message GetOptimizationRequest {
+    string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetOptimizationResponse {
+    Optimization optimization = 1;
 }
 
 //-----------------------------------------------------------------------------

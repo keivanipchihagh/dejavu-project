@@ -5,7 +5,8 @@ import (
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/handlers"
-	"github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
 	"github.com/samber/lo"
 	"github.com/sirupsen/logrus"
@@ -47,10 +48,8 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 		return nil, err
 	}
 
-	backtestStruct := backtestToProto(backtest)
-
 	return &pb.GetBacktestResponse{
-		Backtest: backtestStruct,
+		Backtest: backtestToProto(backtest),
 	}, nil
 }
 
@@ -61,7 +60,7 @@ func (s *Server) ListBrokers(ctx context.Context, req *emptypb.Empty) (*pb.ListB
 		return nil, err
 	}
 
-	brokerStructs := lo.Map(brokers, func(broker models.Broker, _ int) *pb.Broker {
+	brokerStructs := lo.Map(brokers, func(broker hermesModels.Broker, _ int) *pb.Broker {
 		return brokerToProto(&broker)
 	})
 
@@ -77,7 +76,7 @@ func (s *Server) ListSymbols(ctx context.Context, req *emptypb.Empty) (*pb.ListS
 		return nil, err
 	}
 
-	symbolStructs := lo.Map(symbols, func(symbol models.Symbol, _ int) *pb.Symbol {
+	symbolStructs := lo.Map(symbols, func(symbol hermesModels.Symbol, _ int) *pb.Symbol {
 		return symbolToProto(&symbol)
 	})
 
@@ -100,11 +99,40 @@ func (s *Server) GetCandlesticks(ctx context.Context, req *pb.GetCandlesticksReq
 		return nil, err
 	}
 
-	candlestickStructs := lo.Map(candlesticks, func(candlestick models.CandleStick, _ int) *pb.Candlestick {
+	candlestickStructs := lo.Map(candlesticks, func(candlestick hermesModels.CandleStick, _ int) *pb.Candlestick {
 		return candlestickToProto(&candlestick)
 	})
 
 	return &pb.GetCandlesticksResponse{
 		Candlesticks: candlestickStructs,
+	}, nil
+}
+
+// ListOptimizations returns a list of optimizations
+func (s *Server) ListOptimizations(ctx context.Context, req *emptypb.Empty) (*pb.ListOptimizationsResponse, error) {
+	optimizations, err := s.handler.ListOptimizations(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	optimizationStructs := lo.Map(optimizations, func(optimization models.Optimization, _ int) *pb.Optimization {
+		return optimizationToProto(&optimization)
+	})
+
+	return &pb.ListOptimizationsResponse{
+		Optimizations: optimizationStructs,
+	}, nil
+}
+
+// GetOptimization returns an optimization
+func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationRequest) (*pb.GetOptimizationResponse, error) {
+	id := uuid.MustParse(req.Id)
+	optimization, err := s.handler.GetOptimization(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.GetOptimizationResponse{
+		Optimization: optimizationToProto(optimization),
 	}, nil
 }

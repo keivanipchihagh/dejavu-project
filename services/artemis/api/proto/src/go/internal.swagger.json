@@ -184,6 +184,59 @@
         ]
       }
     },
+    "/v1/optimizations": {
+      "get": {
+        "summary": "Optimizations",
+        "operationId": "ArtemisService_ListOptimizations",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisListOptimizationsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/v1/optimizations/{id}": {
+      "get": {
+        "operationId": "ArtemisService_GetOptimization",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisGetOptimizationResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
     "/v1/strategies": {
       "get": {
         "summary": "Strategies",
@@ -343,6 +396,14 @@
         }
       }
     },
+    "artemisGetOptimizationResponse": {
+      "type": "object",
+      "properties": {
+        "optimization": {
+          "$ref": "#/definitions/artemisOptimization"
+        }
+      }
+    },
     "artemisListBrokersResponse": {
       "type": "object",
       "properties": {
@@ -358,6 +419,18 @@
     "artemisListIndicatorsResponse": {
       "type": "object"
     },
+    "artemisListOptimizationsResponse": {
+      "type": "object",
+      "properties": {
+        "optimizations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisOptimization"
+          }
+        }
+      }
+    },
     "artemisListStrategiesResponse": {
       "type": "object"
     },
@@ -370,6 +443,28 @@
             "type": "object",
             "$ref": "#/definitions/artemisSymbol"
           }
+        }
+      }
+    },
+    "artemisOptimization": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "strategy": {
+          "$ref": "#/definitions/artemisStrategy"
+        },
+        "backtests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisBacktest"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
         }
       }
     },
@@ -527,6 +622,32 @@
       ],
       "default": "SIGNAL_SIDE_UNSPECIFIED",
       "title": "Signal sides (buy, sell)"
+    },
+    "artemisStrategy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "acronym": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     },
     "artemisSymbol": {
       "type": "object",

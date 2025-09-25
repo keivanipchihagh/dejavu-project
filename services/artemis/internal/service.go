@@ -50,9 +50,10 @@ func (s *Service) Start(service *service.Service) {
 	candlestickRepo := hermesRepositories.NewCandleStickRepo(service.Name, postgresClient)
 	symbolRepo := hermesRepositories.NewSymbolRepo(service.Name, postgresClient)
 	brokerRepo := hermesRepositories.NewBrokerRepo(service.Name, postgresClient)
+	optimizationRepo := repositories.NewOptimizationRepo(service.Name, postgresClient)
 
 	// Initialize modulesq
-	candlestickModule := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, backtestRepo)
+	candlestickModule := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, backtestRepo, optimizationRepo)
 
 	// Initialie Handlers
 	handler := api.NewServer(*candlestickModule)

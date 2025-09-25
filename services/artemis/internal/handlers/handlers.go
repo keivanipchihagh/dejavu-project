@@ -13,11 +13,12 @@ import (
 )
 
 type Handler struct {
-	candlestickRepo hermesRepositories.CandleStickRepo
-	symbolRepo      hermesRepositories.SymbolRepo
-	brokerRepo      hermesRepositories.BrokerRepo
-	backtestRepo    repositories.BacktestRepo
-	logger          *logrus.Entry
+	candlestickRepo  hermesRepositories.CandleStickRepo
+	symbolRepo       hermesRepositories.SymbolRepo
+	brokerRepo       hermesRepositories.BrokerRepo
+	backtestRepo     repositories.BacktestRepo
+	optimizationRepo repositories.OptimizationRepo
+	logger           *logrus.Entry
 }
 
 // NewHandler creates a new candlesticks module.
@@ -26,13 +27,15 @@ func NewHandler(
 	symbolRepo hermesRepositories.SymbolRepo,
 	brokerRepo hermesRepositories.BrokerRepo,
 	backtestRepo repositories.BacktestRepo,
+	optimizationRepo repositories.OptimizationRepo,
 ) *Handler {
 	return &Handler{
-		candlestickRepo: candlestickRepo,
-		symbolRepo:      symbolRepo,
-		brokerRepo:      brokerRepo,
-		backtestRepo:    backtestRepo,
-		logger:          logrus.WithField("module", "handlers"),
+		candlestickRepo:  candlestickRepo,
+		symbolRepo:       symbolRepo,
+		brokerRepo:       brokerRepo,
+		backtestRepo:     backtestRepo,
+		optimizationRepo: optimizationRepo,
+		logger:           logrus.WithField("module", "handlers"),
 	}
 }
 
@@ -48,6 +51,16 @@ func (h *Handler) ListSymbols(ctx context.Context) ([]hermesModels.Symbol, error
 		return nil, err
 	}
 	return symbols, nil
+}
+
+// GetOptimization returns an optimization
+func (h *Handler) GetOptimization(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
+	return h.optimizationRepo.Get(ctx, id)
+}
+
+// ListOptimizations returns a list of optimizations
+func (h *Handler) ListOptimizations(ctx context.Context) ([]models.Optimization, error) {
+	return h.optimizationRepo.List(ctx)
 }
 
 // GetBacktest returns a backtest information

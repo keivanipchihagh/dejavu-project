@@ -168,3 +168,29 @@ func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 		CreatedAt:    backtest.CreatedAt.Unix(),
 	}
 }
+
+// strategyToProto converts a strategy to a proto strategy
+func strategyToProto(strategy *models.Strategy) *pb.Strategy {
+	return &pb.Strategy{
+		Id:          strategy.Id,
+		Name:        strategy.Name,
+		Acronym:     strategy.Acronym,
+		Description: strategy.Description,
+		Category:    strategy.Category,
+		Tags:        strategy.Tags,
+	}
+}
+
+// optimizationToProto converts an optimization to a proto optimization
+func optimizationToProto(optimization *models.Optimization) *pb.Optimization {
+	var backtests []*pb.Backtest
+	for _, backtest := range optimization.Backtests {
+		backtests = append(backtests, backtestToProto(&backtest))
+	}
+	return &pb.Optimization{
+		Id:        optimization.Id.String(),
+		Strategy:  strategyToProto(&optimization.Strategy),
+		Backtests: backtests,
+		CreatedAt: optimization.CreatedAt.Unix(),
+	}
+}
