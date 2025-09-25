@@ -2,22 +2,24 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type SMA struct {
-	BaseIndicator[SMAParams]
+type Sma struct {
+	BaseIndicator[SmaParams]
 }
 
-type SMAParams struct {
-	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
+type SmaParams struct {
+	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
+	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
-func NewSMA() *SMA {
-	return &SMA{
-		BaseIndicator: BaseIndicator[SMAParams]{
+func NewSma() *Sma {
+	return &Sma{
+		BaseIndicator: BaseIndicator[SmaParams]{
 			Id:          "sma",
 			Name:        "Simple Moving Average",
 			Acronym:     "SMA",
@@ -28,7 +30,7 @@ func NewSMA() *SMA {
 	}
 }
 
-func (i *SMA) Metadata() models.Indicator {
+func (i *Sma) Metadata() models.Indicator {
 	return models.Indicator{
 		Id:          i.Id,
 		Name:        i.Name,
@@ -36,21 +38,25 @@ func (i *SMA) Metadata() models.Indicator {
 		Description: i.Description,
 		Category:    i.Category,
 		Tags:        i.Tags,
-		Parameters:  SMAParams{},
+		Parameters:  SmaParams{},
 	}
 }
 
-func (i *SMA) ParseParams(s *structpb.Struct) (any, error) {
-	return ParseParams[SMAParams](s)
+func (i *Sma) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[SmaParams](s)
 }
 
-// Run calculates the Simple Moving Average (SMA) for a given set of values
-func (i *SMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Simple Moving Average (SMA) for a given set of candlesticks
+func (i *Sma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
-	params := parameters.(SMAParams)
+	params := parameters.(SmaParams)
+
+	// Extract values from candlesticks based on the specified field
+	values := ExtractFieldValues(candlesticks, params.Field)
+
 	period := params.Period
 	if len(values) < period {
 		return make([]decimal.Decimal, 0), nil

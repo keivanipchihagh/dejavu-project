@@ -2,22 +2,23 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type CCI struct {
-	BaseIndicator[CCIParams]
+type Cci struct {
+	BaseIndicator[CciParams]
 }
 
-type CCIParams struct {
-	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
+type CciParams struct {
+	Period int `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
 }
 
-func NewCCI() *CCI {
-	return &CCI{
-		BaseIndicator: BaseIndicator[CCIParams]{
+func NewCci() *Cci {
+	return &Cci{
+		BaseIndicator: BaseIndicator[CciParams]{
 			Id:          "cci",
 			Name:        "Commodity Channel Index",
 			Acronym:     "CCI",
@@ -28,7 +29,7 @@ func NewCCI() *CCI {
 	}
 }
 
-func (i *CCI) Metadata() models.Indicator {
+func (i *Cci) Metadata() models.Indicator {
 	return models.Indicator{
 		Id:          i.Id,
 		Name:        i.Name,
@@ -36,22 +37,34 @@ func (i *CCI) Metadata() models.Indicator {
 		Description: i.Description,
 		Category:    i.Category,
 		Tags:        i.Tags,
-		Parameters:  CCIParams{},
+		Parameters:  CciParams{},
 	}
 }
 
-func (i *CCI) ParseParams(s *structpb.Struct) (any, error) {
-	return ParseParams[CCIParams](s)
+func (i *Cci) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[CciParams](s)
 }
 
-// Run calculates the Commodity Channel Index (CCI) for a given set of values
-func (i *CCI) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Commodity Channel Index (CCI) for a given set of candlesticks
+func (i *Cci) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
-	params := parameters.(CCIParams)
-	n := len(values)
+	params := parameters.(CciParams)
+
+	// Extract values from candlesticks based on the specified field
+	// CCI typically uses high, low, and close prices
+	highs := ExtractFieldValues(candlesticks, FieldHigh)
+	lows := ExtractFieldValues(candlesticks, FieldLow)
+	closes := ExtractFieldValues(candlesticks, FieldClose)
+
+	// Calculate typical prices (HLC/3)
+	typicalPrices := make([]decimal.Decimal, len(candlesticks))
+	for j := range typicalPrices {
+		typicalPrices[j] = highs[j].Add(lows[j]).Add(closes[j]).Div(decimal.NewFromInt(3))
+	}
+	n := len(typicalPrices)
 	if n < params.Period {
 		return make([]decimal.Decimal, 0), nil
 	}
@@ -61,10 +74,8 @@ func (i *CCI) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, 
 
 	// Calculate CCI for each period
 	for j := 0; j <= n-params.Period; j++ {
-		// Calculate typical price (TP) for the current window
-		// For simplicity, we'll use the price values directly as typical prices
-		// In a real implementation, you might want to use (High + Low + Close) / 3
-		window := values[j : j+params.Period]
+		// Use typical prices (HLC/3) for CCI calculation
+		window := typicalPrices[j : j+params.Period]
 
 		// Calculate Simple Moving Average (SMA) of typical prices
 		sum := decimal.Zero
@@ -89,7 +100,7 @@ func (i *CCI) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, 
 			// 0.015 is the constant factor used in CCI calculation
 			constant := decimal.NewFromFloat(0.015)
 			denominator := constant.Mul(meanDeviation)
-			cci[j] = values[j+params.Period-1].Sub(sma).Div(denominator)
+			cci[j] = typicalPrices[j+params.Period-1].Sub(sma).Div(denominator)
 		}
 	}
 

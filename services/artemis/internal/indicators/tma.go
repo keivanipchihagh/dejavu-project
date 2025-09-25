@@ -2,22 +2,24 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type TMA struct {
-	BaseIndicator[TMAParams]
+type Tma struct {
+	BaseIndicator[TmaParams]
 }
 
-type TMAParams struct {
-	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
+type TmaParams struct {
+	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
+	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
-func NewTMA() *TMA {
-	return &TMA{
-		BaseIndicator: BaseIndicator[TMAParams]{
+func NewTma() *Tma {
+	return &Tma{
+		BaseIndicator: BaseIndicator[TmaParams]{
 			Id:          "tma",
 			Name:        "Triangular Moving Average",
 			Acronym:     "TMA",
@@ -28,7 +30,7 @@ func NewTMA() *TMA {
 	}
 }
 
-func (i *TMA) Metadata() models.Indicator {
+func (i *Tma) Metadata() models.Indicator {
 	return models.Indicator{
 		Id:          i.Id,
 		Name:        i.Name,
@@ -36,21 +38,24 @@ func (i *TMA) Metadata() models.Indicator {
 		Description: i.Description,
 		Category:    i.Category,
 		Tags:        i.Tags,
-		Parameters:  TMAParams{},
+		Parameters:  TmaParams{},
 	}
 }
 
-func (i *TMA) ParseParams(s *structpb.Struct) (any, error) {
-	return ParseParams[TMAParams](s)
+func (i *Tma) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[TmaParams](s)
 }
 
-// Run calculates the Triangular Moving Average (TMA) for a given set of values
-func (i *TMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Triangular Moving Average (TMA) for a given set of candlesticks
+func (i *Tma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
-	params := parameters.(TMAParams)
+	params := parameters.(TmaParams)
+
+	// Extract values from candlesticks based on the specified field
+	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	period := params.Period
 	if n < period {

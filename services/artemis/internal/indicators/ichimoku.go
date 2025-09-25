@@ -2,6 +2,7 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -12,10 +13,11 @@ type Ichimoku struct {
 }
 
 type IchimokuParams struct {
-	TenkanPeriod int `json:"tenkan_period" validate:"gt=0" min:"2" max:"50" step:"1" default:"9"`
-	KijunPeriod  int `json:"kijun_period" validate:"gt=0" min:"2" max:"100" step:"1" default:"26"`
-	SenkouSpanB  int `json:"senkou_span_b" validate:"gt=0" min:"2" max:"100" step:"1" default:"52"`
-	Displacement int `json:"displacement" validate:"gt=0" min:"1" max:"50" step:"1" default:"26"`
+	TenkanPeriod int       `json:"tenkan_period" validate:"gte=2,lte=50" min:"2" max:"50" step:"1" default:"9"`
+	KijunPeriod  int       `json:"kijun_period" validate:"gte=2,lte=100" min:"2" max:"100" step:"1" default:"26"`
+	SenkouSpanB  int       `json:"senkou_span_b" validate:"gte=2,lte=100" min:"2" max:"100" step:"1" default:"52"`
+	Displacement int       `json:"displacement" validate:"gte=1,lte=50" min:"1" max:"50" step:"1" default:"26"`
+	Field        FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
 type IchimokuResult struct {
@@ -55,13 +57,16 @@ func (i *Ichimoku) ParseParams(s *structpb.Struct) (any, error) {
 	return ParseParams[IchimokuParams](s)
 }
 
-// Run calculates the Ichimoku Cloud for a given set of values
-func (i *Ichimoku) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Ichimoku Cloud for a given set of candlesticks
+func (i *Ichimoku) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
 	params := parameters.(IchimokuParams)
+
+	// Extract values from candlesticks based on the specified field
+	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	maxPeriod := max(params.TenkanPeriod, params.KijunPeriod, params.SenkouSpanB)
 	minRequired := maxPeriod + params.Displacement

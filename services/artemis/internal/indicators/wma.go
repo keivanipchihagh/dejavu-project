@@ -2,22 +2,24 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type WMA struct {
-	BaseIndicator[WMAParams]
+type Wma struct {
+	BaseIndicator[WmaParams]
 }
 
-type WMAParams struct {
-	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
+type WmaParams struct {
+	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
+	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
-func NewWMA() *WMA {
-	return &WMA{
-		BaseIndicator: BaseIndicator[WMAParams]{
+func NewWma() *Wma {
+	return &Wma{
+		BaseIndicator: BaseIndicator[WmaParams]{
 			Id:          "wma",
 			Name:        "Weighted Moving Average",
 			Acronym:     "WMA",
@@ -28,7 +30,7 @@ func NewWMA() *WMA {
 	}
 }
 
-func (i *WMA) Metadata() models.Indicator {
+func (i *Wma) Metadata() models.Indicator {
 	return models.Indicator{
 		Id:          i.Id,
 		Name:        i.Name,
@@ -36,21 +38,24 @@ func (i *WMA) Metadata() models.Indicator {
 		Description: i.Description,
 		Category:    i.Category,
 		Tags:        i.Tags,
-		Parameters:  WMAParams{},
+		Parameters:  WmaParams{},
 	}
 }
 
-func (i *WMA) ParseParams(s *structpb.Struct) (any, error) {
-	return ParseParams[WMAParams](s)
+func (i *Wma) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[WmaParams](s)
 }
 
-// Run calculates the Weighted Moving Average (WMA) for a given set of values
-func (i *WMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Weighted Moving Average (WMA) for a given set of candlesticks
+func (i *Wma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
-	params := parameters.(WMAParams)
+	params := parameters.(WmaParams)
+
+	// Extract values from candlesticks based on the specified field
+	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	period := params.Period
 	if n < period {

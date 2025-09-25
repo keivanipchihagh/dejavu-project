@@ -7,6 +7,7 @@ import (
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -15,19 +16,19 @@ import (
 
 var Registry = map[string]Indicator{
 	"rsi":      NewRsi(),
-	"sma":      NewSMA(),
-	"ema":      NewEMA(),
-	"atr":      NewATR(),
+	"sma":      NewSma(),
+	"ema":      NewEma(),
+	"atr":      NewAtr(),
+	"macd":     NewMacd(),
+	"wma":      NewWma(),
+	"tema":     NewTema(),
+	"hma":      NewHma(),
+	"dema":     NewDema(),
+	"tma":      NewTma(),
+	"kama":     NewKama(),
+	"cci":      NewCci(),
 	"boll":     NewBollingerBands(),
-	"cci":      NewCCI(),
 	"ichimoku": NewIchimoku(),
-	"macd":     NewMACD(),
-	"kama":     NewKAMA(),
-	"hma":      NewHMA(),
-	"tema":     NewTEMA(),
-	"tma":      NewTMA(),
-	"wma":      NewWMA(),
-	"dema":     NewDEMA(),
 }
 
 type BaseIndicator[T any] struct {
@@ -42,7 +43,7 @@ type BaseIndicator[T any] struct {
 type Indicator interface {
 	Metadata() models.Indicator
 	ParseParams(*structpb.Struct) (any, error)
-	Run(params any, values []decimal.Decimal) ([]decimal.Decimal, error)
+	Run(params any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error)
 }
 
 func ParseParams[T any](reqParams *structpb.Struct) (T, error) {
@@ -110,6 +111,39 @@ func Average(values []decimal.Decimal) decimal.Decimal {
 		sum = sum.Add(v)
 	}
 	return sum.Div(decimal.NewFromInt(int64(len(values))))
+}
+
+// FieldType represents the field to extract from candlestick data
+type FieldType string
+
+const (
+	FieldOpen   FieldType = "open"
+	FieldHigh   FieldType = "high"
+	FieldLow    FieldType = "low"
+	FieldClose  FieldType = "close"
+	FieldVolume FieldType = "volume"
+)
+
+// ExtractFieldValues extracts values from candlesticks based on the specified field
+func ExtractFieldValues(candlesticks []*hermesModels.CandleStick, field FieldType) []decimal.Decimal {
+	values := make([]decimal.Decimal, len(candlesticks))
+	for i, candle := range candlesticks {
+		switch field {
+		case FieldOpen:
+			values[i] = candle.Open
+		case FieldHigh:
+			values[i] = candle.High
+		case FieldLow:
+			values[i] = candle.Low
+		case FieldClose:
+			values[i] = candle.Close
+		case FieldVolume:
+			values[i] = candle.Volume
+		default:
+			values[i] = candle.Close // Default to close price
+		}
+	}
+	return values
 }
 
 func BuildParameters(params any) ([]*pb.Parameter, error) {

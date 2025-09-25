@@ -2,6 +2,7 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -12,7 +13,8 @@ type Rsi struct {
 }
 
 type RsiParams struct {
-	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"14"`
+	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"14"`
+	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
 func NewRsi() *Rsi {
@@ -44,14 +46,17 @@ func (i *Rsi) ParseParams(s *structpb.Struct) (any, error) {
 	return ParseParams[RsiParams](s)
 }
 
-// Run calculates the Relative Strength Index (RSI) for a given set of values
-func (i *Rsi) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Relative Strength Index (RSI) for a given set of candlesticks
+func (i *Rsi) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
 	params := parameters.(RsiParams)
+
+	// Extract values from candlesticks based on the specified field
+	values := ExtractFieldValues(candlesticks, params.Field)
 
 	n := len(values)
 	if n < params.Period+1 {

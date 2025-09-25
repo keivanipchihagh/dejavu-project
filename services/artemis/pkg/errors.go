@@ -32,4 +32,7 @@ var (
 	// Take-profit
 	ErrInvalidTakeProfit      = errors.New("invalid take-profit")
 	ErrInvalidTakeProfitPrice = errors.New("invalid take-profit price")
+
+	// Indicators
+	ErrIndicatorNotFound = errors.New("indicator not found")
 )

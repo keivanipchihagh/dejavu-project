@@ -160,5 +160,15 @@ func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationReq
 
 // RunIndicator runs an indicator
 func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) (*pb.RunIndicatorResponse, error) {
+
+	candlestickStructs := lo.Map(req.Candlesticks, func(candlestick *pb.Candlestick, _ int) *hermesModels.CandleStick {
+		return candlestickFromProto(candlestick)
+	})
+
+	_, err := s.handler.RunIndicator(ctx, req.Id, candlestickStructs, req.Parameters)
+	if err != nil {
+		return nil, err
+	}
+
 	return &pb.RunIndicatorResponse{}, nil
 }

@@ -2,22 +2,24 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type EMA struct {
-	BaseIndicator[EMAParams]
+type Ema struct {
+	BaseIndicator[EmaParams]
 }
 
-type EMAParams struct {
-	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
+type EmaParams struct {
+	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
+	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
-func NewEMA() *EMA {
-	return &EMA{
-		BaseIndicator: BaseIndicator[EMAParams]{
+func NewEma() *Ema {
+	return &Ema{
+		BaseIndicator: BaseIndicator[EmaParams]{
 			Id:          "ema",
 			Name:        "Exponential Moving Average",
 			Acronym:     "EMA",
@@ -28,7 +30,7 @@ func NewEMA() *EMA {
 	}
 }
 
-func (i *EMA) Metadata() models.Indicator {
+func (i *Ema) Metadata() models.Indicator {
 	return models.Indicator{
 		Id:          i.Id,
 		Name:        i.Name,
@@ -36,21 +38,24 @@ func (i *EMA) Metadata() models.Indicator {
 		Description: i.Description,
 		Category:    i.Category,
 		Tags:        i.Tags,
-		Parameters:  EMAParams{},
+		Parameters:  EmaParams{},
 	}
 }
 
-func (i *EMA) ParseParams(s *structpb.Struct) (any, error) {
-	return ParseParams[EMAParams](s)
+func (i *Ema) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[EmaParams](s)
 }
 
-// Run calculates the Exponential Moving Average (EMA) for a given set of values
-func (i *EMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Exponential Moving Average (EMA) for a given set of candlesticks
+func (i *Ema) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
-	params := parameters.(EMAParams)
+	params := parameters.(EmaParams)
+
+	// Extract values from candlesticks based on the specified field
+	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	if n < params.Period {
 		return make([]decimal.Decimal, 0), nil

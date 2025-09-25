@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -14,8 +15,9 @@ type BollingerBands struct {
 }
 
 type BollingerBandsParams struct {
-	Period int     `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
-	StdDev float64 `json:"std_dev" validate:"gt=0" min:"0.1" max:"5.0" step:"0.1" default:"2.0"`
+	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
+	StdDev float64   `json:"std_dev" validate:"gte=0.1,lte=5.0" min:"0.1" max:"5.0" step:"0.1" default:"2.0"`
+	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
 type BollingerBandsResult struct {
@@ -53,13 +55,16 @@ func (i *BollingerBands) ParseParams(s *structpb.Struct) (any, error) {
 	return ParseParams[BollingerBandsParams](s)
 }
 
-// Run calculates the Bollinger Bands for a given set of values
-func (i *BollingerBands) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Bollinger Bands for a given set of candlesticks
+func (i *BollingerBands) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
 	params := parameters.(BollingerBandsParams)
+
+	// Extract values from candlesticks based on the specified field
+	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	if n < params.Period {
 		return make([]decimal.Decimal, 0), nil

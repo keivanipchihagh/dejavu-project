@@ -4,22 +4,24 @@ import (
 	"math"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type HMA struct {
-	BaseIndicator[HMAParams]
+type Hma struct {
+	BaseIndicator[HmaParams]
 }
 
-type HMAParams struct {
-	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
+type HmaParams struct {
+	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
+	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
-func NewHMA() *HMA {
-	return &HMA{
-		BaseIndicator: BaseIndicator[HMAParams]{
+func NewHma() *Hma {
+	return &Hma{
+		BaseIndicator: BaseIndicator[HmaParams]{
 			Id:          "hma",
 			Name:        "Hull Moving Average",
 			Acronym:     "HMA",
@@ -30,7 +32,7 @@ func NewHMA() *HMA {
 	}
 }
 
-func (i *HMA) Metadata() models.Indicator {
+func (i *Hma) Metadata() models.Indicator {
 	return models.Indicator{
 		Id:          i.Id,
 		Name:        i.Name,
@@ -38,21 +40,24 @@ func (i *HMA) Metadata() models.Indicator {
 		Description: i.Description,
 		Category:    i.Category,
 		Tags:        i.Tags,
-		Parameters:  HMAParams{},
+		Parameters:  HmaParams{},
 	}
 }
 
-func (i *HMA) ParseParams(s *structpb.Struct) (any, error) {
-	return ParseParams[HMAParams](s)
+func (i *Hma) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[HmaParams](s)
 }
 
-// Run calculates the Hull Moving Average (HMA) for a given set of values
-func (i *HMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Hull Moving Average (HMA) for a given set of candlesticks
+func (i *Hma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
-	params := parameters.(HMAParams)
+	params := parameters.(HmaParams)
+
+	// Extract values from candlesticks based on the specified field
+	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	period := params.Period
 	if n < period {
@@ -65,17 +70,17 @@ func (i *HMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, 
 		halfPeriod = 1
 	}
 
-	wmaHalf := NewWMA()
+	wmaHalf := NewWma()
 
-	wmaHalfResult, err := wmaHalf.Run(WMAParams{Period: halfPeriod}, values)
+	wmaHalfResult, err := wmaHalf.Run(WmaParams{Period: halfPeriod, Field: params.Field}, candlesticks)
 	if err != nil {
 		return nil, err
 	}
 
 	// Calculate WMA with full period
-	wmaFull := NewWMA()
+	wmaFull := NewWma()
 
-	wmaFullResult, err := wmaFull.Run(WMAParams{Period: period}, values)
+	wmaFullResult, err := wmaFull.Run(WmaParams{Period: period, Field: params.Field}, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +101,13 @@ func (i *HMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, 
 		sqrtPeriod = 1
 	}
 
-	wmaSqrt := NewWMA()
+	wmaSqrt := NewWma()
 
-	return wmaSqrt.Run(WMAParams{Period: sqrtPeriod}, rawHMA)
+	// Convert rawHMA to candlesticks format for WMA calculation
+	rawHMACandlesticks := make([]*hermesModels.CandleStick, len(rawHMA))
+	for j, value := range rawHMA {
+		rawHMACandlesticks[j] = &hermesModels.CandleStick{Close: value}
+	}
+
+	return wmaSqrt.Run(WmaParams{Period: sqrtPeriod, Field: FieldClose}, rawHMACandlesticks)
 }

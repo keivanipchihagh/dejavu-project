@@ -2,22 +2,24 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type DEMA struct {
-	BaseIndicator[DEMAParams]
+type Dema struct {
+	BaseIndicator[DemaParams]
 }
 
-type DEMAParams struct {
-	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
+type DemaParams struct {
+	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
+	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
-func NewDEMA() *DEMA {
-	return &DEMA{
-		BaseIndicator: BaseIndicator[DEMAParams]{
+func NewDema() *Dema {
+	return &Dema{
+		BaseIndicator: BaseIndicator[DemaParams]{
 			Id:          "dema",
 			Name:        "Double Exponential Moving Average",
 			Acronym:     "DEMA",
@@ -28,7 +30,7 @@ func NewDEMA() *DEMA {
 	}
 }
 
-func (i *DEMA) Metadata() models.Indicator {
+func (i *Dema) Metadata() models.Indicator {
 	return models.Indicator{
 		Id:          i.Id,
 		Name:        i.Name,
@@ -36,21 +38,24 @@ func (i *DEMA) Metadata() models.Indicator {
 		Description: i.Description,
 		Category:    i.Category,
 		Tags:        i.Tags,
-		Parameters:  DEMAParams{},
+		Parameters:  DemaParams{},
 	}
 }
 
-func (i *DEMA) ParseParams(s *structpb.Struct) (any, error) {
-	return ParseParams[DEMAParams](s)
+func (i *Dema) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[DemaParams](s)
 }
 
-// Run calculates the Double Exponential Moving Average (DEMA) for a given set of values
-func (i *DEMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Double Exponential Moving Average (DEMA) for a given set of candlesticks
+func (i *Dema) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
-	params := parameters.(DEMAParams)
+	params := parameters.(DemaParams)
+
+	// Extract values from candlesticks based on the specified field
+	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	period := params.Period
 	if n < period {
@@ -58,15 +63,21 @@ func (i *DEMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal,
 	}
 
 	// Calculate first EMA
-	ema1 := NewEMA()
-	ema1Result, err := ema1.Run(EMAParams{Period: period}, values)
+	ema1 := NewEma()
+	ema1Result, err := ema1.Run(EmaParams{Period: period, Field: params.Field}, candlesticks)
 	if err != nil {
 		return nil, err
 	}
 
 	// Calculate second EMA on the first EMA result
-	ema2 := NewEMA()
-	ema2Result, err := ema2.Run(EMAParams{Period: period}, ema1Result)
+	// Convert ema1Result to candlesticks format for EMA calculation
+	ema1Candlesticks := make([]*hermesModels.CandleStick, len(ema1Result))
+	for j, value := range ema1Result {
+		ema1Candlesticks[j] = &hermesModels.CandleStick{Close: value}
+	}
+
+	ema2 := NewEma()
+	ema2Result, err := ema2.Run(EmaParams{Period: period, Field: FieldClose}, ema1Candlesticks)
 	if err != nil {
 		return nil, err
 	}

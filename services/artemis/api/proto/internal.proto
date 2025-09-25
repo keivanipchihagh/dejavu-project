@@ -5,6 +5,7 @@ package artemis;
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
 import "internal_structs.proto";
+import "google/protobuf/struct.proto";
 import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
@@ -76,8 +77,9 @@ service ArtemisService {
 //-----------------------------------------------------------------------------
 
 message RunIndicatorRequest {
-    string name                       = 1;
-    repeated Candlestick candlesticks = 2;
+    string id                         = 1;
+    google.protobuf.Struct parameters = 2;
+    repeated Candlestick candlesticks = 3;
 }
 
 message RunIndicatorResponse {

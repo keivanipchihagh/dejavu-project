@@ -4,7 +4,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
@@ -74,16 +73,6 @@ func (h *Handler) GetCandlesticks(ctx context.Context, brokerId, symbolId int32,
 		return nil, err
 	}
 	return candlesticks, nil
-}
-
-func (h *Handler) ListIndicators(ctx context.Context) ([]models.Indicator, error) {
-
-	inds := []models.Indicator{}
-	for _, indicator := range indicators.Registry {
-		inds = append(inds, indicator.Metadata())
-	}
-
-	return inds, nil
 }
 
 func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error) {

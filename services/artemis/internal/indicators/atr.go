@@ -2,22 +2,23 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type ATR struct {
-	BaseIndicator[ATRParams]
+type Atr struct {
+	BaseIndicator[AtrParams]
 }
 
-type ATRParams struct {
-	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"14"`
+type AtrParams struct {
+	Period int `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"14"`
 }
 
-func NewATR() *ATR {
-	return &ATR{
-		BaseIndicator: BaseIndicator[ATRParams]{
+func NewAtr() *Atr {
+	return &Atr{
+		BaseIndicator: BaseIndicator[AtrParams]{
 			Id:          "atr",
 			Name:        "Average True Range",
 			Acronym:     "ATR",
@@ -28,7 +29,7 @@ func NewATR() *ATR {
 	}
 }
 
-func (i *ATR) Metadata() models.Indicator {
+func (i *Atr) Metadata() models.Indicator {
 	return models.Indicator{
 		Id:          i.Id,
 		Name:        i.Name,
@@ -36,31 +37,50 @@ func (i *ATR) Metadata() models.Indicator {
 		Description: i.Description,
 		Category:    i.Category,
 		Tags:        i.Tags,
-		Parameters:  ATRParams{},
+		Parameters:  AtrParams{},
 	}
 }
 
-func (i *ATR) ParseParams(s *structpb.Struct) (any, error) {
-	return ParseParams[ATRParams](s)
+func (i *Atr) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[AtrParams](s)
 }
 
-// Run calculates the Average True Range (ATR) for a given set of values
-func (i *ATR) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Average True Range (ATR) for a given set of candlesticks
+func (i *Atr) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
-	params := parameters.(ATRParams)
-	n := len(values)
+	params := parameters.(AtrParams)
+	n := len(candlesticks)
 	if n < params.Period+1 {
 		return make([]decimal.Decimal, 0), nil
 	}
 
-	// For simplicity, we'll calculate True Range as the absolute difference between consecutive prices
-	// In a real implementation, you would use: max(high-low, |high-prev_close|, |low-prev_close|)
+	// Calculate True Range for each candlestick
+	// True Range = max(high-low, |high-prev_close|, |low-prev_close|)
 	trueRanges := make([]decimal.Decimal, n-1)
-	for j := 0; j < n-1; j++ {
-		trueRanges[j] = values[j+1].Sub(values[j]).Abs()
+	for j := 1; j < n; j++ {
+		current := candlesticks[j]
+		previous := candlesticks[j-1]
+
+		// high - low
+		hl := current.High.Sub(current.Low)
+
+		// |high - prev_close|
+		hpc := current.High.Sub(previous.Close).Abs()
+
+		// |low - prev_close|
+		lpc := current.Low.Sub(previous.Close).Abs()
+
+		// True Range is the maximum of the three
+		trueRanges[j-1] = hl
+		if hpc.GreaterThan(trueRanges[j-1]) {
+			trueRanges[j-1] = hpc
+		}
+		if lpc.GreaterThan(trueRanges[j-1]) {
+			trueRanges[j-1] = lpc
+		}
 	}
 
 	// Preallocate result slice

@@ -2,24 +2,26 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type MACD struct {
-	BaseIndicator[MACDParams]
+type Macd struct {
+	BaseIndicator[MacdParams]
 }
 
-type MACDParams struct {
-	FastPeriod   int `json:"fast_period" validate:"gt=0" min:"2" max:"50" step:"1" default:"12"`
-	SlowPeriod   int `json:"slow_period" validate:"gt=0,gtfield=FastPeriod" min:"2" max:"100" step:"1" default:"26"`
-	SignalPeriod int `json:"signal_period" validate:"gt=0" min:"2" max:"50" step:"1" default:"9"`
+type MacdParams struct {
+	FastPeriod   int       `json:"fast_period" validate:"gte=2,lte=50" min:"2" max:"50" step:"1" default:"12"`
+	SlowPeriod   int       `json:"slow_period" validate:"gte=2,lte=100,gtfield=FastPeriod" min:"2" max:"100" step:"1" default:"26"`
+	SignalPeriod int       `json:"signal_period" validate:"gte=2,lte=50" min:"2" max:"50" step:"1" default:"9"`
+	Field        FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
-func NewMACD() *MACD {
-	return &MACD{
-		BaseIndicator: BaseIndicator[MACDParams]{
+func NewMacd() *Macd {
+	return &Macd{
+		BaseIndicator: BaseIndicator[MacdParams]{
 			Id:          "macd",
 			Name:        "Moving Average Convergence Divergence",
 			Acronym:     "MACD",
@@ -30,7 +32,7 @@ func NewMACD() *MACD {
 	}
 }
 
-func (i *MACD) Metadata() models.Indicator {
+func (i *Macd) Metadata() models.Indicator {
 	return models.Indicator{
 		Id:          i.Id,
 		Name:        i.Name,
@@ -38,36 +40,40 @@ func (i *MACD) Metadata() models.Indicator {
 		Description: i.Description,
 		Category:    i.Category,
 		Tags:        i.Tags,
-		Parameters:  MACDParams{},
+		Parameters:  MacdParams{},
 	}
 }
 
-func (i *MACD) ParseParams(s *structpb.Struct) (any, error) {
-	return ParseParams[MACDParams](s)
+func (i *Macd) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[MacdParams](s)
 }
 
-// Run calculates the Moving Average Convergence Divergence (MACD) for a given set of values
-func (i *MACD) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+// Run calculates the Moving Average Convergence Divergence (MACD) for a given set of candlesticks
+func (i *Macd) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
 	}
-	params := parameters.(MACDParams)
+	params := parameters.(MacdParams)
+
+	// Extract values from candlesticks based on the specified field
+	values := ExtractFieldValues(candlesticks, params.Field)
+
 	n := len(values)
 	if n < params.SlowPeriod {
 		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate fast EMA
-	fastEMA := NewEMA()
-	fastEMAResult, err := fastEMA.Run(EMAParams{Period: params.FastPeriod}, values)
+	fastEMA := NewEma()
+	fastEMAResult, err := fastEMA.Run(EmaParams{Period: params.FastPeriod, Field: params.Field}, candlesticks)
 	if err != nil {
 		return nil, err
 	}
 
 	// Calculate slow EMA
-	slowEMA := NewEMA()
-	slowEMAResult, err := slowEMA.Run(EMAParams{Period: params.SlowPeriod}, values)
+	slowEMA := NewEma()
+	slowEMAResult, err := slowEMA.Run(EmaParams{Period: params.SlowPeriod, Field: params.Field}, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -87,8 +93,14 @@ func (i *MACD) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal,
 	}
 
 	// Calculate signal line (EMA of MACD line)
-	signalEMA := NewEMA()
-	signalLine, err := signalEMA.Run(EMAParams{Period: params.SignalPeriod}, macdLine)
+	// Convert macdLine to candlesticks format for EMA calculation
+	signalCandlesticks := make([]*hermesModels.CandleStick, len(macdLine))
+	for j, value := range macdLine {
+		signalCandlesticks[j] = &hermesModels.CandleStick{Close: value}
+	}
+
+	signalEMA := NewEma()
+	signalLine, err := signalEMA.Run(EmaParams{Period: params.SignalPeriod, Field: FieldClose}, signalCandlesticks)
 	if err != nil {
 		return nil, err
 	}
