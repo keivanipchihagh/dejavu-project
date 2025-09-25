@@ -3,8 +3,8 @@ package api
 import (
 	"context"
 
+	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/handlers"
-	"github.com/dejavu-project/services/artemis/pkg/pb/v1"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
 	"github.com/samber/lo"

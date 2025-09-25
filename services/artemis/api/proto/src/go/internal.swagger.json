@@ -1,7 +1,7 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "v1/internal.proto",
+    "title": "internal.proto",
     "version": "version not set"
   },
   "tags": [
@@ -24,7 +24,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1RunBacktestResponse"
+              "$ref": "#/definitions/artemisRunBacktestResponse"
             }
           },
           "default": {
@@ -40,7 +40,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/v1RunBacktestRequest"
+              "$ref": "#/definitions/artemisRunBacktestRequest"
             }
           }
         ],
@@ -56,7 +56,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1GetBacktestResponse"
+              "$ref": "#/definitions/artemisGetBacktestResponse"
             }
           },
           "default": {
@@ -87,7 +87,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1ListBrokersResponse"
+              "$ref": "#/definitions/artemisListBrokersResponse"
             }
           },
           "default": {
@@ -110,7 +110,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1GetCandlesticksResponse"
+              "$ref": "#/definitions/artemisGetCandlesticksResponse"
             }
           },
           "default": {
@@ -169,7 +169,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1ListIndicatorsResponse"
+              "$ref": "#/definitions/artemisListIndicatorsResponse"
             }
           },
           "default": {
@@ -192,7 +192,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1ListStrategiesResponse"
+              "$ref": "#/definitions/artemisListStrategiesResponse"
             }
           },
           "default": {
@@ -215,7 +215,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/v1ListSymbolsResponse"
+              "$ref": "#/definitions/artemisListSymbolsResponse"
             }
           },
           "default": {
@@ -232,69 +232,41 @@
     }
   },
   "definitions": {
-    "protobufAny": {
-      "type": "object",
-      "properties": {
-        "@type": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": {}
-    },
-    "rpcStatus": {
-      "type": "object",
-      "properties": {
-        "code": {
-          "type": "integer",
-          "format": "int32"
-        },
-        "message": {
-          "type": "string"
-        },
-        "details": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/protobufAny"
-          }
-        }
-      }
-    },
-    "v1Backtest": {
+    "artemisBacktest": {
       "type": "object",
       "properties": {
         "id": {
           "type": "string"
         },
         "position": {
-          "$ref": "#/definitions/v1Position"
+          "$ref": "#/definitions/artemisPosition"
         },
         "trades": {
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/v1Trade"
+            "$ref": "#/definitions/artemisTrade"
           }
         },
         "orders": {
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/v1Order"
+            "$ref": "#/definitions/artemisOrder"
           }
         },
         "signals": {
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/v1Signal"
+            "$ref": "#/definitions/artemisSignal"
           }
         },
         "candlesticks": {
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/v1Candlestick"
+            "$ref": "#/definitions/artemisCandlestick"
           }
         },
         "cash": {
@@ -306,7 +278,7 @@
         }
       }
     },
-    "v1Broker": {
+    "artemisBroker": {
       "type": "object",
       "properties": {
         "id": {
@@ -318,7 +290,7 @@
         }
       }
     },
-    "v1Candlestick": {
+    "artemisCandlestick": {
       "type": "object",
       "properties": {
         "timestamp": {
@@ -351,70 +323,70 @@
         }
       }
     },
-    "v1GetBacktestResponse": {
+    "artemisGetBacktestResponse": {
       "type": "object",
       "properties": {
         "backtest": {
-          "$ref": "#/definitions/v1Backtest"
+          "$ref": "#/definitions/artemisBacktest"
         }
       }
     },
-    "v1GetCandlesticksResponse": {
+    "artemisGetCandlesticksResponse": {
       "type": "object",
       "properties": {
         "candlesticks": {
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/v1Candlestick"
+            "$ref": "#/definitions/artemisCandlestick"
           }
         }
       }
     },
-    "v1ListBrokersResponse": {
+    "artemisListBrokersResponse": {
       "type": "object",
       "properties": {
         "brokers": {
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/v1Broker"
+            "$ref": "#/definitions/artemisBroker"
           }
         }
       }
     },
-    "v1ListIndicatorsResponse": {
+    "artemisListIndicatorsResponse": {
       "type": "object"
     },
-    "v1ListStrategiesResponse": {
+    "artemisListStrategiesResponse": {
       "type": "object"
     },
-    "v1ListSymbolsResponse": {
+    "artemisListSymbolsResponse": {
       "type": "object",
       "properties": {
         "symbols": {
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/v1Symbol"
+            "$ref": "#/definitions/artemisSymbol"
           }
         }
       }
     },
-    "v1Order": {
+    "artemisOrder": {
       "type": "object",
       "properties": {
         "id": {
           "type": "string"
         },
         "side": {
-          "$ref": "#/definitions/v1OrderSide"
+          "$ref": "#/definitions/artemisOrderSide"
         },
         "type": {
-          "$ref": "#/definitions/v1OrderType"
+          "$ref": "#/definitions/artemisOrderType"
         },
         "status": {
-          "$ref": "#/definitions/v1OrderStatus"
+          "$ref": "#/definitions/artemisOrderStatus"
         },
         "quantity": {
           "type": "string"
@@ -436,7 +408,7 @@
         }
       }
     },
-    "v1OrderSide": {
+    "artemisOrderSide": {
       "type": "string",
       "enum": [
         "ORDER_SIDE_UNSPECIFIED",
@@ -446,7 +418,7 @@
       "default": "ORDER_SIDE_UNSPECIFIED",
       "title": "Order sides (buy, sell)"
     },
-    "v1OrderStatus": {
+    "artemisOrderStatus": {
       "type": "string",
       "enum": [
         "ORDER_STATUS_UNSPECIFIED",
@@ -459,7 +431,7 @@
       "default": "ORDER_STATUS_UNSPECIFIED",
       "title": "Order statuses (lifecycle)"
     },
-    "v1OrderType": {
+    "artemisOrderType": {
       "type": "string",
       "enum": [
         "ORDER_TYPE_UNSPECIFIED",
@@ -471,14 +443,14 @@
       "default": "ORDER_TYPE_UNSPECIFIED",
       "title": "Order types (market, limit, stop, stop-limit)"
     },
-    "v1Position": {
+    "artemisPosition": {
       "type": "object",
       "properties": {
         "id": {
           "type": "string"
         },
         "side": {
-          "$ref": "#/definitions/v1PositionSide"
+          "$ref": "#/definitions/artemisPositionSide"
         },
         "quantity": {
           "type": "string"
@@ -487,7 +459,7 @@
           "type": "string"
         },
         "status": {
-          "$ref": "#/definitions/v1PositionStatus"
+          "$ref": "#/definitions/artemisPositionStatus"
         },
         "createdAt": {
           "type": "string",
@@ -502,7 +474,7 @@
         }
       }
     },
-    "v1PositionSide": {
+    "artemisPositionSide": {
       "type": "string",
       "enum": [
         "POSITION_SIDE_UNSPECIFIED",
@@ -512,7 +484,7 @@
       "default": "POSITION_SIDE_UNSPECIFIED",
       "title": "Position sides (long, short)"
     },
-    "v1PositionStatus": {
+    "artemisPositionStatus": {
       "type": "string",
       "enum": [
         "POSITION_STATUS_UNSPECIFIED",
@@ -522,20 +494,20 @@
       "default": "POSITION_STATUS_UNSPECIFIED",
       "title": "Position status values"
     },
-    "v1RunBacktestRequest": {
+    "artemisRunBacktestRequest": {
       "type": "object"
     },
-    "v1RunBacktestResponse": {
+    "artemisRunBacktestResponse": {
       "type": "object"
     },
-    "v1Signal": {
+    "artemisSignal": {
       "type": "object",
       "properties": {
         "id": {
           "type": "string"
         },
         "side": {
-          "$ref": "#/definitions/v1SignalSide"
+          "$ref": "#/definitions/artemisSignalSide"
         },
         "price": {
           "type": "string"
@@ -546,7 +518,7 @@
         }
       }
     },
-    "v1SignalSide": {
+    "artemisSignalSide": {
       "type": "string",
       "enum": [
         "SIGNAL_SIDE_UNSPECIFIED",
@@ -556,7 +528,7 @@
       "default": "SIGNAL_SIDE_UNSPECIFIED",
       "title": "Signal sides (buy, sell)"
     },
-    "v1Symbol": {
+    "artemisSymbol": {
       "type": "object",
       "properties": {
         "id": {
@@ -568,14 +540,14 @@
         }
       }
     },
-    "v1Trade": {
+    "artemisTrade": {
       "type": "object",
       "properties": {
         "id": {
           "type": "string"
         },
         "side": {
-          "$ref": "#/definitions/v1OrderSide"
+          "$ref": "#/definitions/artemisOrderSide"
         },
         "quantity": {
           "type": "string"
@@ -589,6 +561,34 @@
         "createdAt": {
           "type": "string",
           "format": "int64"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
         }
       }
     }

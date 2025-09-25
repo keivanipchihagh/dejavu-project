@@ -1,13 +1,11 @@
 syntax = "proto3";
 
-//go:generate mockgen -source=candlestick.go -destination=mocks/candlestick_mock.go
-
-package artemis.v1;
+package artemis;
 
 // Where the generated code will live
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
-import "v1/internal_structs.proto";
+import "internal_structs.proto";
 import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";

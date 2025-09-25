@@ -2,9 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.4.0
 // - protoc             v4.24.4
-// source: v1/internal.proto
-
-//go:generate mockgen -source=candlestick.go -destination=mocks/candlestick_mock.go
+// source: internal.proto
 
 package pb
 
@@ -22,13 +20,13 @@ import (
 const _ = grpc.SupportPackageIsVersion8
 
 const (
-	ArtemisService_RunBacktest_FullMethodName     = "/artemis.v1.ArtemisService/RunBacktest"
-	ArtemisService_GetBacktest_FullMethodName     = "/artemis.v1.ArtemisService/GetBacktest"
-	ArtemisService_ListStrategies_FullMethodName  = "/artemis.v1.ArtemisService/ListStrategies"
-	ArtemisService_ListIndicators_FullMethodName  = "/artemis.v1.ArtemisService/ListIndicators"
-	ArtemisService_GetCandlesticks_FullMethodName = "/artemis.v1.ArtemisService/GetCandlesticks"
-	ArtemisService_ListBrokers_FullMethodName     = "/artemis.v1.ArtemisService/ListBrokers"
-	ArtemisService_ListSymbols_FullMethodName     = "/artemis.v1.ArtemisService/ListSymbols"
+	ArtemisService_RunBacktest_FullMethodName     = "/artemis.ArtemisService/RunBacktest"
+	ArtemisService_GetBacktest_FullMethodName     = "/artemis.ArtemisService/GetBacktest"
+	ArtemisService_ListStrategies_FullMethodName  = "/artemis.ArtemisService/ListStrategies"
+	ArtemisService_ListIndicators_FullMethodName  = "/artemis.ArtemisService/ListIndicators"
+	ArtemisService_GetCandlesticks_FullMethodName = "/artemis.ArtemisService/GetCandlesticks"
+	ArtemisService_ListBrokers_FullMethodName     = "/artemis.ArtemisService/ListBrokers"
+	ArtemisService_ListSymbols_FullMethodName     = "/artemis.ArtemisService/ListSymbols"
 )
 
 // ArtemisServiceClient is the client API for ArtemisService service.
@@ -316,7 +314,7 @@ func _ArtemisService_ListSymbols_Handler(srv interface{}, ctx context.Context, d
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var ArtemisService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "artemis.v1.ArtemisService",
+	ServiceName: "artemis.ArtemisService",
 	HandlerType: (*ArtemisServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
@@ -349,5 +347,5 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "v1/internal.proto",
+	Metadata: "internal.proto",
 }

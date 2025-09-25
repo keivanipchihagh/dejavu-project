@@ -1,8 +1,6 @@
 syntax = "proto3";
 
-//go:generate mockgen -source=internal_structs.go -destination=mocks/internal_structs_mock.go
-
-package artemis.v1;
+package artemis;
 
 // Where the generated code will live
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";

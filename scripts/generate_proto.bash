@@ -9,7 +9,7 @@ echo "=== Generating Go Protobufs ==="
 for svc_path in "$SERVICES_DIR"/*; do
   svc_name="$(basename "$svc_path")"
   proto_dir="$svc_path/api/proto"
-  out_dir="$svc_path/pkg/pb"
+  out_dir="$svc_path/api/proto/src/go"
 
   # Skip if no proto directory
   [ -d "$proto_dir" ] || continue

@@ -7,7 +7,6 @@ package repositories
 import (
 	context "context"
 	reflect "reflect"
-	time "time"
 
 	models "github.com/dejavu-project/services/hermes/pkg/models"
 	gomock "github.com/golang/mock/gomock"
@@ -51,7 +50,7 @@ func (mr *MockCandleStickRepoMockRecorder) CreateBatch(ctx, candles interface{})
 }
 
 // List mocks base method.
-func (m *MockCandleStickRepo) List(ctx context.Context, broker, symbol, interval string, from, to time.Time) ([]models.CandleStick, error) {
+func (m *MockCandleStickRepo) List(ctx context.Context, broker, symbol, interval string, from, to int64) ([]models.CandleStick, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "List", ctx, broker, symbol, interval, from, to)
 	ret0, _ := ret[0].([]models.CandleStick)

@@ -1,8 +1,8 @@
 package api
 
 import (
+	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/pb/v1"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 )
 

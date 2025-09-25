@@ -13,31 +13,31 @@ import (
 	uuid "github.com/google/uuid"
 )
 
-// MockBacktestRepository is a mock of BacktestRepository interface.
-type MockBacktestRepository struct {
+// MockBacktestRepo is a mock of BacktestRepo interface.
+type MockBacktestRepo struct {
 	ctrl     *gomock.Controller
-	recorder *MockBacktestRepositoryMockRecorder
+	recorder *MockBacktestRepoMockRecorder
 }
 
-// MockBacktestRepositoryMockRecorder is the mock recorder for MockBacktestRepository.
-type MockBacktestRepositoryMockRecorder struct {
-	mock *MockBacktestRepository
+// MockBacktestRepoMockRecorder is the mock recorder for MockBacktestRepo.
+type MockBacktestRepoMockRecorder struct {
+	mock *MockBacktestRepo
 }
 
-// NewMockBacktestRepository creates a new mock instance.
-func NewMockBacktestRepository(ctrl *gomock.Controller) *MockBacktestRepository {
-	mock := &MockBacktestRepository{ctrl: ctrl}
-	mock.recorder = &MockBacktestRepositoryMockRecorder{mock}
+// NewMockBacktestRepo creates a new mock instance.
+func NewMockBacktestRepo(ctrl *gomock.Controller) *MockBacktestRepo {
+	mock := &MockBacktestRepo{ctrl: ctrl}
+	mock.recorder = &MockBacktestRepoMockRecorder{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockBacktestRepository) EXPECT() *MockBacktestRepositoryMockRecorder {
+func (m *MockBacktestRepo) EXPECT() *MockBacktestRepoMockRecorder {
 	return m.recorder
 }
 
 // Create mocks base method.
-func (m *MockBacktestRepository) Create(ctx context.Context, backtest models.Backtest) error {
+func (m *MockBacktestRepo) Create(ctx context.Context, backtest models.Backtest) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Create", ctx, backtest)
 	ret0, _ := ret[0].(error)
@@ -45,28 +45,28 @@ func (m *MockBacktestRepository) Create(ctx context.Context, backtest models.Bac
 }
 
 // Create indicates an expected call of Create.
-func (mr *MockBacktestRepositoryMockRecorder) Create(ctx, backtest interface{}) *gomock.Call {
+func (mr *MockBacktestRepoMockRecorder) Create(ctx, backtest interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockBacktestRepository)(nil).Create), ctx, backtest)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockBacktestRepo)(nil).Create), ctx, backtest)
 }
 
-// GetById mocks base method.
-func (m *MockBacktestRepository) GetById(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
+// Get mocks base method.
+func (m *MockBacktestRepo) Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetById", ctx, id)
+	ret := m.ctrl.Call(m, "Get", ctx, id)
 	ret0, _ := ret[0].(*models.Backtest)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// GetById indicates an expected call of GetById.
-func (mr *MockBacktestRepositoryMockRecorder) GetById(ctx, id interface{}) *gomock.Call {
+// Get indicates an expected call of Get.
+func (mr *MockBacktestRepoMockRecorder) Get(ctx, id interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetById", reflect.TypeOf((*MockBacktestRepository)(nil).GetById), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockBacktestRepo)(nil).Get), ctx, id)
 }
 
 // List mocks base method.
-func (m *MockBacktestRepository) List(ctx context.Context) ([]models.Backtest, error) {
+func (m *MockBacktestRepo) List(ctx context.Context) ([]models.Backtest, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "List", ctx)
 	ret0, _ := ret[0].([]models.Backtest)
@@ -75,7 +75,7 @@ func (m *MockBacktestRepository) List(ctx context.Context) ([]models.Backtest, e
 }
 
 // List indicates an expected call of List.
-func (mr *MockBacktestRepositoryMockRecorder) List(ctx interface{}) *gomock.Call {
+func (mr *MockBacktestRepoMockRecorder) List(ctx interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockBacktestRepository)(nil).List), ctx)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockBacktestRepo)(nil).List), ctx)
 }
