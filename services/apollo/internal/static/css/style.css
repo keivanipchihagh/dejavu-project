@@ -358,14 +358,14 @@ td {
 }
 
 .modal-content {
-  background-color: #fff;
-  margin: 5% auto;
+  background-color: rgba(255, 255, 255, 0.0392156863);
+  margin: 3% auto;
   padding: 0;
   border: none;
-  border-radius: 8px;
-  width: 90%;
-  max-width: 800px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border-radius: 0.5rem;
+  width: 95%;
+  max-width: 80%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   animation: modalSlideIn 0.3s ease-out;
 }
 
@@ -384,37 +384,40 @@ td {
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid #e5e7eb;
-  background-color: #f9fafb;
-  border-radius: 8px 8px 0 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.0392156863);
+  background-color: #16181c;
+  border-radius: 0.5rem 0.5rem 0 0;
 }
 
 .modal-header h2 {
   margin: 0;
-  color: #1f2937;
-  font-size: 1.5rem;
-  font-weight: 600;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: Arial;
 }
 
 .close {
-  color: #6b7280;
+  color: #8b97a6;
   font-size: 28px;
   font-weight: bold;
   cursor: pointer;
   line-height: 1;
-  transition: color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .close:hover,
 .close:focus {
-  color: #374151;
+  color: #fff;
   text-decoration: none;
 }
 
 .modal-body {
   padding: 24px;
-  max-height: 60vh;
+  max-height: 95vh;
   overflow-y: auto;
+  background-color: #16181c;
+  color: #fff;
 }
 
 .modal-footer {
@@ -422,25 +425,27 @@ td {
   justify-content: flex-end;
   gap: 12px;
   padding: 16px 24px;
-  border-top: 1px solid #e5e7eb;
-  background-color: #f9fafb;
-  border-radius: 0 0 8px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.0392156863);
+  background-color: #16181c;
+  border-radius: 0 0 0.5rem 0.5rem;
 }
 
 .modal-close-btn {
-  background-color: #6b7280;
-  color: white;
-  border: none;
+  background-color: rgba(255, 255, 255, 0.0392156863);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.0392156863);
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: 0.5rem;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
-  transition: background-color 0.2s ease;
+  font-family: Arial;
+  transition: all 0.2s ease;
 }
 
 .modal-close-btn:hover {
-  background-color: #4b5563;
+  background-color: #b7c3d3;
+  border-color: #b7c3d3;
 }
 
 /* Clickable row styles */
@@ -450,9 +455,9 @@ td {
 }
 
 .clickable-row:hover {
-  background-color: #f8fafc;
+  background-color: rgba(255, 255, 255, 0.0392156863);
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 /* Modal Sections */
@@ -469,40 +474,42 @@ td {
 }
 
 .portfolio-box {
-  background-color: #f8fafc;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  background-color: #16181c;
+  border: 1px solid rgba(255, 255, 255, 0.0392156863);
+  border-radius: 0.5rem;
   padding: 16px;
   text-align: center;
   transition: all 0.2s ease;
 }
 
 .portfolio-box:hover {
-  background-color: #f1f5f9;
+  background-color: rgba(255, 255, 255, 0.0392156863);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .portfolio-box h3 {
   margin: 0 0 8px 0;
-  color: #6b7280;
-  font-size: 14px;
+  color: #8b97a6;
+  font-size: 12px;
   font-weight: 500;
+  font-family: Arial;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .portfolio-box p {
   margin: 0;
-  color: #1f2937;
+  color: #fff;
   font-size: 18px;
   font-weight: 600;
+  font-family: Arial;
 }
 
 /* Modal Tabs */
 .modal-tabs {
   display: flex;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.0392156863);
   margin-bottom: 20px;
   overflow-x: auto;
 }
@@ -512,9 +519,10 @@ td {
   border: none;
   padding: 12px 16px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
-  color: #6b7280;
+  font-family: Arial;
+  color: #8b97a6;
   border-bottom: 2px solid transparent;
   transition: all 0.2s ease;
   white-space: nowrap;
@@ -524,14 +532,14 @@ td {
 }
 
 .modal-tab:hover {
-  color: #374151;
-  background-color: #f9fafb;
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.0392156863);
 }
 
 .modal-tab.active {
-  color: #3b82f6;
-  border-bottom-color: #3b82f6;
-  background-color: #eff6ff;
+  color: #fff;
+  border-bottom-color: #fff;
+  background-color: rgba(255, 255, 255, 0.0392156863);
 }
 
 .modal-tab i {
@@ -554,35 +562,38 @@ td {
 /* Modal Tables */
 .modal-table-container {
   overflow-x: auto;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.0392156863);
 }
 
 .modal-table {
   width: 100%;
   border-collapse: collapse;
-  background-color: white;
+  background-color: #16181c;
 }
 
 .modal-table th {
-  background-color: #f9fafb;
+  background-color: rgba(255, 255, 255, 0.0392156863);
   padding: 12px 16px;
   text-align: left;
   font-weight: 600;
-  color: #374151;
-  border-bottom: 1px solid #e5e7eb;
-  font-size: 14px;
+  font-family: Arial;
+  color: #8b97a6;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.0392156863);
+  font-size: 12px;
+  text-transform: uppercase;
 }
 
 .modal-table td {
   padding: 12px 16px;
-  border-bottom: 1px solid #f3f4f6;
-  color: #374151;
-  font-size: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.0392156863);
+  color: #fff;
+  font-size: 12px;
+  font-family: Arial;
 }
 
 .modal-table tbody tr:hover {
-  background-color: #f9fafb;
+  background-color: rgba(255, 255, 255, 0.0392156863);
 }
 
 .modal-table tbody tr:last-child td {
@@ -595,25 +606,26 @@ td {
 
 .modal-table .text-center {
   text-align: center;
-  color: #6b7280;
+  color: #8b97a6;
   font-style: italic;
 }
 
 .modal-table .green {
-  color: #059669;
+  color: #16c784;
   font-weight: 500;
 }
 
 .modal-table .red {
-  color: #dc2626;
+  color: #ea3943;
   font-weight: 500;
 }
 
 /* Responsive design */
 @media (max-width: 768px) {
   .modal-content {
-    margin: 10% auto;
+    margin: 5% auto;
     width: 95%;
+    max-width: none;
   }
   .modal-header {
     padding: 16px 20px;

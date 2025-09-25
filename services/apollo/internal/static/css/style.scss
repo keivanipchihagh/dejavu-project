@@ -435,14 +435,14 @@ td {
 }
 
 .modal-content {
-  background-color: #fff;
-  margin: 5% auto;
+  background-color: $stroke;
+  margin: 3% auto;
   padding: 0;
   border: none;
-  border-radius: 8px;
-  width: 90%;
-  max-width: 800px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border-radius: $border-radius;
+  width: 95%;
+  max-width: 80%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   animation: modalSlideIn 0.3s ease-out;
 }
 
@@ -462,37 +462,40 @@ td {
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid #e5e7eb;
-  background-color: #f9fafb;
-  border-radius: 8px 8px 0 0;
+  border-bottom: 1px solid $stroke;
+  background-color: $background;
+  border-radius: $border-radius $border-radius 0 0;
 }
 
 .modal-header h2 {
   margin: 0;
-  color: #1f2937;
-  font-size: 1.5rem;
-  font-weight: 600;
+  color: $text;
+  font-size: $font-size-lg;
+  font-weight: 700;
+  font-family: $font-family;
 }
 
 .close {
-  color: #6b7280;
+  color: $text-muted;
   font-size: 28px;
   font-weight: bold;
   cursor: pointer;
   line-height: 1;
-  transition: color 0.2s ease;
+  @include transition;
 }
 
 .close:hover,
 .close:focus {
-  color: #374151;
+  color: $text;
   text-decoration: none;
 }
 
 .modal-body {
   padding: 24px;
-  max-height: 60vh;
+  max-height: 95vh;
   overflow-y: auto;
+  background-color: $background;
+  color: $text;
 }
 
 .modal-footer {
@@ -500,37 +503,39 @@ td {
   justify-content: flex-end;
   gap: 12px;
   padding: 16px 24px;
-  border-top: 1px solid #e5e7eb;
-  background-color: #f9fafb;
-  border-radius: 0 0 8px 8px;
+  border-top: 1px solid $stroke;
+  background-color: $background;
+  border-radius: 0 0 $border-radius $border-radius;
 }
 
 .modal-close-btn {
-  background-color: #6b7280;
-  color: white;
-  border: none;
+  background-color: $stroke;
+  color: $text;
+  border: 1px solid $stroke;
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: $border-radius;
   cursor: pointer;
-  font-size: 14px;
+  font-size: $font-size-sm;
   font-weight: 500;
-  transition: background-color 0.2s ease;
+  font-family: $font-family;
+  @include transition;
 }
 
 .modal-close-btn:hover {
-  background-color: #4b5563;
+  background-color: $text-dim;
+  border-color: $text-dim;
 }
 
 /* Clickable row styles */
 .clickable-row {
   cursor: pointer;
-  transition: all 0.2s ease;
+  @include transition;
 }
 
 .clickable-row:hover {
-  background-color: #f8fafc;
+  background-color: $stroke;
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 /* Modal Sections */
@@ -547,40 +552,42 @@ td {
 }
 
 .portfolio-box {
-  background-color: #f8fafc;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  background-color: $background;
+  border: 1px solid $stroke;
+  border-radius: $border-radius;
   padding: 16px;
   text-align: center;
-  transition: all 0.2s ease;
+  @include transition;
 }
 
 .portfolio-box:hover {
-  background-color: #f1f5f9;
+  background-color: $stroke;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .portfolio-box h3 {
   margin: 0 0 8px 0;
-  color: #6b7280;
-  font-size: 14px;
+  color: $text-muted;
+  font-size: $font-size-sm;
   font-weight: 500;
+  font-family: $font-family;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .portfolio-box p {
   margin: 0;
-  color: #1f2937;
-  font-size: 18px;
+  color: $text;
+  font-size: $font-size-lg;
   font-weight: 600;
+  font-family: $font-family;
 }
 
 /* Modal Tabs */
 .modal-tabs {
   display: flex;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid $stroke;
   margin-bottom: 20px;
   overflow-x: auto;
 }
@@ -590,11 +597,12 @@ td {
   border: none;
   padding: 12px 16px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: $font-size-sm;
   font-weight: 500;
-  color: #6b7280;
+  font-family: $font-family;
+  color: $text-muted;
   border-bottom: 2px solid transparent;
-  transition: all 0.2s ease;
+  @include transition;
   white-space: nowrap;
   display: flex;
   align-items: center;
@@ -602,14 +610,14 @@ td {
 }
 
 .modal-tab:hover {
-  color: #374151;
-  background-color: #f9fafb;
+  color: $text;
+  background-color: $stroke;
 }
 
 .modal-tab.active {
-  color: #3b82f6;
-  border-bottom-color: #3b82f6;
-  background-color: #eff6ff;
+  color: $text;
+  border-bottom-color: $text;
+  background-color: $stroke;
 }
 
 .modal-tab i {
@@ -632,35 +640,38 @@ td {
 /* Modal Tables */
 .modal-table-container {
   overflow-x: auto;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
+  border-radius: $border-radius;
+  border: 1px solid $stroke;
 }
 
 .modal-table {
   width: 100%;
   border-collapse: collapse;
-  background-color: white;
+  background-color: $background;
 }
 
 .modal-table th {
-  background-color: #f9fafb;
+  background-color: $stroke;
   padding: 12px 16px;
   text-align: left;
   font-weight: 600;
-  color: #374151;
-  border-bottom: 1px solid #e5e7eb;
-  font-size: 14px;
+  font-family: $font-family;
+  color: $text-muted;
+  border-bottom: 1px solid $stroke;
+  font-size: $font-size-sm;
+  text-transform: uppercase;
 }
 
 .modal-table td {
   padding: 12px 16px;
-  border-bottom: 1px solid #f3f4f6;
-  color: #374151;
-  font-size: 14px;
+  border-bottom: 1px solid $stroke;
+  color: $text;
+  font-size: $font-size-sm;
+  font-family: $font-family;
 }
 
 .modal-table tbody tr:hover {
-  background-color: #f9fafb;
+  background-color: $stroke;
 }
 
 .modal-table tbody tr:last-child td {
@@ -673,25 +684,26 @@ td {
 
 .modal-table .text-center {
   text-align: center;
-  color: #6b7280;
+  color: $text-muted;
   font-style: italic;
 }
 
 .modal-table .green {
-  color: #059669;
+  color: #16c784;
   font-weight: 500;
 }
 
 .modal-table .red {
-  color: #dc2626;
+  color: #ea3943;
   font-weight: 500;
 }
 
 /* Responsive design */
 @media (max-width: 768px) {
   .modal-content {
-    margin: 10% auto;
+    margin: 5% auto;
     width: 95%;
+    max-width: none;
   }
   
   .modal-header {
