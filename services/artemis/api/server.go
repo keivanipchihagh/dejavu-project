@@ -157,3 +157,8 @@ func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationReq
 		Optimization: optimizationToProto(optimization),
 	}, nil
 }
+
+// RunIndicator runs an indicator
+func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) (*pb.RunIndicatorResponse, error) {
+	return &pb.RunIndicatorResponse{}, nil
+}

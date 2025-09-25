@@ -4,77 +4,69 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// ===========================================================================
-// Double Exponential Moving Average (DEMA)
-// ===========================================================================
+type DEMA struct {
+	BaseIndicator[DEMAParams]
+}
 
 type DEMAParams struct {
 	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
-type DEMA struct {
-	models.Indicator
-	params DEMAParams
-}
-
-func NewDEMA(params DEMAParams) (Indicator, error) {
-	validate := validator.New()
-	if err := validate.Struct(params); err != nil {
-		return nil, err
-	}
-	dema := &DEMA{
-		Indicator: models.Indicator{
+func NewDEMA() *DEMA {
+	return &DEMA{
+		BaseIndicator: BaseIndicator[DEMAParams]{
+			Id:          "dema",
 			Name:        "Double Exponential Moving Average",
 			Acronym:     "DEMA",
 			Description: "The Double Exponential Moving Average (DEMA) reduces lag by applying EMA twice, providing a more responsive trend indicator.",
 			Category:    "trend",
 			Tags:        []string{"trend", "moving average", "double exponential", "low lag"},
 		},
-		params: params,
 	}
-
-	return dema, nil
 }
 
 func (i *DEMA) Metadata() models.Indicator {
 	return models.Indicator{
-		Id:          "dema",
-		Name:        "Double Exponential Moving Average",
-		Acronym:     "DEMA",
-		Description: "The Double Exponential Moving Average (DEMA) reduces lag by applying EMA twice, providing a more responsive trend indicator.",
-		Category:    "trend",
-		Tags:        []string{"trend", "moving average", "double exponential", "low lag"},
+		Id:          i.Id,
+		Name:        i.Name,
+		Acronym:     i.Acronym,
+		Description: i.Description,
+		Category:    i.Category,
+		Tags:        i.Tags,
 		Parameters:  DEMAParams{},
 	}
 }
 
-func (i *DEMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+func (i *DEMA) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[DEMAParams](s)
+}
+
+// Run calculates the Double Exponential Moving Average (DEMA) for a given set of values
+func (i *DEMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return nil, err
+	}
+	params := parameters.(DEMAParams)
 	n := len(values)
-	period := i.params.Period
+	period := params.Period
 	if n < period {
 		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate first EMA
-	ema1, err := NewEMA(EMAParams{Period: period})
-	if err != nil {
-		return nil, err
-	}
-
-	ema1Result, err := ema1.Calculate(values)
+	ema1 := NewEMA()
+	ema1Result, err := ema1.Run(EMAParams{Period: period}, values)
 	if err != nil {
 		return nil, err
 	}
 
 	// Calculate second EMA on the first EMA result
-	ema2, err := NewEMA(EMAParams{Period: period})
-	if err != nil {
-		return nil, err
-	}
-
-	ema2Result, err := ema2.Calculate(ema1Result)
+	ema2 := NewEMA()
+	ema2Result, err := ema2.Run(EMAParams{Period: period}, ema1Result)
 	if err != nil {
 		return nil, err
 	}

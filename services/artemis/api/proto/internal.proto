@@ -57,12 +57,31 @@ service ArtemisService {
             get: "/v1/indicators"
         };
     }
+    rpc RunIndicator (RunIndicatorRequest) returns (RunIndicatorResponse) {
+        option (google.api.http) = {
+            post: "/v1/indicators/run"
+            body: "*"
+        };
+    }
     // Strategies
     rpc ListStrategies (google.protobuf.Empty) returns (ListStrategiesResponse) {
         option (google.api.http) = {
             get: "/v1/strategies"
         };
     }
+}
+
+//-----------------------------------------------------------------------------
+// Messages: RunIndicator
+//-----------------------------------------------------------------------------
+
+message RunIndicatorRequest {
+    string name                       = 1;
+    repeated Candlestick candlesticks = 2;
+}
+
+message RunIndicatorResponse {
+    map<string, Series> results = 1;
 }
 
 //-----------------------------------------------------------------------------

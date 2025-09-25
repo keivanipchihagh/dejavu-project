@@ -4,11 +4,12 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// ===========================================================================
-// Ichimoku Cloud
-// ===========================================================================
+type Ichimoku struct {
+	BaseIndicator[IchimokuParams]
+}
 
 type IchimokuParams struct {
 	TenkanPeriod int `json:"tenkan_period" validate:"gt=0" min:"2" max:"50" step:"1" default:"9"`
@@ -25,65 +26,64 @@ type IchimokuResult struct {
 	ChikouSpan  []decimal.Decimal `json:"chikou_span"`
 }
 
-type Ichimoku struct {
-	models.Indicator
-	params IchimokuParams
-}
-
-func NewIchimoku(params IchimokuParams) (Indicator, error) {
-	validate := validator.New()
-	if err := validate.Struct(params); err != nil {
-		return nil, err
-	}
-	ichimoku := &Ichimoku{
-		Indicator: models.Indicator{
+func NewIchimoku() *Ichimoku {
+	return &Ichimoku{
+		BaseIndicator: BaseIndicator[IchimokuParams]{
+			Id:          "ichimoku",
 			Name:        "Ichimoku Cloud",
 			Acronym:     "Ichimoku",
 			Description: "The Ichimoku Cloud is a comprehensive indicator that shows support/resistance, momentum, and trend direction using multiple time-based calculations.",
 			Category:    "trend",
 			Tags:        []string{"trend", "support", "resistance", "momentum", "cloud"},
 		},
-		params: params,
 	}
-
-	return ichimoku, nil
 }
 
 func (i *Ichimoku) Metadata() models.Indicator {
 	return models.Indicator{
-		Id:          "ichimoku",
-		Name:        "Ichimoku Cloud",
-		Acronym:     "Ichimoku",
-		Description: "The Ichimoku Cloud is a comprehensive indicator that shows support/resistance, momentum, and trend direction using multiple time-based calculations.",
-		Category:    "trend",
-		Tags:        []string{"trend", "support", "resistance", "momentum", "cloud"},
+		Id:          i.Id,
+		Name:        i.Name,
+		Acronym:     i.Acronym,
+		Description: i.Description,
+		Category:    i.Category,
+		Tags:        i.Tags,
 		Parameters:  IchimokuParams{},
 	}
 }
 
-func (i *Ichimoku) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+func (i *Ichimoku) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[IchimokuParams](s)
+}
+
+// Run calculates the Ichimoku Cloud for a given set of values
+func (i *Ichimoku) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return nil, err
+	}
+	params := parameters.(IchimokuParams)
 	n := len(values)
-	maxPeriod := max(i.params.TenkanPeriod, i.params.KijunPeriod, i.params.SenkouSpanB)
-	minRequired := maxPeriod + i.params.Displacement
+	maxPeriod := max(params.TenkanPeriod, params.KijunPeriod, params.SenkouSpanB)
+	minRequired := maxPeriod + params.Displacement
 
 	if n < minRequired {
 		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate Tenkan-sen (Conversion Line)
-	tenkanSen := i.calculateMidpoint(values, i.params.TenkanPeriod)
+	tenkanSen := i.calculateMidpoint(values, params.TenkanPeriod)
 
 	// Calculate Kijun-sen (Base Line)
-	kijunSen := i.calculateMidpoint(values, i.params.KijunPeriod)
+	kijunSen := i.calculateMidpoint(values, params.KijunPeriod)
 
 	// Calculate Senkou Span A (Leading Span A)
 	_ = i.calculateSenkouSpanA(tenkanSen, kijunSen)
 
 	// Calculate Senkou Span B (Leading Span B)
-	_ = i.calculateMidpoint(values, i.params.SenkouSpanB)
+	_ = i.calculateMidpoint(values, params.SenkouSpanB)
 
 	// Calculate Chikou Span (Lagging Span)
-	_ = i.calculateChikouSpan(values, i.params.Displacement)
+	_ = i.calculateChikouSpan(values, params.Displacement)
 
 	// For simplicity, return Tenkan-sen as the main indicator
 	// In a real implementation, you might want to return all components

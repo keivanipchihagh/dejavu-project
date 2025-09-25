@@ -6,11 +6,12 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// ===========================================================================
-// Bollinger Bands
-// ===========================================================================
+type BollingerBands struct {
+	BaseIndicator[BollingerBandsParams]
+}
 
 type BollingerBandsParams struct {
 	Period int     `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
@@ -23,62 +24,61 @@ type BollingerBandsResult struct {
 	LowerBand  []decimal.Decimal `json:"lower_band"`
 }
 
-type BollingerBands struct {
-	models.Indicator
-	params BollingerBandsParams
-}
-
-func NewBollingerBands(params BollingerBandsParams) (Indicator, error) {
-	validate := validator.New()
-	if err := validate.Struct(params); err != nil {
-		return nil, err
-	}
-	bollingerBands := &BollingerBands{
-		Indicator: models.Indicator{
+func NewBollingerBands() *BollingerBands {
+	return &BollingerBands{
+		BaseIndicator: BaseIndicator[BollingerBandsParams]{
+			Id:          "boll",
 			Name:        "Bollinger Bands",
 			Acronym:     "BB",
 			Description: "Bollinger Bands consist of a middle band (SMA) and upper/lower bands that are standard deviations away from the middle band, indicating volatility and potential support/resistance levels.",
 			Category:    "volatility",
 			Tags:        []string{"volatility", "support", "resistance", "moving average", "standard deviation"},
 		},
-		params: params,
 	}
-
-	return bollingerBands, nil
 }
 
 func (i *BollingerBands) Metadata() models.Indicator {
 	return models.Indicator{
-		Id:          "boll",
-		Name:        "Bollinger Bands",
-		Acronym:     "BB",
-		Description: "Bollinger Bands consist of a middle band (SMA) and upper/lower bands that are standard deviations away from the middle band, indicating volatility and potential support/resistance levels.",
-		Category:    "volatility",
-		Tags:        []string{"volatility", "support", "resistance", "moving average", "standard deviation"},
+		Id:          i.Id,
+		Name:        i.Name,
+		Acronym:     i.Acronym,
+		Description: i.Description,
+		Category:    i.Category,
+		Tags:        i.Tags,
 		Parameters:  BollingerBandsParams{},
 	}
 }
 
-func (i *BollingerBands) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+func (i *BollingerBands) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[BollingerBandsParams](s)
+}
+
+// Run calculates the Bollinger Bands for a given set of values
+func (i *BollingerBands) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return nil, err
+	}
+	params := parameters.(BollingerBandsParams)
 	n := len(values)
-	if n < i.params.Period {
+	if n < params.Period {
 		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate middle band (SMA)
-	middleBand := make([]decimal.Decimal, n-i.params.Period+1)
+	middleBand := make([]decimal.Decimal, n-params.Period+1)
 
 	// Calculate first SMA
 	sum := decimal.Zero
-	for j := 0; j < i.params.Period; j++ {
+	for j := 0; j < params.Period; j++ {
 		sum = sum.Add(values[j])
 	}
-	middleBand[0] = sum.Div(decimal.NewFromInt(int64(i.params.Period)))
+	middleBand[0] = sum.Div(decimal.NewFromInt(int64(params.Period)))
 
 	// Calculate subsequent SMAs using sliding window
-	for j := i.params.Period; j < n; j++ {
-		sum = sum.Add(values[j]).Sub(values[j-i.params.Period])
-		middleBand[j-i.params.Period+1] = sum.Div(decimal.NewFromInt(int64(i.params.Period)))
+	for j := params.Period; j < n; j++ {
+		sum = sum.Add(values[j]).Sub(values[j-params.Period])
+		middleBand[j-params.Period+1] = sum.Div(decimal.NewFromInt(int64(params.Period)))
 	}
 
 	// Calculate upper and lower bands
@@ -88,7 +88,7 @@ func (i *BollingerBands) Calculate(values []decimal.Decimal) ([]decimal.Decimal,
 	for j := 0; j < len(middleBand); j++ {
 		// Calculate standard deviation for this window
 		startIdx := j
-		endIdx := j + i.params.Period
+		endIdx := j + params.Period
 		if endIdx > n {
 			endIdx = n
 		}
@@ -105,8 +105,8 @@ func (i *BollingerBands) Calculate(values []decimal.Decimal) ([]decimal.Decimal,
 		stdDev := i.approximateSqrt(variance)
 
 		// Calculate bands
-		upperBand[j] = middleBand[j].Add(stdDev.Mul(decimal.NewFromFloat(i.params.StdDev)))
-		lowerBand[j] = middleBand[j].Sub(stdDev.Mul(decimal.NewFromFloat(i.params.StdDev)))
+		upperBand[j] = middleBand[j].Add(stdDev.Mul(decimal.NewFromFloat(params.StdDev)))
+		lowerBand[j] = middleBand[j].Sub(stdDev.Mul(decimal.NewFromFloat(params.StdDev)))
 	}
 
 	// For simplicity, return the middle band as the main indicator

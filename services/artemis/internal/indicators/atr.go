@@ -4,55 +4,55 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// ===========================================================================
-// Average True Range (ATR)
-// ===========================================================================
+type ATR struct {
+	BaseIndicator[ATRParams]
+}
 
 type ATRParams struct {
 	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"14"`
 }
 
-type ATR struct {
-	models.Indicator
-	params ATRParams
-}
-
-func NewATR(params ATRParams) (Indicator, error) {
-	validate := validator.New()
-	if err := validate.Struct(params); err != nil {
-		return nil, err
-	}
-	atr := &ATR{
-		Indicator: models.Indicator{
+func NewATR() *ATR {
+	return &ATR{
+		BaseIndicator: BaseIndicator[ATRParams]{
+			Id:          "atr",
 			Name:        "Average True Range",
 			Acronym:     "ATR",
 			Description: "The Average True Range (ATR) measures market volatility by decomposing the entire range of an asset price for that period, providing insight into the degree of price volatility.",
 			Category:    "volatility",
 			Tags:        []string{"volatility", "range", "trend"},
 		},
-		params: params,
 	}
-
-	return atr, nil
 }
 
 func (i *ATR) Metadata() models.Indicator {
 	return models.Indicator{
-		Id:          "atr",
-		Name:        "Average True Range",
-		Acronym:     "ATR",
-		Description: "The Average True Range (ATR) measures market volatility by decomposing the entire range of an asset price for that period, providing insight into the degree of price volatility.",
-		Category:    "volatility",
-		Tags:        []string{"volatility", "range", "trend"},
+		Id:          i.Id,
+		Name:        i.Name,
+		Acronym:     i.Acronym,
+		Description: i.Description,
+		Category:    i.Category,
+		Tags:        i.Tags,
 		Parameters:  ATRParams{},
 	}
 }
 
-func (i *ATR) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+func (i *ATR) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[ATRParams](s)
+}
+
+// Run calculates the Average True Range (ATR) for a given set of values
+func (i *ATR) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return nil, err
+	}
+	params := parameters.(ATRParams)
 	n := len(values)
-	if n < i.params.Period+1 {
+	if n < params.Period+1 {
 		return make([]decimal.Decimal, 0), nil
 	}
 
@@ -64,24 +64,24 @@ func (i *ATR) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	}
 
 	// Preallocate result slice
-	atr := make([]decimal.Decimal, n-i.params.Period)
+	atr := make([]decimal.Decimal, n-params.Period)
 
 	// Calculate initial ATR as SMA of first 'period' true ranges
 	sum := decimal.Zero
-	for j := 0; j < i.params.Period; j++ {
+	for j := 0; j < params.Period; j++ {
 		sum = sum.Add(trueRanges[j])
 	}
-	atr[0] = sum.Div(decimal.NewFromInt(int64(i.params.Period)))
+	atr[0] = sum.Div(decimal.NewFromInt(int64(params.Period)))
 
 	// Calculate subsequent ATR values using Wilder's smoothing
-	for j := i.params.Period; j < n-1; j++ {
-		idx := j - i.params.Period + 1
+	for j := params.Period; j < n-1; j++ {
+		idx := j - params.Period + 1
 
 		// Apply Wilder's smoothing: (prev * (period-1) + current) / period
-		prevATR := atr[idx-1].Mul(decimal.NewFromInt(int64(i.params.Period - 1)))
+		prevATR := atr[idx-1].Mul(decimal.NewFromInt(int64(params.Period - 1)))
 		currentTR := trueRanges[j]
 
-		atr[idx] = prevATR.Add(currentTR).Div(decimal.NewFromInt(int64(i.params.Period)))
+		atr[idx] = prevATR.Add(currentTR).Div(decimal.NewFromInt(int64(params.Period)))
 	}
 
 	return atr, nil

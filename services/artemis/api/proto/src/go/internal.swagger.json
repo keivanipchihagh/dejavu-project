@@ -184,6 +184,38 @@
         ]
       }
     },
+    "/v1/indicators/run": {
+      "post": {
+        "operationId": "ArtemisService_RunIndicator",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisRunIndicatorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/artemisRunIndicatorRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
     "/v1/optimizations": {
       "get": {
         "summary": "Optimizations",
@@ -737,6 +769,44 @@
         },
         "strategy": {
           "$ref": "#/definitions/artemisStrategy"
+        }
+      }
+    },
+    "artemisRunIndicatorRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "candlesticks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisCandlestick"
+          }
+        }
+      }
+    },
+    "artemisRunIndicatorResponse": {
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/artemisSeries"
+          }
+        }
+      }
+    },
+    "artemisSeries": {
+      "type": "object",
+      "properties": {
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          }
         }
       }
     },

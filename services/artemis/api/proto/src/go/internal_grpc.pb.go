@@ -28,6 +28,7 @@ const (
 	ArtemisService_ListOptimizations_FullMethodName = "/artemis.ArtemisService/ListOptimizations"
 	ArtemisService_GetOptimization_FullMethodName   = "/artemis.ArtemisService/GetOptimization"
 	ArtemisService_ListIndicators_FullMethodName    = "/artemis.ArtemisService/ListIndicators"
+	ArtemisService_RunIndicator_FullMethodName      = "/artemis.ArtemisService/RunIndicator"
 	ArtemisService_ListStrategies_FullMethodName    = "/artemis.ArtemisService/ListStrategies"
 )
 
@@ -49,6 +50,7 @@ type ArtemisServiceClient interface {
 	GetOptimization(ctx context.Context, in *GetOptimizationRequest, opts ...grpc.CallOption) (*GetOptimizationResponse, error)
 	// Indicators
 	ListIndicators(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIndicatorsResponse, error)
+	RunIndicator(ctx context.Context, in *RunIndicatorRequest, opts ...grpc.CallOption) (*RunIndicatorResponse, error)
 	// Strategies
 	ListStrategies(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListStrategiesResponse, error)
 }
@@ -141,6 +143,16 @@ func (c *artemisServiceClient) ListIndicators(ctx context.Context, in *emptypb.E
 	return out, nil
 }
 
+func (c *artemisServiceClient) RunIndicator(ctx context.Context, in *RunIndicatorRequest, opts ...grpc.CallOption) (*RunIndicatorResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RunIndicatorResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_RunIndicator_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *artemisServiceClient) ListStrategies(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListStrategiesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListStrategiesResponse)
@@ -169,6 +181,7 @@ type ArtemisServiceServer interface {
 	GetOptimization(context.Context, *GetOptimizationRequest) (*GetOptimizationResponse, error)
 	// Indicators
 	ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error)
+	RunIndicator(context.Context, *RunIndicatorRequest) (*RunIndicatorResponse, error)
 	// Strategies
 	ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error)
 	mustEmbedUnimplementedArtemisServiceServer()
@@ -201,6 +214,9 @@ func (UnimplementedArtemisServiceServer) GetOptimization(context.Context, *GetOp
 }
 func (UnimplementedArtemisServiceServer) ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListIndicators not implemented")
+}
+func (UnimplementedArtemisServiceServer) RunIndicator(context.Context, *RunIndicatorRequest) (*RunIndicatorResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RunIndicator not implemented")
 }
 func (UnimplementedArtemisServiceServer) ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListStrategies not implemented")
@@ -362,6 +378,24 @@ func _ArtemisService_ListIndicators_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ArtemisService_RunIndicator_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RunIndicatorRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).RunIndicator(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_RunIndicator_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).RunIndicator(ctx, req.(*RunIndicatorRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ArtemisService_ListStrategies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(emptypb.Empty)
 	if err := dec(in); err != nil {
@@ -418,6 +452,10 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListIndicators",
 			Handler:    _ArtemisService_ListIndicators_Handler,
+		},
+		{
+			MethodName: "RunIndicator",
+			Handler:    _ArtemisService_RunIndicator_Handler,
 		},
 		{
 			MethodName: "ListStrategies",

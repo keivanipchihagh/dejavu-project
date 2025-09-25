@@ -4,56 +4,57 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// ===========================================================================
-// Relative Strength Index (RSI)
-// ===========================================================================
-
 type Rsi struct {
-	models.Indicator
-	params RsiParams
+	BaseIndicator[RsiParams]
 }
 
 type RsiParams struct {
 	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"14"`
 }
 
-func NewRsi(params RsiParams) (Indicator, error) {
-	validate := validator.New()
-	if err := validate.Struct(params); err != nil {
-		return nil, err
-	}
-	rsi := &Rsi{
-		Indicator: models.Indicator{
+func NewRsi() *Rsi {
+	return &Rsi{
+		BaseIndicator: BaseIndicator[RsiParams]{
+			Id:          "rsi",
 			Name:        "Relative Strength Index",
 			Acronym:     "RSI",
 			Description: "The RSI is a momentum oscillator that measures the speed and magnitude of recent price changes to evaluate overbought or oversold conditions.",
 			Category:    "momentum",
 			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
 		},
-		params: params,
 	}
-
-	return rsi, nil
 }
 
 func (i *Rsi) Metadata() models.Indicator {
 	return models.Indicator{
-		Id:          "rsi",
-		Name:        "Relative Strength Index",
-		Acronym:     "RSI",
-		Description: "The RSI is a momentum oscillator that measures the speed and magnitude of recent price changes to evaluate overbought or oversold conditions.",
-		Category:    "momentum",
-		Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
+		Id:          i.Id,
+		Name:        i.Name,
+		Acronym:     i.Acronym,
+		Description: i.Description,
+		Category:    i.Category,
+		Tags:        i.Tags,
 		Parameters:  RsiParams{},
 	}
 }
 
-// Calculate calculates the Relative Strength Index (RSI) for a given set of values
-func (i *Rsi) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+func (i *Rsi) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[RsiParams](s)
+}
+
+// Run calculates the Relative Strength Index (RSI) for a given set of values
+func (i *Rsi) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return nil, err
+	}
+	params := parameters.(RsiParams)
+
 	n := len(values)
-	if n < i.params.Period+1 {
+	if n < params.Period+1 {
 		return make([]decimal.Decimal, 0), nil
 	}
 
@@ -66,18 +67,18 @@ func (i *Rsi) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	avgLoss := Average(losses)
 
 	// Calculate RSI values
-	rsi := make([]decimal.Decimal, n-i.params.Period)
+	rsi := make([]decimal.Decimal, n-params.Period)
 
 	// First RSI value
 	rsi[0] = i.calculateRSI(avgGain, avgLoss)
 
 	// Calculate subsequent RSI values using smoothing
-	for j := i.params.Period; j < n-1; j++ {
-		idx := j - i.params.Period
+	for j := params.Period; j < n-1; j++ {
+		idx := j - params.Period
 
 		// Update average gain and loss using smoothing
-		avgGain = avgGain.Mul(decimal.NewFromInt(int64(i.params.Period - 1))).Add(gains[j]).Div(decimal.NewFromInt(int64(i.params.Period)))
-		avgLoss = avgLoss.Mul(decimal.NewFromInt(int64(i.params.Period - 1))).Add(losses[j]).Div(decimal.NewFromInt(int64(i.params.Period)))
+		avgGain = avgGain.Mul(decimal.NewFromInt(int64(params.Period - 1))).Add(gains[j]).Div(decimal.NewFromInt(int64(params.Period)))
+		avgLoss = avgLoss.Mul(decimal.NewFromInt(int64(params.Period - 1))).Add(losses[j]).Div(decimal.NewFromInt(int64(params.Period)))
 
 		rsi[idx+1] = i.calculateRSI(avgGain, avgLoss)
 	}

@@ -1,35 +1,58 @@
 package indicators
 
 import (
+	"encoding/json"
 	"reflect"
 	"strconv"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 var Registry = map[string]Indicator{
-	"rsi":      &Rsi{},
-	"macd":     &MACD{},
-	"ema":      &EMA{},
-	"boll":     &BollingerBands{},
-	"atr":      &ATR{},
-	"cci":      &CCI{},
-	"ichimoku": &Ichimoku{},
-	"kama":     &KAMA{},
-	"hma":      &HMA{},
-	"tema":     &TEMA{},
-	"tma":      &TMA{},
-	"wma":      &WMA{},
-	"sma":      &SMA{},
-	"dema":     &DEMA{},
+	"rsi":      NewRsi(),
+	"sma":      NewSMA(),
+	"ema":      NewEMA(),
+	"atr":      NewATR(),
+	"boll":     NewBollingerBands(),
+	"cci":      NewCCI(),
+	"ichimoku": NewIchimoku(),
+	"macd":     NewMACD(),
+	"kama":     NewKAMA(),
+	"hma":      NewHMA(),
+	"tema":     NewTEMA(),
+	"tma":      NewTMA(),
+	"wma":      NewWMA(),
+	"dema":     NewDEMA(),
+}
+
+type BaseIndicator[T any] struct {
+	Id          string
+	Name        string
+	Acronym     string
+	Description string
+	Category    string
+	Tags        []string
 }
 
 type Indicator interface {
 	Metadata() models.Indicator
-	Calculate(values []decimal.Decimal) ([]decimal.Decimal, error)
+	ParseParams(*structpb.Struct) (any, error)
+	Run(params any, values []decimal.Decimal) ([]decimal.Decimal, error)
+}
+
+func ParseParams[T any](reqParams *structpb.Struct) (T, error) {
+	var result T
+	data, err := protojson.Marshal(reqParams)
+	if err != nil {
+		return result, err
+	}
+	err = json.Unmarshal(data, &result)
+	return result, err
 }
 
 // calculateChanges returns the changes between consecutive values

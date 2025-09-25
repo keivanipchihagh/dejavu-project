@@ -4,88 +4,76 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// ===========================================================================
-// Triple Exponential Moving Average (TEMA)
-// ===========================================================================
+type TEMA struct {
+	BaseIndicator[TEMAParams]
+}
 
 type TEMAParams struct {
 	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
-type TEMA struct {
-	models.Indicator
-	params TEMAParams
-}
-
-func NewTEMA(params TEMAParams) (Indicator, error) {
-	validate := validator.New()
-	if err := validate.Struct(params); err != nil {
-		return nil, err
-	}
-	tema := &TEMA{
-		Indicator: models.Indicator{
+func NewTEMA() *TEMA {
+	return &TEMA{
+		BaseIndicator: BaseIndicator[TEMAParams]{
+			Id:          "tema",
 			Name:        "Triple Exponential Moving Average",
 			Acronym:     "TEMA",
 			Description: "The Triple Exponential Moving Average (TEMA) applies EMA three times to further reduce lag while maintaining smoothness.",
 			Category:    "trend",
 			Tags:        []string{"trend", "moving average", "triple exponential", "low lag"},
 		},
-		params: params,
 	}
-
-	return tema, nil
 }
 
 func (i *TEMA) Metadata() models.Indicator {
 	return models.Indicator{
-		Id:          "tema",
-		Name:        "Triple Exponential Moving Average",
-		Acronym:     "TEMA",
-		Description: "The Triple Exponential Moving Average (TEMA) applies EMA three times to further reduce lag while maintaining smoothness.",
-		Category:    "trend",
-		Tags:        []string{"trend", "moving average", "triple exponential", "low lag"},
+		Id:          i.Id,
+		Name:        i.Name,
+		Acronym:     i.Acronym,
+		Description: i.Description,
+		Category:    i.Category,
+		Tags:        i.Tags,
 		Parameters:  TEMAParams{},
 	}
 }
 
-func (i *TEMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+func (i *TEMA) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[TEMAParams](s)
+}
+
+// Run calculates the Triple Exponential Moving Average (TEMA) for a given set of values
+func (i *TEMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return nil, err
+	}
+	params := parameters.(TEMAParams)
 	n := len(values)
-	period := i.params.Period
+	period := params.Period
 	if n < period {
 		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate first EMA
-	ema1, err := NewEMA(EMAParams{Period: period})
-	if err != nil {
-		return nil, err
-	}
-
-	ema1Result, err := ema1.Calculate(values)
+	ema1 := NewEMA()
+	ema1Result, err := ema1.Run(EMAParams{Period: period}, values)
 	if err != nil {
 		return nil, err
 	}
 
 	// Calculate second EMA on the first EMA result
-	ema2, err := NewEMA(EMAParams{Period: period})
-	if err != nil {
-		return nil, err
-	}
-
-	ema2Result, err := ema2.Calculate(ema1Result)
+	ema2 := NewEMA()
+	ema2Result, err := ema2.Run(EMAParams{Period: period}, ema1Result)
 	if err != nil {
 		return nil, err
 	}
 
 	// Calculate third EMA on the second EMA result
-	ema3, err := NewEMA(EMAParams{Period: period})
-	if err != nil {
-		return nil, err
-	}
-
-	ema3Result, err := ema3.Calculate(ema2Result)
+	ema3 := NewEMA()
+	ema3Result, err := ema3.Run(EMAParams{Period: period}, ema2Result)
 	if err != nil {
 		return nil, err
 	}

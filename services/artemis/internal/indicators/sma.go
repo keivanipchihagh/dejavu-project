@@ -4,54 +4,54 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// ===========================================================================
-// Simple Moving Average (SMA)
-// ===========================================================================
+type SMA struct {
+	BaseIndicator[SMAParams]
+}
 
 type SMAParams struct {
 	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
-type SMA struct {
-	models.Indicator
-	params SMAParams
-}
-
-func NewSMA(params SMAParams) (Indicator, error) {
-	validate := validator.New()
-	if err := validate.Struct(params); err != nil {
-		return nil, err
-	}
-	sma := &SMA{
-		Indicator: models.Indicator{
+func NewSMA() *SMA {
+	return &SMA{
+		BaseIndicator: BaseIndicator[SMAParams]{
+			Id:          "sma",
 			Name:        "Simple Moving Average",
 			Acronym:     "SMA",
 			Description: "The Simple Moving Average (SMA) computes the unweighted mean of the last N values, smoothing out noise to highlight the underlying trend.",
 			Category:    "trend",
 			Tags:        []string{"trend", "moving average"},
 		},
-		params: params,
 	}
-
-	return sma, nil
 }
 
 func (i *SMA) Metadata() models.Indicator {
 	return models.Indicator{
-		Id:          "sma",
-		Name:        "Simple Moving Average",
-		Acronym:     "SMA",
-		Description: "The Simple Moving Average (SMA) computes the unweighted mean of the last N values, smoothing out noise to highlight the underlying trend.",
-		Category:    "trend",
-		Tags:        []string{"trend", "moving average"},
+		Id:          i.Id,
+		Name:        i.Name,
+		Acronym:     i.Acronym,
+		Description: i.Description,
+		Category:    i.Category,
+		Tags:        i.Tags,
 		Parameters:  SMAParams{},
 	}
 }
 
-func (i *SMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
-	period := i.params.Period
+func (i *SMA) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[SMAParams](s)
+}
+
+// Run calculates the Simple Moving Average (SMA) for a given set of values
+func (i *SMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return nil, err
+	}
+	params := parameters.(SMAParams)
+	period := params.Period
 	if len(values) < period {
 		return make([]decimal.Decimal, 0), nil
 	}

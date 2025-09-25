@@ -40,7 +40,7 @@ func (o *GridSearch) Optimize(strategyName string, paramsGrid map[string][]any, 
 			return err
 		}
 		// Get signals
-		signals, err := strategy.Calculate(candlesticks)
+		signals, err := strategy.Run(candlesticks)
 		if err != nil {
 			return err
 		}

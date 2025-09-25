@@ -4,55 +4,55 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// ===========================================================================
-// Triangular Moving Average (TMA)
-// ===========================================================================
+type TMA struct {
+	BaseIndicator[TMAParams]
+}
 
 type TMAParams struct {
 	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
-type TMA struct {
-	models.Indicator
-	params TMAParams
-}
-
-func NewTMA(params TMAParams) (Indicator, error) {
-	validate := validator.New()
-	if err := validate.Struct(params); err != nil {
-		return nil, err
-	}
-	tma := &TMA{
-		Indicator: models.Indicator{
+func NewTMA() *TMA {
+	return &TMA{
+		BaseIndicator: BaseIndicator[TMAParams]{
+			Id:          "tma",
 			Name:        "Triangular Moving Average",
 			Acronym:     "TMA",
 			Description: "The Triangular Moving Average (TMA) applies a triangular weighting to data points, providing a smoother indicator than SMA.",
 			Category:    "trend",
 			Tags:        []string{"trend", "moving average", "triangular"},
 		},
-		params: params,
 	}
-
-	return tma, nil
 }
 
 func (i *TMA) Metadata() models.Indicator {
 	return models.Indicator{
-		Id:          "tma",
-		Name:        "Triangular Moving Average",
-		Acronym:     "TMA",
-		Description: "The Triangular Moving Average (TMA) applies a triangular weighting to data points, providing a smoother indicator than SMA.",
-		Category:    "trend",
-		Tags:        []string{"trend", "moving average", "triangular"},
+		Id:          i.Id,
+		Name:        i.Name,
+		Acronym:     i.Acronym,
+		Description: i.Description,
+		Category:    i.Category,
+		Tags:        i.Tags,
 		Parameters:  TMAParams{},
 	}
 }
 
-func (i *TMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+func (i *TMA) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[TMAParams](s)
+}
+
+// Run calculates the Triangular Moving Average (TMA) for a given set of values
+func (i *TMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return nil, err
+	}
+	params := parameters.(TMAParams)
 	n := len(values)
-	period := i.params.Period
+	period := params.Period
 	if n < period {
 		return make([]decimal.Decimal, 0), nil
 	}

@@ -4,11 +4,12 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// ===========================================================================
-// Moving Average Convergence Divergence (MACD)
-// ===========================================================================
+type MACD struct {
+	BaseIndicator[MACDParams]
+}
 
 type MACDParams struct {
 	FastPeriod   int `json:"fast_period" validate:"gt=0" min:"2" max:"50" step:"1" default:"12"`
@@ -16,67 +17,57 @@ type MACDParams struct {
 	SignalPeriod int `json:"signal_period" validate:"gt=0" min:"2" max:"50" step:"1" default:"9"`
 }
 
-type MACD struct {
-	models.Indicator
-	params MACDParams
-}
-
-func NewMACD(params MACDParams) (Indicator, error) {
-	validate := validator.New()
-	if err := validate.Struct(params); err != nil {
-		return nil, err
-	}
-	macd := &MACD{
-		Indicator: models.Indicator{
+func NewMACD() *MACD {
+	return &MACD{
+		BaseIndicator: BaseIndicator[MACDParams]{
+			Id:          "macd",
 			Name:        "Moving Average Convergence Divergence",
 			Acronym:     "MACD",
 			Description: "The MACD is a trend-following momentum indicator that shows the relationship between two moving averages of an asset's price, consisting of the MACD line, signal line, and histogram.",
 			Category:    "trend",
 			Tags:        []string{"trend", "momentum", "moving average", "convergence", "divergence"},
 		},
-		params: params,
 	}
-
-	return macd, nil
 }
 
 func (i *MACD) Metadata() models.Indicator {
 	return models.Indicator{
-		Id:          "macd",
-		Name:        "Moving Average Convergence Divergence",
-		Acronym:     "MACD",
-		Description: "The MACD is a trend-following momentum indicator that shows the relationship between two moving averages of an asset's price, consisting of the MACD line, signal line, and histogram.",
-		Category:    "trend",
-		Tags:        []string{"trend", "momentum", "moving average", "convergence", "divergence"},
+		Id:          i.Id,
+		Name:        i.Name,
+		Acronym:     i.Acronym,
+		Description: i.Description,
+		Category:    i.Category,
+		Tags:        i.Tags,
 		Parameters:  MACDParams{},
 	}
 }
 
-func (i *MACD) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+func (i *MACD) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[MACDParams](s)
+}
+
+// Run calculates the Moving Average Convergence Divergence (MACD) for a given set of values
+func (i *MACD) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return nil, err
+	}
+	params := parameters.(MACDParams)
 	n := len(values)
-	if n < i.params.SlowPeriod {
+	if n < params.SlowPeriod {
 		return make([]decimal.Decimal, 0), nil
 	}
 
 	// Calculate fast EMA
-	fastEMA, err := NewEMA(EMAParams{Period: i.params.FastPeriod})
+	fastEMA := NewEMA()
+	fastEMAResult, err := fastEMA.Run(EMAParams{Period: params.FastPeriod}, values)
 	if err != nil {
 		return nil, err
 	}
 
 	// Calculate slow EMA
-	slowEMA, err := NewEMA(EMAParams{Period: i.params.SlowPeriod})
-	if err != nil {
-		return nil, err
-	}
-
-	// Calculate EMAs
-	fastEMAResult, err := fastEMA.Calculate(values)
-	if err != nil {
-		return nil, err
-	}
-
-	slowEMAResult, err := slowEMA.Calculate(values)
+	slowEMA := NewEMA()
+	slowEMAResult, err := slowEMA.Run(EMAParams{Period: params.SlowPeriod}, values)
 	if err != nil {
 		return nil, err
 	}
@@ -96,12 +87,8 @@ func (i *MACD) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	}
 
 	// Calculate signal line (EMA of MACD line)
-	signalEMA, err := NewEMA(EMAParams{Period: i.params.SignalPeriod})
-	if err != nil {
-		return nil, err
-	}
-
-	signalLine, err := signalEMA.Calculate(macdLine)
+	signalEMA := NewEMA()
+	signalLine, err := signalEMA.Run(EMAParams{Period: params.SignalPeriod}, macdLine)
 	if err != nil {
 		return nil, err
 	}

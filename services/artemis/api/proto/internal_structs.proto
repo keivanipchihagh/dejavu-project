@@ -171,3 +171,7 @@ message Parameter {
     string default_string = 11;
   }
 }
+
+message Series {
+  repeated double values = 1;
+}

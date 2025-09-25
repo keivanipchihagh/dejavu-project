@@ -24,10 +24,7 @@ type RsiParams struct {
 // NewRsi creates a new Relative Strength Index (RSI) strategy
 func NewRsi(params RsiParams) (Strategy, error) {
 	// Initialize the RSI indicator
-	indicator, err := indicators.NewRsi(params.RsiParams)
-	if err != nil {
-		return nil, err
-	}
+	indicator := indicators.NewRsi()
 
 	return &Rsi{
 		Strategy: models.Strategy{
@@ -44,7 +41,7 @@ func NewRsi(params RsiParams) (Strategy, error) {
 }
 
 // Calculate generates trading signals based on RSI overbought/oversold conditions
-func (s *Rsi) Calculate(candlesticks []*hermes.CandleStick) (signals []*models.Signal, err error) {
+func (s *Rsi) Run(candlesticks []*hermes.CandleStick) (signals []*models.Signal, err error) {
 
 	// Get the closing prices of the candlesticks
 	values := make([]decimal.Decimal, len(candlesticks))
@@ -53,7 +50,7 @@ func (s *Rsi) Calculate(candlesticks []*hermes.CandleStick) (signals []*models.S
 	}
 
 	// Calculate the RSI values
-	rsiValues, err := s.indicator.Calculate(values)
+	rsiValues, err := s.indicator.Run(s.params.RsiParams, values)
 	if err != nil {
 		return signals, fmt.Errorf("failed to calculate RSI: %w", err)
 	}

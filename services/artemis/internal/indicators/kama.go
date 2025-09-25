@@ -4,55 +4,55 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// ===========================================================================
-// Kaufman Adaptive Moving Average (KAMA)
-// ===========================================================================
+type KAMA struct {
+	BaseIndicator[KAMAParams]
+}
 
 type KAMAParams struct {
 	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
-type KAMA struct {
-	models.Indicator
-	params KAMAParams
-}
-
-func NewKAMA(params KAMAParams) (Indicator, error) {
-	validate := validator.New()
-	if err := validate.Struct(params); err != nil {
-		return nil, err
-	}
-	kama := &KAMA{
-		Indicator: models.Indicator{
+func NewKAMA() *KAMA {
+	return &KAMA{
+		BaseIndicator: BaseIndicator[KAMAParams]{
+			Id:          "kama",
 			Name:        "Kaufman Adaptive Moving Average",
 			Acronym:     "KAMA",
 			Description: "The Kaufman Adaptive Moving Average (KAMA) adapts to market conditions by adjusting its smoothing factor based on market efficiency.",
 			Category:    "trend",
 			Tags:        []string{"trend", "moving average", "adaptive", "kaufman"},
 		},
-		params: params,
 	}
-
-	return kama, nil
 }
 
 func (i *KAMA) Metadata() models.Indicator {
 	return models.Indicator{
-		Id:          "kama",
-		Name:        "Kaufman Adaptive Moving Average",
-		Acronym:     "KAMA",
-		Description: "The Kaufman Adaptive Moving Average (KAMA) adapts to market conditions by adjusting its smoothing factor based on market efficiency.",
-		Category:    "trend",
-		Tags:        []string{"trend", "moving average", "adaptive", "kaufman"},
+		Id:          i.Id,
+		Name:        i.Name,
+		Acronym:     i.Acronym,
+		Description: i.Description,
+		Category:    i.Category,
+		Tags:        i.Tags,
 		Parameters:  KAMAParams{},
 	}
 }
 
-func (i *KAMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
+func (i *KAMA) ParseParams(s *structpb.Struct) (any, error) {
+	return ParseParams[KAMAParams](s)
+}
+
+// Run calculates the Kaufman Adaptive Moving Average (KAMA) for a given set of values
+func (i *KAMA) Run(parameters any, values []decimal.Decimal) ([]decimal.Decimal, error) {
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return nil, err
+	}
+	params := parameters.(KAMAParams)
 	n := len(values)
-	period := i.params.Period
+	period := params.Period
 	if n < period {
 		return make([]decimal.Decimal, 0), nil
 	}
