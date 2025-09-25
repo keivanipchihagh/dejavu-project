@@ -13,7 +13,7 @@ type Strategy interface {
 }
 
 // Parse takes a strategy name and a map of parameters and returns a Strategy
-func Parse(name string, params map[string]any) (Strategy, error) {
+func Parse(name string, params map[string]interface{}) (Strategy, error) {
 	switch name {
 	case "rsi":
 		var obj RsiParams

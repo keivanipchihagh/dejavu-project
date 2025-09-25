@@ -38,6 +38,15 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 }
 
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
+
+	strategy := strategyFromProto(req.Strategy)
+
+	candlesticks := lo.Map(req.Candlesticks, func(candlestick *pb.Candlestick, _ int) *hermesModels.CandleStick {
+		return candlestickFromProto(candlestick)
+	})
+
+	s.handler.RunBacktest(ctx, strategy, candlesticks)
+
 	return &pb.RunBacktestResponse{}, nil
 }
 

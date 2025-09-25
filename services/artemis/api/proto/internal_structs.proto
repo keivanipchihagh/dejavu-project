@@ -2,17 +2,22 @@ syntax = "proto3";
 
 package artemis;
 
-// Where the generated code will live
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
-// Order sides (buy, sell)
 enum OrderSide {
   ORDER_SIDE_UNSPECIFIED = 0;
   ORDER_SIDE_BUY         = 1;
   ORDER_SIDE_SELL        = 2;
 }
 
-// Order types (market, limit, stop, stop-limit)
+enum ParameterType {
+  PARAMETER_TYPE_UNSPECIFIED = 0;
+  PARAMETER_INT              = 1;
+  PARAMETER_FLOAT            = 2;
+  PARAMETER_BOOL             = 3;
+  PARAMETER_SELECT           = 4;
+}
+
 enum OrderType {
   ORDER_TYPE_UNSPECIFIED = 0;
   ORDER_TYPE_MARKET      = 1;
@@ -21,7 +26,6 @@ enum OrderType {
   ORDER_TYPE_STOP_LIMIT  = 4;
 }
 
-// Order statuses (lifecycle)
 enum OrderStatus {
   ORDER_STATUS_UNSPECIFIED = 0;
   ORDER_STATUS_PENDING     = 1;
@@ -31,25 +35,22 @@ enum OrderStatus {
   ORDER_STATUS_EXPIRED     = 5;
 }
 
-// Signal sides (buy, sell)
 enum SignalSide {
   SIGNAL_SIDE_UNSPECIFIED = 0;
   SIGNAL_SIDE_BUY         = 1;
   SIGNAL_SIDE_SELL        = 2;
 }
 
-// Position sides (long, short)
 enum PositionSide {
   POSITION_SIDE_UNSPECIFIED = 0;
-  POSITION_SIDE_LONG = 1;
-  POSITION_SIDE_SHORT = 2;
+  POSITION_SIDE_LONG        = 1;
+  POSITION_SIDE_SHORT       = 2;
 }
 
-// Position status values
 enum PositionStatus {
   POSITION_STATUS_UNSPECIFIED = 0;
-  POSITION_STATUS_OPEN = 1;
-  POSITION_STATUS_CLOSED = 2;
+  POSITION_STATUS_OPEN        = 1;
+  POSITION_STATUS_CLOSED      = 2;
 }
 
 message Symbol {
@@ -138,4 +139,25 @@ message Optimization {
   Strategy strategy           = 2;
   repeated Backtest backtests = 3;
   int64 created_at            = 4;
+}
+
+message NumericConstraints {
+  double min  = 1;
+  double max  = 2;
+  double step = 3;
+}
+
+message Parameter {
+  string name                = 1;
+  ParameterType type         = 2;
+  string title               = 3;
+  string description         = 4;
+  NumericConstraints numeric = 5;
+  repeated string options    = 6;
+  oneof default {
+    int32  default_int    = 7;
+    double default_float  = 8;
+    bool   default_bool   = 9;
+    string default_string = 10;
+  }
 }

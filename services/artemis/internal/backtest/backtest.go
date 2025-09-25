@@ -238,8 +238,8 @@ func (b *Runner) GetQuantityAfterCommission(price decimal.Decimal, quantity deci
 	return quantity
 }
 
-// RunBacktest runs the backtest with the provided signals
-func (b *Runner) RunBacktest(signals []*models.Signal) error {
+// Run runs the backtest with the provided signals
+func (b *Runner) Run(signals []*models.Signal) error {
 	b.Signals = signals
 
 	logrus.Infof("Starting backtest with %d signals, initial capital: %s", len(signals), b.Config.InitialCapital)

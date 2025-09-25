@@ -1,9 +1,12 @@
 package api
 
 import (
+	"time"
+
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/shopspring/decimal"
 )
 
 // brokerToProto converts a broker to a proto broker
@@ -43,6 +46,32 @@ func candlestickToProto(candlestick *hermesModels.CandleStick) *pb.Candlestick {
 		Low:       candlestick.Low.String(),
 		Close:     candlestick.Close.String(),
 		Volume:    candlestick.Volume.String(),
+	}
+}
+
+// candlestickFromProto converts a proto candlestick to a candlestick
+func candlestickFromProto(candlestick *pb.Candlestick) *hermesModels.CandleStick {
+	if candlestick == nil {
+		return &hermesModels.CandleStick{}
+	}
+
+	timestamp := time.Unix(candlestick.Timestamp, 0)
+	open, _ := decimal.NewFromString(candlestick.Open)
+	high, _ := decimal.NewFromString(candlestick.High)
+	low, _ := decimal.NewFromString(candlestick.Low)
+	closeVal, _ := decimal.NewFromString(candlestick.Close)
+	volume, _ := decimal.NewFromString(candlestick.Volume)
+
+	return &hermesModels.CandleStick{
+		Timestamp: timestamp,
+		Broker:    candlestick.Broker,
+		Symbol:    candlestick.Symbol,
+		Interval:  candlestick.Interval,
+		Open:      open,
+		High:      high,
+		Low:       low,
+		Close:     closeVal,
+		Volume:    volume,
 	}
 }
 
@@ -172,6 +201,18 @@ func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 // strategyToProto converts a strategy to a proto strategy
 func strategyToProto(strategy *models.Strategy) *pb.Strategy {
 	return &pb.Strategy{
+		Id:          strategy.Id,
+		Name:        strategy.Name,
+		Acronym:     strategy.Acronym,
+		Description: strategy.Description,
+		Category:    strategy.Category,
+		Tags:        strategy.Tags,
+	}
+}
+
+// strategyFromProto converts a proto strategy to a strategy
+func strategyFromProto(strategy *pb.Strategy) models.Strategy {
+	return models.Strategy{
 		Id:          strategy.Id,
 		Name:        strategy.Name,
 		Acronym:     strategy.Acronym,

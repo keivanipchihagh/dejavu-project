@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package artemis;
 
-// Where the generated code will live
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
 import "internal_structs.proto";
@@ -133,10 +132,19 @@ message ListIndicatorsResponse {
 //-----------------------------------------------------------------------------
 
 message RunBacktestRequest {
+    // Strategy
+    string strategy_id                 = 1;
+    map<string, string> strategy_params = 2;
+    // Backtest
+    double initial_capital             = 3;
+    double commission_ptc              = 4;
+    // Candlesticks
+    repeated Candlestick candlesticks  = 5;
 }
 
 message RunBacktestResponse {
-    
+    Backtest backtest = 1;
+    Strategy strategy = 2;
 }
 
 //-----------------------------------------------------------------------------

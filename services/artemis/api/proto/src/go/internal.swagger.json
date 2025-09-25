@@ -590,10 +590,35 @@
       "title": "Position status values"
     },
     "artemisRunBacktestRequest": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "strategy": {
+          "$ref": "#/definitions/artemisStrategy"
+        },
+        "initialCapital": {
+          "type": "number",
+          "format": "double"
+        },
+        "commissionPtc": {
+          "type": "number",
+          "format": "double"
+        },
+        "candlesticks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisCandlestick"
+          }
+        }
+      }
     },
     "artemisRunBacktestResponse": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "backtest": {
+          "$ref": "#/definitions/artemisBacktest"
+        }
+      }
     },
     "artemisSignal": {
       "type": "object",

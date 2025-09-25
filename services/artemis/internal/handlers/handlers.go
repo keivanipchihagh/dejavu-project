@@ -4,11 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
-	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 )
 
@@ -51,21 +49,6 @@ func (h *Handler) ListSymbols(ctx context.Context) ([]hermesModels.Symbol, error
 		return nil, err
 	}
 	return symbols, nil
-}
-
-// GetOptimization returns an optimization
-func (h *Handler) GetOptimization(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
-	return h.optimizationRepo.Get(ctx, id)
-}
-
-// ListOptimizations returns a list of optimizations
-func (h *Handler) ListOptimizations(ctx context.Context) ([]models.Optimization, error) {
-	return h.optimizationRepo.List(ctx)
-}
-
-// GetBacktest returns a backtest information
-func (h *Handler) GetBacktest(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
-	return h.backtestRepo.Get(ctx, id)
 }
 
 // GetCandlesticks returns a list of candlesticks

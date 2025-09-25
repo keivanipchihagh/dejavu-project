@@ -49,7 +49,7 @@ func (o *GridSearch) Optimize(strategyName string, paramsGrid map[string][]any, 
 		if err != nil {
 			return err
 		}
-		err = backtest.RunBacktest(signals)
+		err = backtest.Run(signals)
 		if err != nil {
 			return err
 		}
