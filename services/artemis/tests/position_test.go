@@ -1,29 +1,30 @@
-package models
+package tests
 
 import (
 	"testing"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
 
 func TestNewPosition(t *testing.T) {
-	signal := &Signal{
-		Side: SignalSideBuy,
+	signal := &models.Signal{
+		Side: models.SignalSideBuy,
 	}
 
 	tests := []struct {
 		name       string
-		side       PositionSide
+		side       models.PositionSide
 		quantity   decimal.Decimal
 		entryPrice decimal.Decimal
-		signal     Signal
+		signal     models.Signal
 		expectErr  bool
 	}{
 		{
 			name:       "Valid long position",
-			side:       PositionSideLong,
+			side:       models.PositionSideLong,
 			quantity:   decimal.NewFromFloat(100.0),
 			entryPrice: decimal.NewFromFloat(50.25),
 			signal:     *signal,
@@ -31,15 +32,15 @@ func TestNewPosition(t *testing.T) {
 		},
 		{
 			name:       "Valid short position",
-			side:       PositionSideShort,
+			side:       models.PositionSideShort,
 			quantity:   decimal.NewFromFloat(100.0),
 			entryPrice: decimal.NewFromFloat(50.25),
-			signal:     Signal{Side: SignalSideSell},
+			signal:     models.Signal{Side: models.SignalSideSell},
 			expectErr:  false,
 		},
 		{
 			name:       "Invalid quantity (zero)",
-			side:       PositionSideLong,
+			side:       models.PositionSideLong,
 			quantity:   decimal.Zero,
 			entryPrice: decimal.NewFromFloat(50.25),
 			signal:     *signal,
@@ -47,7 +48,7 @@ func TestNewPosition(t *testing.T) {
 		},
 		{
 			name:       "Invalid quantity (negative)",
-			side:       PositionSideLong,
+			side:       models.PositionSideLong,
 			quantity:   decimal.NewFromFloat(-100.0),
 			entryPrice: decimal.NewFromFloat(50.25),
 			signal:     *signal,
@@ -55,7 +56,7 @@ func TestNewPosition(t *testing.T) {
 		},
 		{
 			name:       "Invalid entry price (negative)",
-			side:       PositionSideLong,
+			side:       models.PositionSideLong,
 			quantity:   decimal.NewFromFloat(100.0),
 			entryPrice: decimal.NewFromFloat(-50.25),
 			signal:     *signal,
@@ -63,17 +64,17 @@ func TestNewPosition(t *testing.T) {
 		},
 		{
 			name:       "Side mismatch with signal",
-			side:       PositionSideLong,
+			side:       models.PositionSideLong,
 			quantity:   decimal.NewFromFloat(100.0),
 			entryPrice: decimal.NewFromFloat(50.25),
-			signal:     Signal{Side: SignalSideSell}, // Sell signal with long position
-			expectErr:  false, // NewPosition doesn't validate against signals
+			signal:     models.Signal{Side: models.SignalSideSell}, // Sell signal with long position
+			expectErr:  false,                                      // NewPosition doesn't validate against signals
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			position, err := NewPosition(tt.side, tt.quantity, tt.entryPrice, tt.signal.CreatedAt)
+			position, err := models.NewPosition(tt.side, tt.quantity, tt.entryPrice, tt.signal.CreatedAt)
 
 			if tt.expectErr {
 				if err == nil {
@@ -99,7 +100,7 @@ func TestNewPosition(t *testing.T) {
 			if !position.EntryPrice.Equal(tt.entryPrice) {
 				t.Errorf("Expected entry price to be %v, got %v", tt.entryPrice, position.EntryPrice)
 			}
-			if position.Status != PositionStatusOpen {
+			if position.Status != models.PositionStatusOpen {
 				t.Errorf("Expected status to be PositionStatusOpen, got %v", position.Status)
 			}
 		})
@@ -107,7 +108,7 @@ func TestNewPosition(t *testing.T) {
 }
 
 func TestPosition_GetPositionValue(t *testing.T) {
-	position := &Position{
+	position := &models.Position{
 		Quantity:   decimal.NewFromFloat(100.0),
 		EntryPrice: decimal.NewFromFloat(50.25),
 	}
@@ -121,7 +122,7 @@ func TestPosition_GetPositionValue(t *testing.T) {
 }
 
 func TestPosition_GetEntryValue(t *testing.T) {
-	position := &Position{
+	position := &models.Position{
 		Quantity:   decimal.NewFromFloat(100.0),
 		EntryPrice: decimal.NewFromFloat(50.25),
 	}
@@ -137,13 +138,13 @@ func TestPosition_GetEntryValue(t *testing.T) {
 func TestPosition_GetUnrealizedPnL(t *testing.T) {
 	tests := []struct {
 		name     string
-		position *Position
+		position *models.Position
 		expected decimal.Decimal
 	}{
 		{
 			name: "Long position with profit",
-			position: &Position{
-				Side:       PositionSideLong,
+			position: &models.Position{
+				Side:       models.PositionSideLong,
 				Quantity:   decimal.NewFromFloat(100.0),
 				EntryPrice: decimal.NewFromFloat(50.0),
 			},
@@ -151,8 +152,8 @@ func TestPosition_GetUnrealizedPnL(t *testing.T) {
 		},
 		{
 			name: "Long position with loss",
-			position: &Position{
-				Side:       PositionSideLong,
+			position: &models.Position{
+				Side:       models.PositionSideLong,
 				Quantity:   decimal.NewFromFloat(100.0),
 				EntryPrice: decimal.NewFromFloat(50.0),
 			},
@@ -160,8 +161,8 @@ func TestPosition_GetUnrealizedPnL(t *testing.T) {
 		},
 		{
 			name: "Short position with profit",
-			position: &Position{
-				Side:       PositionSideShort,
+			position: &models.Position{
+				Side:       models.PositionSideShort,
 				Quantity:   decimal.NewFromFloat(100.0),
 				EntryPrice: decimal.NewFromFloat(50.0),
 			},
@@ -169,8 +170,8 @@ func TestPosition_GetUnrealizedPnL(t *testing.T) {
 		},
 		{
 			name: "Short position with loss",
-			position: &Position{
-				Side:       PositionSideShort,
+			position: &models.Position{
+				Side:       models.PositionSideShort,
 				Quantity:   decimal.NewFromFloat(100.0),
 				EntryPrice: decimal.NewFromFloat(50.0),
 			},
@@ -202,8 +203,8 @@ func TestPosition_GetUnrealizedPnL(t *testing.T) {
 }
 
 func TestPosition_GetRealizedPnL(t *testing.T) {
-	position := &Position{
-		Side:       PositionSideLong,
+	position := &models.Position{
+		Side:       models.PositionSideLong,
 		Quantity:   decimal.NewFromFloat(100.0),
 		EntryPrice: decimal.NewFromFloat(50.0),
 	}
@@ -223,21 +224,21 @@ func TestPosition_GetRealizedPnL(t *testing.T) {
 func TestPosition_ClosePosition(t *testing.T) {
 	tests := []struct {
 		name      string
-		position  *Position
+		position  *models.Position
 		expectErr bool
 	}{
 		{
 			name: "Close open position",
-			position: &Position{
-				Status:   PositionStatusOpen,
+			position: &models.Position{
+				Status:   models.PositionStatusOpen,
 				Quantity: decimal.NewFromFloat(100.0),
 			},
 			expectErr: false,
 		},
 		{
 			name: "Close already closed position",
-			position: &Position{
-				Status:   PositionStatusClosed,
+			position: &models.Position{
+				Status:   models.PositionStatusClosed,
 				Quantity: decimal.NewFromFloat(100.0),
 			},
 			expectErr: false,
@@ -264,7 +265,7 @@ func TestPosition_ClosePosition(t *testing.T) {
 				t.Errorf("Expected quantity to be 0, got %v", tt.position.Quantity)
 			}
 
-			if tt.position.Status != PositionStatusClosed {
+			if tt.position.Status != models.PositionStatusClosed {
 				t.Errorf("Expected status to be PositionStatusClosed, got %v", tt.position.Status)
 			}
 
@@ -278,21 +279,21 @@ func TestPosition_ClosePosition(t *testing.T) {
 func TestPosition_IsOpen(t *testing.T) {
 	tests := []struct {
 		name     string
-		position *Position
+		position *models.Position
 		expected bool
 	}{
 		{
 			name: "Open position",
-			position: &Position{
-				Status:   PositionStatusOpen,
+			position: &models.Position{
+				Status:   models.PositionStatusOpen,
 				Quantity: decimal.NewFromFloat(100.0),
 			},
 			expected: true,
 		},
 		{
 			name: "Closed position",
-			position: &Position{
-				Status: PositionStatusClosed,
+			position: &models.Position{
+				Status: models.PositionStatusClosed,
 			},
 			expected: false,
 		},
@@ -311,21 +312,21 @@ func TestPosition_IsOpen(t *testing.T) {
 func TestPosition_IsClosed(t *testing.T) {
 	tests := []struct {
 		name     string
-		position *Position
+		position *models.Position
 		expected bool
 	}{
 		{
 			name: "Open position",
-			position: &Position{
-				Status:   PositionStatusOpen,
+			position: &models.Position{
+				Status:   models.PositionStatusOpen,
 				Quantity: decimal.NewFromFloat(100.0),
 			},
 			expected: false,
 		},
 		{
 			name: "Closed position",
-			position: &Position{
-				Status: PositionStatusClosed,
+			position: &models.Position{
+				Status: models.PositionStatusClosed,
 			},
 			expected: true,
 		},
@@ -344,18 +345,18 @@ func TestPosition_IsClosed(t *testing.T) {
 func TestPosition_GetOrderSide(t *testing.T) {
 	tests := []struct {
 		name     string
-		position *Position
-		expected OrderSide
+		position *models.Position
+		expected models.OrderSide
 	}{
 		{
 			name:     "Long position",
-			position: &Position{Side: PositionSideLong},
-			expected: OrderSideBuy,
+			position: &models.Position{Side: models.PositionSideLong},
+			expected: models.OrderSideBuy,
 		},
 		{
 			name:     "Short position",
-			position: &Position{Side: PositionSideShort},
-			expected: OrderSideSell,
+			position: &models.Position{Side: models.PositionSideShort},
+			expected: models.OrderSideSell,
 		},
 	}
 
@@ -372,18 +373,18 @@ func TestPosition_GetOrderSide(t *testing.T) {
 func TestPosition_GetOppositeOrderSide(t *testing.T) {
 	tests := []struct {
 		name     string
-		position *Position
-		expected OrderSide
+		position *models.Position
+		expected models.OrderSide
 	}{
 		{
 			name:     "Long position",
-			position: &Position{Side: PositionSideLong},
-			expected: OrderSideSell,
+			position: &models.Position{Side: models.PositionSideLong},
+			expected: models.OrderSideSell,
 		},
 		{
 			name:     "Short position",
-			position: &Position{Side: PositionSideShort},
-			expected: OrderSideBuy,
+			position: &models.Position{Side: models.PositionSideShort},
+			expected: models.OrderSideBuy,
 		},
 	}
 
@@ -400,17 +401,17 @@ func TestPosition_GetOppositeOrderSide(t *testing.T) {
 func TestPosition_IsLong(t *testing.T) {
 	tests := []struct {
 		name     string
-		position *Position
+		position *models.Position
 		expected bool
 	}{
 		{
 			name:     "Long position",
-			position: &Position{Side: PositionSideLong},
+			position: &models.Position{Side: models.PositionSideLong},
 			expected: true,
 		},
 		{
 			name:     "Short position",
-			position: &Position{Side: PositionSideShort},
+			position: &models.Position{Side: models.PositionSideShort},
 			expected: false,
 		},
 	}
@@ -428,17 +429,17 @@ func TestPosition_IsLong(t *testing.T) {
 func TestPosition_IsShort(t *testing.T) {
 	tests := []struct {
 		name     string
-		position *Position
+		position *models.Position
 		expected bool
 	}{
 		{
 			name:     "Long position",
-			position: &Position{Side: PositionSideLong},
+			position: &models.Position{Side: models.PositionSideLong},
 			expected: false,
 		},
 		{
 			name:     "Short position",
-			position: &Position{Side: PositionSideShort},
+			position: &models.Position{Side: models.PositionSideShort},
 			expected: true,
 		},
 	}

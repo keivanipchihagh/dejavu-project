@@ -10,7 +10,7 @@ import (
 )
 
 type Rsi struct {
-	strategyImpl
+	models.Strategy
 	params    RsiParams
 	indicator *indicators.Rsi
 }
@@ -30,7 +30,7 @@ func NewRsi(params RsiParams) (Strategy, error) {
 	}
 
 	return &Rsi{
-		strategyImpl: strategyImpl{
+		Strategy: models.Strategy{
 			ID:          "rsi",
 			Name:        "Relative Strength Index",
 			Acronym:     "RSI",

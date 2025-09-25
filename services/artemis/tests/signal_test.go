@@ -1,9 +1,10 @@
-package models
+package tests
 
 import (
 	"testing"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
@@ -12,7 +13,7 @@ func TestNewSignal(t *testing.T) {
 	createdAt := time.Now()
 	price := decimal.NewFromFloat(100.0)
 
-	signal, err := NewSignal(SignalSideBuy, price, createdAt)
+	signal, err := models.NewSignal(models.SignalSideBuy, price, createdAt)
 	if err != nil {
 		t.Errorf("Expected no error, got %v", err)
 	}
@@ -20,7 +21,7 @@ func TestNewSignal(t *testing.T) {
 	if signal.Id == uuid.Nil {
 		t.Error("Expected signal ID to be set")
 	}
-	if signal.Side != SignalSideBuy {
+	if signal.Side != models.SignalSideBuy {
 		t.Errorf("Expected signal type to be SignalSideBuy, got %v", signal.Side)
 	}
 	if signal.CreatedAt != createdAt {
@@ -34,17 +35,17 @@ func TestNewSignal(t *testing.T) {
 func TestSignal_IsBuy(t *testing.T) {
 	tests := []struct {
 		name     string
-		signal   *Signal
+		signal   *models.Signal
 		expected bool
 	}{
 		{
 			name:     "Buy signal is buy",
-			signal:   &Signal{Side: SignalSideBuy},
+			signal:   &models.Signal{Side: models.SignalSideBuy},
 			expected: true,
 		},
 		{
 			name:     "Sell signal is not buy",
-			signal:   &Signal{Side: SignalSideSell},
+			signal:   &models.Signal{Side: models.SignalSideSell},
 			expected: false,
 		},
 	}
@@ -62,17 +63,17 @@ func TestSignal_IsBuy(t *testing.T) {
 func TestSignal_IsSell(t *testing.T) {
 	tests := []struct {
 		name     string
-		signal   *Signal
+		signal   *models.Signal
 		expected bool
 	}{
 		{
 			name:     "Buy signal is not sell",
-			signal:   &Signal{Side: SignalSideBuy},
+			signal:   &models.Signal{Side: models.SignalSideBuy},
 			expected: false,
 		},
 		{
 			name:     "Sell signal is sell",
-			signal:   &Signal{Side: SignalSideSell},
+			signal:   &models.Signal{Side: models.SignalSideSell},
 			expected: true,
 		},
 	}
@@ -90,18 +91,18 @@ func TestSignal_IsSell(t *testing.T) {
 func TestSignal_GetOrderSide(t *testing.T) {
 	tests := []struct {
 		name     string
-		signal   *Signal
-		expected OrderSide
+		signal   *models.Signal
+		expected models.OrderSide
 	}{
 		{
 			name:     "Buy signal returns buy order side",
-			signal:   &Signal{Side: SignalSideBuy},
-			expected: OrderSideBuy,
+			signal:   &models.Signal{Side: models.SignalSideBuy},
+			expected: models.OrderSideBuy,
 		},
 		{
 			name:     "Sell signal returns sell order side",
-			signal:   &Signal{Side: SignalSideSell},
-			expected: OrderSideSell,
+			signal:   &models.Signal{Side: models.SignalSideSell},
+			expected: models.OrderSideSell,
 		},
 	}
 
@@ -118,18 +119,18 @@ func TestSignal_GetOrderSide(t *testing.T) {
 func TestSignal_GetPositionSide(t *testing.T) {
 	tests := []struct {
 		name     string
-		signal   *Signal
-		expected PositionSide
+		signal   *models.Signal
+		expected models.PositionSide
 	}{
 		{
 			name:     "Buy signal returns long position side",
-			signal:   &Signal{Side: SignalSideBuy},
-			expected: PositionSideLong,
+			signal:   &models.Signal{Side: models.SignalSideBuy},
+			expected: models.PositionSideLong,
 		},
 		{
 			name:     "Sell signal returns short position side",
-			signal:   &Signal{Side: SignalSideSell},
-			expected: PositionSideShort,
+			signal:   &models.Signal{Side: models.SignalSideSell},
+			expected: models.PositionSideShort,
 		},
 	}
 

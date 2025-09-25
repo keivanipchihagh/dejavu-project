@@ -1,9 +1,10 @@
-package models
+package tests
 
 import (
 	"testing"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
 )
@@ -11,7 +12,7 @@ import (
 func TestNewMarketOrder(t *testing.T) {
 	tests := []struct {
 		name          string
-		side          OrderSide
+		side          models.OrderSide
 		quantity      decimal.Decimal
 		price         decimal.Decimal
 		commissionPtc decimal.Decimal
@@ -19,7 +20,7 @@ func TestNewMarketOrder(t *testing.T) {
 	}{
 		{
 			name:          "Valid buy market order",
-			side:          OrderSideBuy,
+			side:          models.OrderSideBuy,
 			quantity:      decimal.NewFromFloat(100.0),
 			price:         decimal.NewFromFloat(50.25),
 			commissionPtc: decimal.NewFromFloat(0.01),
@@ -27,7 +28,7 @@ func TestNewMarketOrder(t *testing.T) {
 		},
 		{
 			name:          "Valid sell market order",
-			side:          OrderSideSell,
+			side:          models.OrderSideSell,
 			quantity:      decimal.NewFromFloat(100.0),
 			price:         decimal.NewFromFloat(50.25),
 			commissionPtc: decimal.NewFromFloat(0.01),
@@ -35,7 +36,7 @@ func TestNewMarketOrder(t *testing.T) {
 		},
 		{
 			name:          "Invalid quantity (zero)",
-			side:          OrderSideBuy,
+			side:          models.OrderSideBuy,
 			quantity:      decimal.Zero,
 			price:         decimal.NewFromFloat(50.25),
 			commissionPtc: decimal.NewFromFloat(0.01),
@@ -43,7 +44,7 @@ func TestNewMarketOrder(t *testing.T) {
 		},
 		{
 			name:          "Invalid quantity (negative)",
-			side:          OrderSideBuy,
+			side:          models.OrderSideBuy,
 			quantity:      decimal.NewFromFloat(-100.0),
 			price:         decimal.NewFromFloat(50.25),
 			commissionPtc: decimal.NewFromFloat(0.01),
@@ -53,7 +54,7 @@ func TestNewMarketOrder(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			order, _, err := NewMarketOrder(tt.price, tt.quantity, tt.commissionPtc, tt.side, time.Now())
+			order, _, err := models.NewMarketOrder(tt.price, tt.quantity, tt.commissionPtc, tt.side, time.Now())
 
 			if tt.expectErr {
 				if err == nil {
@@ -73,11 +74,11 @@ func TestNewMarketOrder(t *testing.T) {
 			if order.Side != tt.side {
 				t.Errorf("Expected side to be %v, got %v", tt.side, order.Side)
 			}
-			if order.Type != OrderTypeMarket {
+			if order.Type != models.OrderTypeMarket {
 				t.Errorf("Expected type to be OrderTypeMarket, got %v", order.Type)
 			}
-			if order.Status != OrderStatusPending {
-				t.Errorf("Expected status to be OrderStatusPending, got %v", order.Status)
+			if order.Status != models.OrderStatusPending {
+				t.Errorf("Expected status to be models.OrderStatusPending, got %v", order.Status)
 			}
 			if !order.Quantity.Equal(tt.quantity) {
 				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, order.Quantity)
@@ -92,20 +93,20 @@ func TestNewMarketOrder(t *testing.T) {
 func TestOrder_IsFilled(t *testing.T) {
 	tests := []struct {
 		name     string
-		order    *Order
+		order    *models.Order
 		expected bool
 	}{
 		{
 			name: "Filled order",
-			order: &Order{
-				Status: OrderStatusFilled,
+			order: &models.Order{
+				Status: models.OrderStatusFilled,
 			},
 			expected: true,
 		},
 		{
 			name: "Pending order",
-			order: &Order{
-				Status: OrderStatusPending,
+			order: &models.Order{
+				Status: models.OrderStatusPending,
 			},
 			expected: false,
 		},
@@ -124,27 +125,27 @@ func TestOrder_IsFilled(t *testing.T) {
 func TestOrder_IsPending(t *testing.T) {
 	tests := []struct {
 		name     string
-		order    *Order
+		order    *models.Order
 		expected bool
 	}{
 		{
 			name: "Pending order",
-			order: &Order{
-				Status: OrderStatusPending,
+			order: &models.Order{
+				Status: models.OrderStatusPending,
 			},
 			expected: true,
 		},
 		{
 			name: "Filled order",
-			order: &Order{
-				Status: OrderStatusFilled,
+			order: &models.Order{
+				Status: models.OrderStatusFilled,
 			},
 			expected: false,
 		},
 		{
 			name: "Cancelled order",
-			order: &Order{
-				Status: OrderStatusCancelled,
+			order: &models.Order{
+				Status: models.OrderStatusCancelled,
 			},
 			expected: false,
 		},
@@ -163,27 +164,27 @@ func TestOrder_IsPending(t *testing.T) {
 func TestOrder_IsCancelled(t *testing.T) {
 	tests := []struct {
 		name     string
-		order    *Order
+		order    *models.Order
 		expected bool
 	}{
 		{
 			name: "Cancelled order",
-			order: &Order{
-				Status: OrderStatusCancelled,
+			order: &models.Order{
+				Status: models.OrderStatusCancelled,
 			},
 			expected: true,
 		},
 		{
 			name: "Pending order",
-			order: &Order{
-				Status: OrderStatusPending,
+			order: &models.Order{
+				Status: models.OrderStatusPending,
 			},
 			expected: false,
 		},
 		{
 			name: "Filled order",
-			order: &Order{
-				Status: OrderStatusFilled,
+			order: &models.Order{
+				Status: models.OrderStatusFilled,
 			},
 			expected: false,
 		},
@@ -202,20 +203,20 @@ func TestOrder_IsCancelled(t *testing.T) {
 func TestOrder_IsRejected(t *testing.T) {
 	tests := []struct {
 		name     string
-		order    *Order
+		order    *models.Order
 		expected bool
 	}{
 		{
 			name: "Rejected order",
-			order: &Order{
-				Status: OrderStatusRejected,
+			order: &models.Order{
+				Status: models.OrderStatusRejected,
 			},
 			expected: true,
 		},
 		{
 			name: "Pending order",
-			order: &Order{
-				Status: OrderStatusPending,
+			order: &models.Order{
+				Status: models.OrderStatusPending,
 			},
 			expected: false,
 		},
@@ -234,20 +235,20 @@ func TestOrder_IsRejected(t *testing.T) {
 func TestOrder_IsExpired(t *testing.T) {
 	tests := []struct {
 		name     string
-		order    *Order
+		order    *models.Order
 		expected bool
 	}{
 		{
 			name: "Expired order",
-			order: &Order{
-				Status: OrderStatusExpired,
+			order: &models.Order{
+				Status: models.OrderStatusExpired,
 			},
 			expected: true,
 		},
 		{
 			name: "Pending order",
-			order: &Order{
-				Status: OrderStatusPending,
+			order: &models.Order{
+				Status: models.OrderStatusPending,
 			},
 			expected: false,
 		},
@@ -264,10 +265,10 @@ func TestOrder_IsExpired(t *testing.T) {
 }
 
 func TestOrder_GetTotalValue(t *testing.T) {
-	order := &Order{
+	order := &models.Order{
 		Id:        uuid.New(),
-		Side:      OrderSideBuy,
-		Type:      OrderTypeMarket,
+		Side:      models.OrderSideBuy,
+		Type:      models.OrderTypeMarket,
 		CreatedAt: time.Now(),
 		Quantity:  decimal.NewFromFloat(100.0),
 		Price:     decimal.NewFromFloat(50.25),
@@ -284,20 +285,20 @@ func TestOrder_GetTotalValue(t *testing.T) {
 func TestOrder_IsBuy(t *testing.T) {
 	tests := []struct {
 		name     string
-		order    *Order
+		order    *models.Order
 		expected bool
 	}{
 		{
 			name: "Buy order",
-			order: &Order{
-				Side: OrderSideBuy,
+			order: &models.Order{
+				Side: models.OrderSideBuy,
 			},
 			expected: true,
 		},
 		{
 			name: "Sell order",
-			order: &Order{
-				Side: OrderSideSell,
+			order: &models.Order{
+				Side: models.OrderSideSell,
 			},
 			expected: false,
 		},
@@ -316,20 +317,20 @@ func TestOrder_IsBuy(t *testing.T) {
 func TestOrder_IsSell(t *testing.T) {
 	tests := []struct {
 		name     string
-		order    *Order
+		order    *models.Order
 		expected bool
 	}{
 		{
 			name: "Buy order",
-			order: &Order{
-				Side: OrderSideBuy,
+			order: &models.Order{
+				Side: models.OrderSideBuy,
 			},
 			expected: false,
 		},
 		{
 			name: "Sell order",
-			order: &Order{
-				Side: OrderSideSell,
+			order: &models.Order{
+				Side: models.OrderSideSell,
 			},
 			expected: true,
 		},
@@ -351,13 +352,13 @@ func TestOrder_IsExpiredAt(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		order    *Order
+		order    *models.Order
 		checkAt  time.Time
 		expected bool
 	}{
 		{
 			name: "Order with expiration in future",
-			order: &Order{
+			order: &models.Order{
 				ExpiresAt: &expiresAt,
 			},
 			checkAt:  now,
@@ -365,7 +366,7 @@ func TestOrder_IsExpiredAt(t *testing.T) {
 		},
 		{
 			name: "Order with expiration in past",
-			order: &Order{
+			order: &models.Order{
 				ExpiresAt: &now,
 			},
 			checkAt:  expiresAt,
@@ -373,7 +374,7 @@ func TestOrder_IsExpiredAt(t *testing.T) {
 		},
 		{
 			name: "Order without expiration",
-			order: &Order{
+			order: &models.Order{
 				ExpiresAt: nil,
 			},
 			checkAt:  now,
@@ -394,27 +395,27 @@ func TestOrder_IsExpiredAt(t *testing.T) {
 func TestOrder_Cancel(t *testing.T) {
 	tests := []struct {
 		name      string
-		order     *Order
+		order     *models.Order
 		expectErr bool
 	}{
 		{
 			name: "Cancel pending order",
-			order: &Order{
-				Status: OrderStatusPending,
+			order: &models.Order{
+				Status: models.OrderStatusPending,
 			},
 			expectErr: false,
 		},
 		{
 			name: "Cancel filled order",
-			order: &Order{
-				Status: OrderStatusFilled,
+			order: &models.Order{
+				Status: models.OrderStatusFilled,
 			},
 			expectErr: true,
 		},
 		{
 			name: "Cancel cancelled order",
-			order: &Order{
-				Status: OrderStatusCancelled,
+			order: &models.Order{
+				Status: models.OrderStatusCancelled,
 			},
 			expectErr: true,
 		},
@@ -437,7 +438,7 @@ func TestOrder_Cancel(t *testing.T) {
 			}
 
 			if !tt.order.IsCancelled() {
-				t.Errorf("Expected status to be OrderStatusCancelled, got %v", tt.order.Status)
+				t.Errorf("Expected status to be models.OrderStatusCancelled, got %v", tt.order.Status)
 			}
 		})
 	}
@@ -446,20 +447,20 @@ func TestOrder_Cancel(t *testing.T) {
 func TestOrder_Reject(t *testing.T) {
 	tests := []struct {
 		name      string
-		order     *Order
+		order     *models.Order
 		expectErr bool
 	}{
 		{
 			name: "Reject pending order",
-			order: &Order{
-				Status: OrderStatusPending,
+			order: &models.Order{
+				Status: models.OrderStatusPending,
 			},
 			expectErr: false,
 		},
 		{
 			name: "Reject filled order",
-			order: &Order{
-				Status: OrderStatusFilled,
+			order: &models.Order{
+				Status: models.OrderStatusFilled,
 			},
 			expectErr: true,
 		},
@@ -482,7 +483,7 @@ func TestOrder_Reject(t *testing.T) {
 			}
 
 			if !tt.order.IsRejected() {
-				t.Errorf("Expected status to be OrderStatusRejected, got %v", tt.order.Status)
+				t.Errorf("Expected status to be models.OrderStatusRejected, got %v", tt.order.Status)
 			}
 		})
 	}
@@ -490,7 +491,7 @@ func TestOrder_Reject(t *testing.T) {
 
 func TestOrder_GetFilledAt(t *testing.T) {
 	now := time.Now()
-	order := &Order{
+	order := &models.Order{
 		FilledAt: &now,
 	}
 
@@ -502,16 +503,16 @@ func TestOrder_GetFilledAt(t *testing.T) {
 func TestOrder_String(t *testing.T) {
 	tests := []struct {
 		name     string
-		order    *Order
+		order    *models.Order
 		expected string
 	}{
 		{
 			name: "Order with all fields",
-			order: &Order{
+			order: &models.Order{
 				Id:       uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
-				Side:     OrderSideBuy,
-				Type:     OrderTypeLimit,
-				Status:   OrderStatusPending,
+				Side:     models.OrderSideBuy,
+				Type:     models.OrderTypeLimit,
+				Status:   models.OrderStatusPending,
 				Quantity: decimal.NewFromFloat(100.0),
 				Price:    decimal.NewFromFloat(50.25),
 			},
@@ -519,11 +520,11 @@ func TestOrder_String(t *testing.T) {
 		},
 		{
 			name: "Order without stop loss and take profit",
-			order: &Order{
+			order: &models.Order{
 				Id:       uuid.MustParse("987fcdeb-51a2-43d7-8f9e-123456789abc"),
-				Side:     OrderSideSell,
-				Type:     OrderTypeMarket,
-				Status:   OrderStatusFilled,
+				Side:     models.OrderSideSell,
+				Type:     models.OrderTypeMarket,
+				Status:   models.OrderStatusFilled,
 				Quantity: decimal.NewFromFloat(50.0),
 				Price:    decimal.NewFromFloat(25.75),
 			},
