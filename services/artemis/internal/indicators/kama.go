@@ -2,6 +2,7 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -15,6 +16,10 @@ type Kama struct {
 type KamaParams struct {
 	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
 	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
+}
+
+type KamaOutput struct {
+	Kama []decimal.Decimal `json:"kama"`
 }
 
 func NewKama() *Kama {
@@ -47,7 +52,7 @@ func (i *Kama) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Kaufman Adaptive Moving Average (KAMA) for a given set of candlesticks
-func (i *Kama) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
+func (i *Kama) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
@@ -59,7 +64,8 @@ func (i *Kama) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]
 	n := len(values)
 	period := params.Period
 	if n < period {
-		return make([]decimal.Decimal, 0), nil
+		output := KamaOutput{Kama: make([]decimal.Decimal, 0)}
+		return utils.StructToMap(output), nil
 	}
 
 	// Preallocate result slice
@@ -99,5 +105,6 @@ func (i *Kama) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]
 		kama[idx] = kama[idx-1].Add(smoothingConstant.Mul(values[j].Sub(kama[idx-1])))
 	}
 
-	return kama, nil
+	output := KamaOutput{Kama: kama}
+	return utils.StructToMap(output), nil
 }

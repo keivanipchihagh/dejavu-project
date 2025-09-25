@@ -2,6 +2,7 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -15,6 +16,10 @@ type Tma struct {
 type TmaParams struct {
 	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
 	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
+}
+
+type TmaOutput struct {
+	Tma []decimal.Decimal `json:"tma"`
 }
 
 func NewTma() *Tma {
@@ -47,7 +52,7 @@ func (i *Tma) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Triangular Moving Average (TMA) for a given set of candlesticks
-func (i *Tma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
+func (i *Tma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
@@ -59,7 +64,8 @@ func (i *Tma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 	n := len(values)
 	period := params.Period
 	if n < period {
-		return make([]decimal.Decimal, 0), nil
+		output := TmaOutput{Tma: make([]decimal.Decimal, 0)}
+		return utils.StructToMap(output), nil
 	}
 
 	// Calculate triangular weights
@@ -89,5 +95,6 @@ func (i *Tma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 		tma[j] = weightedSum.Div(totalWeight)
 	}
 
-	return tma, nil
+	output := TmaOutput{Tma: tma}
+	return utils.StructToMap(output), nil
 }

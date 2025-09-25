@@ -91,7 +91,7 @@ type RunIndicatorResponse struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	Results map[string]*Series `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty" protobuf_key:"bytes,1,opt,name=key,proto3" protobuf_val:"bytes,2,opt,name=value,proto3"`
+	Outputs map[string]*Series `protobuf:"bytes,1,rep,name=outputs,proto3" json:"outputs,omitempty" protobuf_key:"bytes,1,opt,name=key,proto3" protobuf_val:"bytes,2,opt,name=value,proto3"`
 }
 
 func (x *RunIndicatorResponse) Reset() {
@@ -126,9 +126,9 @@ func (*RunIndicatorResponse) Descriptor() ([]byte, []int) {
 	return file_internal_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *RunIndicatorResponse) GetResults() map[string]*Series {
+func (x *RunIndicatorResponse) GetOutputs() map[string]*Series {
 	if x != nil {
-		return x.Results
+		return x.Outputs
 	}
 	return nil
 }
@@ -844,11 +844,11 @@ var file_internal_proto_rawDesc = []byte{
 	0x64, 0x6c, 0x65, 0x73, 0x74, 0x69, 0x63, 0x6b, 0x52, 0x0c, 0x63, 0x61, 0x6e, 0x64, 0x6c, 0x65,
 	0x73, 0x74, 0x69, 0x63, 0x6b, 0x73, 0x22, 0xa9, 0x01, 0x0a, 0x14, 0x52, 0x75, 0x6e, 0x49, 0x6e,
 	0x64, 0x69, 0x63, 0x61, 0x74, 0x6f, 0x72, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12,
-	0x44, 0x0a, 0x07, 0x72, 0x65, 0x73, 0x75, 0x6c, 0x74, 0x73, 0x18, 0x01, 0x20, 0x03, 0x28, 0x0b,
+	0x44, 0x0a, 0x07, 0x6f, 0x75, 0x74, 0x70, 0x75, 0x74, 0x73, 0x18, 0x01, 0x20, 0x03, 0x28, 0x0b,
 	0x32, 0x2a, 0x2e, 0x61, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73, 0x2e, 0x52, 0x75, 0x6e, 0x49, 0x6e,
 	0x64, 0x69, 0x63, 0x61, 0x74, 0x6f, 0x72, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x2e,
-	0x52, 0x65, 0x73, 0x75, 0x6c, 0x74, 0x73, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x52, 0x07, 0x72, 0x65,
-	0x73, 0x75, 0x6c, 0x74, 0x73, 0x1a, 0x4b, 0x0a, 0x0c, 0x52, 0x65, 0x73, 0x75, 0x6c, 0x74, 0x73,
+	0x4f, 0x75, 0x74, 0x70, 0x75, 0x74, 0x73, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x52, 0x07, 0x6f, 0x75,
+	0x74, 0x70, 0x75, 0x74, 0x73, 0x1a, 0x4b, 0x0a, 0x0c, 0x4f, 0x75, 0x74, 0x70, 0x75, 0x74, 0x73,
 	0x45, 0x6e, 0x74, 0x72, 0x79, 0x12, 0x10, 0x0a, 0x03, 0x6b, 0x65, 0x79, 0x18, 0x01, 0x20, 0x01,
 	0x28, 0x09, 0x52, 0x03, 0x6b, 0x65, 0x79, 0x12, 0x25, 0x0a, 0x05, 0x76, 0x61, 0x6c, 0x75, 0x65,
 	0x18, 0x02, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x0f, 0x2e, 0x61, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73,
@@ -1038,7 +1038,7 @@ var file_internal_proto_goTypes = []any{
 	(*RunBacktestResponse)(nil),       // 12: artemis.RunBacktestResponse
 	(*GetCandlesticksRequest)(nil),    // 13: artemis.GetCandlesticksRequest
 	(*GetCandlesticksResponse)(nil),   // 14: artemis.GetCandlesticksResponse
-	nil,                               // 15: artemis.RunIndicatorResponse.ResultsEntry
+	nil,                               // 15: artemis.RunIndicatorResponse.OutputsEntry
 	nil,                               // 16: artemis.RunBacktestRequest.StrategyParamsEntry
 	(*structpb.Struct)(nil),           // 17: google.protobuf.Struct
 	(*Candlestick)(nil),               // 18: artemis.Candlestick
@@ -1054,7 +1054,7 @@ var file_internal_proto_goTypes = []any{
 var file_internal_proto_depIdxs = []int32{
 	17, // 0: artemis.RunIndicatorRequest.parameters:type_name -> google.protobuf.Struct
 	18, // 1: artemis.RunIndicatorRequest.candlesticks:type_name -> artemis.Candlestick
-	15, // 2: artemis.RunIndicatorResponse.results:type_name -> artemis.RunIndicatorResponse.ResultsEntry
+	15, // 2: artemis.RunIndicatorResponse.outputs:type_name -> artemis.RunIndicatorResponse.OutputsEntry
 	19, // 3: artemis.ListStrategiesResponse.strategies:type_name -> artemis.Strategy
 	20, // 4: artemis.ListIndicatorsResponse.indicators:type_name -> artemis.Indicator
 	21, // 5: artemis.ListOptimizationsResponse.optimizations:type_name -> artemis.Optimization
@@ -1067,7 +1067,7 @@ var file_internal_proto_depIdxs = []int32{
 	22, // 12: artemis.RunBacktestResponse.backtest:type_name -> artemis.Backtest
 	19, // 13: artemis.RunBacktestResponse.strategy:type_name -> artemis.Strategy
 	18, // 14: artemis.GetCandlesticksResponse.candlesticks:type_name -> artemis.Candlestick
-	25, // 15: artemis.RunIndicatorResponse.ResultsEntry.value:type_name -> artemis.Series
+	25, // 15: artemis.RunIndicatorResponse.OutputsEntry.value:type_name -> artemis.Series
 	11, // 16: artemis.ArtemisService.RunBacktest:input_type -> artemis.RunBacktestRequest
 	7,  // 17: artemis.ArtemisService.GetBacktest:input_type -> artemis.GetBacktestRequest
 	13, // 18: artemis.ArtemisService.GetCandlesticks:input_type -> artemis.GetCandlesticksRequest

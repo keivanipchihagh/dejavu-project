@@ -165,10 +165,18 @@ func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) 
 		return candlestickFromProto(candlestick)
 	})
 
-	_, err := s.handler.RunIndicator(ctx, req.Id, candlestickStructs, req.Parameters)
+	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, candlestickStructs, req.Parameters)
 	if err != nil {
 		return nil, err
 	}
 
-	return &pb.RunIndicatorResponse{}, nil
+	outputs := make(map[string]*pb.Series)
+	for key, values := range valuesMap {
+		valuesProto := ValuesToProto(values)
+		outputs[key] = valuesProto
+	}
+
+	return &pb.RunIndicatorResponse{
+		Outputs: outputs,
+	}, nil
 }

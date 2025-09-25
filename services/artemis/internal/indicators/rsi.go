@@ -2,6 +2,7 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -15,6 +16,10 @@ type Rsi struct {
 type RsiParams struct {
 	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"14"`
 	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
+}
+
+type RsiOutput struct {
+	Rsi []decimal.Decimal `json:"rsi"`
 }
 
 func NewRsi() *Rsi {
@@ -47,7 +52,7 @@ func (i *Rsi) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Relative Strength Index (RSI) for a given set of candlesticks
-func (i *Rsi) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
+func (i *Rsi) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
 
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
@@ -60,7 +65,8 @@ func (i *Rsi) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 
 	n := len(values)
 	if n < params.Period+1 {
-		return make([]decimal.Decimal, 0), nil
+		output := RsiOutput{Rsi: make([]decimal.Decimal, 0)}
+		return utils.StructToMap(output), nil
 	}
 
 	// Separate gains and losses
@@ -88,7 +94,8 @@ func (i *Rsi) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 		rsi[idx+1] = i.calculateRSI(avgGain, avgLoss)
 	}
 
-	return rsi, nil
+	output := RsiOutput{Rsi: rsi}
+	return utils.StructToMap(output), nil
 }
 
 // calculateRSI calculates the RSI from average gain and average loss

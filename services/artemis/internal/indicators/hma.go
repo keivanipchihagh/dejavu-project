@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -17,6 +18,10 @@ type Hma struct {
 type HmaParams struct {
 	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
 	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
+}
+
+type HmaOutput struct {
+	Hma []decimal.Decimal `json:"hma"`
 }
 
 func NewHma() *Hma {
@@ -49,7 +54,7 @@ func (i *Hma) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Hull Moving Average (HMA) for a given set of candlesticks
-func (i *Hma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
+func (i *Hma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
@@ -61,7 +66,8 @@ func (i *Hma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 	n := len(values)
 	period := params.Period
 	if n < period {
-		return make([]decimal.Decimal, 0), nil
+		output := HmaOutput{Hma: make([]decimal.Decimal, 0)}
+		return utils.StructToMap(output), nil
 	}
 
 	// Calculate WMA with period/2
@@ -72,18 +78,20 @@ func (i *Hma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 
 	wmaHalf := NewWma()
 
-	wmaHalfResult, err := wmaHalf.Run(WmaParams{Period: halfPeriod, Field: params.Field}, candlesticks)
+	wmaHalfResultMap, err := wmaHalf.Run(WmaParams{Period: halfPeriod, Field: params.Field}, candlesticks)
 	if err != nil {
 		return nil, err
 	}
+	wmaHalfResult := wmaHalfResultMap["wma"]
 
 	// Calculate WMA with full period
 	wmaFull := NewWma()
 
-	wmaFullResult, err := wmaFull.Run(WmaParams{Period: period, Field: params.Field}, candlesticks)
+	wmaFullResultMap, err := wmaFull.Run(WmaParams{Period: period, Field: params.Field}, candlesticks)
 	if err != nil {
 		return nil, err
 	}
+	wmaFullResult := wmaFullResultMap["wma"]
 
 	// Calculate raw HMA: 2 * WMA(period/2) - WMA(period)
 	rawHMA := make([]decimal.Decimal, len(wmaHalfResult))
@@ -109,5 +117,12 @@ func (i *Hma) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 		rawHMACandlesticks[j] = &hermesModels.CandleStick{Close: value}
 	}
 
-	return wmaSqrt.Run(WmaParams{Period: sqrtPeriod, Field: FieldClose}, rawHMACandlesticks)
+	hmaResultMap, err := wmaSqrt.Run(WmaParams{Period: sqrtPeriod, Field: FieldClose}, rawHMACandlesticks)
+	if err != nil {
+		return nil, err
+	}
+	hmaResult := hmaResultMap["wma"]
+
+	output := HmaOutput{Hma: hmaResult}
+	return utils.StructToMap(output), nil
 }

@@ -83,7 +83,7 @@ message RunIndicatorRequest {
 }
 
 message RunIndicatorResponse {
-    map<string, Series> results = 1;
+    map<string, Series> outputs = 1;
 }
 
 //-----------------------------------------------------------------------------

@@ -254,3 +254,14 @@ func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
 		Parameters:  parameters,
 	}
 }
+
+// ValuesToProto converts a list of decimal.Decimal to a proto series
+func ValuesToProto(values []decimal.Decimal) *pb.Series {
+	series := make([]float64, len(values))
+	for i, v := range values {
+		series[i], _ = v.Float64()
+	}
+	return &pb.Series{
+		Values: series,
+	}
+}

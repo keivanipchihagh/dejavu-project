@@ -2,6 +2,7 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -14,6 +15,10 @@ type Atr struct {
 
 type AtrParams struct {
 	Period int `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"14"`
+}
+
+type AtrOutput struct {
+	Atr []decimal.Decimal `json:"atr"`
 }
 
 func NewAtr() *Atr {
@@ -46,7 +51,7 @@ func (i *Atr) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Average True Range (ATR) for a given set of candlesticks
-func (i *Atr) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
+func (i *Atr) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
@@ -54,7 +59,8 @@ func (i *Atr) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 	params := parameters.(AtrParams)
 	n := len(candlesticks)
 	if n < params.Period+1 {
-		return make([]decimal.Decimal, 0), nil
+		output := AtrOutput{Atr: make([]decimal.Decimal, 0)}
+		return utils.StructToMap(output), nil
 	}
 
 	// Calculate True Range for each candlestick
@@ -104,5 +110,6 @@ func (i *Atr) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 		atr[idx] = prevATR.Add(currentTR).Div(decimal.NewFromInt(int64(params.Period)))
 	}
 
-	return atr, nil
+	output := AtrOutput{Atr: atr}
+	return utils.StructToMap(output), nil
 }

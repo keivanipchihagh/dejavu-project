@@ -43,7 +43,7 @@ type BaseIndicator[T any] struct {
 type Indicator interface {
 	Metadata() models.Indicator
 	ParseParams(*structpb.Struct) (any, error)
-	Run(params any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error)
+	Run(params any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error)
 }
 
 func ParseParams[T any](reqParams *structpb.Struct) (T, error) {

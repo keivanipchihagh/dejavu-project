@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -20,7 +21,7 @@ type BollingerBandsParams struct {
 	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
-type BollingerBandsResult struct {
+type BollingerBandsOutput struct {
 	UpperBand  []decimal.Decimal `json:"upper_band"`
 	MiddleBand []decimal.Decimal `json:"middle_band"`
 	LowerBand  []decimal.Decimal `json:"lower_band"`
@@ -56,7 +57,7 @@ func (i *BollingerBands) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Bollinger Bands for a given set of candlesticks
-func (i *BollingerBands) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
+func (i *BollingerBands) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
@@ -67,7 +68,12 @@ func (i *BollingerBands) Run(parameters any, candlesticks []*hermesModels.Candle
 	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	if n < params.Period {
-		return make([]decimal.Decimal, 0), nil
+		output := BollingerBandsOutput{
+			UpperBand:  make([]decimal.Decimal, 0),
+			MiddleBand: make([]decimal.Decimal, 0),
+			LowerBand:  make([]decimal.Decimal, 0),
+		}
+		return utils.StructToMap(output), nil
 	}
 
 	// Calculate middle band (SMA)
@@ -114,9 +120,12 @@ func (i *BollingerBands) Run(parameters any, candlesticks []*hermesModels.Candle
 		lowerBand[j] = middleBand[j].Sub(stdDev.Mul(decimal.NewFromFloat(params.StdDev)))
 	}
 
-	// For simplicity, return the middle band as the main indicator
-	// In a real implementation, you might want to return all three components
-	return middleBand, nil
+	output := BollingerBandsOutput{
+		UpperBand:  upperBand,
+		MiddleBand: middleBand,
+		LowerBand:  lowerBand,
+	}
+	return utils.StructToMap(output), nil
 }
 
 // approximateSqrt provides an approximation of square root for decimal values

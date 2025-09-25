@@ -7,6 +7,7 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/shopspring/decimal"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -24,7 +25,7 @@ func (h *Handler) ListIndicators(ctx context.Context) ([]models.Indicator, error
 }
 
 // RunIndicator runs an indicator
-func (h *Handler) RunIndicator(ctx context.Context, id string, candlesticks []*hermesModels.CandleStick, parameters *structpb.Struct) (interface{}, error) {
+func (h *Handler) RunIndicator(ctx context.Context, id string, candlesticks []*hermesModels.CandleStick, parameters *structpb.Struct) (map[string][]decimal.Decimal, error) {
 
 	indicator, ok := indicators.Registry[id]
 	if !ok {

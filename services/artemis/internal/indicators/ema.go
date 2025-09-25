@@ -2,6 +2,7 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -15,6 +16,10 @@ type Ema struct {
 type EmaParams struct {
 	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
 	Field  FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
+}
+
+type EmaOutput struct {
+	Ema []decimal.Decimal `json:"ema"`
 }
 
 func NewEma() *Ema {
@@ -47,7 +52,7 @@ func (i *Ema) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Exponential Moving Average (EMA) for a given set of candlesticks
-func (i *Ema) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
+func (i *Ema) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
@@ -58,7 +63,8 @@ func (i *Ema) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	if n < params.Period {
-		return make([]decimal.Decimal, 0), nil
+		output := EmaOutput{Ema: make([]decimal.Decimal, 0)}
+		return utils.StructToMap(output), nil
 	}
 
 	// Preallocate result slice: one EMA per position after the initial window.
@@ -80,5 +86,6 @@ func (i *Ema) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]d
 		ema[idx] = alpha.Mul(values[iVal]).Add(decimal.NewFromInt(1).Sub(alpha).Mul(ema[idx-1]))
 	}
 
-	return ema, nil
+	output := EmaOutput{Ema: ema}
+	return utils.StructToMap(output), nil
 }

@@ -2,6 +2,7 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -20,7 +21,7 @@ type IchimokuParams struct {
 	Field        FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
-type IchimokuResult struct {
+type IchimokuOutput struct {
 	TenkanSen   []decimal.Decimal `json:"tenkan_sen"`
 	KijunSen    []decimal.Decimal `json:"kijun_sen"`
 	SenkouSpanA []decimal.Decimal `json:"senkou_span_a"`
@@ -58,7 +59,7 @@ func (i *Ichimoku) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Ichimoku Cloud for a given set of candlesticks
-func (i *Ichimoku) Run(parameters any, candlesticks []*hermesModels.CandleStick) ([]decimal.Decimal, error) {
+func (i *Ichimoku) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
 		return nil, err
@@ -72,7 +73,14 @@ func (i *Ichimoku) Run(parameters any, candlesticks []*hermesModels.CandleStick)
 	minRequired := maxPeriod + params.Displacement
 
 	if n < minRequired {
-		return make([]decimal.Decimal, 0), nil
+		output := IchimokuOutput{
+			TenkanSen:   make([]decimal.Decimal, 0),
+			KijunSen:    make([]decimal.Decimal, 0),
+			SenkouSpanA: make([]decimal.Decimal, 0),
+			SenkouSpanB: make([]decimal.Decimal, 0),
+			ChikouSpan:  make([]decimal.Decimal, 0),
+		}
+		return utils.StructToMap(output), nil
 	}
 
 	// Calculate Tenkan-sen (Conversion Line)
@@ -82,17 +90,22 @@ func (i *Ichimoku) Run(parameters any, candlesticks []*hermesModels.CandleStick)
 	kijunSen := i.calculateMidpoint(values, params.KijunPeriod)
 
 	// Calculate Senkou Span A (Leading Span A)
-	_ = i.calculateSenkouSpanA(tenkanSen, kijunSen)
+	senkouSpanA := i.calculateSenkouSpanA(tenkanSen, kijunSen)
 
 	// Calculate Senkou Span B (Leading Span B)
-	_ = i.calculateMidpoint(values, params.SenkouSpanB)
+	senkouSpanB := i.calculateMidpoint(values, params.SenkouSpanB)
 
 	// Calculate Chikou Span (Lagging Span)
-	_ = i.calculateChikouSpan(values, params.Displacement)
+	chikouSpan := i.calculateChikouSpan(values, params.Displacement)
 
-	// For simplicity, return Tenkan-sen as the main indicator
-	// In a real implementation, you might want to return all components
-	return tenkanSen, nil
+	output := IchimokuOutput{
+		TenkanSen:   tenkanSen,
+		KijunSen:    kijunSen,
+		SenkouSpanA: senkouSpanA,
+		SenkouSpanB: senkouSpanB,
+		ChikouSpan:  chikouSpan,
+	}
+	return utils.StructToMap(output), nil
 }
 
 // CalculateMidpoint calculates the midpoint between the highest high and lowest low

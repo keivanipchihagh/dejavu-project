@@ -793,7 +793,7 @@
     "artemisRunIndicatorResponse": {
       "type": "object",
       "properties": {
-        "results": {
+        "outputs": {
           "type": "object",
           "additionalProperties": {
             "$ref": "#/definitions/artemisSeries"
