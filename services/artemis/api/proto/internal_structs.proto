@@ -125,13 +125,25 @@ message Position {
   string exit_price     = 8;
 }
 
+message Indicator {
+  string id                     = 1;
+  string name                   = 2;
+  string acronym                = 3;
+  string description            = 4;
+  string category               = 5;
+  repeated string tags          = 6;
+  repeated Parameter parameters = 7;
+}
+
 message Strategy {
-  string id            = 1;
-  string name          = 2;
-  string acronym       = 3;
-  string description   = 4;
-  string category      = 5;
-  repeated string tags = 6;
+  string id                     = 1;
+  string name                   = 2;
+  string acronym                = 3;
+  string description            = 4;
+  string category               = 5;
+  repeated string tags          = 6;
+  repeated Parameter parameters = 7;
+  repeated Indicator indicators = 8;
 }
 
 message Optimization {
@@ -148,16 +160,14 @@ message NumericConstraints {
 }
 
 message Parameter {
-  string name                = 1;
-  ParameterType type         = 2;
-  string title               = 3;
-  string description         = 4;
-  NumericConstraints numeric = 5;
-  repeated string options    = 6;
+  string name                = 2;
+  ParameterType type         = 3;
+  NumericConstraints numeric = 6;
+  repeated string options    = 7;
   oneof default {
-    int32  default_int    = 7;
-    double default_float  = 8;
-    bool   default_bool   = 9;
-    string default_string = 10;
+    int32  default_int    = 8;
+    double default_float  = 9;
+    bool   default_bool   = 10;
+    string default_string = 11;
   }
 }

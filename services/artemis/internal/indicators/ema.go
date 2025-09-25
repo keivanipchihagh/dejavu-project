@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,21 +11,21 @@ import (
 // ===========================================================================
 
 type EMAParams struct {
-	Period int `json:"period" validate:"gt=0"`
+	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
 type EMA struct {
-	indicator
+	models.Indicator
 	params EMAParams
 }
 
-func NewEMA(params EMAParams) (*EMA, error) {
+func NewEMA(params EMAParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	ema := &EMA{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Exponential Moving Average",
 			Acronym:     "EMA",
 			Description: "The Exponential Moving Average (EMA) applies exponentially decreasing weights to past data, giving more significance to recent observations while capturing trends with less lag than SMA.",
@@ -35,6 +36,18 @@ func NewEMA(params EMAParams) (*EMA, error) {
 	}
 
 	return ema, nil
+}
+
+func (i *EMA) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "ema",
+		Name:        "Exponential Moving Average",
+		Acronym:     "EMA",
+		Description: "The Exponential Moving Average (EMA) applies exponentially decreasing weights to past data, giving more significance to recent observations while capturing trends with less lag than SMA.",
+		Category:    "trend",
+		Tags:        []string{"trend", "moving average", "exponential"},
+		Parameters:  EMAParams{},
+	}
 }
 
 func (i *EMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {

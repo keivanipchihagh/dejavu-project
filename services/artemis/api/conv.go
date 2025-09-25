@@ -4,6 +4,7 @@ import (
 	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
@@ -233,5 +234,23 @@ func optimizationToProto(optimization *models.Optimization) *pb.Optimization {
 		Strategy:  strategyToProto(&optimization.Strategy),
 		Backtests: backtests,
 		CreatedAt: optimization.CreatedAt.Unix(),
+	}
+}
+
+// indicatorToProto converts an indicator to a proto indicator
+func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
+	parameters, err := indicators.BuildParameters(indicator.Parameters)
+	if err != nil {
+		return nil
+	}
+
+	return &pb.Indicator{
+		Id:          indicator.Id,
+		Name:        indicator.Name,
+		Acronym:     indicator.Acronym,
+		Description: indicator.Description,
+		Category:    indicator.Category,
+		Tags:        indicator.Tags,
+		Parameters:  parameters,
 	}
 }

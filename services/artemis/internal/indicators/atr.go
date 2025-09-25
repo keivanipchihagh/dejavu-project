@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,21 +11,21 @@ import (
 // ===========================================================================
 
 type ATRParams struct {
-	Period int `json:"period" validate:"gt=0"`
+	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"14"`
 }
 
 type ATR struct {
-	indicator
+	models.Indicator
 	params ATRParams
 }
 
-func NewATR(params ATRParams) (*ATR, error) {
+func NewATR(params ATRParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	atr := &ATR{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Average True Range",
 			Acronym:     "ATR",
 			Description: "The Average True Range (ATR) measures market volatility by decomposing the entire range of an asset price for that period, providing insight into the degree of price volatility.",
@@ -35,6 +36,18 @@ func NewATR(params ATRParams) (*ATR, error) {
 	}
 
 	return atr, nil
+}
+
+func (i *ATR) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "atr",
+		Name:        "Average True Range",
+		Acronym:     "ATR",
+		Description: "The Average True Range (ATR) measures market volatility by decomposing the entire range of an asset price for that period, providing insight into the degree of price volatility.",
+		Category:    "volatility",
+		Tags:        []string{"volatility", "range", "trend"},
+		Parameters:  ATRParams{},
+	}
 }
 
 func (i *ATR) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {

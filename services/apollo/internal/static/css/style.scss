@@ -698,6 +698,57 @@ td {
   font-weight: 500;
 }
 
+// ================== INDICATORS ==================
+.indicator {
+  &-name {
+    // font-family: $font-family;
+    color: $text;
+  }
+
+  &-description {
+    max-width: 300px;
+    line-height: 1.4;
+    color: $text-dim;
+    font-size: $font-size-sm;
+    font-family: $font-family;
+  }
+  
+  &-row {
+    @include transition;
+    
+    &:hover {
+      background-color: $stroke;
+    }
+  }
+}
+
+.tags {
+  &-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-end;
+  }
+}
+
+.tag {
+  background: rgba(255, 255, 255, 0.05);
+  color: $text-muted;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: $font-size-sm;
+  font-weight: 400;
+  font-family: $font-family;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  @include transition;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: $text-dim;
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
   .modal-content {

@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,21 +11,21 @@ import (
 // ===========================================================================
 
 type Rsi struct {
-	indicator
+	models.Indicator
 	params RsiParams
 }
 
 type RsiParams struct {
-	Period int `json:"period" validate:"gt=0"`
+	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"14"`
 }
 
-func NewRsi(params RsiParams) (*Rsi, error) {
+func NewRsi(params RsiParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	rsi := &Rsi{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Relative Strength Index",
 			Acronym:     "RSI",
 			Description: "The RSI is a momentum oscillator that measures the speed and magnitude of recent price changes to evaluate overbought or oversold conditions.",
@@ -37,6 +38,18 @@ func NewRsi(params RsiParams) (*Rsi, error) {
 	return rsi, nil
 }
 
+func (i *Rsi) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "rsi",
+		Name:        "Relative Strength Index",
+		Acronym:     "RSI",
+		Description: "The RSI is a momentum oscillator that measures the speed and magnitude of recent price changes to evaluate overbought or oversold conditions.",
+		Category:    "momentum",
+		Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
+		Parameters:  RsiParams{},
+	}
+}
+
 // Calculate calculates the Relative Strength Index (RSI) for a given set of values
 func (i *Rsi) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	n := len(values)
@@ -45,12 +58,12 @@ func (i *Rsi) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
 	}
 
 	// Separate gains and losses
-	gains := i.calculateGains(values)
-	losses := i.calculateLosses(values)
+	gains := CalculateGains(values)
+	losses := CalculateLosses(values)
 
 	// Calculate initial average gain and loss
-	avgGain := i.average(gains)
-	avgLoss := i.average(losses)
+	avgGain := Average(gains)
+	avgLoss := Average(losses)
 
 	// Calculate RSI values
 	rsi := make([]decimal.Decimal, n-i.params.Period)

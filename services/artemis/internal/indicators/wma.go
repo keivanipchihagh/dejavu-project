@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,21 +11,21 @@ import (
 // ===========================================================================
 
 type WMAParams struct {
-	Period int `json:"period" validate:"gt=0"`
+	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
 type WMA struct {
-	indicator
+	models.Indicator
 	params WMAParams
 }
 
-func NewWMA(params WMAParams) (*WMA, error) {
+func NewWMA(params WMAParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	wma := &WMA{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Weighted Moving Average",
 			Acronym:     "WMA",
 			Description: "The Weighted Moving Average (WMA) assigns different weights to data points, with more recent data receiving higher weights, providing a more responsive indicator than SMA.",
@@ -35,6 +36,18 @@ func NewWMA(params WMAParams) (*WMA, error) {
 	}
 
 	return wma, nil
+}
+
+func (i *WMA) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "wma",
+		Name:        "Weighted Moving Average",
+		Acronym:     "WMA",
+		Description: "The Weighted Moving Average (WMA) assigns different weights to data points, with more recent data receiving higher weights, providing a more responsive indicator than SMA.",
+		Category:    "trend",
+		Tags:        []string{"trend", "moving average", "weighted"},
+		Parameters:  WMAParams{},
+	}
 }
 
 func (i *WMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {

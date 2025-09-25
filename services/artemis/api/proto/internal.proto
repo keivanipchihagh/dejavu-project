@@ -22,18 +22,6 @@ service ArtemisService {
             get: "/v1/backtests/{id}"
         };
     }
-    // Strategies
-    rpc ListStrategies(google.protobuf.Empty) returns (ListStrategiesResponse) {
-        option (google.api.http) = {
-            get: "/v1/strategies"
-        };
-    };
-    // Indicators
-    rpc ListIndicators (google.protobuf.Empty) returns (ListIndicatorsResponse) {
-        option (google.api.http) = {
-            get: "/v1/indicators"
-        };
-    };
     // Candlesticks
     rpc GetCandlesticks (GetCandlesticksRequest) returns (GetCandlesticksResponse) {
         option (google.api.http) = {
@@ -63,6 +51,34 @@ service ArtemisService {
             get: "/v1/optimizations/{id}"
         };
     }
+    // Indicators
+    rpc ListIndicators (google.protobuf.Empty) returns (ListIndicatorsResponse) {
+        option (google.api.http) = {
+            get: "/v1/indicators"
+        };
+    }
+    // Strategies
+    rpc ListStrategies (google.protobuf.Empty) returns (ListStrategiesResponse) {
+        option (google.api.http) = {
+            get: "/v1/strategies"
+        };
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListStrategies
+//-----------------------------------------------------------------------------
+
+message ListStrategiesResponse {
+    repeated Strategy strategies = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListIndicators
+//-----------------------------------------------------------------------------
+
+message ListIndicatorsResponse {
+    repeated Indicator indicators = 1;
 }
 
 //-----------------------------------------------------------------------------
@@ -111,20 +127,6 @@ message ListBrokersResponse {
 
 message ListSymbolsResponse {
     repeated Symbol symbols = 1;
-}
-
-//-----------------------------------------------------------------------------
-// Messages: ListStrategies
-//-----------------------------------------------------------------------------
-
-message ListStrategiesResponse {
-}
-
-//-----------------------------------------------------------------------------
-// Messages: ListIndicators
-//-----------------------------------------------------------------------------
-
-message ListIndicatorsResponse {
 }
 
 //-----------------------------------------------------------------------------

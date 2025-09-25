@@ -22,13 +22,13 @@ const _ = grpc.SupportPackageIsVersion8
 const (
 	ArtemisService_RunBacktest_FullMethodName       = "/artemis.ArtemisService/RunBacktest"
 	ArtemisService_GetBacktest_FullMethodName       = "/artemis.ArtemisService/GetBacktest"
-	ArtemisService_ListStrategies_FullMethodName    = "/artemis.ArtemisService/ListStrategies"
-	ArtemisService_ListIndicators_FullMethodName    = "/artemis.ArtemisService/ListIndicators"
 	ArtemisService_GetCandlesticks_FullMethodName   = "/artemis.ArtemisService/GetCandlesticks"
 	ArtemisService_ListBrokers_FullMethodName       = "/artemis.ArtemisService/ListBrokers"
 	ArtemisService_ListSymbols_FullMethodName       = "/artemis.ArtemisService/ListSymbols"
 	ArtemisService_ListOptimizations_FullMethodName = "/artemis.ArtemisService/ListOptimizations"
 	ArtemisService_GetOptimization_FullMethodName   = "/artemis.ArtemisService/GetOptimization"
+	ArtemisService_ListIndicators_FullMethodName    = "/artemis.ArtemisService/ListIndicators"
+	ArtemisService_ListStrategies_FullMethodName    = "/artemis.ArtemisService/ListStrategies"
 )
 
 // ArtemisServiceClient is the client API for ArtemisService service.
@@ -38,10 +38,6 @@ type ArtemisServiceClient interface {
 	// Backtest
 	RunBacktest(ctx context.Context, in *RunBacktestRequest, opts ...grpc.CallOption) (*RunBacktestResponse, error)
 	GetBacktest(ctx context.Context, in *GetBacktestRequest, opts ...grpc.CallOption) (*GetBacktestResponse, error)
-	// Strategies
-	ListStrategies(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListStrategiesResponse, error)
-	// Indicators
-	ListIndicators(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIndicatorsResponse, error)
 	// Candlesticks
 	GetCandlesticks(ctx context.Context, in *GetCandlesticksRequest, opts ...grpc.CallOption) (*GetCandlesticksResponse, error)
 	// Brokers
@@ -51,6 +47,10 @@ type ArtemisServiceClient interface {
 	// Optimizations
 	ListOptimizations(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListOptimizationsResponse, error)
 	GetOptimization(ctx context.Context, in *GetOptimizationRequest, opts ...grpc.CallOption) (*GetOptimizationResponse, error)
+	// Indicators
+	ListIndicators(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIndicatorsResponse, error)
+	// Strategies
+	ListStrategies(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListStrategiesResponse, error)
 }
 
 type artemisServiceClient struct {
@@ -75,26 +75,6 @@ func (c *artemisServiceClient) GetBacktest(ctx context.Context, in *GetBacktestR
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetBacktestResponse)
 	err := c.cc.Invoke(ctx, ArtemisService_GetBacktest_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *artemisServiceClient) ListStrategies(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListStrategiesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListStrategiesResponse)
-	err := c.cc.Invoke(ctx, ArtemisService_ListStrategies_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *artemisServiceClient) ListIndicators(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIndicatorsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListIndicatorsResponse)
-	err := c.cc.Invoke(ctx, ArtemisService_ListIndicators_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -151,6 +131,26 @@ func (c *artemisServiceClient) GetOptimization(ctx context.Context, in *GetOptim
 	return out, nil
 }
 
+func (c *artemisServiceClient) ListIndicators(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIndicatorsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListIndicatorsResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_ListIndicators_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *artemisServiceClient) ListStrategies(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListStrategiesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListStrategiesResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_ListStrategies_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ArtemisServiceServer is the server API for ArtemisService service.
 // All implementations must embed UnimplementedArtemisServiceServer
 // for forward compatibility
@@ -158,10 +158,6 @@ type ArtemisServiceServer interface {
 	// Backtest
 	RunBacktest(context.Context, *RunBacktestRequest) (*RunBacktestResponse, error)
 	GetBacktest(context.Context, *GetBacktestRequest) (*GetBacktestResponse, error)
-	// Strategies
-	ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error)
-	// Indicators
-	ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error)
 	// Candlesticks
 	GetCandlesticks(context.Context, *GetCandlesticksRequest) (*GetCandlesticksResponse, error)
 	// Brokers
@@ -171,6 +167,10 @@ type ArtemisServiceServer interface {
 	// Optimizations
 	ListOptimizations(context.Context, *emptypb.Empty) (*ListOptimizationsResponse, error)
 	GetOptimization(context.Context, *GetOptimizationRequest) (*GetOptimizationResponse, error)
+	// Indicators
+	ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error)
+	// Strategies
+	ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error)
 	mustEmbedUnimplementedArtemisServiceServer()
 }
 
@@ -183,12 +183,6 @@ func (UnimplementedArtemisServiceServer) RunBacktest(context.Context, *RunBackte
 }
 func (UnimplementedArtemisServiceServer) GetBacktest(context.Context, *GetBacktestRequest) (*GetBacktestResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetBacktest not implemented")
-}
-func (UnimplementedArtemisServiceServer) ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListStrategies not implemented")
-}
-func (UnimplementedArtemisServiceServer) ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListIndicators not implemented")
 }
 func (UnimplementedArtemisServiceServer) GetCandlesticks(context.Context, *GetCandlesticksRequest) (*GetCandlesticksResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetCandlesticks not implemented")
@@ -204,6 +198,12 @@ func (UnimplementedArtemisServiceServer) ListOptimizations(context.Context, *emp
 }
 func (UnimplementedArtemisServiceServer) GetOptimization(context.Context, *GetOptimizationRequest) (*GetOptimizationResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetOptimization not implemented")
+}
+func (UnimplementedArtemisServiceServer) ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListIndicators not implemented")
+}
+func (UnimplementedArtemisServiceServer) ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListStrategies not implemented")
 }
 func (UnimplementedArtemisServiceServer) mustEmbedUnimplementedArtemisServiceServer() {}
 
@@ -250,42 +250,6 @@ func _ArtemisService_GetBacktest_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ArtemisServiceServer).GetBacktest(ctx, req.(*GetBacktestRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _ArtemisService_ListStrategies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(emptypb.Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ArtemisServiceServer).ListStrategies(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ArtemisService_ListStrategies_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ArtemisServiceServer).ListStrategies(ctx, req.(*emptypb.Empty))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _ArtemisService_ListIndicators_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(emptypb.Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ArtemisServiceServer).ListIndicators(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ArtemisService_ListIndicators_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ArtemisServiceServer).ListIndicators(ctx, req.(*emptypb.Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -380,6 +344,42 @@ func _ArtemisService_GetOptimization_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ArtemisService_ListIndicators_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).ListIndicators(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_ListIndicators_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).ListIndicators(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArtemisService_ListStrategies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).ListStrategies(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_ListStrategies_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).ListStrategies(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ArtemisService_ServiceDesc is the grpc.ServiceDesc for ArtemisService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -394,14 +394,6 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetBacktest",
 			Handler:    _ArtemisService_GetBacktest_Handler,
-		},
-		{
-			MethodName: "ListStrategies",
-			Handler:    _ArtemisService_ListStrategies_Handler,
-		},
-		{
-			MethodName: "ListIndicators",
-			Handler:    _ArtemisService_ListIndicators_Handler,
 		},
 		{
 			MethodName: "GetCandlesticks",
@@ -422,6 +414,14 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetOptimization",
 			Handler:    _ArtemisService_GetOptimization_Handler,
+		},
+		{
+			MethodName: "ListIndicators",
+			Handler:    _ArtemisService_ListIndicators_Handler,
+		},
+		{
+			MethodName: "ListStrategies",
+			Handler:    _ArtemisService_ListStrategies_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

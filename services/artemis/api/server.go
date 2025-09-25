@@ -29,26 +29,38 @@ func NewServer(
 	}
 }
 
+// ListIndicators returns a list of indicators
 func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.ListIndicatorsResponse, error) {
-	return &pb.ListIndicatorsResponse{}, nil
+	indicators, err := s.handler.ListIndicators(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	indicatorStructs := lo.Map(indicators, func(indicator models.Indicator, _ int) *pb.Indicator {
+		return indicatorToProto(&indicator)
+	})
+
+	return &pb.ListIndicatorsResponse{
+		Indicators: indicatorStructs,
+	}, nil
 }
 
 func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.ListStrategiesResponse, error) {
 	return &pb.ListStrategiesResponse{}, nil
 }
 
-func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
+// func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
 
-	strategy := strategyFromProto(req.Strategy)
+// 	strategy := strategyFromProto(req.Strategy)
 
-	candlesticks := lo.Map(req.Candlesticks, func(candlestick *pb.Candlestick, _ int) *hermesModels.CandleStick {
-		return candlestickFromProto(candlestick)
-	})
+// 	candlesticks := lo.Map(req.Candlesticks, func(candlestick *pb.Candlestick, _ int) *hermesModels.CandleStick {
+// 		return candlestickFromProto(candlestick)
+// 	})
 
-	s.handler.RunBacktest(ctx, strategy, candlesticks)
+// 	s.handler.RunBacktest(ctx, strategy, candlesticks)
 
-	return &pb.RunBacktestResponse{}, nil
-}
+// 	return &pb.RunBacktestResponse{}, nil
+// }
 
 func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*pb.GetBacktestResponse, error) {
 	id := uuid.MustParse(req.Id)

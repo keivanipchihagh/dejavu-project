@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,21 +11,21 @@ import (
 // ===========================================================================
 
 type TEMAParams struct {
-	Period int `json:"period" validate:"gt=0"`
+	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
 type TEMA struct {
-	indicator
+	models.Indicator
 	params TEMAParams
 }
 
-func NewTEMA(params TEMAParams) (*TEMA, error) {
+func NewTEMA(params TEMAParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	tema := &TEMA{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Triple Exponential Moving Average",
 			Acronym:     "TEMA",
 			Description: "The Triple Exponential Moving Average (TEMA) applies EMA three times to further reduce lag while maintaining smoothness.",
@@ -35,6 +36,18 @@ func NewTEMA(params TEMAParams) (*TEMA, error) {
 	}
 
 	return tema, nil
+}
+
+func (i *TEMA) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "tema",
+		Name:        "Triple Exponential Moving Average",
+		Acronym:     "TEMA",
+		Description: "The Triple Exponential Moving Average (TEMA) applies EMA three times to further reduce lag while maintaining smoothness.",
+		Category:    "trend",
+		Tags:        []string{"trend", "moving average", "triple exponential", "low lag"},
+		Parameters:  TEMAParams{},
+	}
 }
 
 func (i *TEMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {

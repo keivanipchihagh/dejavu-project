@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,21 +11,21 @@ import (
 // ===========================================================================
 
 type KAMAParams struct {
-	Period int `json:"period" validate:"gt=0"`
+	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
 type KAMA struct {
-	indicator
+	models.Indicator
 	params KAMAParams
 }
 
-func NewKAMA(params KAMAParams) (*KAMA, error) {
+func NewKAMA(params KAMAParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	kama := &KAMA{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Kaufman Adaptive Moving Average",
 			Acronym:     "KAMA",
 			Description: "The Kaufman Adaptive Moving Average (KAMA) adapts to market conditions by adjusting its smoothing factor based on market efficiency.",
@@ -35,6 +36,18 @@ func NewKAMA(params KAMAParams) (*KAMA, error) {
 	}
 
 	return kama, nil
+}
+
+func (i *KAMA) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "kama",
+		Name:        "Kaufman Adaptive Moving Average",
+		Acronym:     "KAMA",
+		Description: "The Kaufman Adaptive Moving Average (KAMA) adapts to market conditions by adjusting its smoothing factor based on market efficiency.",
+		Category:    "trend",
+		Tags:        []string{"trend", "moving average", "adaptive", "kaufman"},
+		Parameters:  KAMAParams{},
+	}
 }
 
 func (i *KAMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {

@@ -404,6 +404,39 @@
         }
       }
     },
+    "artemisIndicator": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "acronym": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisParameter"
+          }
+        }
+      }
+    },
     "artemisListBrokersResponse": {
       "type": "object",
       "properties": {
@@ -417,7 +450,16 @@
       }
     },
     "artemisListIndicatorsResponse": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "indicators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisIndicator"
+          }
+        }
+      }
     },
     "artemisListOptimizationsResponse": {
       "type": "object",
@@ -432,7 +474,16 @@
       }
     },
     "artemisListStrategiesResponse": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "strategies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisStrategy"
+          }
+        }
+      }
     },
     "artemisListSymbolsResponse": {
       "type": "object",
@@ -443,6 +494,23 @@
             "type": "object",
             "$ref": "#/definitions/artemisSymbol"
           }
+        }
+      }
+    },
+    "artemisNumericConstraints": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number",
+          "format": "double"
+        },
+        "max": {
+          "type": "number",
+          "format": "double"
+        },
+        "step": {
+          "type": "number",
+          "format": "double"
         }
       }
     },
@@ -510,8 +578,7 @@
         "ORDER_SIDE_BUY",
         "ORDER_SIDE_SELL"
       ],
-      "default": "ORDER_SIDE_UNSPECIFIED",
-      "title": "Order sides (buy, sell)"
+      "default": "ORDER_SIDE_UNSPECIFIED"
     },
     "artemisOrderStatus": {
       "type": "string",
@@ -523,8 +590,7 @@
         "ORDER_STATUS_REJECTED",
         "ORDER_STATUS_EXPIRED"
       ],
-      "default": "ORDER_STATUS_UNSPECIFIED",
-      "title": "Order statuses (lifecycle)"
+      "default": "ORDER_STATUS_UNSPECIFIED"
     },
     "artemisOrderType": {
       "type": "string",
@@ -535,8 +601,52 @@
         "ORDER_TYPE_STOP",
         "ORDER_TYPE_STOP_LIMIT"
       ],
-      "default": "ORDER_TYPE_UNSPECIFIED",
-      "title": "Order types (market, limit, stop, stop-limit)"
+      "default": "ORDER_TYPE_UNSPECIFIED"
+    },
+    "artemisParameter": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/artemisParameterType"
+        },
+        "numeric": {
+          "$ref": "#/definitions/artemisNumericConstraints"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "defaultInt": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "defaultFloat": {
+          "type": "number",
+          "format": "double"
+        },
+        "defaultBool": {
+          "type": "boolean"
+        },
+        "defaultString": {
+          "type": "string"
+        }
+      }
+    },
+    "artemisParameterType": {
+      "type": "string",
+      "enum": [
+        "PARAMETER_TYPE_UNSPECIFIED",
+        "PARAMETER_INT",
+        "PARAMETER_FLOAT",
+        "PARAMETER_BOOL",
+        "PARAMETER_SELECT"
+      ],
+      "default": "PARAMETER_TYPE_UNSPECIFIED"
     },
     "artemisPosition": {
       "type": "object",
@@ -576,8 +686,7 @@
         "POSITION_SIDE_LONG",
         "POSITION_SIDE_SHORT"
       ],
-      "default": "POSITION_SIDE_UNSPECIFIED",
-      "title": "Position sides (long, short)"
+      "default": "POSITION_SIDE_UNSPECIFIED"
     },
     "artemisPositionStatus": {
       "type": "string",
@@ -586,18 +695,25 @@
         "POSITION_STATUS_OPEN",
         "POSITION_STATUS_CLOSED"
       ],
-      "default": "POSITION_STATUS_UNSPECIFIED",
-      "title": "Position status values"
+      "default": "POSITION_STATUS_UNSPECIFIED"
     },
     "artemisRunBacktestRequest": {
       "type": "object",
       "properties": {
-        "strategy": {
-          "$ref": "#/definitions/artemisStrategy"
+        "strategyId": {
+          "type": "string",
+          "title": "Strategy"
+        },
+        "strategyParams": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         },
         "initialCapital": {
           "type": "number",
-          "format": "double"
+          "format": "double",
+          "title": "Backtest"
         },
         "commissionPtc": {
           "type": "number",
@@ -608,7 +724,8 @@
           "items": {
             "type": "object",
             "$ref": "#/definitions/artemisCandlestick"
-          }
+          },
+          "title": "Candlesticks"
         }
       }
     },
@@ -617,6 +734,9 @@
       "properties": {
         "backtest": {
           "$ref": "#/definitions/artemisBacktest"
+        },
+        "strategy": {
+          "$ref": "#/definitions/artemisStrategy"
         }
       }
     },
@@ -645,8 +765,7 @@
         "SIGNAL_SIDE_BUY",
         "SIGNAL_SIDE_SELL"
       ],
-      "default": "SIGNAL_SIDE_UNSPECIFIED",
-      "title": "Signal sides (buy, sell)"
+      "default": "SIGNAL_SIDE_UNSPECIFIED"
     },
     "artemisStrategy": {
       "type": "object",
@@ -670,6 +789,20 @@
           "type": "array",
           "items": {
             "type": "string"
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisParameter"
+          }
+        },
+        "indicators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisIndicator"
           }
         }
       }

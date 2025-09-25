@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,21 +11,21 @@ import (
 // ===========================================================================
 
 type DEMAParams struct {
-	Period int `json:"period" validate:"gt=0"`
+	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
 type DEMA struct {
-	indicator
+	models.Indicator
 	params DEMAParams
 }
 
-func NewDEMA(params DEMAParams) (*DEMA, error) {
+func NewDEMA(params DEMAParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	dema := &DEMA{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Double Exponential Moving Average",
 			Acronym:     "DEMA",
 			Description: "The Double Exponential Moving Average (DEMA) reduces lag by applying EMA twice, providing a more responsive trend indicator.",
@@ -35,6 +36,18 @@ func NewDEMA(params DEMAParams) (*DEMA, error) {
 	}
 
 	return dema, nil
+}
+
+func (i *DEMA) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "dema",
+		Name:        "Double Exponential Moving Average",
+		Acronym:     "DEMA",
+		Description: "The Double Exponential Moving Average (DEMA) reduces lag by applying EMA twice, providing a more responsive trend indicator.",
+		Category:    "trend",
+		Tags:        []string{"trend", "moving average", "double exponential", "low lag"},
+		Parameters:  DEMAParams{},
+	}
 }
 
 func (i *DEMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {

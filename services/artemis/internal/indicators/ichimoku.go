@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,10 +11,10 @@ import (
 // ===========================================================================
 
 type IchimokuParams struct {
-	TenkanPeriod int `json:"tenkan_period" validate:"gt=0"`
-	KijunPeriod  int `json:"kijun_period" validate:"gt=0"`
-	SenkouSpanB  int `json:"senkou_span_b" validate:"gt=0"`
-	Displacement int `json:"displacement" validate:"gt=0"`
+	TenkanPeriod int `json:"tenkan_period" validate:"gt=0" min:"2" max:"50" step:"1" default:"9"`
+	KijunPeriod  int `json:"kijun_period" validate:"gt=0" min:"2" max:"100" step:"1" default:"26"`
+	SenkouSpanB  int `json:"senkou_span_b" validate:"gt=0" min:"2" max:"100" step:"1" default:"52"`
+	Displacement int `json:"displacement" validate:"gt=0" min:"1" max:"50" step:"1" default:"26"`
 }
 
 type IchimokuResult struct {
@@ -25,17 +26,17 @@ type IchimokuResult struct {
 }
 
 type Ichimoku struct {
-	indicator
+	models.Indicator
 	params IchimokuParams
 }
 
-func NewIchimoku(params IchimokuParams) (*Ichimoku, error) {
+func NewIchimoku(params IchimokuParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	ichimoku := &Ichimoku{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Ichimoku Cloud",
 			Acronym:     "Ichimoku",
 			Description: "The Ichimoku Cloud is a comprehensive indicator that shows support/resistance, momentum, and trend direction using multiple time-based calculations.",
@@ -46,6 +47,18 @@ func NewIchimoku(params IchimokuParams) (*Ichimoku, error) {
 	}
 
 	return ichimoku, nil
+}
+
+func (i *Ichimoku) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "ichimoku",
+		Name:        "Ichimoku Cloud",
+		Acronym:     "Ichimoku",
+		Description: "The Ichimoku Cloud is a comprehensive indicator that shows support/resistance, momentum, and trend direction using multiple time-based calculations.",
+		Category:    "trend",
+		Tags:        []string{"trend", "support", "resistance", "momentum", "cloud"},
+		Parameters:  IchimokuParams{},
+	}
 }
 
 func (i *Ichimoku) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {

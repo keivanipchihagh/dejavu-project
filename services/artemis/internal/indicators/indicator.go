@@ -1,22 +1,39 @@
 package indicators
 
-import "github.com/shopspring/decimal"
+import (
+	"reflect"
+	"strconv"
 
-type indicator struct {
-	ID          string   `json:"id"`
-	Name        string   `json:"name"`
-	Acronym     string   `json:"acronym,omitempty"`
-	Description string   `json:"description"`
-	Category    string   `json:"category"`
-	Tags        []string `json:"tags,omitempty"`
+	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/proto"
+)
+
+var Registry = map[string]Indicator{
+	"rsi":      &Rsi{},
+	"macd":     &MACD{},
+	"ema":      &EMA{},
+	"boll":     &BollingerBands{},
+	"atr":      &ATR{},
+	"cci":      &CCI{},
+	"ichimoku": &Ichimoku{},
+	"kama":     &KAMA{},
+	"hma":      &HMA{},
+	"tema":     &TEMA{},
+	"tma":      &TMA{},
+	"wma":      &WMA{},
+	"sma":      &SMA{},
+	"dema":     &DEMA{},
 }
 
 type Indicator interface {
+	Metadata() models.Indicator
 	Calculate(values []decimal.Decimal) ([]decimal.Decimal, error)
 }
 
 // calculateChanges returns the changes between consecutive values
-func (i *indicator) calculateChanges(values []decimal.Decimal) []decimal.Decimal {
+func CalculateChanges(values []decimal.Decimal) []decimal.Decimal {
 	if len(values) < 2 {
 		return []decimal.Decimal{}
 	}
@@ -28,7 +45,7 @@ func (i *indicator) calculateChanges(values []decimal.Decimal) []decimal.Decimal
 }
 
 // calculateLosses returns the absolute values of negative changes
-func (i *indicator) calculateLosses(values []decimal.Decimal) []decimal.Decimal {
+func CalculateLosses(values []decimal.Decimal) []decimal.Decimal {
 	if len(values) < 2 {
 		return []decimal.Decimal{}
 	}
@@ -46,7 +63,7 @@ func (i *indicator) calculateLosses(values []decimal.Decimal) []decimal.Decimal 
 }
 
 // calculateGains returns the absolute values of positive changes
-func (i *indicator) calculateGains(values []decimal.Decimal) []decimal.Decimal {
+func CalculateGains(values []decimal.Decimal) []decimal.Decimal {
 	if len(values) < 2 {
 		return []decimal.Decimal{}
 	}
@@ -64,10 +81,87 @@ func (i *indicator) calculateGains(values []decimal.Decimal) []decimal.Decimal {
 }
 
 // average returns the average value of a slice
-func (i *indicator) average(values []decimal.Decimal) decimal.Decimal {
+func Average(values []decimal.Decimal) decimal.Decimal {
 	var sum decimal.Decimal
 	for _, v := range values {
 		sum = sum.Add(v)
 	}
 	return sum.Div(decimal.NewFromInt(int64(len(values))))
+}
+
+func BuildParameters(params any) ([]*pb.Parameter, error) {
+	t := reflect.TypeOf(params)
+	if t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	if t.Kind() != reflect.Struct {
+		return nil, nil
+	}
+
+	defs := []*pb.Parameter{}
+
+	for i := 0; i < t.NumField(); i++ {
+		f := t.Field(i)
+
+		name := f.Tag.Get("json")
+		defVal := f.Tag.Get("default")
+
+		param := &pb.Parameter{
+			Name: name,
+		}
+
+		// detect type
+		switch f.Type.Kind() {
+		case reflect.Int, reflect.Int32, reflect.Int64:
+			param.Type = pb.ParameterType_PARAMETER_INT
+			if defVal != "" {
+				if v, err := strconv.Atoi(defVal); err == nil {
+					param.Default = &pb.Parameter_DefaultInt{DefaultInt: int32(v)}
+				}
+			}
+		case reflect.Float32, reflect.Float64:
+			param.Type = pb.ParameterType_PARAMETER_FLOAT
+			if defVal != "" {
+				if v, err := strconv.ParseFloat(defVal, 64); err == nil {
+					param.Default = &pb.Parameter_DefaultFloat{DefaultFloat: v}
+				}
+			}
+		case reflect.Bool:
+			param.Type = pb.ParameterType_PARAMETER_BOOL
+			if defVal != "" {
+				if v, err := strconv.ParseBool(defVal); err == nil {
+					param.Default = &pb.Parameter_DefaultBool{DefaultBool: v}
+				}
+			}
+		case reflect.String:
+			param.Type = pb.ParameterType_PARAMETER_SELECT // or PARAMETER_STRING if you add it
+			param.Default = &pb.Parameter_DefaultString{DefaultString: defVal}
+		}
+
+		// numeric constraints
+		minTag, maxTag, stepTag := f.Tag.Get("min"), f.Tag.Get("max"), f.Tag.Get("step")
+		if minTag != "" || maxTag != "" || stepTag != "" {
+			nc := &pb.NumericConstraints{}
+			if minTag != "" {
+				if v, err := strconv.ParseFloat(minTag, 64); err == nil {
+					nc.Min = *proto.Float64(v)
+				}
+			}
+			if maxTag != "" {
+				if v, err := strconv.ParseFloat(maxTag, 64); err == nil {
+					nc.Max = *proto.Float64(v)
+				}
+			}
+			if stepTag != "" {
+				if v, err := strconv.ParseFloat(stepTag, 64); err == nil {
+					nc.Step = *proto.Float64(v)
+				}
+			}
+			param.Numeric = nc
+		}
+
+		defs = append(defs, param)
+	}
+
+	return defs, nil
 }

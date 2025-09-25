@@ -3,6 +3,7 @@ package indicators
 import (
 	"math"
 
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -12,8 +13,8 @@ import (
 // ===========================================================================
 
 type BollingerBandsParams struct {
-	Period int     `json:"period" validate:"gt=0"`
-	StdDev float64 `json:"std_dev" validate:"gt=0"`
+	Period int     `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
+	StdDev float64 `json:"std_dev" validate:"gt=0" min:"0.1" max:"5.0" step:"0.1" default:"2.0"`
 }
 
 type BollingerBandsResult struct {
@@ -23,17 +24,17 @@ type BollingerBandsResult struct {
 }
 
 type BollingerBands struct {
-	indicator
+	models.Indicator
 	params BollingerBandsParams
 }
 
-func NewBollingerBands(params BollingerBandsParams) (*BollingerBands, error) {
+func NewBollingerBands(params BollingerBandsParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	bollingerBands := &BollingerBands{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Bollinger Bands",
 			Acronym:     "BB",
 			Description: "Bollinger Bands consist of a middle band (SMA) and upper/lower bands that are standard deviations away from the middle band, indicating volatility and potential support/resistance levels.",
@@ -44,6 +45,18 @@ func NewBollingerBands(params BollingerBandsParams) (*BollingerBands, error) {
 	}
 
 	return bollingerBands, nil
+}
+
+func (i *BollingerBands) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "boll",
+		Name:        "Bollinger Bands",
+		Acronym:     "BB",
+		Description: "Bollinger Bands consist of a middle band (SMA) and upper/lower bands that are standard deviations away from the middle band, indicating volatility and potential support/resistance levels.",
+		Category:    "volatility",
+		Tags:        []string{"volatility", "support", "resistance", "moving average", "standard deviation"},
+		Parameters:  BollingerBandsParams{},
+	}
 }
 
 func (i *BollingerBands) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {

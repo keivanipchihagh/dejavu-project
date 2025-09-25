@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,21 +11,21 @@ import (
 // ===========================================================================
 
 type TMAParams struct {
-	Period int `json:"period" validate:"gt=0"`
+	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
 type TMA struct {
-	indicator
+	models.Indicator
 	params TMAParams
 }
 
-func NewTMA(params TMAParams) (*TMA, error) {
+func NewTMA(params TMAParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	tma := &TMA{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Triangular Moving Average",
 			Acronym:     "TMA",
 			Description: "The Triangular Moving Average (TMA) applies a triangular weighting to data points, providing a smoother indicator than SMA.",
@@ -35,6 +36,18 @@ func NewTMA(params TMAParams) (*TMA, error) {
 	}
 
 	return tma, nil
+}
+
+func (i *TMA) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "tma",
+		Name:        "Triangular Moving Average",
+		Acronym:     "TMA",
+		Description: "The Triangular Moving Average (TMA) applies a triangular weighting to data points, providing a smoother indicator than SMA.",
+		Category:    "trend",
+		Tags:        []string{"trend", "moving average", "triangular"},
+		Parameters:  TMAParams{},
+	}
 }
 
 func (i *TMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {

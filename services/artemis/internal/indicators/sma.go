@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,21 +11,21 @@ import (
 // ===========================================================================
 
 type SMAParams struct {
-	Period int `json:"period" validate:"gt=0"`
+	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
 type SMA struct {
-	indicator
+	models.Indicator
 	params SMAParams
 }
 
-func NewSMA(params SMAParams) (*SMA, error) {
+func NewSMA(params SMAParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	sma := &SMA{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Simple Moving Average",
 			Acronym:     "SMA",
 			Description: "The Simple Moving Average (SMA) computes the unweighted mean of the last N values, smoothing out noise to highlight the underlying trend.",
@@ -35,6 +36,18 @@ func NewSMA(params SMAParams) (*SMA, error) {
 	}
 
 	return sma, nil
+}
+
+func (i *SMA) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "sma",
+		Name:        "Simple Moving Average",
+		Acronym:     "SMA",
+		Description: "The Simple Moving Average (SMA) computes the unweighted mean of the last N values, smoothing out noise to highlight the underlying trend.",
+		Category:    "trend",
+		Tags:        []string{"trend", "moving average"},
+		Parameters:  SMAParams{},
+	}
 }
 
 func (i *SMA) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {

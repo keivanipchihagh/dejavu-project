@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 )
@@ -10,21 +11,21 @@ import (
 // ===========================================================================
 
 type CCIParams struct {
-	Period int `json:"period" validate:"gt=0"`
+	Period int `json:"period" validate:"gt=0" min:"2" max:"200" step:"1" default:"20"`
 }
 
 type CCI struct {
-	indicator
+	models.Indicator
 	params CCIParams
 }
 
-func NewCCI(params CCIParams) (*CCI, error) {
+func NewCCI(params CCIParams) (Indicator, error) {
 	validate := validator.New()
 	if err := validate.Struct(params); err != nil {
 		return nil, err
 	}
 	cci := &CCI{
-		indicator: indicator{
+		Indicator: models.Indicator{
 			Name:        "Commodity Channel Index",
 			Acronym:     "CCI",
 			Description: "The Commodity Channel Index (CCI) measures the current price level relative to an average price level over a given time period, identifying cyclical trends and overbought/oversold conditions.",
@@ -35,6 +36,18 @@ func NewCCI(params CCIParams) (*CCI, error) {
 	}
 
 	return cci, nil
+}
+
+func (i *CCI) Metadata() models.Indicator {
+	return models.Indicator{
+		Id:          "cci",
+		Name:        "Commodity Channel Index",
+		Acronym:     "CCI",
+		Description: "The Commodity Channel Index (CCI) measures the current price level relative to an average price level over a given time period, identifying cyclical trends and overbought/oversold conditions.",
+		Category:    "momentum",
+		Tags:        []string{"momentum", "oscillator", "overbought", "oversold", "cyclical"},
+		Parameters:  CCIParams{},
+	}
 }
 
 func (i *CCI) Calculate(values []decimal.Decimal) ([]decimal.Decimal, error) {
