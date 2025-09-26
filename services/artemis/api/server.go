@@ -15,13 +15,13 @@ import (
 
 type Server struct {
 	pb.UnimplementedArtemisServiceServer
-	handler handlers.Handler
+	handler *handlers.Handler
 	logger  *logrus.Entry
 }
 
 // NewServer creates a new handler
 func NewServer(
-	handler handlers.Handler,
+	handler *handlers.Handler,
 ) *Server {
 	return &Server{
 		handler: handler,

@@ -13,13 +13,13 @@ import (
 
 type Server struct {
 	pb.UnimplementedApolloServiceServer
-	handler handler.Handler
+	handler *handler.Handler
 	logger  *logrus.Entry
 }
 
 // NewServer creates a new handler
 func NewServer(
-	handler handler.Handler,
+	handler *handler.Handler,
 ) *Server {
 	return &Server{
 		handler: handler,

@@ -49,6 +49,8 @@ func NewHandler(
 		templates:    template.Must(tmpl.ParseGlob("services/apollo/internal/templates/*.html")),
 		userRepo:     userRepo,
 		backtestRepo: backtestRepo,
+		symbolRepo:   symbolRepo,
+		brokerRepo:   brokerRepo,
 		ctx:          context.Background(),
 	}
 

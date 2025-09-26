@@ -53,15 +53,15 @@ func (s *Service) Start(service *service.Service) {
 	brokerRepo := apolloRepositories.NewBrokerRepo(service.Name, postgresClient)
 	optimizationRepo := repositories.NewOptimizationRepo(service.Name, postgresClient)
 
-	// Initialize modulesq
-	candlestickModule := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, backtestRepo, optimizationRepo)
+	// Initialize modules
+	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, backtestRepo, optimizationRepo)
 
 	// Initialie Handlers
-	handler := api.NewServer(*candlestickModule)
+	server := api.NewServer(handler)
 
 	// Start gRPC server
 	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name)
-	pb.RegisterArtemisServiceServer(s.grpcServer.Server, handler)
+	pb.RegisterArtemisServiceServer(s.grpcServer.Server, server)
 
 	grpcAddr := fmt.Sprintf("%s:%d", cfg.GrpcServer.Host, cfg.GrpcServer.Port)
 	httpAddr := fmt.Sprintf("%s:%d", cfg.HttpServer.Host, cfg.HttpServer.Port)
@@ -89,9 +89,7 @@ func (s *Service) Start(service *service.Service) {
 }
 
 func (s *Service) Close() {
-	if s.httpServer != nil {
-		s.httpServer.Close() // Stop the HTTP server
-	}
+	s.httpServer.Close() // Stop the HTTP server
 	s.grpcServer.Close() // Stop the gRPC server
 }
 
