@@ -1,4 +1,4 @@
-package handlers
+package handler
 
 import (
 	"context"
@@ -8,9 +8,14 @@ import (
 	"github.com/google/uuid"
 )
 
-// GetBacktest returns a backtest information
+// GetBacktest returns a backtest
 func (h *Handler) GetBacktest(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
 	return h.backtestRepo.Get(ctx, id)
+}
+
+// ListBacktests returns a list of backtests
+func (h *Handler) ListBacktests(ctx context.Context) ([]models.Backtest, error) {
+	return h.backtestRepo.List(ctx)
 }
 
 func (h *Handler) RunBacktest(ctx context.Context, strategy models.Strategy, candlesticks []*hermesModels.CandleStick) {
