@@ -150,8 +150,8 @@ message GetCandlesticksRequest {
     int32 symbol_id = 1 [(google.api.field_behavior) = REQUIRED];
     int32 broker_id = 2 [(google.api.field_behavior) = REQUIRED];
     string interval = 3 [(google.api.field_behavior) = REQUIRED];
-    int64 from      = 4;
-    int64 to        = 5;
+    int64 from      = 4 [(google.api.field_behavior) = REQUIRED];
+    int64 to        = 5 [(google.api.field_behavior) = REQUIRED];
 }
 
 message GetCandlesticksResponse {

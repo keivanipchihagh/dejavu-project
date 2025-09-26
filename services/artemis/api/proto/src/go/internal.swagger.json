@@ -121,14 +121,14 @@
           {
             "name": "from",
             "in": "query",
-            "required": false,
+            "required": true,
             "type": "string",
             "format": "int64"
           },
           {
             "name": "to",
             "in": "query",
-            "required": false,
+            "required": true,
             "type": "string",
             "format": "int64"
           }

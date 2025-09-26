@@ -76,11 +76,14 @@ func GetMockSymbols() []models.Symbol {
 // GetMockIntervals returns mock interval data for testing
 func GetMockIntervals() []models.Interval {
 	return []models.Interval{
-		{Id: 1, Name: "1m"},
-		{Id: 2, Name: "5m"},
-		{Id: 3, Name: "15m"},
-		{Id: 4, Name: "1h"},
-		{Id: 5, Name: "4h"},
-		{Id: 6, Name: "1d"},
+		{Id: "1m", Name: "1 Minute"},
+		{Id: "3m", Name: "3 Minutes", ParentId: "1m"},
+		{Id: "5m", Name: "5 Minutes"},
+		{Id: "15m", Name: "15 Minutes"},
+		{Id: "30m", Name: "30 Minutes", ParentId: "15m"},
+		{Id: "1h", Name: "1 Hour"},
+		{Id: "4h", Name: "4 Hours"},
+		{Id: "1d", Name: "1 Day"},
+		{Id: "1w", Name: "1 Week", ParentId: "1d"},
 	}
 }

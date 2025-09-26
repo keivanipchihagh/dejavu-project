@@ -1,6 +1,7 @@
 package models
 
 type Interval struct {
-	Id   int64  `json:"id"`
-	Name string `json:"name"`
+	Id       string `json:"id"`
+	Name     string `json:"name"`
+	ParentId string `json:"parent_id"`
 }

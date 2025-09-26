@@ -49,19 +49,19 @@ func (mr *MockIntervalRepositoryMockRecorder) Create(ctx, interval interface{}) 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockIntervalRepository)(nil).Create), ctx, interval)
 }
 
-// GetById mocks base method.
-func (m *MockIntervalRepository) GetById(ctx context.Context, id int64) (*models.Interval, error) {
+// Get mocks base method.
+func (m *MockIntervalRepository) Get(ctx context.Context, id string) (models.Interval, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetById", ctx, id)
-	ret0, _ := ret[0].(*models.Interval)
+	ret := m.ctrl.Call(m, "Get", ctx, id)
+	ret0, _ := ret[0].(models.Interval)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// GetById indicates an expected call of GetById.
-func (mr *MockIntervalRepositoryMockRecorder) GetById(ctx, id interface{}) *gomock.Call {
+// Get indicates an expected call of Get.
+func (mr *MockIntervalRepositoryMockRecorder) Get(ctx, id interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetById", reflect.TypeOf((*MockIntervalRepository)(nil).GetById), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockIntervalRepository)(nil).Get), ctx, id)
 }
 
 // List mocks base method.

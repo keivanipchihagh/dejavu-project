@@ -18,17 +18,18 @@ type IntervalRepositoryImpl struct {
 type IntervalRepository interface {
 	Create(ctx context.Context, interval models.Interval) error
 	List(ctx context.Context) ([]models.Interval, error)
-	GetById(ctx context.Context, id int64) (*models.Interval, error)
+	Get(ctx context.Context, id string) (models.Interval, error)
 }
 
 var (
-	intervalColumns     = []string{"id", "name"}
+	intervalColumns     = []string{"id", "name", "parent_id"}
 	intervalPrimaryKeys = []string{"id"}
 	intervalTableName   = "intervals"
 	intervalTableSchema = `
 		CREATE TABLE IF NOT EXISTS intervals (
-			id BIGINT PRIMARY KEY,
-			name VARCHAR(255) UNIQUE NOT NULL,
+			id VARCHAR(255) PRIMARY KEY,
+    		name VARCHAR(255) UNIQUE NOT NULL,
+			parent_id VARCHAR(255)
 		);
 	`
 )
@@ -64,10 +65,10 @@ func (r *IntervalRepositoryImpl) List(ctx context.Context) ([]models.Interval, e
 	return intervals, nil
 }
 
-func (r *IntervalRepositoryImpl) GetById(ctx context.Context, id int64) (*models.Interval, error) {
+func (r *IntervalRepositoryImpl) Get(ctx context.Context, id string) (models.Interval, error) {
 	var interval models.Interval
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &interval); err != nil {
-		return nil, err
+		return models.Interval{}, err
 	}
-	return &interval, nil
+	return interval, nil
 }

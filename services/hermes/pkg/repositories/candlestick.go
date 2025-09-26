@@ -4,8 +4,10 @@ package repositories
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/dejavu-project/pkg/postgres"
+	apolloModels "github.com/dejavu-project/services/apollo/pkg/models"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/sirupsen/logrus"
 )
@@ -17,7 +19,7 @@ type CandleStickRepositoryImpl struct {
 
 type CandleStickRepository interface {
 	CreateBatch(ctx context.Context, candles []models.CandleStick) error
-	List(ctx context.Context, broker, symbol, interval string, from, to int64) ([]models.CandleStick, error)
+	List(ctx context.Context, broker, symbol string, interval apolloModels.Interval, from, to int64) ([]models.CandleStick, error)
 }
 
 var (
@@ -26,9 +28,9 @@ var (
 		"high", "low", "close", "volume", "number_of_trades",
 	}
 	candlestickPrimaryKeys = []string{"id"}
-	candlestickTableName   = "candlesticks_ticks"
+	candlestickTableName   = "candlesticks"
 	candlestickTableSchema = `
-		CREATE TABLE IF NOT EXISTS candlesticks_ticks (
+		CREATE TABLE IF NOT EXISTS candlesticks (
 			event_time TIMESTAMP WITHOUT TIME ZONE NOT NULL,
 			broker VARCHAR(16) NOT NULL,
 			symbol VARCHAR(16) NOT NULL,
@@ -41,30 +43,19 @@ var (
 			volume DECIMAL(20,8) NOT NULL,
 			number_of_trades BIGINT NOT NULL
 		);
-		SELECT create_hypertable('candlesticks_ticks', 'timestamp', if_not_exists => TRUE);
-		SELECT add_retention_policy('candlesticks_ticks', INTERVAL '1 hour', if_not_exists => TRUE);
+		SELECT create_hypertable('candlesticks', 'timestamp', if_not_exists => TRUE);
+		SELECT add_retention_policy('candlesticks', INTERVAL '1 hour', if_not_exists => TRUE);
 	`
 	candlestickAggregateTableSchema = `
 		DO $$
 		DECLARE
 			intervals JSONB := '[
-				{"name": "candlesticks_1m",  "bucket": "1 minute",   "source": "candlesticks_ticks", "compress_after": "3 day",    "secs": 60},
-				{"name": "candlesticks_2m",  "bucket": "2 minute",   "source": "candlesticks_1m",    "compress_after": "3 day",    "secs": 120},
-				{"name": "candlesticks_3m",  "bucket": "3 minutes",  "source": "candlesticks_1m",    "compress_after": "7 days",   "secs": 180},
+				{"name": "candlesticks_1m",  "bucket": "1 minute",   "source": "candlesticks",       "compress_after": "3 day",    "secs": 60},
 				{"name": "candlesticks_5m",  "bucket": "5 minutes",  "source": "candlesticks_1m",    "compress_after": "7 days",   "secs": 300},
-				{"name": "candlesticks_10m", "bucket": "10 minutes", "source": "candlesticks_1m",    "compress_after": "10 days",  "secs": 600},
 				{"name": "candlesticks_15m", "bucket": "15 minutes", "source": "candlesticks_1m",    "compress_after": "10 days",  "secs": 900},
-				{"name": "candlesticks_30m", "bucket": "30 minutes", "source": "candlesticks_2m",    "compress_after": "15 days",  "secs": 1800},
-				{"name": "candlesticks_45m", "bucket": "45 minutes", "source": "candlesticks_3m",    "compress_after": "20 days",  "secs": 2700},
 				{"name": "candlesticks_1h",  "bucket": "1 hour",     "source": "candlesticks_3m",    "compress_after": "30 days",  "secs": 3600},
-				{"name": "candlesticks_2h",  "bucket": "2 hours",    "source": "candlesticks_3m",    "compress_after": "60 days",  "secs": 7200},
-				{"name": "candlesticks_3h",  "bucket": "3 hours",    "source": "candlesticks_5m",    "compress_after": "90 days",  "secs": 10800},
 				{"name": "candlesticks_4h",  "bucket": "4 hours",    "source": "candlesticks_5m",    "compress_after": "90 days",  "secs": 14400},
-				{"name": "candlesticks_6h",  "bucket": "6 hours",    "source": "candlesticks_10m",   "compress_after": "180 days", "secs": 21600},
-				{"name": "candlesticks_8h",  "bucket": "8 hours",    "source": "candlesticks_10m",   "compress_after": "180 days", "secs": 28800},
-				{"name": "candlesticks_12h", "bucket": "12 hours",   "source": "candlesticks_15m",   "compress_after": "180 days", "secs": 43200},
-				{"name": "candlesticks_1d",  "bucket": "1 day",      "source": "candlesticks_15m",   "compress_after": "180 days", "secs": 86400},
-				{"name": "candlesticks_1w",  "bucket": "1 week",     "source": "candlesticks_1h",    "compress_after": "180 days", "secs": 604800}
+				{"name": "candlesticks_1d",  "bucket": "1 day",      "source": "candlesticks_15m",   "compress_after": "180 days", "secs": 86400}
 			]'::jsonb;
 
 			v RECORD;
@@ -154,29 +145,52 @@ func NewCandleStickRepository(serviceName string, client *postgres.PostgresClien
 	return &repo
 }
 
-func (r *CandleStickRepositoryImpl) List(ctx context.Context, broker, symbol, interval string, from, to int64) ([]models.CandleStick, error) {
+func (r *CandleStickRepositoryImpl) List(ctx context.Context, broker, symbol string, interval apolloModels.Interval, from, to int64) ([]models.CandleStick, error) {
 	var candlesticks []models.CandleStick
+
+	var id string
+	if interval.ParentId == "" {
+		id = interval.Id
+	} else {
+		id = interval.ParentId
+	}
+
 	query := `
-		SELECT event_time, broker, symbol, interval, timestamp, open, high, low, close, volume, number_of_trades
-		FROM candlesticks_ticks
-		WHERE broker = $1 AND symbol = $2 AND interval = $3
-		AND timestamp >= to_timestamp($4) AND timestamp <= to_timestamp($5)
-		ORDER BY timestamp ASC
-		LIMIT 1000
+		SELECT
+			MIN(event_time) AS event_time,
+			time_bucket($1, "timestamp") AS timestamp,
+			broker,
+			symbol,
+			FIRST(interval, "timestamp") AS interval,
+			FIRST(open, "timestamp") AS open,
+			MAX(high) AS high,
+			MIN(low) AS low,
+			LAST(close, "timestamp") AS close,
+			SUM(volume) AS volume,
+			SUM(number_of_trades) AS number_of_trades
+		FROM candlesticks_%s
+		WHERE "timestamp" >= TO_TIMESTAMP($2)
+			AND "timestamp" <= TO_TIMESTAMP($3)
+			AND broker = $4
+			AND symbol = $5
+		GROUP BY timestamp, broker, symbol
+		LIMIT 1000;
 	`
-	rows, err := r.repo.Client.Query(ctx, query, broker, symbol, interval, from, to)
+	query = fmt.Sprintf(query, id)
+	rows, err := r.repo.Client.Query(ctx, query, interval.Name, from, to, broker, symbol)
 	if err != nil {
 		return nil, err
 	}
+
 	defer rows.Close()
 	for rows.Next() {
 		var candlestick models.CandleStick
 		if err := rows.Scan(
 			&candlestick.EventTime,
+			&candlestick.Timestamp,
 			&candlestick.Broker,
 			&candlestick.Symbol,
 			&candlestick.Interval,
-			&candlestick.Timestamp,
 			&candlestick.Open,
 			&candlestick.High,
 			&candlestick.Low,
