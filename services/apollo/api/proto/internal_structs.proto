@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package apollo;
+
+option go_package = "github.com/dejavu-project/services/apollo/pkg/pb;pb";
+
+message Symbol {
+    int64 id    = 1;
+    string name = 2;
+}
+
+message Broker {
+    int64 id    = 1;
+    string name = 2;
+}

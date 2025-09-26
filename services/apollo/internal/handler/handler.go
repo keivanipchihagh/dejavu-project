@@ -20,10 +20,17 @@ type Handler struct {
 	Mux          *http.ServeMux
 	userRepo     repositories.UserRepository
 	backtestRepo artemisRepositories.BacktestRepo
+	symbolRepo   repositories.SymbolRepo
+	brokerRepo   repositories.BrokerRepo
 	ctx          context.Context
 }
 
-func NewHandler(userRepo repositories.UserRepository, backtestRepo artemisRepositories.BacktestRepo) *Handler {
+func NewHandler(
+	userRepo repositories.UserRepository,
+	backtestRepo artemisRepositories.BacktestRepo,
+	symbolRepo repositories.SymbolRepo,
+	brokerRepo repositories.BrokerRepo,
+) *Handler {
 
 	// Create template with custom functions
 	tmpl := template.New("").Funcs(template.FuncMap{
@@ -184,4 +191,18 @@ func (h *Handler) IndicatorsHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		logrus.WithError(err).Error("failed to execute template")
 	}
+}
+
+// ListBrokers returns a list of brokers
+func (h *Handler) ListBrokers(ctx context.Context) ([]models.Broker, error) {
+	return h.brokerRepo.List(ctx)
+}
+
+// ListSymbols returns a list of symbols
+func (h *Handler) ListSymbols(ctx context.Context) ([]models.Symbol, error) {
+	symbols, err := h.symbolRepo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return symbols, nil
 }

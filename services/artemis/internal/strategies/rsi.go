@@ -50,10 +50,11 @@ func (s *Rsi) Run(candlesticks []*hermes.CandleStick) (signals []*models.Signal,
 	}
 
 	// Calculate the RSI values
-	rsiValues, err := s.indicator.Run(s.params.RsiParams, values)
+	rsiValuesMap, err := s.indicator.Run(s.params.RsiParams, candlesticks)
 	if err != nil {
 		return signals, fmt.Errorf("failed to calculate RSI: %w", err)
 	}
+	rsiValues := rsiValuesMap["rsi"]
 
 	// Generate signals based on RSI overbought/oversold conditions
 	// RSI calculation reduces the number of values, so we need to align with candlesticks

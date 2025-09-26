@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package apollo;
+
+option go_package = "github.com/dejavu-project/services/apollo/pkg/pb;pb";
+
+import "internal_structs.proto";
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+
+service ApolloService {
+    // Brokers
+    rpc ListBrokers (google.protobuf.Empty) returns (ListBrokersResponse) {
+        option (google.api.http) = {
+            get: "/v1/brokers"
+        };
+    }
+    // Symbols
+    rpc ListSymbols (google.protobuf.Empty) returns (ListSymbolsResponse) {
+        option (google.api.http) = {
+            get: "/v1/symbols"
+        };
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListBrokers
+//-----------------------------------------------------------------------------
+
+message ListBrokersResponse {
+    repeated Broker brokers = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListSymbols
+//-----------------------------------------------------------------------------
+
+message ListSymbolsResponse {
+    repeated Symbol symbols = 1;
+}

@@ -41,11 +41,13 @@ func (s *Service) Start(service *service.Service) {
 	// Initialize repositories
 	userRepo := repositories.NewUserRepository(service.Name, postgresClient)
 	backtestRepo := artemisRepo.NewBacktestRepo(service.Name, postgresClient)
+	symbolRepo := repositories.NewSymbolRepo(service.Name, postgresClient)
+	brokerRepo := repositories.NewBrokerRepo(service.Name, postgresClient)
 
 	s.ctx = service.Ctx
 
 	// Initialize handler
-	handler := handler.NewHandler(userRepo, backtestRepo)
+	handler := handler.NewHandler(userRepo, backtestRepo, symbolRepo, brokerRepo)
 	Addr := fmt.Sprintf("%s:%d", cfg.HttpServer.Host, cfg.HttpServer.Port)
 	logrus.WithFields(logrus.Fields{
 		"host": cfg.HttpServer.Host,

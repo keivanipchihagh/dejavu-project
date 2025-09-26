@@ -29,18 +29,6 @@ service ArtemisService {
             get: "/v1/candlesticks"
         };
     }
-    // Brokers
-    rpc ListBrokers (google.protobuf.Empty) returns (ListBrokersResponse) {
-        option (google.api.http) = {
-            get: "/v1/brokers"
-        };
-    }
-    // Symbols
-    rpc ListSymbols (google.protobuf.Empty) returns (ListSymbolsResponse) {
-        option (google.api.http) = {
-            get: "/v1/symbols"
-        };
-    }
     // Optimizations
     rpc ListOptimizations (google.protobuf.Empty) returns (ListOptimizationsResponse) {
         option (google.api.http) = {
@@ -132,22 +120,6 @@ message GetBacktestRequest {
 
 message GetBacktestResponse {
     Backtest backtest = 1;
-}
-
-//-----------------------------------------------------------------------------
-// Messages: ListBrokers
-//-----------------------------------------------------------------------------
-
-message ListBrokersResponse {
-    repeated Broker brokers = 1;
-}
-
-//-----------------------------------------------------------------------------
-// Messages: ListSymbols
-//-----------------------------------------------------------------------------
-
-message ListSymbolsResponse {
-    repeated Symbol symbols = 1;
 }
 
 //-----------------------------------------------------------------------------

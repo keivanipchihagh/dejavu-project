@@ -23,8 +23,6 @@ const (
 	ArtemisService_RunBacktest_FullMethodName       = "/artemis.ArtemisService/RunBacktest"
 	ArtemisService_GetBacktest_FullMethodName       = "/artemis.ArtemisService/GetBacktest"
 	ArtemisService_GetCandlesticks_FullMethodName   = "/artemis.ArtemisService/GetCandlesticks"
-	ArtemisService_ListBrokers_FullMethodName       = "/artemis.ArtemisService/ListBrokers"
-	ArtemisService_ListSymbols_FullMethodName       = "/artemis.ArtemisService/ListSymbols"
 	ArtemisService_ListOptimizations_FullMethodName = "/artemis.ArtemisService/ListOptimizations"
 	ArtemisService_GetOptimization_FullMethodName   = "/artemis.ArtemisService/GetOptimization"
 	ArtemisService_ListIndicators_FullMethodName    = "/artemis.ArtemisService/ListIndicators"
@@ -41,10 +39,6 @@ type ArtemisServiceClient interface {
 	GetBacktest(ctx context.Context, in *GetBacktestRequest, opts ...grpc.CallOption) (*GetBacktestResponse, error)
 	// Candlesticks
 	GetCandlesticks(ctx context.Context, in *GetCandlesticksRequest, opts ...grpc.CallOption) (*GetCandlesticksResponse, error)
-	// Brokers
-	ListBrokers(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListBrokersResponse, error)
-	// Symbols
-	ListSymbols(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListSymbolsResponse, error)
 	// Optimizations
 	ListOptimizations(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListOptimizationsResponse, error)
 	GetOptimization(ctx context.Context, in *GetOptimizationRequest, opts ...grpc.CallOption) (*GetOptimizationResponse, error)
@@ -87,26 +81,6 @@ func (c *artemisServiceClient) GetCandlesticks(ctx context.Context, in *GetCandl
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetCandlesticksResponse)
 	err := c.cc.Invoke(ctx, ArtemisService_GetCandlesticks_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *artemisServiceClient) ListBrokers(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListBrokersResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListBrokersResponse)
-	err := c.cc.Invoke(ctx, ArtemisService_ListBrokers_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *artemisServiceClient) ListSymbols(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListSymbolsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListSymbolsResponse)
-	err := c.cc.Invoke(ctx, ArtemisService_ListSymbols_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -172,10 +146,6 @@ type ArtemisServiceServer interface {
 	GetBacktest(context.Context, *GetBacktestRequest) (*GetBacktestResponse, error)
 	// Candlesticks
 	GetCandlesticks(context.Context, *GetCandlesticksRequest) (*GetCandlesticksResponse, error)
-	// Brokers
-	ListBrokers(context.Context, *emptypb.Empty) (*ListBrokersResponse, error)
-	// Symbols
-	ListSymbols(context.Context, *emptypb.Empty) (*ListSymbolsResponse, error)
 	// Optimizations
 	ListOptimizations(context.Context, *emptypb.Empty) (*ListOptimizationsResponse, error)
 	GetOptimization(context.Context, *GetOptimizationRequest) (*GetOptimizationResponse, error)
@@ -199,12 +169,6 @@ func (UnimplementedArtemisServiceServer) GetBacktest(context.Context, *GetBackte
 }
 func (UnimplementedArtemisServiceServer) GetCandlesticks(context.Context, *GetCandlesticksRequest) (*GetCandlesticksResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetCandlesticks not implemented")
-}
-func (UnimplementedArtemisServiceServer) ListBrokers(context.Context, *emptypb.Empty) (*ListBrokersResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListBrokers not implemented")
-}
-func (UnimplementedArtemisServiceServer) ListSymbols(context.Context, *emptypb.Empty) (*ListSymbolsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListSymbols not implemented")
 }
 func (UnimplementedArtemisServiceServer) ListOptimizations(context.Context, *emptypb.Empty) (*ListOptimizationsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListOptimizations not implemented")
@@ -284,42 +248,6 @@ func _ArtemisService_GetCandlesticks_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ArtemisServiceServer).GetCandlesticks(ctx, req.(*GetCandlesticksRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _ArtemisService_ListBrokers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(emptypb.Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ArtemisServiceServer).ListBrokers(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ArtemisService_ListBrokers_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ArtemisServiceServer).ListBrokers(ctx, req.(*emptypb.Empty))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _ArtemisService_ListSymbols_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(emptypb.Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ArtemisServiceServer).ListSymbols(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ArtemisService_ListSymbols_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ArtemisServiceServer).ListSymbols(ctx, req.(*emptypb.Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -432,14 +360,6 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetCandlesticks",
 			Handler:    _ArtemisService_GetCandlesticks_Handler,
-		},
-		{
-			MethodName: "ListBrokers",
-			Handler:    _ArtemisService_ListBrokers_Handler,
-		},
-		{
-			MethodName: "ListSymbols",
-			Handler:    _ArtemisService_ListSymbols_Handler,
 		},
 		{
 			MethodName: "ListOptimizations",

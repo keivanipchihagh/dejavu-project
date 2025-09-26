@@ -6,7 +6,7 @@ import (
 	"context"
 
 	"github.com/dejavu-project/pkg/postgres"
-	"github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/dejavu-project/services/apollo/pkg/models"
 	"github.com/sirupsen/logrus"
 )
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	apolloRepositories "github.com/dejavu-project/services/apollo/pkg/repositories"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
@@ -13,8 +14,8 @@ import (
 
 type Handler struct {
 	candlestickRepo  hermesRepositories.CandleStickRepo
-	symbolRepo       hermesRepositories.SymbolRepo
-	brokerRepo       hermesRepositories.BrokerRepo
+	symbolRepo       apolloRepositories.SymbolRepo
+	brokerRepo       apolloRepositories.BrokerRepo
 	backtestRepo     repositories.BacktestRepo
 	optimizationRepo repositories.OptimizationRepo
 	logger           *logrus.Entry
@@ -23,8 +24,8 @@ type Handler struct {
 // NewHandler creates a new candlesticks module.
 func NewHandler(
 	candlestickRepo hermesRepositories.CandleStickRepo,
-	symbolRepo hermesRepositories.SymbolRepo,
-	brokerRepo hermesRepositories.BrokerRepo,
+	symbolRepo apolloRepositories.SymbolRepo,
+	brokerRepo apolloRepositories.BrokerRepo,
 	backtestRepo repositories.BacktestRepo,
 	optimizationRepo repositories.OptimizationRepo,
 ) *Handler {
@@ -36,20 +37,6 @@ func NewHandler(
 		optimizationRepo: optimizationRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
-}
-
-// ListBrokers returns a list of brokers
-func (h *Handler) ListBrokers(ctx context.Context) ([]hermesModels.Broker, error) {
-	return h.brokerRepo.List(ctx)
-}
-
-// ListSymbols returns a list of symbols
-func (h *Handler) ListSymbols(ctx context.Context) ([]hermesModels.Symbol, error) {
-	symbols, err := h.symbolRepo.List(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return symbols, nil
 }
 
 // GetCandlesticks returns a list of candlesticks

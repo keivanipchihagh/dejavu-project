@@ -62,7 +62,7 @@ services:
           cpus: 0.1
           memory: 128M
     networks:
-      - private
+      - internal
 
   artemis:
     <<: *logging
@@ -87,7 +87,7 @@ services:
           cpus: 0.1
           memory: 128M
     networks:
-      - private
+      - internal
 
   hermes:
     <<: *logging
@@ -109,7 +109,7 @@ services:
           cpus: 0.1
           memory: 128M
     networks:
-      - private
+      - internal
 
   # redis:
   #   image: redis:8-alpine
@@ -125,7 +125,7 @@ services:
   #   volumes:
   #     - ./volume/redis/data:/data
   #   networks:
-  #     - private
+  #     - internal
 
   # redis-exporter:
   #   image: oliver006/redis_exporter:v1.58.0
@@ -147,9 +147,9 @@ services:
   #     retries: 3
   #     start_period: 10s
   #   networks:
-  #     - private
+  #     - internal
 
 networks:
-  private:
-    name: private
+  internal:
+    name: internal
     driver: bridge

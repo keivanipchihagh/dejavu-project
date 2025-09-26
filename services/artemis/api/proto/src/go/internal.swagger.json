@@ -79,29 +79,6 @@
         ]
       }
     },
-    "/v1/brokers": {
-      "get": {
-        "summary": "Brokers",
-        "operationId": "ArtemisService_ListBrokers",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/artemisListBrokersResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ArtemisService"
-        ]
-      }
-    },
     "/v1/candlesticks": {
       "get": {
         "summary": "Candlesticks",
@@ -291,29 +268,6 @@
           "ArtemisService"
         ]
       }
-    },
-    "/v1/symbols": {
-      "get": {
-        "summary": "Symbols",
-        "operationId": "ArtemisService_ListSymbols",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/artemisListSymbolsResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ArtemisService"
-        ]
-      }
     }
   },
   "definitions": {
@@ -360,18 +314,6 @@
         "createdAt": {
           "type": "string",
           "format": "int64"
-        }
-      }
-    },
-    "artemisBroker": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "format": "int64"
-        },
-        "name": {
-          "type": "string"
         }
       }
     },
@@ -469,18 +411,6 @@
         }
       }
     },
-    "artemisListBrokersResponse": {
-      "type": "object",
-      "properties": {
-        "brokers": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/artemisBroker"
-          }
-        }
-      }
-    },
     "artemisListIndicatorsResponse": {
       "type": "object",
       "properties": {
@@ -513,18 +443,6 @@
           "items": {
             "type": "object",
             "$ref": "#/definitions/artemisStrategy"
-          }
-        }
-      }
-    },
-    "artemisListSymbolsResponse": {
-      "type": "object",
-      "properties": {
-        "symbols": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/artemisSymbol"
           }
         }
       }
@@ -877,18 +795,6 @@
             "type": "object",
             "$ref": "#/definitions/artemisIndicator"
           }
-        }
-      }
-    },
-    "artemisSymbol": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "format": "int64"
-        },
-        "name": {
-          "type": "string"
         }
       }
     },

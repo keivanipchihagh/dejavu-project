@@ -10,10 +10,11 @@ import (
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/pkg/service"
+	apolloRepositories "github.com/dejavu-project/services/apollo/pkg/repositories"
 	"github.com/dejavu-project/services/artemis/api"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/config"
-	"github.com/dejavu-project/services/artemis/internal/handlers"
+	handlers "github.com/dejavu-project/services/artemis/internal/handler"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
@@ -48,8 +49,8 @@ func (s *Service) Start(service *service.Service) {
 	// Initialize repositories
 	backtestRepo := repositories.NewBacktestRepo(service.Name, postgresClient)
 	candlestickRepo := hermesRepositories.NewCandleStickRepo(service.Name, postgresClient)
-	symbolRepo := hermesRepositories.NewSymbolRepo(service.Name, postgresClient)
-	brokerRepo := hermesRepositories.NewBrokerRepo(service.Name, postgresClient)
+	symbolRepo := apolloRepositories.NewSymbolRepo(service.Name, postgresClient)
+	brokerRepo := apolloRepositories.NewBrokerRepo(service.Name, postgresClient)
 	optimizationRepo := repositories.NewOptimizationRepo(service.Name, postgresClient)
 
 	// Initialize modulesq

@@ -53,16 +53,6 @@ enum PositionStatus {
   POSITION_STATUS_CLOSED      = 2;
 }
 
-message Symbol {
-    int64 id    = 1;
-    string name = 2;
-}
-
-message Broker {
-    int64 id    = 1;
-    string name = 2;
-}
-
 message Candlestick {
     int64 timestamp = 1;
     string broker   = 2;

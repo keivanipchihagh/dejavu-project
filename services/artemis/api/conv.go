@@ -10,28 +10,6 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-// brokerToProto converts a broker to a proto broker
-func brokerToProto(broker *hermesModels.Broker) *pb.Broker {
-	if broker == nil {
-		return &pb.Broker{}
-	}
-	return &pb.Broker{
-		Id:   broker.Id,
-		Name: broker.Name,
-	}
-}
-
-// symbolToProto converts a symbol to a proto symbol
-func symbolToProto(symbol *hermesModels.Symbol) *pb.Symbol {
-	if symbol == nil {
-		return &pb.Symbol{}
-	}
-	return &pb.Symbol{
-		Id:   symbol.Id,
-		Name: symbol.Name,
-	}
-}
-
 // candlestickToProto converts a candlestick to a proto candlestick
 func candlestickToProto(candlestick *hermesModels.CandleStick) *pb.Candlestick {
 	if candlestick == nil {

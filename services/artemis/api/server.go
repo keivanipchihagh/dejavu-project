@@ -4,7 +4,7 @@ import (
 	"context"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
-	"github.com/dejavu-project/services/artemis/internal/handlers"
+	handlers "github.com/dejavu-project/services/artemis/internal/handler"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
@@ -19,7 +19,7 @@ type Server struct {
 	logger  *logrus.Entry
 }
 
-// NewServer creates a new artemis handler
+// NewServer creates a new handler
 func NewServer(
 	handler handlers.Handler,
 ) *Server {
@@ -71,38 +71,6 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 
 	return &pb.GetBacktestResponse{
 		Backtest: backtestToProto(backtest),
-	}, nil
-}
-
-// ListBrokers returns a list of brokers
-func (s *Server) ListBrokers(ctx context.Context, req *emptypb.Empty) (*pb.ListBrokersResponse, error) {
-	brokers, err := s.handler.ListBrokers(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	brokerStructs := lo.Map(brokers, func(broker hermesModels.Broker, _ int) *pb.Broker {
-		return brokerToProto(&broker)
-	})
-
-	return &pb.ListBrokersResponse{
-		Brokers: brokerStructs,
-	}, nil
-}
-
-// ListSymbols returns a list of symbols
-func (s *Server) ListSymbols(ctx context.Context, req *emptypb.Empty) (*pb.ListSymbolsResponse, error) {
-	symbols, err := s.handler.ListSymbols(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	symbolStructs := lo.Map(symbols, func(symbol hermesModels.Symbol, _ int) *pb.Symbol {
-		return symbolToProto(&symbol)
-	})
-
-	return &pb.ListSymbolsResponse{
-		Symbols: symbolStructs,
 	}, nil
 }
 
