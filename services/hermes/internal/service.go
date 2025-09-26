@@ -50,25 +50,25 @@ func (s *Service) Start(service *service.Service) {
 	brokerRepo.CreateOrUpdate(service.Ctx, apolloModels.Broker{Id: 1, Name: "kucoin"})
 
 	// Create intervals
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "1s", Name: "1 Second"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "5s", Name: "5 Seconds", ParentId: "1s"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "15s", Name: "15 Seconds", ParentId: "1s"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "30s", Name: "30 Seconds", ParentId: "1s"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "1m", Name: "1 Minute"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "3m", Name: "3 Minutes", ParentId: "1m"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "5m", Name: "5 Minutes"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "15m", Name: "15 Minutes"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "30m", Name: "30 Minutes", ParentId: "15m"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "1h", Name: "1 Hour"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "2h", Name: "2 Hours", ParentId: "1h"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "4h", Name: "4 Hours"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "6h", Name: "6 Hours", ParentId: "4h"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "8h", Name: "8 Hours", ParentId: "4h"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "12h", Name: "12 Hours", ParentId: "4h"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "1d", Name: "1 Day"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "3d", Name: "3 Days", ParentId: "1d"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "1w", Name: "1 Week", ParentId: "1d"})
-	intervalRepo.Create(service.Ctx, apolloModels.Interval{Id: "1M", Name: "1 Month", ParentId: "1d"})
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1s", Name: "1 Second", ParentId: "1s"})     // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "5s", Name: "5 Seconds", ParentId: "1s"})    // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "15s", Name: "15 Seconds", ParentId: "1s"})  // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "30s", Name: "30 Seconds", ParentId: "1s"})  // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"})     // core
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "3m", Name: "3 Minutes", ParentId: "1m"})    // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"})    // core
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"}) // core
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "30m", Name: "30 Minutes", ParentId: "15m"}) // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1h", Name: "1 Hour", ParentId: "1h"})       // core
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "2h", Name: "2 Hours", ParentId: "1h"})      // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "4h", Name: "4 Hours", ParentId: "4h"})      // core
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "6h", Name: "6 Hours", ParentId: "4h"})      // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "8h", Name: "8 Hours", ParentId: "4h"})      // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "12h", Name: "12 Hours", ParentId: "4h"})    // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1d", Name: "1 Day", ParentId: "1d"})        // core
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "3d", Name: "3 Days", ParentId: "1d"})       // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1w", Name: "1 Week", ParentId: "1d"})       // derived
+	intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1M", Name: "1 Month", ParentId: "1d"})      // derived
 
 	// Run Kline Websocket for Bybit
 	bybitKline := kline.NewBybitKline(cfg.Symbols)

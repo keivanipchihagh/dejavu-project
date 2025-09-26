@@ -35,18 +35,18 @@ func (m *MockIntervalRepository) EXPECT() *MockIntervalRepositoryMockRecorder {
 	return m.recorder
 }
 
-// Create mocks base method.
-func (m *MockIntervalRepository) Create(ctx context.Context, interval models.Interval) error {
+// CreateOrUpdate mocks base method.
+func (m *MockIntervalRepository) CreateOrUpdate(ctx context.Context, interval models.Interval) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Create", ctx, interval)
+	ret := m.ctrl.Call(m, "CreateOrUpdate", ctx, interval)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// Create indicates an expected call of Create.
-func (mr *MockIntervalRepositoryMockRecorder) Create(ctx, interval interface{}) *gomock.Call {
+// CreateOrUpdate indicates an expected call of CreateOrUpdate.
+func (mr *MockIntervalRepositoryMockRecorder) CreateOrUpdate(ctx, interval interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockIntervalRepository)(nil).Create), ctx, interval)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrUpdate", reflect.TypeOf((*MockIntervalRepository)(nil).CreateOrUpdate), ctx, interval)
 }
 
 // Get mocks base method.

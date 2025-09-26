@@ -148,13 +148,6 @@ func NewCandleStickRepository(serviceName string, client *postgres.PostgresClien
 func (r *CandleStickRepositoryImpl) List(ctx context.Context, broker, symbol string, interval apolloModels.Interval, from, to int64) ([]models.CandleStick, error) {
 	var candlesticks []models.CandleStick
 
-	var id string
-	if interval.ParentId == "" {
-		id = interval.Id
-	} else {
-		id = interval.ParentId
-	}
-
 	query := `
 		SELECT
 			MIN(event_time) AS event_time,
@@ -176,7 +169,7 @@ func (r *CandleStickRepositoryImpl) List(ctx context.Context, broker, symbol str
 		GROUP BY timestamp, broker, symbol
 		LIMIT 1000;
 	`
-	query = fmt.Sprintf(query, id)
+	query = fmt.Sprintf(query, interval.ParentId)
 	rows, err := r.repo.Client.Query(ctx, query, interval.Name, from, to, broker, symbol)
 	if err != nil {
 		return nil, err

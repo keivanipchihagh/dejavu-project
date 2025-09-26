@@ -16,7 +16,7 @@ type IntervalRepositoryImpl struct {
 }
 
 type IntervalRepository interface {
-	Create(ctx context.Context, interval models.Interval) error
+	CreateOrUpdate(ctx context.Context, interval models.Interval) error
 	List(ctx context.Context) ([]models.Interval, error)
 	Get(ctx context.Context, id string) (models.Interval, error)
 }
@@ -29,7 +29,7 @@ var (
 		CREATE TABLE IF NOT EXISTS intervals (
 			id VARCHAR(255) PRIMARY KEY,
     		name VARCHAR(255) UNIQUE NOT NULL,
-			parent_id VARCHAR(255)
+			parent_id VARCHAR(255) NOT NULL
 		);
 	`
 )
@@ -53,8 +53,8 @@ func NewIntervalRepository(serviceName string, client *postgres.PostgresClient) 
 	return &repo
 }
 
-func (r *IntervalRepositoryImpl) Create(ctx context.Context, interval models.Interval) error {
-	return r.repo.Create(ctx, interval)
+func (r *IntervalRepositoryImpl) CreateOrUpdate(ctx context.Context, interval models.Interval) error {
+	return r.repo.CreateOrUpdate(ctx, interval)
 }
 
 func (r *IntervalRepositoryImpl) List(ctx context.Context) ([]models.Interval, error) {
