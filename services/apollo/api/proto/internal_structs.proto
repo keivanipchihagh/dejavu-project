@@ -13,3 +13,8 @@ message Broker {
     int64 id    = 1;
     string name = 2;
 }
+
+message Interval {
+    int64 id    = 1;
+    string name = 2;
+}

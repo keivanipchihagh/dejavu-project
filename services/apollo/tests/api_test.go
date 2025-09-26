@@ -84,3 +84,41 @@ func TestListSymbols(t *testing.T) {
 		assert.Empty(t, symbols)
 	})
 }
+
+// TestListIntervals tests the ListSymbols handler
+func TestListIntervals(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("should return all intervals", func(t *testing.T) {
+
+		// Setup mock expectations
+		mockSymbols := GetMockIntervals()
+		service.MockIntervalRepo.EXPECT().
+			List(ctx).
+			Return(mockSymbols, nil).
+			Times(1)
+
+		// Call the handler
+		intervals, err := service.Handler.ListIntervals(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, intervals, len(mockSymbols))
+	})
+
+	t.Run("should return empty list when no intervals exist", func(t *testing.T) {
+
+		// Setup mock expectations for empty result
+		service.MockIntervalRepo.EXPECT().
+			List(ctx).
+			Return([]models.Interval{}, nil).
+			Times(1)
+
+		// Call the handler
+		intervals, err := service.Handler.ListIntervals(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Empty(t, intervals)
+	})
+}

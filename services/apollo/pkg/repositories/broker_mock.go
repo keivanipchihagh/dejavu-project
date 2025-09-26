@@ -12,31 +12,31 @@ import (
 	gomock "github.com/golang/mock/gomock"
 )
 
-// MockBrokerRepo is a mock of BrokerRepo interface.
-type MockBrokerRepo struct {
+// MockBrokerRepository is a mock of BrokerRepository interface.
+type MockBrokerRepository struct {
 	ctrl     *gomock.Controller
-	recorder *MockBrokerRepoMockRecorder
+	recorder *MockBrokerRepositoryMockRecorder
 }
 
-// MockBrokerRepoMockRecorder is the mock recorder for MockBrokerRepo.
-type MockBrokerRepoMockRecorder struct {
-	mock *MockBrokerRepo
+// MockBrokerRepositoryMockRecorder is the mock recorder for MockBrokerRepository.
+type MockBrokerRepositoryMockRecorder struct {
+	mock *MockBrokerRepository
 }
 
-// NewMockBrokerRepo creates a new mock instance.
-func NewMockBrokerRepo(ctrl *gomock.Controller) *MockBrokerRepo {
-	mock := &MockBrokerRepo{ctrl: ctrl}
-	mock.recorder = &MockBrokerRepoMockRecorder{mock}
+// NewMockBrokerRepository creates a new mock instance.
+func NewMockBrokerRepository(ctrl *gomock.Controller) *MockBrokerRepository {
+	mock := &MockBrokerRepository{ctrl: ctrl}
+	mock.recorder = &MockBrokerRepositoryMockRecorder{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockBrokerRepo) EXPECT() *MockBrokerRepoMockRecorder {
+func (m *MockBrokerRepository) EXPECT() *MockBrokerRepositoryMockRecorder {
 	return m.recorder
 }
 
 // CreateOrUpdate mocks base method.
-func (m *MockBrokerRepo) CreateOrUpdate(ctx context.Context, broker models.Broker) error {
+func (m *MockBrokerRepository) CreateOrUpdate(ctx context.Context, broker models.Broker) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CreateOrUpdate", ctx, broker)
 	ret0, _ := ret[0].(error)
@@ -44,13 +44,13 @@ func (m *MockBrokerRepo) CreateOrUpdate(ctx context.Context, broker models.Broke
 }
 
 // CreateOrUpdate indicates an expected call of CreateOrUpdate.
-func (mr *MockBrokerRepoMockRecorder) CreateOrUpdate(ctx, broker interface{}) *gomock.Call {
+func (mr *MockBrokerRepositoryMockRecorder) CreateOrUpdate(ctx, broker interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrUpdate", reflect.TypeOf((*MockBrokerRepo)(nil).CreateOrUpdate), ctx, broker)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrUpdate", reflect.TypeOf((*MockBrokerRepository)(nil).CreateOrUpdate), ctx, broker)
 }
 
 // Get mocks base method.
-func (m *MockBrokerRepo) Get(ctx context.Context, id int32) (models.Broker, error) {
+func (m *MockBrokerRepository) Get(ctx context.Context, id int32) (models.Broker, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", ctx, id)
 	ret0, _ := ret[0].(models.Broker)
@@ -59,13 +59,13 @@ func (m *MockBrokerRepo) Get(ctx context.Context, id int32) (models.Broker, erro
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockBrokerRepoMockRecorder) Get(ctx, id interface{}) *gomock.Call {
+func (mr *MockBrokerRepositoryMockRecorder) Get(ctx, id interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockBrokerRepo)(nil).Get), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockBrokerRepository)(nil).Get), ctx, id)
 }
 
 // List mocks base method.
-func (m *MockBrokerRepo) List(ctx context.Context) ([]models.Broker, error) {
+func (m *MockBrokerRepository) List(ctx context.Context) ([]models.Broker, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "List", ctx)
 	ret0, _ := ret[0].([]models.Broker)
@@ -74,7 +74,7 @@ func (m *MockBrokerRepo) List(ctx context.Context) ([]models.Broker, error) {
 }
 
 // List indicates an expected call of List.
-func (mr *MockBrokerRepoMockRecorder) List(ctx interface{}) *gomock.Call {
+func (mr *MockBrokerRepositoryMockRecorder) List(ctx interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockBrokerRepo)(nil).List), ctx)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockBrokerRepository)(nil).List), ctx)
 }

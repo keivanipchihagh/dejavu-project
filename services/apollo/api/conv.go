@@ -26,3 +26,14 @@ func symbolToProto(symbol *models.Symbol) *pb.Symbol {
 		Name: symbol.Name,
 	}
 }
+
+// intervalToProto converts an interval to a proto interval
+func intervalToProto(interval *models.Interval) *pb.Interval {
+	if interval == nil {
+		return &pb.Interval{}
+	}
+	return &pb.Interval{
+		Id:   interval.Id,
+		Name: interval.Name,
+	}
+}

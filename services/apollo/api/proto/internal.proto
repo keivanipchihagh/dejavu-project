@@ -21,6 +21,20 @@ service ApolloService {
             get: "/v1/symbols"
         };
     }
+    // Intervals
+   rpc ListIntervals (google.protobuf.Empty) returns (ListIntervalsResponse) {
+        option (google.api.http) = {
+            get: "/v1/intervals"
+        };
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListIntervals
+//-----------------------------------------------------------------------------
+
+message ListIntervalsResponse {
+    repeated Interval intervals = 1;
 }
 
 //-----------------------------------------------------------------------------

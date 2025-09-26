@@ -12,31 +12,31 @@ import (
 	gomock "github.com/golang/mock/gomock"
 )
 
-// MockSymbolRepo is a mock of SymbolRepo interface.
-type MockSymbolRepo struct {
+// MockSymbolRepository is a mock of SymbolRepository interface.
+type MockSymbolRepository struct {
 	ctrl     *gomock.Controller
-	recorder *MockSymbolRepoMockRecorder
+	recorder *MockSymbolRepositoryMockRecorder
 }
 
-// MockSymbolRepoMockRecorder is the mock recorder for MockSymbolRepo.
-type MockSymbolRepoMockRecorder struct {
-	mock *MockSymbolRepo
+// MockSymbolRepositoryMockRecorder is the mock recorder for MockSymbolRepository.
+type MockSymbolRepositoryMockRecorder struct {
+	mock *MockSymbolRepository
 }
 
-// NewMockSymbolRepo creates a new mock instance.
-func NewMockSymbolRepo(ctrl *gomock.Controller) *MockSymbolRepo {
-	mock := &MockSymbolRepo{ctrl: ctrl}
-	mock.recorder = &MockSymbolRepoMockRecorder{mock}
+// NewMockSymbolRepository creates a new mock instance.
+func NewMockSymbolRepository(ctrl *gomock.Controller) *MockSymbolRepository {
+	mock := &MockSymbolRepository{ctrl: ctrl}
+	mock.recorder = &MockSymbolRepositoryMockRecorder{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockSymbolRepo) EXPECT() *MockSymbolRepoMockRecorder {
+func (m *MockSymbolRepository) EXPECT() *MockSymbolRepositoryMockRecorder {
 	return m.recorder
 }
 
 // CreateOrUpdate mocks base method.
-func (m *MockSymbolRepo) CreateOrUpdate(ctx context.Context, symbol models.Symbol) error {
+func (m *MockSymbolRepository) CreateOrUpdate(ctx context.Context, symbol models.Symbol) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CreateOrUpdate", ctx, symbol)
 	ret0, _ := ret[0].(error)
@@ -44,13 +44,13 @@ func (m *MockSymbolRepo) CreateOrUpdate(ctx context.Context, symbol models.Symbo
 }
 
 // CreateOrUpdate indicates an expected call of CreateOrUpdate.
-func (mr *MockSymbolRepoMockRecorder) CreateOrUpdate(ctx, symbol interface{}) *gomock.Call {
+func (mr *MockSymbolRepositoryMockRecorder) CreateOrUpdate(ctx, symbol interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrUpdate", reflect.TypeOf((*MockSymbolRepo)(nil).CreateOrUpdate), ctx, symbol)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrUpdate", reflect.TypeOf((*MockSymbolRepository)(nil).CreateOrUpdate), ctx, symbol)
 }
 
 // Get mocks base method.
-func (m *MockSymbolRepo) Get(ctx context.Context, id int32) (models.Symbol, error) {
+func (m *MockSymbolRepository) Get(ctx context.Context, id int32) (models.Symbol, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", ctx, id)
 	ret0, _ := ret[0].(models.Symbol)
@@ -59,13 +59,13 @@ func (m *MockSymbolRepo) Get(ctx context.Context, id int32) (models.Symbol, erro
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockSymbolRepoMockRecorder) Get(ctx, id interface{}) *gomock.Call {
+func (mr *MockSymbolRepositoryMockRecorder) Get(ctx, id interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockSymbolRepo)(nil).Get), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockSymbolRepository)(nil).Get), ctx, id)
 }
 
 // List mocks base method.
-func (m *MockSymbolRepo) List(ctx context.Context) ([]models.Symbol, error) {
+func (m *MockSymbolRepository) List(ctx context.Context) ([]models.Symbol, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "List", ctx)
 	ret0, _ := ret[0].([]models.Symbol)
@@ -74,7 +74,7 @@ func (m *MockSymbolRepo) List(ctx context.Context) ([]models.Symbol, error) {
 }
 
 // List indicates an expected call of List.
-func (mr *MockSymbolRepoMockRecorder) List(ctx interface{}) *gomock.Call {
+func (mr *MockSymbolRepositoryMockRecorder) List(ctx interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockSymbolRepo)(nil).List), ctx)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockSymbolRepository)(nil).List), ctx)
 }

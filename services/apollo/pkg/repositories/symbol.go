@@ -10,12 +10,12 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-type SymbolRepoImpl struct {
-	repo   *postgres.RepoImpl[models.Symbol]
+type SymbolRepositoryImpl struct {
+	repo   *postgres.RepositoryImpl[models.Symbol]
 	logger *logrus.Entry
 }
 
-type SymbolRepo interface {
+type SymbolRepository interface {
 	CreateOrUpdate(ctx context.Context, symbol models.Symbol) error
 	List(ctx context.Context) ([]models.Symbol, error)
 	Get(ctx context.Context, id int32) (models.Symbol, error)
@@ -35,9 +35,9 @@ var (
 	`
 )
 
-func NewSymbolRepo(serviceName string, client *postgres.PostgresClient) SymbolRepo {
-	repo := SymbolRepoImpl{
-		repo: &postgres.RepoImpl[models.Symbol]{
+func NewSymbolRepository(serviceName string, client *postgres.PostgresClient) SymbolRepository {
+	repo := SymbolRepositoryImpl{
+		repo: &postgres.RepositoryImpl[models.Symbol]{
 			ServiceName: serviceName,
 			Client:      client,
 			TableName:   symbolTableName,
@@ -54,17 +54,17 @@ func NewSymbolRepo(serviceName string, client *postgres.PostgresClient) SymbolRe
 	return &repo
 }
 
-func (r *SymbolRepoImpl) CreateOrUpdate(ctx context.Context, symbol models.Symbol) error {
+func (r *SymbolRepositoryImpl) CreateOrUpdate(ctx context.Context, symbol models.Symbol) error {
 	return r.repo.CreateOrUpdate(ctx, symbol)
 }
 
-func (r *SymbolRepoImpl) Get(ctx context.Context, id int32) (models.Symbol, error) {
+func (r *SymbolRepositoryImpl) Get(ctx context.Context, id int32) (models.Symbol, error) {
 	var broker models.Symbol
 	err := r.repo.Get(ctx, postgres.Fields{"id": id}, &broker)
 	return broker, err
 }
 
-func (r *SymbolRepoImpl) List(ctx context.Context) ([]models.Symbol, error) {
+func (r *SymbolRepositoryImpl) List(ctx context.Context) ([]models.Symbol, error) {
 	var symbols []models.Symbol
 	err := r.repo.List(ctx, postgres.Fields{}, &symbols)
 	return symbols, err

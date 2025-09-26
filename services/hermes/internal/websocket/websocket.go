@@ -17,7 +17,7 @@ import (
 // and batched persistence of candlestick data to the database.
 type KlineWebsocket struct {
 	kline           kline.Kline
-	candleStickRepo repositories.CandleStickRepo
+	candleStickRepo repositories.CandleStickRepository
 	conn            *websocket.Conn
 	ctx             context.Context
 	cancel          context.CancelFunc
@@ -30,7 +30,7 @@ type KlineWebsocket struct {
 
 // NewKlineWebsocket creates a new WebSocket instance for streaming candlestick data.
 // The WebSocket will automatically handle connection management and data batching.
-func NewKlineWebsocket(kline kline.Kline, candleStickRepo repositories.CandleStickRepo, cfg *config.WebsocketConfig) *KlineWebsocket {
+func NewKlineWebsocket(kline kline.Kline, candleStickRepo repositories.CandleStickRepository, cfg *config.WebsocketConfig) *KlineWebsocket {
 	ctx, cancel := context.WithCancel(context.Background())
 
 	ws := &KlineWebsocket{

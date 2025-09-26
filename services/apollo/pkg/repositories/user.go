@@ -11,7 +11,7 @@ import (
 )
 
 type UserRepositoryImpl struct {
-	repo   *postgres.RepoImpl[models.User]
+	repo   *postgres.RepositoryImpl[models.User]
 	logger *logrus.Entry
 }
 
@@ -41,7 +41,7 @@ var (
 
 func NewUserRepository(serviceName string, client *postgres.PostgresClient) UserRepository {
 	repo := UserRepositoryImpl{
-		repo: &postgres.RepoImpl[models.User]{
+		repo: &postgres.RepositoryImpl[models.User]{
 			ServiceName: serviceName,
 			Client:      client,
 			TableName:   userTableName,

@@ -39,6 +39,29 @@
         ]
       }
     },
+    "/v1/intervals": {
+      "get": {
+        "summary": "Intervals",
+        "operationId": "ApolloService_ListIntervals",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/apolloListIntervalsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "ApolloService"
+        ]
+      }
+    },
     "/v1/symbols": {
       "get": {
         "summary": "Symbols",
@@ -76,6 +99,18 @@
         }
       }
     },
+    "apolloInterval": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
     "apolloListBrokersResponse": {
       "type": "object",
       "properties": {
@@ -84,6 +119,18 @@
           "items": {
             "type": "object",
             "$ref": "#/definitions/apolloBroker"
+          }
+        }
+      }
+    },
+    "apolloListIntervalsResponse": {
+      "type": "object",
+      "properties": {
+        "intervals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/apolloInterval"
           }
         }
       }

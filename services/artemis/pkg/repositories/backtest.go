@@ -11,12 +11,12 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-type BacktestRepoImpl struct {
-	repo   *postgres.RepoImpl[models.Backtest]
+type BacktestRepositoryImpl struct {
+	repo   *postgres.RepositoryImpl[models.Backtest]
 	logger *logrus.Entry
 }
 
-type BacktestRepo interface {
+type BacktestRepository interface {
 	Create(ctx context.Context, backtest models.Backtest) error
 	List(ctx context.Context) ([]models.Backtest, error)
 	Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error)
@@ -51,9 +51,9 @@ var (
 	`
 )
 
-func NewBacktestRepo(serviceName string, client *postgres.PostgresClient) BacktestRepo {
-	repo := BacktestRepoImpl{
-		repo: &postgres.RepoImpl[models.Backtest]{
+func NewBacktestRepository(serviceName string, client *postgres.PostgresClient) BacktestRepository {
+	repo := BacktestRepositoryImpl{
+		repo: &postgres.RepositoryImpl[models.Backtest]{
 			ServiceName: serviceName,
 			Client:      client,
 			TableName:   backtestTableName,
@@ -70,11 +70,11 @@ func NewBacktestRepo(serviceName string, client *postgres.PostgresClient) Backte
 	return &repo
 }
 
-func (r *BacktestRepoImpl) Create(ctx context.Context, backtest models.Backtest) error {
+func (r *BacktestRepositoryImpl) Create(ctx context.Context, backtest models.Backtest) error {
 	return r.repo.Create(ctx, backtest)
 }
 
-func (r *BacktestRepoImpl) List(ctx context.Context) ([]models.Backtest, error) {
+func (r *BacktestRepositoryImpl) List(ctx context.Context) ([]models.Backtest, error) {
 	var backtests []models.Backtest
 	if err := r.repo.List(ctx, postgres.Fields{}, &backtests); err != nil {
 		return nil, err
@@ -82,7 +82,7 @@ func (r *BacktestRepoImpl) List(ctx context.Context) ([]models.Backtest, error) 
 	return backtests, nil
 }
 
-func (r *BacktestRepoImpl) Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
+func (r *BacktestRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
 	var backtest models.Backtest
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &backtest); err != nil {
 		if err == postgres.ErrRecordNotFound {

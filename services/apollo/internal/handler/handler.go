@@ -19,17 +19,19 @@ type Handler struct {
 	templates    *template.Template
 	Mux          *http.ServeMux
 	userRepo     repositories.UserRepository
-	backtestRepo artemisRepositories.BacktestRepo
-	symbolRepo   repositories.SymbolRepo
-	brokerRepo   repositories.BrokerRepo
+	backtestRepo artemisRepositories.BacktestRepository
+	symbolRepo   repositories.SymbolRepository
+	brokerRepo   repositories.BrokerRepository
+	intervalRepo repositories.IntervalRepository
 	ctx          context.Context
 }
 
 func NewHandler(
 	userRepo repositories.UserRepository,
-	backtestRepo artemisRepositories.BacktestRepo,
-	symbolRepo repositories.SymbolRepo,
-	brokerRepo repositories.BrokerRepo,
+	backtestRepo artemisRepositories.BacktestRepository,
+	symbolRepo repositories.SymbolRepository,
+	brokerRepo repositories.BrokerRepository,
+	intervalRepo repositories.IntervalRepository,
 ) *Handler {
 
 	// Create template with custom functions
@@ -56,6 +58,7 @@ func NewHandler(
 		backtestRepo: backtestRepo,
 		symbolRepo:   symbolRepo,
 		brokerRepo:   brokerRepo,
+		intervalRepo: intervalRepo,
 		ctx:          context.Background(),
 	}
 
@@ -212,4 +215,13 @@ func (h *Handler) ListSymbols(ctx context.Context) ([]models.Symbol, error) {
 		return nil, err
 	}
 	return symbols, nil
+}
+
+// ListIntervals returns a list of intervals
+func (h *Handler) ListIntervals(ctx context.Context) ([]models.Interval, error) {
+	intervals, err := h.intervalRepo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return intervals, nil
 }

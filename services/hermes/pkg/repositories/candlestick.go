@@ -10,12 +10,12 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-type CandleStickRepoImpl struct {
-	repo   *postgres.RepoImpl[models.CandleStick]
+type CandleStickRepositoryImpl struct {
+	repo   *postgres.RepositoryImpl[models.CandleStick]
 	logger *logrus.Entry
 }
 
-type CandleStickRepo interface {
+type CandleStickRepository interface {
 	CreateBatch(ctx context.Context, candles []models.CandleStick) error
 	List(ctx context.Context, broker, symbol, interval string, from, to int64) ([]models.CandleStick, error)
 }
@@ -131,9 +131,9 @@ var (
 	`
 )
 
-func NewCandleStickRepo(serviceName string, client *postgres.PostgresClient) CandleStickRepo {
-	repo := CandleStickRepoImpl{
-		repo: &postgres.RepoImpl[models.CandleStick]{
+func NewCandleStickRepository(serviceName string, client *postgres.PostgresClient) CandleStickRepository {
+	repo := CandleStickRepositoryImpl{
+		repo: &postgres.RepositoryImpl[models.CandleStick]{
 			ServiceName: serviceName,
 			Client:      client,
 			TableName:   candlestickTableName,
@@ -154,7 +154,7 @@ func NewCandleStickRepo(serviceName string, client *postgres.PostgresClient) Can
 	return &repo
 }
 
-func (r *CandleStickRepoImpl) List(ctx context.Context, broker, symbol, interval string, from, to int64) ([]models.CandleStick, error) {
+func (r *CandleStickRepositoryImpl) List(ctx context.Context, broker, symbol, interval string, from, to int64) ([]models.CandleStick, error) {
 	var candlesticks []models.CandleStick
 	query := `
 		SELECT event_time, broker, symbol, interval, timestamp, open, high, low, close, volume, number_of_trades
@@ -194,6 +194,6 @@ func (r *CandleStickRepoImpl) List(ctx context.Context, broker, symbol, interval
 	return candlesticks, nil
 }
 
-func (r *CandleStickRepoImpl) CreateBatch(ctx context.Context, candles []models.CandleStick) error {
+func (r *CandleStickRepositoryImpl) CreateBatch(ctx context.Context, candles []models.CandleStick) error {
 	return r.repo.CreateBatch(ctx, candles)
 }

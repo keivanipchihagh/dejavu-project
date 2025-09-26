@@ -12,31 +12,31 @@ import (
 	gomock "github.com/golang/mock/gomock"
 )
 
-// MockCandleStickRepo is a mock of CandleStickRepo interface.
-type MockCandleStickRepo struct {
+// MockCandleStickRepository is a mock of CandleStickRepository interface.
+type MockCandleStickRepository struct {
 	ctrl     *gomock.Controller
-	recorder *MockCandleStickRepoMockRecorder
+	recorder *MockCandleStickRepositoryMockRecorder
 }
 
-// MockCandleStickRepoMockRecorder is the mock recorder for MockCandleStickRepo.
-type MockCandleStickRepoMockRecorder struct {
-	mock *MockCandleStickRepo
+// MockCandleStickRepositoryMockRecorder is the mock recorder for MockCandleStickRepository.
+type MockCandleStickRepositoryMockRecorder struct {
+	mock *MockCandleStickRepository
 }
 
-// NewMockCandleStickRepo creates a new mock instance.
-func NewMockCandleStickRepo(ctrl *gomock.Controller) *MockCandleStickRepo {
-	mock := &MockCandleStickRepo{ctrl: ctrl}
-	mock.recorder = &MockCandleStickRepoMockRecorder{mock}
+// NewMockCandleStickRepository creates a new mock instance.
+func NewMockCandleStickRepository(ctrl *gomock.Controller) *MockCandleStickRepository {
+	mock := &MockCandleStickRepository{ctrl: ctrl}
+	mock.recorder = &MockCandleStickRepositoryMockRecorder{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockCandleStickRepo) EXPECT() *MockCandleStickRepoMockRecorder {
+func (m *MockCandleStickRepository) EXPECT() *MockCandleStickRepositoryMockRecorder {
 	return m.recorder
 }
 
 // CreateBatch mocks base method.
-func (m *MockCandleStickRepo) CreateBatch(ctx context.Context, candles []models.CandleStick) error {
+func (m *MockCandleStickRepository) CreateBatch(ctx context.Context, candles []models.CandleStick) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CreateBatch", ctx, candles)
 	ret0, _ := ret[0].(error)
@@ -44,13 +44,13 @@ func (m *MockCandleStickRepo) CreateBatch(ctx context.Context, candles []models.
 }
 
 // CreateBatch indicates an expected call of CreateBatch.
-func (mr *MockCandleStickRepoMockRecorder) CreateBatch(ctx, candles interface{}) *gomock.Call {
+func (mr *MockCandleStickRepositoryMockRecorder) CreateBatch(ctx, candles interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateBatch", reflect.TypeOf((*MockCandleStickRepo)(nil).CreateBatch), ctx, candles)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateBatch", reflect.TypeOf((*MockCandleStickRepository)(nil).CreateBatch), ctx, candles)
 }
 
 // List mocks base method.
-func (m *MockCandleStickRepo) List(ctx context.Context, broker, symbol, interval string, from, to int64) ([]models.CandleStick, error) {
+func (m *MockCandleStickRepository) List(ctx context.Context, broker, symbol, interval string, from, to int64) ([]models.CandleStick, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "List", ctx, broker, symbol, interval, from, to)
 	ret0, _ := ret[0].([]models.CandleStick)
@@ -59,7 +59,7 @@ func (m *MockCandleStickRepo) List(ctx context.Context, broker, symbol, interval
 }
 
 // List indicates an expected call of List.
-func (mr *MockCandleStickRepoMockRecorder) List(ctx, broker, symbol, interval, from, to interface{}) *gomock.Call {
+func (mr *MockCandleStickRepositoryMockRecorder) List(ctx, broker, symbol, interval, from, to interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockCandleStickRepo)(nil).List), ctx, broker, symbol, interval, from, to)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockCandleStickRepository)(nil).List), ctx, broker, symbol, interval, from, to)
 }

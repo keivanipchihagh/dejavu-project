@@ -36,9 +36,9 @@ func (s *Service) Start(service *service.Service) {
 	}
 
 	// Initialize repositories
-	candleStickRepo := repositories.NewCandleStickRepo(service.Name, postgresClient)
-	symbolRepo := apolloRepositories.NewSymbolRepo(service.Name, postgresClient)
-	brokerRepo := apolloRepositories.NewBrokerRepo(service.Name, postgresClient)
+	candleStickRepo := repositories.NewCandleStickRepository(service.Name, postgresClient)
+	symbolRepo := apolloRepositories.NewSymbolRepository(service.Name, postgresClient)
+	brokerRepo := apolloRepositories.NewBrokerRepository(service.Name, postgresClient)
 
 	// Create symbols
 	symbolRepo.CreateOrUpdate(service.Ctx, apolloModels.Symbol{Id: 0, Name: "btcusdt"})

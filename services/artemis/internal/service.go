@@ -47,11 +47,11 @@ func (s *Service) Start(service *service.Service) {
 	}
 
 	// Initialize repositories
-	backtestRepo := repositories.NewBacktestRepo(service.Name, postgresClient)
-	candlestickRepo := hermesRepositories.NewCandleStickRepo(service.Name, postgresClient)
-	symbolRepo := apolloRepositories.NewSymbolRepo(service.Name, postgresClient)
-	brokerRepo := apolloRepositories.NewBrokerRepo(service.Name, postgresClient)
-	optimizationRepo := repositories.NewOptimizationRepo(service.Name, postgresClient)
+	backtestRepo := repositories.NewBacktestRepository(service.Name, postgresClient)
+	candlestickRepo := hermesRepositories.NewCandleStickRepository(service.Name, postgresClient)
+	symbolRepo := apolloRepositories.NewSymbolRepository(service.Name, postgresClient)
+	brokerRepo := apolloRepositories.NewBrokerRepository(service.Name, postgresClient)
+	optimizationRepo := repositories.NewOptimizationRepository(service.Name, postgresClient)
 
 	// Initialize modules
 	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, backtestRepo, optimizationRepo)

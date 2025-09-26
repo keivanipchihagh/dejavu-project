@@ -12,10 +12,11 @@ import (
 type TestService struct {
 	Controller       *gomock.Controller
 	Handler          *handler.Handler
-	MockBrokerRepo   *repositories.MockBrokerRepo
-	MockSymbolRepo   *repositories.MockSymbolRepo
+	MockBrokerRepo   *repositories.MockBrokerRepository
+	MockSymbolRepo   *repositories.MockSymbolRepository
 	MockUserRepo     *repositories.MockUserRepository
-	MockBacktestRepo *artemisRepositories.MockBacktestRepo
+	MockBacktestRepo *artemisRepositories.MockBacktestRepository
+	MockIntervalRepo *repositories.MockIntervalRepository
 }
 
 func (ts *TestService) Start() *TestService {
@@ -23,12 +24,13 @@ func (ts *TestService) Start() *TestService {
 
 	// Create mock repositories
 	mockUserRepo := repositories.NewMockUserRepository(ctrl)
-	mockBacktestRepo := artemisRepositories.NewMockBacktestRepo(ctrl)
-	mockSymbolRepo := repositories.NewMockSymbolRepo(ctrl)
-	mockBrokerRepo := repositories.NewMockBrokerRepo(ctrl)
+	mockBacktestRepo := artemisRepositories.NewMockBacktestRepository(ctrl)
+	mockSymbolRepo := repositories.NewMockSymbolRepository(ctrl)
+	mockBrokerRepo := repositories.NewMockBrokerRepository(ctrl)
+	mockIntervalRepo := repositories.NewMockIntervalRepository(ctrl)
 
 	// Create handler
-	h := handler.NewHandler(mockUserRepo, mockBacktestRepo, mockSymbolRepo, mockBrokerRepo)
+	h := handler.NewHandler(mockUserRepo, mockBacktestRepo, mockSymbolRepo, mockBrokerRepo, mockIntervalRepo)
 
 	// Assign to the receiver
 	ts.Controller = ctrl
@@ -37,6 +39,7 @@ func (ts *TestService) Start() *TestService {
 	ts.MockSymbolRepo = mockSymbolRepo
 	ts.MockUserRepo = mockUserRepo
 	ts.MockBacktestRepo = mockBacktestRepo
+	ts.MockIntervalRepo = mockIntervalRepo
 
 	return ts
 }
@@ -67,5 +70,17 @@ func GetMockSymbols() []models.Symbol {
 		{Id: 6, Name: "UNIUSDT"},
 		{Id: 7, Name: "LTCUSDT"},
 		{Id: 8, Name: "BCHUSDT"},
+	}
+}
+
+// GetMockIntervals returns mock interval data for testing
+func GetMockIntervals() []models.Interval {
+	return []models.Interval{
+		{Id: 1, Name: "1m"},
+		{Id: 2, Name: "5m"},
+		{Id: 3, Name: "15m"},
+		{Id: 4, Name: "1h"},
+		{Id: 5, Name: "4h"},
+		{Id: 6, Name: "1d"},
 	}
 }

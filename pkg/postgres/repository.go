@@ -13,7 +13,7 @@ import (
 
 type Fields map[string]interface{}
 
-type RepoImpl[T any] struct {
+type RepositoryImpl[T any] struct {
 	ServiceName string
 	TableName   string
 	TableSchema string
@@ -33,7 +33,7 @@ type Repo[T any] interface {
 	InitTable(ctx context.Context) error
 }
 
-func (r *RepoImpl[T]) metricWrapper(fn func() error) (err error) {
+func (r *RepositoryImpl[T]) metricWrapper(fn func() error) (err error) {
 	start := time.Now()
 	funcName := reflection.GetCallerFuncName(2)
 
@@ -55,7 +55,7 @@ func (r *RepoImpl[T]) metricWrapper(fn func() error) (err error) {
 }
 
 // Create inserts a new entity
-func (r *RepoImpl[T]) Create(ctx context.Context, entity T) error {
+func (r *RepositoryImpl[T]) Create(ctx context.Context, entity T) error {
 	return r.metricWrapper(func() error {
 		values, query := r.insertQuery(entity)
 
@@ -66,7 +66,7 @@ func (r *RepoImpl[T]) Create(ctx context.Context, entity T) error {
 }
 
 // CreateBatch inserts multiple entities at once using transactions
-func (r *RepoImpl[T]) CreateBatch(ctx context.Context, entities []T) error {
+func (r *RepositoryImpl[T]) CreateBatch(ctx context.Context, entities []T) error {
 	return r.metricWrapper(func() error {
 		tx, err := r.Client.Begin(ctx)
 		if err != nil {
@@ -99,7 +99,7 @@ func (r *RepoImpl[T]) CreateBatch(ctx context.Context, entities []T) error {
 }
 
 // CreateOrUpdate creates or updates an entity
-func (r *RepoImpl[T]) CreateOrUpdate(ctx context.Context, entity T) error {
+func (r *RepositoryImpl[T]) CreateOrUpdate(ctx context.Context, entity T) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
 		var placeholders []string
@@ -130,7 +130,7 @@ func (r *RepoImpl[T]) CreateOrUpdate(ctx context.Context, entity T) error {
 }
 
 // List returns a list of entities
-func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T) error {
+func (r *RepositoryImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
 		var values []interface{}
@@ -175,7 +175,7 @@ func (r *RepoImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T
 }
 
 // Delete deletes an entity
-func (r *RepoImpl[T]) Delete(ctx context.Context, conditions Fields) error {
+func (r *RepositoryImpl[T]) Delete(ctx context.Context, conditions Fields) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
 
@@ -198,7 +198,7 @@ func (r *RepoImpl[T]) Delete(ctx context.Context, conditions Fields) error {
 }
 
 // DeleteAll deletes all entities
-func (r *RepoImpl[T]) DeleteAll(ctx context.Context) error {
+func (r *RepositoryImpl[T]) DeleteAll(ctx context.Context) error {
 	return r.metricWrapper(func() error {
 		_, err := r.Client.Exec(ctx, "DELETE FROM "+r.TableName)
 		return err
@@ -206,7 +206,7 @@ func (r *RepoImpl[T]) DeleteAll(ctx context.Context) error {
 }
 
 // Exists checks if an entity exists
-func (r *RepoImpl[T]) Exists(ctx context.Context, conditions Fields) (bool, error) {
+func (r *RepositoryImpl[T]) Exists(ctx context.Context, conditions Fields) (bool, error) {
 	var exists bool
 	err := r.metricWrapper(func() error {
 		var query strings.Builder
@@ -240,7 +240,7 @@ func (r *RepoImpl[T]) Exists(ctx context.Context, conditions Fields) (bool, erro
 }
 
 // Get returns a single entity
-func (r *RepoImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T) error {
+func (r *RepositoryImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
 		var values []interface{}
@@ -276,7 +276,7 @@ func (r *RepoImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T)
 }
 
 // InitTable creates the table
-func (r *RepoImpl[T]) InitTable(ctx context.Context) error {
+func (r *RepositoryImpl[T]) InitTable(ctx context.Context) error {
 	return r.metricWrapper(func() error {
 		_, err := r.Client.Exec(ctx, r.TableSchema)
 		return err

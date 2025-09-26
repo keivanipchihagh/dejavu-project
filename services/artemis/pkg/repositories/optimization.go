@@ -11,12 +11,12 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-type OptimizationRepoImpl struct {
-	repo   *postgres.RepoImpl[models.Optimization]
+type OptimizationRepositoryImpl struct {
+	repo   *postgres.RepositoryImpl[models.Optimization]
 	logger *logrus.Entry
 }
 
-type OptimizationRepo interface {
+type OptimizationRepository interface {
 	Create(ctx context.Context, optimization models.Optimization) error
 	List(ctx context.Context) ([]models.Optimization, error)
 	Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error)
@@ -41,9 +41,9 @@ var (
 	`
 )
 
-func NewOptimizationRepo(serviceName string, client *postgres.PostgresClient) OptimizationRepo {
-	repo := OptimizationRepoImpl{
-		repo: &postgres.RepoImpl[models.Optimization]{
+func NewOptimizationRepository(serviceName string, client *postgres.PostgresClient) OptimizationRepository {
+	repo := OptimizationRepositoryImpl{
+		repo: &postgres.RepositoryImpl[models.Optimization]{
 			ServiceName: serviceName,
 			Client:      client,
 			TableName:   optimizationTableName,
@@ -60,11 +60,11 @@ func NewOptimizationRepo(serviceName string, client *postgres.PostgresClient) Op
 	return &repo
 }
 
-func (r *OptimizationRepoImpl) Create(ctx context.Context, optimization models.Optimization) error {
+func (r *OptimizationRepositoryImpl) Create(ctx context.Context, optimization models.Optimization) error {
 	return r.repo.Create(ctx, optimization)
 }
 
-func (r *OptimizationRepoImpl) List(ctx context.Context) ([]models.Optimization, error) {
+func (r *OptimizationRepositoryImpl) List(ctx context.Context) ([]models.Optimization, error) {
 	var optimizations []models.Optimization
 	if err := r.repo.List(ctx, postgres.Fields{}, &optimizations); err != nil {
 		return nil, err
@@ -72,7 +72,7 @@ func (r *OptimizationRepoImpl) List(ctx context.Context) ([]models.Optimization,
 	return optimizations, nil
 }
 
-func (r *OptimizationRepoImpl) Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
+func (r *OptimizationRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
 	var optimization models.Optimization
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &optimization); err != nil {
 		if err == postgres.ErrRecordNotFound {

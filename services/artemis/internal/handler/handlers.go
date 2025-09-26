@@ -13,21 +13,21 @@ import (
 )
 
 type Handler struct {
-	candlestickRepo  hermesRepositories.CandleStickRepo
-	symbolRepo       apolloRepositories.SymbolRepo
-	brokerRepo       apolloRepositories.BrokerRepo
-	backtestRepo     repositories.BacktestRepo
-	optimizationRepo repositories.OptimizationRepo
+	candlestickRepo  hermesRepositories.CandleStickRepository
+	symbolRepo       apolloRepositories.SymbolRepository
+	brokerRepo       apolloRepositories.BrokerRepository
+	backtestRepo     repositories.BacktestRepository
+	optimizationRepo repositories.OptimizationRepository
 	logger           *logrus.Entry
 }
 
 // NewHandler creates a new candlesticks module.
 func NewHandler(
-	candlestickRepo hermesRepositories.CandleStickRepo,
-	symbolRepo apolloRepositories.SymbolRepo,
-	brokerRepo apolloRepositories.BrokerRepo,
-	backtestRepo repositories.BacktestRepo,
-	optimizationRepo repositories.OptimizationRepo,
+	candlestickRepo hermesRepositories.CandleStickRepository,
+	symbolRepo apolloRepositories.SymbolRepository,
+	brokerRepo apolloRepositories.BrokerRepository,
+	backtestRepo repositories.BacktestRepository,
+	optimizationRepo repositories.OptimizationRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,

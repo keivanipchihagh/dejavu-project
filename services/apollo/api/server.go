@@ -58,3 +58,19 @@ func (s *Server) ListSymbols(ctx context.Context, req *emptypb.Empty) (*pb.ListS
 		Symbols: symbolStructs,
 	}, nil
 }
+
+// ListIntervals returns a list of symbols
+func (s *Server) ListIntervals(ctx context.Context, req *emptypb.Empty) (*pb.ListIntervalsResponse, error) {
+	intervals, err := s.handler.ListIntervals(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	intervalStructs := lo.Map(intervals, func(interval models.Interval, _ int) *pb.Interval {
+		return intervalToProto(&interval)
+	})
+
+	return &pb.ListIntervalsResponse{
+		Intervals: intervalStructs,
+	}, nil
+}

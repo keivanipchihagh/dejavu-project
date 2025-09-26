@@ -15,7 +15,7 @@ import (
 // It provides automatic flushing based on queue size and time intervals to optimize
 // database write performance while maintaining low latency for incoming data.
 type CandleStickQueue struct {
-	repo         repositories.CandleStickRepo
+	repo         repositories.CandleStickRepository
 	queue        []models.CandleStick
 	queueMu      sync.RWMutex
 	maxQueueSize int
@@ -27,7 +27,7 @@ type CandleStickQueue struct {
 
 // NewCandleStickQueue creates a new candlestick queue with the given configuration.
 // The queue will automatically flush when it reaches maxQueueSize or after flushInterval.
-func NewCandleStickQueue(ctx context.Context, repo repositories.CandleStickRepo, cfg *config.WebsocketConfig) *CandleStickQueue {
+func NewCandleStickQueue(ctx context.Context, repo repositories.CandleStickRepository, cfg *config.WebsocketConfig) *CandleStickQueue {
 	ctx, cancel := context.WithCancel(ctx)
 
 	cq := &CandleStickQueue{

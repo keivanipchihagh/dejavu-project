@@ -36,7 +36,7 @@ func main() {
 	}
 
 	// Initialize repositories
-	backtestRepo := repositories.NewBacktestRepo("artemis", postgresClient)
+	backtestRepo := repositories.NewBacktestRepository("artemis", postgresClient)
 
 	backtest := CreateMockBacktest()
 

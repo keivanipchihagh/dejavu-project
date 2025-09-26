@@ -9,7 +9,7 @@ import (
 )
 
 // separateColumnsAndValues splits the conditions into columns and values
-func (r *RepoImpl[T]) separateColumnsAndValues(conditions Fields) ([]string, []interface{}, error) {
+func (r *RepositoryImpl[T]) separateColumnsAndValues(conditions Fields) ([]string, []interface{}, error) {
 	var columns []string
 	var values []interface{}
 	for key, value := range conditions {
@@ -23,7 +23,7 @@ func (r *RepoImpl[T]) separateColumnsAndValues(conditions Fields) ([]string, []i
 }
 
 // getWhereCondition returns the WHERE condition for the query
-func (r *RepoImpl[T]) getWhereCondition(startIndex int, columns []string) string {
+func (r *RepositoryImpl[T]) getWhereCondition(startIndex int, columns []string) string {
 	idx := startIndex
 	var query strings.Builder
 	for i, fieldName := range columns {
@@ -37,7 +37,7 @@ func (r *RepoImpl[T]) getWhereCondition(startIndex int, columns []string) string
 }
 
 // getUpdateOnConflictClause returns the update clause for the ON CONFLICT clause
-func (r *RepoImpl[T]) getUpdateOnConflictClause() string {
+func (r *RepositoryImpl[T]) getUpdateOnConflictClause() string {
 	nonPrimaryKeys := r.getNonPrimaryKeys()
 
 	if len(nonPrimaryKeys) == 1 {
@@ -58,7 +58,7 @@ func (r *RepoImpl[T]) getUpdateOnConflictClause() string {
 }
 
 // getNonPrimaryKeys returns the non-primary keys of the table
-func (r *RepoImpl[T]) getNonPrimaryKeys() []string {
+func (r *RepositoryImpl[T]) getNonPrimaryKeys() []string {
 	nonPrimaryKeys := make([]string, 0, len(r.Columns))
 
 	primarySet := make(map[string]struct{}, len(r.PrimaryKeys))
@@ -76,7 +76,7 @@ func (r *RepoImpl[T]) getNonPrimaryKeys() []string {
 }
 
 // insertQuery returns the INSERT query and its values, and appends RETURNING id
-func (r *RepoImpl[T]) insertQuery(entity T) ([]interface{}, strings.Builder) {
+func (r *RepositoryImpl[T]) insertQuery(entity T) ([]interface{}, strings.Builder) {
 	var query strings.Builder
 	var placeholders []string
 	var values []interface{}

@@ -10,12 +10,12 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-type BrokerRepoImpl struct {
-	repo   *postgres.RepoImpl[models.Broker]
+type BrokerRepositoryImpl struct {
+	repo   *postgres.RepositoryImpl[models.Broker]
 	logger *logrus.Entry
 }
 
-type BrokerRepo interface {
+type BrokerRepository interface {
 	CreateOrUpdate(ctx context.Context, broker models.Broker) error
 	Get(ctx context.Context, id int32) (models.Broker, error)
 	List(ctx context.Context) ([]models.Broker, error)
@@ -35,9 +35,9 @@ var (
 	`
 )
 
-func NewBrokerRepo(serviceName string, client *postgres.PostgresClient) BrokerRepo {
-	repo := BrokerRepoImpl{
-		repo: &postgres.RepoImpl[models.Broker]{
+func NewBrokerRepository(serviceName string, client *postgres.PostgresClient) BrokerRepository {
+	repo := BrokerRepositoryImpl{
+		repo: &postgres.RepositoryImpl[models.Broker]{
 			ServiceName: serviceName,
 			Client:      client,
 			TableName:   brokerTableName,
@@ -54,17 +54,17 @@ func NewBrokerRepo(serviceName string, client *postgres.PostgresClient) BrokerRe
 	return &repo
 }
 
-func (r *BrokerRepoImpl) CreateOrUpdate(ctx context.Context, broker models.Broker) error {
+func (r *BrokerRepositoryImpl) CreateOrUpdate(ctx context.Context, broker models.Broker) error {
 	return r.repo.CreateOrUpdate(ctx, broker)
 }
 
-func (r *BrokerRepoImpl) Get(ctx context.Context, id int32) (models.Broker, error) {
+func (r *BrokerRepositoryImpl) Get(ctx context.Context, id int32) (models.Broker, error) {
 	var broker models.Broker
 	err := r.repo.Get(ctx, postgres.Fields{"id": id}, &broker)
 	return broker, err
 }
 
-func (r *BrokerRepoImpl) List(ctx context.Context) ([]models.Broker, error) {
+func (r *BrokerRepositoryImpl) List(ctx context.Context) ([]models.Broker, error) {
 	var brokers []models.Broker
 	err := r.repo.List(ctx, postgres.Fields{}, &brokers)
 	return brokers, err

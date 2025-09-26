@@ -13,31 +13,31 @@ import (
 	uuid "github.com/google/uuid"
 )
 
-// MockOptimizationRepo is a mock of OptimizationRepo interface.
-type MockOptimizationRepo struct {
+// MockOptimizationRepository is a mock of OptimizationRepository interface.
+type MockOptimizationRepository struct {
 	ctrl     *gomock.Controller
-	recorder *MockOptimizationRepoMockRecorder
+	recorder *MockOptimizationRepositoryMockRecorder
 }
 
-// MockOptimizationRepoMockRecorder is the mock recorder for MockOptimizationRepo.
-type MockOptimizationRepoMockRecorder struct {
-	mock *MockOptimizationRepo
+// MockOptimizationRepositoryMockRecorder is the mock recorder for MockOptimizationRepository.
+type MockOptimizationRepositoryMockRecorder struct {
+	mock *MockOptimizationRepository
 }
 
-// NewMockOptimizationRepo creates a new mock instance.
-func NewMockOptimizationRepo(ctrl *gomock.Controller) *MockOptimizationRepo {
-	mock := &MockOptimizationRepo{ctrl: ctrl}
-	mock.recorder = &MockOptimizationRepoMockRecorder{mock}
+// NewMockOptimizationRepository creates a new mock instance.
+func NewMockOptimizationRepository(ctrl *gomock.Controller) *MockOptimizationRepository {
+	mock := &MockOptimizationRepository{ctrl: ctrl}
+	mock.recorder = &MockOptimizationRepositoryMockRecorder{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockOptimizationRepo) EXPECT() *MockOptimizationRepoMockRecorder {
+func (m *MockOptimizationRepository) EXPECT() *MockOptimizationRepositoryMockRecorder {
 	return m.recorder
 }
 
 // Create mocks base method.
-func (m *MockOptimizationRepo) Create(ctx context.Context, optimization models.Optimization) error {
+func (m *MockOptimizationRepository) Create(ctx context.Context, optimization models.Optimization) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Create", ctx, optimization)
 	ret0, _ := ret[0].(error)
@@ -45,13 +45,13 @@ func (m *MockOptimizationRepo) Create(ctx context.Context, optimization models.O
 }
 
 // Create indicates an expected call of Create.
-func (mr *MockOptimizationRepoMockRecorder) Create(ctx, optimization interface{}) *gomock.Call {
+func (mr *MockOptimizationRepositoryMockRecorder) Create(ctx, optimization interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockOptimizationRepo)(nil).Create), ctx, optimization)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockOptimizationRepository)(nil).Create), ctx, optimization)
 }
 
 // Get mocks base method.
-func (m *MockOptimizationRepo) Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
+func (m *MockOptimizationRepository) Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", ctx, id)
 	ret0, _ := ret[0].(*models.Optimization)
@@ -60,13 +60,13 @@ func (m *MockOptimizationRepo) Get(ctx context.Context, id uuid.UUID) (*models.O
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockOptimizationRepoMockRecorder) Get(ctx, id interface{}) *gomock.Call {
+func (mr *MockOptimizationRepositoryMockRecorder) Get(ctx, id interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockOptimizationRepo)(nil).Get), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockOptimizationRepository)(nil).Get), ctx, id)
 }
 
 // List mocks base method.
-func (m *MockOptimizationRepo) List(ctx context.Context) ([]models.Optimization, error) {
+func (m *MockOptimizationRepository) List(ctx context.Context) ([]models.Optimization, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "List", ctx)
 	ret0, _ := ret[0].([]models.Optimization)
@@ -75,7 +75,7 @@ func (m *MockOptimizationRepo) List(ctx context.Context) ([]models.Optimization,
 }
 
 // List indicates an expected call of List.
-func (mr *MockOptimizationRepoMockRecorder) List(ctx interface{}) *gomock.Call {
+func (mr *MockOptimizationRepositoryMockRecorder) List(ctx interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockOptimizationRepo)(nil).List), ctx)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockOptimizationRepository)(nil).List), ctx)
 }
