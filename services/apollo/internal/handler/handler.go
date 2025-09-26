@@ -45,8 +45,13 @@ func NewHandler(
 		},
 	})
 
+	templates, err := tmpl.ParseGlob("services/apollo/internal/templates/*.html")
+	if err != nil {
+		logrus.WithError(err).Error("failed to parse templates")
+	}
+
 	h := &Handler{
-		templates:    template.Must(tmpl.ParseGlob("services/apollo/internal/templates/*.html")),
+		templates:    templates,
 		userRepo:     userRepo,
 		backtestRepo: backtestRepo,
 		symbolRepo:   symbolRepo,

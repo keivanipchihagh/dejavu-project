@@ -1,6 +1,6 @@
 package repositories
 
-//go:generate mockgen -source=user.go -destination=mocks/user_mock.go -package=repositories
+//go:generate mockgen -source=user.go -destination=user_mock.go -package=repositories
 
 import (
 	"context"

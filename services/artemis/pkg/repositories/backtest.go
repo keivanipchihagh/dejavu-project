@@ -1,6 +1,6 @@
 package repositories
 
-//go:generate mockgen -source=backtest.go -destination=mocks/backtest_mock.go -package=repositories
+//go:generate mockgen -source=backtest.go -destination=backtest_mock.go -package=repositories
 
 import (
 	"context"

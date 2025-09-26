@@ -1,6 +1,6 @@
 package repositories
 
-//go:generate mockgen -source=broker.go -destination=mocks/broker_mock.go -package=repositories
+//go:generate mockgen -source=broker.go -destination=broker_mock.go -package=repositories
 
 import (
 	"context"

@@ -1,6 +1,6 @@
 package repositories
 
-//go:generate mockgen -source=optimization.go -destination=mocks/optimization_mock.go -package=repositories
+//go:generate mockgen -source=optimization.go -destination=optimization_mock.go -package=repositories
 
 import (
 	"context"

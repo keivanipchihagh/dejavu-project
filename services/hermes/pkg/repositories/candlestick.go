@@ -1,6 +1,6 @@
 package repositories
 
-//go:generate mockgen -source=candlestick.go -destination=mocks/candlestick_mock.go -package=repositories
+//go:generate mockgen -source=candlestick.go -destination=candlestick_mock.go -package=repositories
 
 import (
 	"context"
