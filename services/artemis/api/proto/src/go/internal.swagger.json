@@ -102,7 +102,7 @@
       }
     },
     "/api/v1/candlesticks": {
-      "get": {
+      "post": {
         "summary": "Candlesticks",
         "operationId": "ArtemisService_ListCandlesticks",
         "responses": {
@@ -121,38 +121,12 @@
         },
         "parameters": [
           {
-            "name": "candlestickFilter.symbolId",
-            "in": "query",
-            "required": false,
-            "type": "integer",
-            "format": "int32"
-          },
-          {
-            "name": "candlestickFilter.brokerId",
-            "in": "query",
-            "required": false,
-            "type": "integer",
-            "format": "int32"
-          },
-          {
-            "name": "candlestickFilter.intervalId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "candlestickFilter.from",
-            "in": "query",
-            "required": false,
-            "type": "string",
-            "format": "int64"
-          },
-          {
-            "name": "candlestickFilter.to",
-            "in": "query",
-            "required": false,
-            "type": "string",
-            "format": "int64"
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/artemisListCandlesticksRequest"
+            }
           }
         ],
         "tags": [
@@ -521,6 +495,14 @@
         }
       }
     },
+    "artemisListCandlesticksRequest": {
+      "type": "object",
+      "properties": {
+        "candlestickFilter": {
+          "$ref": "#/definitions/artemisCandlestickFilter"
+        }
+      }
+    },
     "artemisListCandlesticksResponse": {
       "type": "object",
       "properties": {
@@ -863,7 +845,16 @@
       }
     },
     "artemisRunStrategyResponse": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisSignal"
+          }
+        }
+      }
     },
     "artemisSeries": {
       "type": "object",

@@ -1,9 +1,9 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -51,19 +51,18 @@ func (i *Wma) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Weighted Moving Average (WMA) for a given set of candlesticks
-func (i *Wma) Run(parameters any, candlesticks []hermesModels.CandleStick) (WmaOutput, error) {
-	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
-		return WmaOutput{}, err
+func (i *Wma) Run(parameters any, candlesticks []hermesModels.CandleStick) (*WmaOutput, error) {
+	params, err := ValidateIndicatorParams[WmaParams](parameters)
+	if err != nil {
+		return nil, err
 	}
-	params := parameters.(WmaParams)
 
 	// Extract values from candlesticks based on the specified field
 	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	period := params.Period
 	if n < period {
-		return WmaOutput{Wma: make([]decimal.Decimal, 0)}, nil
+		return nil, pkg.ErrInsufficientCandles
 	}
 
 	// Preallocate result slice
@@ -85,6 +84,5 @@ func (i *Wma) Run(parameters any, candlesticks []hermesModels.CandleStick) (WmaO
 		wma[j] = weightedSum.Div(weightSum)
 	}
 
-	output := WmaOutput{Wma: wma}
-	return output, nil
+	return &WmaOutput{Wma: wma}, nil
 }

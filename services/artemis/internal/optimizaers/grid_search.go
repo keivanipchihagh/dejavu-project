@@ -35,7 +35,7 @@ func (o *GridSearch) Optimize(strategyName string, paramsGrid map[string][]any, 
 	// Submit all work items to the worker pool
 	for _, params := range paramss {
 		// Parse strategy
-		strategy, err := strategies.Parse(strategyName, params)
+		strategy, err := strategies.ParseParams(params)
 		if err != nil {
 			return err
 		}

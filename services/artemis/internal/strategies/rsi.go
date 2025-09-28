@@ -5,60 +5,70 @@ import (
 
 	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	hermes "github.com/dejavu-project/services/hermes/pkg/models"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 type Rsi struct {
-	models.Strategy
-	params    RsiParams
+	BaseStrategy[RsiParams]
 	indicator *indicators.Rsi
 }
 
 type RsiParams struct {
 	indicators.RsiParams
-	OverboughtThreshold decimal.Decimal `json:"overbought_threshold" validate:"gt=0"`
-	OversoldThreshold   decimal.Decimal `json:"oversold_threshold" validate:"gt=0"`
+	OverboughtThreshold float64 `json:"overbought_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"70"`
+	OversoldThreshold   float64 `json:"oversold_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"30"`
 }
 
-// NewRsi creates a new Relative Strength Index (RSI) strategy
-func NewRsi(params RsiParams) (Strategy, error) {
-	// Initialize the RSI indicator
-	indicator := indicators.NewRsi()
-
+func NewRsi() *Rsi {
 	return &Rsi{
-		Strategy: models.Strategy{
+		BaseStrategy: BaseStrategy[RsiParams]{
 			Id:          "rsi",
-			Name:        "Relative Strength Index",
+			Name:        "Relative Strength Index Strategy",
 			Acronym:     "RSI",
-			Description: "The RSI is a momentum oscillator that measures the speed and magnitude of recent price changes to evaluate overbought or oversold conditions.",
+			Description: "RSI strategy generates buy/sell signals based on RSI overbought/oversold conditions.",
 			Category:    "momentum",
-			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
+			Tags:        []string{"momentum", "oscillator", "overbought", "oversold", "strategy"},
 		},
-		indicator: indicator,
-		params:    params,
-	}, nil
+		indicator: indicators.NewRsi(),
+	}
 }
 
-// Calculate generates trading signals based on RSI overbought/oversold conditions
-func (s *Rsi) Run(candlesticks []hermes.CandleStick) (signals []*models.Signal, err error) {
-
-	// Get the closing prices of the candlesticks
-	values := make([]decimal.Decimal, len(candlesticks))
-	for i, candlestick := range candlesticks {
-		values[i] = candlestick.Close
+func (s *Rsi) Metadata() models.Strategy {
+	return models.Strategy{
+		Id:          s.Id,
+		Name:        s.Name,
+		Acronym:     s.Acronym,
+		Description: s.Description,
+		Category:    s.Category,
+		Tags:        s.Tags,
 	}
+}
 
-	// Calculate the RSI values
-	rsiValuesMap, err := s.indicator.Run(s.params.RsiParams, candlesticks)
-	rsiValues := rsiValuesMap.Rsi
+func (s *Rsi) ParseParams(reqParams *structpb.Struct) (any, error) {
+	return ParseParams[RsiParams](reqParams)
+}
+
+// Run generates trading signals based on RSI overbought/oversold conditions
+func (s *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {
+	params, err := ValidateStrategyParams[RsiParams](parameters)
 	if err != nil {
-		return signals, fmt.Errorf("failed to calculate RSI: %w", err)
+		return nil, err
 	}
+
+	// Calculate the RSI values using the indicator
+	rsiOutput, err := s.indicator.Run(params.RsiParams, candlesticks)
+	if err != nil {
+		return nil, fmt.Errorf("failed to calculate RSI: %w", err)
+	}
+
+	rsiValues := rsiOutput.Rsi
+	signals := make([]models.Signal, 0, len(rsiValues))
 
 	// Generate signals based on RSI overbought/oversold conditions
 	// RSI calculation reduces the number of values, so we need to align with candlesticks
-	rsiPeriod := len(values) - len(rsiValues)
+	rsiPeriod := len(candlesticks) - len(rsiValues)
 
 	for i, rsiValue := range rsiValues {
 		// Get the corresponding candlestick
@@ -69,21 +79,27 @@ func (s *Rsi) Run(candlesticks []hermes.CandleStick) (signals []*models.Signal, 
 		candlestick := candlesticks[candlestickIndex]
 
 		var signalSide models.SignalSide
+		var shouldCreateSignal bool
+
 		// Generate sell signal (overbought)
-		if rsiValue.GreaterThan(s.params.OverboughtThreshold) {
+		if rsiValue.GreaterThan(decimal.NewFromFloat(params.OverboughtThreshold)) {
 			signalSide = models.SignalSideSell
-		} else if rsiValue.LessThan(s.params.OversoldThreshold) {
+			shouldCreateSignal = true
+		} else if rsiValue.LessThan(decimal.NewFromFloat(params.OversoldThreshold)) {
 			// Generate buy signal (oversold)
 			signalSide = models.SignalSideBuy
+			shouldCreateSignal = true
 		}
 
-		// Create a new signal with the candlestick's timestamp and close price
-		signal, err := models.NewSignal(signalSide, candlestick.Close, candlestick.Timestamp)
-		if err != nil {
-			return signals, fmt.Errorf("failed to create signal: %w", err)
+		// Create a signal only if we have a valid signal condition
+		if shouldCreateSignal {
+			signal, err := models.NewSignal(signalSide, candlestick.Close, candlestick.Timestamp)
+			if err != nil {
+				return nil, fmt.Errorf("failed to create signal: %w", err)
+			}
+			signals = append(signals, *signal)
 		}
-		signals = append(signals, signal)
 	}
 
-	return signals, err
+	return signals, nil
 }

@@ -1,9 +1,9 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -50,12 +50,11 @@ func (i *Cci) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Commodity Channel Index (CCI) for a given set of candlesticks
-func (i *Cci) Run(parameters any, candlesticks []hermesModels.CandleStick) (CciOutput, error) {
-	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
-		return CciOutput{}, err
+func (i *Cci) Run(parameters any, candlesticks []hermesModels.CandleStick) (*CciOutput, error) {
+	params, err := ValidateIndicatorParams[CciParams](parameters)
+	if err != nil {
+		return nil, err
 	}
-	params := parameters.(CciParams)
 
 	// Extract values from candlesticks based on the specified field
 	// CCI typically uses high, low, and close prices
@@ -70,7 +69,7 @@ func (i *Cci) Run(parameters any, candlesticks []hermesModels.CandleStick) (CciO
 	}
 	n := len(typicalPrices)
 	if n < params.Period {
-		return CciOutput{Cci: make([]decimal.Decimal, 0)}, nil
+		return nil, pkg.ErrInsufficientCandles
 	}
 
 	// Preallocate result slice
@@ -108,6 +107,5 @@ func (i *Cci) Run(parameters any, candlesticks []hermesModels.CandleStick) (CciO
 		}
 	}
 
-	output := CciOutput{Cci: cci}
-	return output, nil
+	return &CciOutput{Cci: cci}, nil
 }

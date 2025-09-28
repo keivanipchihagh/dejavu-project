@@ -157,5 +157,16 @@ func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) 
 
 // RunStrategy runs a strategy
 func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*pb.RunStrategyResponse, error) {
-	return nil, nil
+	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, req.CandlestickFilter)
+	if err != nil {
+		return nil, err
+	}
+
+	signalStructs := lo.Map(signals, func(signal models.Signal, _ int) *pb.Signal {
+		return signalToProto(&signal)
+	})
+
+	return &pb.RunStrategyResponse{
+		Signals: signalStructs,
+	}, nil
 }

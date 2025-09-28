@@ -3,9 +3,9 @@ package indicators
 import (
 	"math"
 
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -53,20 +53,18 @@ func (i *Hma) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Hull Moving Average (HMA) for a given set of candlesticks
-func (i *Hma) Run(parameters any, candlesticks []hermesModels.CandleStick) (HmaOutput, error) {
-	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
-		return HmaOutput{}, err
+func (i *Hma) Run(parameters any, candlesticks []hermesModels.CandleStick) (*HmaOutput, error) {
+	params, err := ValidateIndicatorParams[HmaParams](parameters)
+	if err != nil {
+		return nil, err
 	}
-	params := parameters.(HmaParams)
 
 	// Extract values from candlesticks based on the specified field
 	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	period := params.Period
 	if n < period {
-		output := HmaOutput{Hma: make([]decimal.Decimal, 0)}
-		return output, nil
+		return nil, pkg.ErrInsufficientCandles
 	}
 
 	// Calculate WMA with period/2
@@ -79,7 +77,7 @@ func (i *Hma) Run(parameters any, candlesticks []hermesModels.CandleStick) (HmaO
 
 	wmaHalfResult, err := wmaHalf.Run(WmaParams{Period: halfPeriod, Field: params.Field}, candlesticks)
 	if err != nil {
-		return HmaOutput{}, err
+		return nil, err
 	}
 
 	// Calculate WMA with full period
@@ -87,7 +85,7 @@ func (i *Hma) Run(parameters any, candlesticks []hermesModels.CandleStick) (HmaO
 
 	wmaFullResult, err := wmaFull.Run(WmaParams{Period: period, Field: params.Field}, candlesticks)
 	if err != nil {
-		return HmaOutput{}, err
+		return nil, err
 	}
 
 	// Calculate raw HMA: 2 * WMA(period/2) - WMA(period)
@@ -116,9 +114,8 @@ func (i *Hma) Run(parameters any, candlesticks []hermesModels.CandleStick) (HmaO
 
 	hmaResult, err := wmaSqrt.Run(WmaParams{Period: sqrtPeriod, Field: FieldClose}, rawHMACandlesticks)
 	if err != nil {
-		return HmaOutput{}, err
+		return nil, err
 	}
 
-	output := HmaOutput{Hma: hmaResult.Wma}
-	return output, nil
+	return &HmaOutput{Hma: hmaResult.Wma}, nil
 }

@@ -3,9 +3,9 @@ package indicators
 import (
 	"math"
 
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -56,22 +56,17 @@ func (i *BollingerBands) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Bollinger Bands for a given set of candlesticks
-func (i *BollingerBands) Run(parameters any, candlesticks []hermesModels.CandleStick) (BollingerBandsOutput, error) {
-	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
-		return BollingerBandsOutput{}, err
+func (i *BollingerBands) Run(parameters any, candlesticks []hermesModels.CandleStick) (*BollingerBandsOutput, error) {
+	params, err := ValidateIndicatorParams[BollingerBandsParams](parameters)
+	if err != nil {
+		return nil, err
 	}
-	params := parameters.(BollingerBandsParams)
 
 	// Extract values from candlesticks based on the specified field
 	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	if n < params.Period {
-		return BollingerBandsOutput{
-			UpperBand:  make([]decimal.Decimal, 0),
-			MiddleBand: make([]decimal.Decimal, 0),
-			LowerBand:  make([]decimal.Decimal, 0),
-		}, nil
+		return nil, pkg.ErrInsufficientCandles
 	}
 
 	// Calculate middle band (SMA)
@@ -118,12 +113,11 @@ func (i *BollingerBands) Run(parameters any, candlesticks []hermesModels.CandleS
 		lowerBand[j] = middleBand[j].Sub(stdDev.Mul(decimal.NewFromFloat(params.StdDev)))
 	}
 
-	output := BollingerBandsOutput{
+	return &BollingerBandsOutput{
 		UpperBand:  upperBand,
 		MiddleBand: middleBand,
 		LowerBand:  lowerBand,
-	}
-	return output, nil
+	}, nil
 }
 
 // approximateSqrt provides an approximation of square root for decimal values

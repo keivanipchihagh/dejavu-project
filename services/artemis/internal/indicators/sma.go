@@ -1,9 +1,9 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -51,23 +51,21 @@ func (i *Sma) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Simple Moving Average (SMA) for a given set of candlesticks
-func (i *Sma) Run(parameters any, candlesticks []hermesModels.CandleStick) (SmaOutput, error) {
-	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
-		return SmaOutput{}, err
+func (i *Sma) Run(parameters any, candlesticks []hermesModels.CandleStick) (*SmaOutput, error) {
+	params, err := ValidateIndicatorParams[SmaParams](parameters)
+	if err != nil {
+		return nil, err
 	}
-	params := parameters.(SmaParams)
+
+	period := params.Period
+	if len(candlesticks) < period {
+		return nil, pkg.ErrInsufficientCandles
+	}
+
+	sma := make([]decimal.Decimal, len(candlesticks)-period+1)
 
 	// Extract values from candlesticks based on the specified field
 	values := ExtractFieldValues(candlesticks, params.Field)
-
-	period := params.Period
-	if len(values) < period {
-		return SmaOutput{Sma: make([]decimal.Decimal, 0)}, nil
-	}
-
-	// Preallocate result slice: one average per full window.
-	sma := make([]decimal.Decimal, len(values)-period+1)
 
 	// Compute the sum of the first window.
 	sum := decimal.Zero
@@ -82,6 +80,5 @@ func (i *Sma) Run(parameters any, candlesticks []hermesModels.CandleStick) (SmaO
 		sma[j-period+1] = sum.Div(decimal.NewFromInt(int64(period)))
 	}
 
-	output := SmaOutput{Sma: sma}
-	return output, nil
+	return &SmaOutput{Sma: sma}, nil
 }

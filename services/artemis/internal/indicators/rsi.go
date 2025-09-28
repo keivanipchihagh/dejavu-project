@@ -1,9 +1,9 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -51,20 +51,18 @@ func (i *Rsi) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Relative Strength Index (RSI) for a given set of candlesticks
-func (i *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (RsiOutput, error) {
-
-	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
-		return RsiOutput{}, err
+func (i *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (*RsiOutput, error) {
+	params, err := ValidateIndicatorParams[RsiParams](parameters)
+	if err != nil {
+		return nil, err
 	}
-	params := parameters.(RsiParams)
 
 	// Extract values from candlesticks based on the specified field
 	values := ExtractFieldValues(candlesticks, params.Field)
 
 	n := len(values)
 	if n < params.Period+1 {
-		return RsiOutput{Rsi: make([]decimal.Decimal, 0)}, nil
+		return nil, pkg.ErrInsufficientCandles
 	}
 
 	// Separate gains and losses
@@ -92,8 +90,7 @@ func (i *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (RsiO
 		rsi[idx+1] = i.calculateRSI(avgGain, avgLoss)
 	}
 
-	output := RsiOutput{Rsi: rsi}
-	return output, nil
+	return &RsiOutput{Rsi: rsi}, nil
 }
 
 // calculateRSI calculates the RSI from average gain and average loss

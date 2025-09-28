@@ -1,9 +1,9 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -51,20 +51,18 @@ func (i *Kama) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Kaufman Adaptive Moving Average (KAMA) for a given set of candlesticks
-func (i *Kama) Run(parameters any, candlesticks []hermesModels.CandleStick) (KamaOutput, error) {
-	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
-		return KamaOutput{}, err
+func (i *Kama) Run(parameters any, candlesticks []hermesModels.CandleStick) (*KamaOutput, error) {
+	params, err := ValidateIndicatorParams[KamaParams](parameters)
+	if err != nil {
+		return nil, err
 	}
-	params := parameters.(KamaParams)
 
 	// Extract values from candlesticks based on the specified field
 	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	period := params.Period
 	if n < period {
-		output := KamaOutput{Kama: make([]decimal.Decimal, 0)}
-		return output, nil
+		return nil, pkg.ErrInsufficientCandles
 	}
 
 	// Preallocate result slice
@@ -104,6 +102,5 @@ func (i *Kama) Run(parameters any, candlesticks []hermesModels.CandleStick) (Kam
 		kama[idx] = kama[idx-1].Add(smoothingConstant.Mul(values[j].Sub(kama[idx-1])))
 	}
 
-	output := KamaOutput{Kama: kama}
-	return output, nil
+	return &KamaOutput{Kama: kama}, nil
 }

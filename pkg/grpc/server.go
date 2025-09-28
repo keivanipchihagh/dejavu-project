@@ -29,7 +29,6 @@ func NewGrpcServer(serviceName string) *GrpcServer {
 	// Create server with chained interceptors
 	server := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
-			unaryLoggingInterceptor(serviceName),
 			unaryPrometheusInterceptor(serviceName, metrics),
 		),
 	)
@@ -61,36 +60,6 @@ func (s *GrpcServer) Start(addr string) {
 // before shutting down the server. It does not accept new connections during the shutdown process.
 func (s *GrpcServer) Close() {
 	s.GracefulStop()
-}
-
-// unaryLoggingInterceptor returns a grpc.UnaryServerInterceptor that
-// logs every RPC method call with method name, duration, and status.
-func unaryLoggingInterceptor(serviceName string) grpc.UnaryServerInterceptor {
-	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
-		start := time.Now()
-		methodName := getMethodName(info.FullMethod)
-
-		resp, err := handler(ctx, req)
-		duration := time.Since(start)
-
-		// Log the completion with status and duration
-		statusCode := getStatusCode(err)
-
-		logger := logrus.WithFields(logrus.Fields{
-			"service": serviceName,
-			"method":  methodName,
-			"latency": float64(duration.Nanoseconds()) / 1e6, // Convert to milliseconds
-			"status":  statusCode,
-		})
-
-		if err != nil {
-			logger.WithField("error", err.Error()).Error("RPC method completed with error")
-		} else {
-			logger.Info("RPC method completed successfully")
-		}
-
-		return resp, err
-	}
 }
 
 // unaryPrometheusInterceptor returns a grpc.UnaryServerInterceptor that

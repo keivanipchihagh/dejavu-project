@@ -6,6 +6,7 @@ import (
 	apolloRepositories "github.com/dejavu-project/services/apollo/pkg/repositories"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/indicators"
+	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
@@ -100,7 +101,7 @@ func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *struc
 	if err != nil {
 		return nil, err
 	}
-	// Run indicator)
+	// Run indicator
 	values, err := indicator.Run(parsedParams, candlesticks)
 	if err != nil {
 		return nil, err
@@ -110,8 +111,29 @@ func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *struc
 }
 
 // RunStrategy runs a strategy
-func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *structpb.Struct, candlestickFilter *pb.CandlestickFilter) (map[string][]decimal.Decimal, error) {
-	return nil, nil
+func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *structpb.Struct, candlestickFilter *pb.CandlestickFilter) ([]models.Signal, error) {
+	// Get strategy
+	strategy, ok := strategies.Registry[id]
+	if !ok {
+		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
+	}
+	// Parse the parameters
+	parsedParams, err := strategy.ParseParams(parameters)
+	if err != nil {
+		return nil, err
+	}
+	// Get candlesticks
+	candlesticks, err := h.ListCandlesticks(ctx, candlestickFilter)
+	if err != nil {
+		return nil, err
+	}
+	// Run indicator
+	values, err := strategy.Run(parsedParams, candlesticks)
+	if err != nil {
+		return nil, err
+	}
+	// Validate indicator results
+	return values, err
 }
 
 // GetBacktest returns a backtest

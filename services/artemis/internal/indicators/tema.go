@@ -1,9 +1,9 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -51,27 +51,25 @@ func (i *Tema) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Triple Exponential Moving Average (TEMA) for a given set of candlesticks
-func (i *Tema) Run(parameters any, candlesticks []hermesModels.CandleStick) (TemaOutput, error) {
-	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
-		return TemaOutput{}, err
+func (i *Tema) Run(parameters any, candlesticks []hermesModels.CandleStick) (*TemaOutput, error) {
+	params, err := ValidateIndicatorParams[TemaParams](parameters)
+	if err != nil {
+		return nil, err
 	}
-	params := parameters.(TemaParams)
 
 	// Extract values from candlesticks based on the specified field
 	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	period := params.Period
 	if n < period {
-		output := TemaOutput{Tema: make([]decimal.Decimal, 0)}
-		return output, nil
+		return nil, pkg.ErrInsufficientCandles
 	}
 
 	// Calculate first EMA
 	ema1 := NewEma()
 	ema1Result, err := ema1.Run(EmaParams{Period: period, Field: params.Field}, candlesticks)
 	if err != nil {
-		return TemaOutput{}, err
+		return nil, err
 	}
 
 	// Calculate second EMA on the first EMA result
@@ -84,7 +82,7 @@ func (i *Tema) Run(parameters any, candlesticks []hermesModels.CandleStick) (Tem
 	ema2 := NewEma()
 	ema2Result, err := ema2.Run(EmaParams{Period: period, Field: FieldClose}, ema1Candlesticks)
 	if err != nil {
-		return TemaOutput{}, err
+		return nil, err
 	}
 
 	// Calculate third EMA on the second EMA result
@@ -97,7 +95,7 @@ func (i *Tema) Run(parameters any, candlesticks []hermesModels.CandleStick) (Tem
 	ema3 := NewEma()
 	ema3Result, err := ema3.Run(EmaParams{Period: period, Field: FieldClose}, ema2Candlesticks)
 	if err != nil {
-		return TemaOutput{}, err
+		return nil, err
 	}
 
 	// Calculate TEMA: 3 * EMA1 - 3 * EMA2 + EMA3
@@ -108,6 +106,5 @@ func (i *Tema) Run(parameters any, candlesticks []hermesModels.CandleStick) (Tem
 		tema[j] = ema1Result.Ema[ema1Idx].Mul(decimal.NewFromInt(3)).Sub(ema2Result.Ema[ema2Idx].Mul(decimal.NewFromInt(3))).Add(ema3Result.Ema[j])
 	}
 
-	output := TemaOutput{Tema: tema}
-	return output, nil
+	return &TemaOutput{Tema: tema}, nil
 }

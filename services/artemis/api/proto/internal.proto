@@ -31,7 +31,8 @@ service ArtemisService {
     // Candlesticks
     rpc ListCandlesticks (ListCandlesticksRequest) returns (ListCandlesticksResponse) {
         option (google.api.http) = {
-            get: "/api/v1/candlesticks"
+            post: "/api/v1/candlesticks",
+            body: "*"
         };
     }
     // Optimizations
@@ -118,7 +119,7 @@ message RunStrategyRequest {
 }
 
 message RunStrategyResponse {
-
+    repeated Signal signals = 1;
 }
 
 //-----------------------------------------------------------------------------

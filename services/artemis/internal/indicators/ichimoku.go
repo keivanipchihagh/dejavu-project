@@ -1,9 +1,9 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -58,12 +58,11 @@ func (i *Ichimoku) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Ichimoku Cloud for a given set of candlesticks
-func (i *Ichimoku) Run(parameters any, candlesticks []hermesModels.CandleStick) (IchimokuOutput, error) {
-	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
-		return IchimokuOutput{}, err
+func (i *Ichimoku) Run(parameters any, candlesticks []hermesModels.CandleStick) (*IchimokuOutput, error) {
+	params, err := ValidateIndicatorParams[IchimokuParams](parameters)
+	if err != nil {
+		return nil, err
 	}
-	params := parameters.(IchimokuParams)
 
 	// Extract values from candlesticks based on the specified field
 	values := ExtractFieldValues(candlesticks, params.Field)
@@ -72,14 +71,7 @@ func (i *Ichimoku) Run(parameters any, candlesticks []hermesModels.CandleStick) 
 	minRequired := maxPeriod + params.Displacement
 
 	if n < minRequired {
-		output := IchimokuOutput{
-			TenkanSen:   make([]decimal.Decimal, 0),
-			KijunSen:    make([]decimal.Decimal, 0),
-			SenkouSpanA: make([]decimal.Decimal, 0),
-			SenkouSpanB: make([]decimal.Decimal, 0),
-			ChikouSpan:  make([]decimal.Decimal, 0),
-		}
-		return output, nil
+		return nil, pkg.ErrInsufficientCandles
 	}
 
 	// Calculate Tenkan-sen (Conversion Line)
@@ -97,14 +89,13 @@ func (i *Ichimoku) Run(parameters any, candlesticks []hermesModels.CandleStick) 
 	// Calculate Chikou Span (Lagging Span)
 	chikouSpan := i.calculateChikouSpan(values, params.Displacement)
 
-	output := IchimokuOutput{
+	return &IchimokuOutput{
 		TenkanSen:   tenkanSen,
 		KijunSen:    kijunSen,
 		SenkouSpanA: senkouSpanA,
 		SenkouSpanB: senkouSpanB,
 		ChikouSpan:  chikouSpan,
-	}
-	return output, nil
+	}, nil
 }
 
 // CalculateMidpoint calculates the midpoint between the highest high and lowest low

@@ -243,3 +243,12 @@ func ValuesToProto(values []decimal.Decimal) *pb.Series {
 		Values: series,
 	}
 }
+
+// signalsToProto converts a list of signals to a proto signals
+func signalsToProto(signals []models.Signal) []*pb.Signal {
+	signalsProto := make([]*pb.Signal, len(signals))
+	for i, signal := range signals {
+		signalsProto[i] = signalToProto(&signal)
+	}
+	return signalsProto
+}

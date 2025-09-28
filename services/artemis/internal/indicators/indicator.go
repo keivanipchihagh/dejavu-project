@@ -6,9 +6,11 @@ import (
 	"strconv"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -45,7 +47,7 @@ type BaseIndicator[T any] struct {
 type Indicator[T any] interface {
 	Metadata() models.Indicator
 	ParseParams(*structpb.Struct) (any, error)
-	Run(params any, candlesticks []hermesModels.CandleStick) (T, error)
+	Run(params any, candlesticks []hermesModels.CandleStick) (*T, error)
 }
 
 // Legacy interface for backward compatibility
@@ -251,4 +253,24 @@ func BuildParameters(params any) ([]*pb.Parameter, error) {
 	}
 
 	return defs, nil
+}
+
+// ValidateIndicatorParams performs common validation for indicator parameters
+// It validates the struct and casts to the expected type
+func ValidateIndicatorParams[T any](parameters any) (T, error) {
+	var result T
+
+	// Validate struct
+	validate := validator.New()
+	if err := validate.Struct(parameters); err != nil {
+		return result, err
+	}
+
+	// Cast to expected type
+	params, ok := parameters.(T)
+	if !ok {
+		return result, pkg.ErrInvalidParameters
+	}
+
+	return params, nil
 }

@@ -1,9 +1,9 @@
 package indicators
 
 import (
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -51,27 +51,25 @@ func (i *Dema) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Double Exponential Moving Average (DEMA) for a given set of candlesticks
-func (i *Dema) Run(parameters any, candlesticks []hermesModels.CandleStick) (DemaOutput, error) {
-	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
-		return DemaOutput{}, err
+func (i *Dema) Run(parameters any, candlesticks []hermesModels.CandleStick) (*DemaOutput, error) {
+	params, err := ValidateIndicatorParams[DemaParams](parameters)
+	if err != nil {
+		return nil, err
 	}
-	params := parameters.(DemaParams)
 
 	// Extract values from candlesticks based on the specified field
 	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	period := params.Period
 	if n < period {
-		output := DemaOutput{Dema: make([]decimal.Decimal, 0)}
-		return output, nil
+		return nil, pkg.ErrInsufficientCandles
 	}
 
 	// Calculate first EMA
 	ema1 := NewEma()
 	ema1Result, err := ema1.Run(EmaParams{Period: period, Field: params.Field}, candlesticks)
 	if err != nil {
-		return DemaOutput{}, err
+		return nil, err
 	}
 
 	// Calculate second EMA on the first EMA result
@@ -84,7 +82,7 @@ func (i *Dema) Run(parameters any, candlesticks []hermesModels.CandleStick) (Dem
 	ema2 := NewEma()
 	ema2Result, err := ema2.Run(EmaParams{Period: period, Field: FieldClose}, ema1Candlesticks)
 	if err != nil {
-		return DemaOutput{}, err
+		return nil, err
 	}
 
 	// Calculate DEMA: 2 * EMA1 - EMA2
@@ -94,6 +92,5 @@ func (i *Dema) Run(parameters any, candlesticks []hermesModels.CandleStick) (Dem
 		dema[j] = ema1Result.Ema[ema1Idx].Mul(decimal.NewFromInt(2)).Sub(ema2Result.Ema[j])
 	}
 
-	output := DemaOutput{Dema: dema}
-	return output, nil
+	return &DemaOutput{Dema: dema}, nil
 }

@@ -1,6 +1,11 @@
 package pkg
 
-import "errors"
+import (
+	"errors"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
 
 var (
 	ErrInvalidQuantity   = errors.New("invalid quantity")
@@ -34,5 +39,9 @@ var (
 	ErrInvalidTakeProfitPrice = errors.New("invalid take-profit price")
 
 	// Indicators
-	ErrIndicatorNotFound = errors.New("indicator not found")
+	ErrIndicatorNotFound   = status.Error(codes.NotFound, "indicator not found")
+	ErrInsufficientCandles = status.Error(codes.InvalidArgument, "insufficient candles")
+	ErrInvalidParameters   = status.Error(codes.InvalidArgument, "invalid parameters")
+	// Strategies
+	ErrStrategyNotFound = status.Error(codes.NotFound, "strategy not found")
 )
