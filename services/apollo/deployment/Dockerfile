@@ -30,11 +30,5 @@ WORKDIR /app
 # Copy the compiled binary and required files
 COPY --from=builder /app/main .
 
-# Copy template and static files
-COPY --from=builder /app/services/apollo/internal/templates ./services/apollo/internal/templates
-COPY --from=builder /app/services/apollo/internal/static ./services/apollo/internal/static
-
 # Run the executable
-RUN chmod +x /app/main
-
 CMD ["./main"]

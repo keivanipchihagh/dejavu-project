@@ -62,6 +62,7 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 // 	return &pb.RunBacktestResponse{}, nil
 // }
 
+// GetBacktest returns a backtest
 func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*pb.GetBacktestResponse, error) {
 	id := uuid.MustParse(req.Id)
 	backtest, err := s.handler.GetBacktest(ctx, id)
@@ -74,15 +75,25 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 	}, nil
 }
 
-// GetCandlesticks returns a list of candlesticks
-func (s *Server) GetCandlesticks(ctx context.Context, req *pb.GetCandlesticksRequest) (*pb.GetCandlesticksResponse, error) {
-	brokerId := req.BrokerId
-	symbolId := req.SymbolId
-	interval := req.Interval
-	from := req.From
-	to := req.To
+// ListBacktests returns a list of backtests
+func (s *Server) ListBacktests(ctx context.Context, req *emptypb.Empty) (*pb.ListBacktestsResponse, error) {
+	backtests, err := s.handler.ListBacktests(ctx)
+	if err != nil {
+		return nil, err
+	}
 
-	candlesticks, err := s.handler.GetCandlesticks(ctx, brokerId, symbolId, interval, from, to)
+	backtestStructs := lo.Map(backtests, func(backtest models.Backtest, _ int) *pb.Backtest {
+		return backtestToProto(&backtest)
+	})
+
+	return &pb.ListBacktestsResponse{
+		Backtests: backtestStructs,
+	}, nil
+}
+
+// ListCandlesticks returns a list of candlesticks
+func (s *Server) ListCandlesticks(ctx context.Context, req *pb.ListCandlesticksRequest) (*pb.ListCandlesticksResponse, error) {
+	candlesticks, err := s.handler.ListCandlesticks(ctx, req.CandlestickFilter)
 	if err != nil {
 		s.logger.WithError(err).Error("Failed to get candlesticks")
 		return nil, err
@@ -92,7 +103,7 @@ func (s *Server) GetCandlesticks(ctx context.Context, req *pb.GetCandlesticksReq
 		return candlestickToProto(&candlestick)
 	})
 
-	return &pb.GetCandlesticksResponse{
+	return &pb.ListCandlesticksResponse{
 		Candlesticks: candlestickStructs,
 	}, nil
 }
@@ -128,12 +139,7 @@ func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationReq
 
 // RunIndicator runs an indicator
 func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) (*pb.RunIndicatorResponse, error) {
-
-	candlestickStructs := lo.Map(req.Candlesticks, func(candlestick *pb.Candlestick, _ int) *hermesModels.CandleStick {
-		return candlestickFromProto(candlestick)
-	})
-
-	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, candlestickStructs, req.Parameters)
+	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, req.CandlestickFilter)
 	if err != nil {
 		return nil, err
 	}
@@ -147,4 +153,9 @@ func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) 
 	return &pb.RunIndicatorResponse{
 		Outputs: outputs,
 	}, nil
+}
+
+// RunStrategy runs a strategy
+func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*pb.RunStrategyResponse, error) {
+	return nil, nil
 }

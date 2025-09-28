@@ -2,7 +2,6 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -51,10 +50,10 @@ func (i *Cci) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Commodity Channel Index (CCI) for a given set of candlesticks
-func (i *Cci) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
+func (i *Cci) Run(parameters any, candlesticks []hermesModels.CandleStick) (CciOutput, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
-		return nil, err
+		return CciOutput{}, err
 	}
 	params := parameters.(CciParams)
 
@@ -71,8 +70,7 @@ func (i *Cci) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	}
 	n := len(typicalPrices)
 	if n < params.Period {
-		output := CciOutput{Cci: make([]decimal.Decimal, 0)}
-		return utils.StructToMap(output), nil
+		return CciOutput{Cci: make([]decimal.Decimal, 0)}, nil
 	}
 
 	// Preallocate result slice
@@ -111,5 +109,5 @@ func (i *Cci) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	}
 
 	output := CciOutput{Cci: cci}
-	return utils.StructToMap(output), nil
+	return output, nil
 }

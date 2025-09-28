@@ -29,7 +29,7 @@ func NewGridSearchWithWorkers(backtestConfig *models.BacktestConfig) (Optimizer,
 	}, nil
 }
 
-func (o *GridSearch) Optimize(strategyName string, paramsGrid map[string][]any, candlesticks []*hermesModels.CandleStick) error {
+func (o *GridSearch) Optimize(strategyName string, paramsGrid map[string][]any, candlesticks []hermesModels.CandleStick) error {
 	paramss := getParameterGrid(paramsGrid)
 
 	// Submit all work items to the worker pool

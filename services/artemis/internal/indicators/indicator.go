@@ -7,6 +7,7 @@ import (
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -14,21 +15,21 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-var Registry = map[string]Indicator{
-	"rsi":      NewRsi(),
-	"sma":      NewSma(),
-	"ema":      NewEma(),
-	"atr":      NewAtr(),
-	"macd":     NewMacd(),
-	"wma":      NewWma(),
-	"tema":     NewTema(),
-	"hma":      NewHma(),
-	"dema":     NewDema(),
-	"tma":      NewTma(),
-	"kama":     NewKama(),
-	"cci":      NewCci(),
-	"boll":     NewBollingerBands(),
-	"ichimoku": NewIchimoku(),
+var Registry = map[string]LegacyIndicator{
+	"rsi":      &LegacyAdapter[RsiOutput]{indicator: NewRsi()},
+	"sma":      &LegacyAdapter[SmaOutput]{indicator: NewSma()},
+	"ema":      &LegacyAdapter[EmaOutput]{indicator: NewEma()},
+	"atr":      &LegacyAdapter[AtrOutput]{indicator: NewAtr()},
+	"macd":     &LegacyAdapter[MacdOutput]{indicator: NewMacd()},
+	"wma":      &LegacyAdapter[WmaOutput]{indicator: NewWma()},
+	"tema":     &LegacyAdapter[TemaOutput]{indicator: NewTema()},
+	"hma":      &LegacyAdapter[HmaOutput]{indicator: NewHma()},
+	"dema":     &LegacyAdapter[DemaOutput]{indicator: NewDema()},
+	"tma":      &LegacyAdapter[TmaOutput]{indicator: NewTma()},
+	"kama":     &LegacyAdapter[KamaOutput]{indicator: NewKama()},
+	"cci":      &LegacyAdapter[CciOutput]{indicator: NewCci()},
+	"boll":     &LegacyAdapter[BollingerBandsOutput]{indicator: NewBollingerBands()},
+	"ichimoku": &LegacyAdapter[IchimokuOutput]{indicator: NewIchimoku()},
 }
 
 type BaseIndicator[T any] struct {
@@ -40,10 +41,39 @@ type BaseIndicator[T any] struct {
 	Tags        []string
 }
 
-type Indicator interface {
+// Generic indicator interface that allows specific output types
+type Indicator[T any] interface {
 	Metadata() models.Indicator
 	ParseParams(*structpb.Struct) (any, error)
-	Run(params any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error)
+	Run(params any, candlesticks []hermesModels.CandleStick) (T, error)
+}
+
+// Legacy interface for backward compatibility
+type LegacyIndicator interface {
+	Metadata() models.Indicator
+	ParseParams(*structpb.Struct) (any, error)
+	Run(params any, candlesticks []hermesModels.CandleStick) (map[string][]decimal.Decimal, error)
+}
+
+// Adapter to convert generic indicators to legacy interface
+type LegacyAdapter[T any] struct {
+	indicator Indicator[T]
+}
+
+func (a *LegacyAdapter[T]) Metadata() models.Indicator {
+	return a.indicator.Metadata()
+}
+
+func (a *LegacyAdapter[T]) ParseParams(s *structpb.Struct) (any, error) {
+	return a.indicator.ParseParams(s)
+}
+
+func (a *LegacyAdapter[T]) Run(params any, candlesticks []hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
+	result, err := a.indicator.Run(params, candlesticks)
+	if err != nil {
+		return nil, err
+	}
+	return utils.StructToMap(result), nil
 }
 
 func ParseParams[T any](reqParams *structpb.Struct) (T, error) {
@@ -125,7 +155,7 @@ const (
 )
 
 // ExtractFieldValues extracts values from candlesticks based on the specified field
-func ExtractFieldValues(candlesticks []*hermesModels.CandleStick, field FieldType) []decimal.Decimal {
+func ExtractFieldValues(candlesticks []hermesModels.CandleStick, field FieldType) []decimal.Decimal {
 	values := make([]decimal.Decimal, len(candlesticks))
 	for i, candle := range candlesticks {
 		switch field {

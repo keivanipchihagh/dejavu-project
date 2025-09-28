@@ -100,7 +100,7 @@ func RegisterApolloServiceHandlerServer(ctx context.Context, mux *runtime.ServeM
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/apollo.ApolloService/ListBrokers", runtime.WithHTTPPathPattern("/v1/brokers"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/apollo.ApolloService/ListBrokers", runtime.WithHTTPPathPattern("/api/v1/brokers"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -125,7 +125,7 @@ func RegisterApolloServiceHandlerServer(ctx context.Context, mux *runtime.ServeM
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/apollo.ApolloService/ListSymbols", runtime.WithHTTPPathPattern("/v1/symbols"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/apollo.ApolloService/ListSymbols", runtime.WithHTTPPathPattern("/api/v1/symbols"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -150,7 +150,7 @@ func RegisterApolloServiceHandlerServer(ctx context.Context, mux *runtime.ServeM
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/apollo.ApolloService/ListIntervals", runtime.WithHTTPPathPattern("/v1/intervals"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/apollo.ApolloService/ListIntervals", runtime.WithHTTPPathPattern("/api/v1/intervals"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -214,7 +214,7 @@ func RegisterApolloServiceHandlerClient(ctx context.Context, mux *runtime.ServeM
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/apollo.ApolloService/ListBrokers", runtime.WithHTTPPathPattern("/v1/brokers"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/apollo.ApolloService/ListBrokers", runtime.WithHTTPPathPattern("/api/v1/brokers"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -236,7 +236,7 @@ func RegisterApolloServiceHandlerClient(ctx context.Context, mux *runtime.ServeM
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/apollo.ApolloService/ListSymbols", runtime.WithHTTPPathPattern("/v1/symbols"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/apollo.ApolloService/ListSymbols", runtime.WithHTTPPathPattern("/api/v1/symbols"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -258,7 +258,7 @@ func RegisterApolloServiceHandlerClient(ctx context.Context, mux *runtime.ServeM
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/apollo.ApolloService/ListIntervals", runtime.WithHTTPPathPattern("/v1/intervals"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/apollo.ApolloService/ListIntervals", runtime.WithHTTPPathPattern("/api/v1/intervals"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -278,11 +278,11 @@ func RegisterApolloServiceHandlerClient(ctx context.Context, mux *runtime.ServeM
 }
 
 var (
-	pattern_ApolloService_ListBrokers_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1}, []string{"v1", "brokers"}, ""))
+	pattern_ApolloService_ListBrokers_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "brokers"}, ""))
 
-	pattern_ApolloService_ListSymbols_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1}, []string{"v1", "symbols"}, ""))
+	pattern_ApolloService_ListSymbols_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "symbols"}, ""))
 
-	pattern_ApolloService_ListIntervals_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1}, []string{"v1", "intervals"}, ""))
+	pattern_ApolloService_ListIntervals_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "intervals"}, ""))
 )
 
 var (

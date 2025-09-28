@@ -2,7 +2,6 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -59,10 +58,10 @@ func (i *Ichimoku) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Ichimoku Cloud for a given set of candlesticks
-func (i *Ichimoku) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
+func (i *Ichimoku) Run(parameters any, candlesticks []hermesModels.CandleStick) (IchimokuOutput, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
-		return nil, err
+		return IchimokuOutput{}, err
 	}
 	params := parameters.(IchimokuParams)
 
@@ -80,7 +79,7 @@ func (i *Ichimoku) Run(parameters any, candlesticks []*hermesModels.CandleStick)
 			SenkouSpanB: make([]decimal.Decimal, 0),
 			ChikouSpan:  make([]decimal.Decimal, 0),
 		}
-		return utils.StructToMap(output), nil
+		return output, nil
 	}
 
 	// Calculate Tenkan-sen (Conversion Line)
@@ -105,7 +104,7 @@ func (i *Ichimoku) Run(parameters any, candlesticks []*hermesModels.CandleStick)
 		SenkouSpanB: senkouSpanB,
 		ChikouSpan:  chikouSpan,
 	}
-	return utils.StructToMap(output), nil
+	return output, nil
 }
 
 // CalculateMidpoint calculates the midpoint between the highest high and lowest low

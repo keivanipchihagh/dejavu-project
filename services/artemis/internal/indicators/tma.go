@@ -2,7 +2,6 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -52,10 +51,10 @@ func (i *Tma) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Triangular Moving Average (TMA) for a given set of candlesticks
-func (i *Tma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
+func (i *Tma) Run(parameters any, candlesticks []hermesModels.CandleStick) (TmaOutput, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
-		return nil, err
+		return TmaOutput{}, err
 	}
 	params := parameters.(TmaParams)
 
@@ -64,8 +63,7 @@ func (i *Tma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	n := len(values)
 	period := params.Period
 	if n < period {
-		output := TmaOutput{Tma: make([]decimal.Decimal, 0)}
-		return utils.StructToMap(output), nil
+		return TmaOutput{Tma: make([]decimal.Decimal, 0)}, nil
 	}
 
 	// Calculate triangular weights
@@ -96,5 +94,5 @@ func (i *Tma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	}
 
 	output := TmaOutput{Tma: tma}
-	return utils.StructToMap(output), nil
+	return output, nil
 }

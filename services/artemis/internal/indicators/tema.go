@@ -2,7 +2,6 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -52,10 +51,10 @@ func (i *Tema) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Triple Exponential Moving Average (TEMA) for a given set of candlesticks
-func (i *Tema) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
+func (i *Tema) Run(parameters any, candlesticks []hermesModels.CandleStick) (TemaOutput, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
-		return nil, err
+		return TemaOutput{}, err
 	}
 	params := parameters.(TemaParams)
 
@@ -65,53 +64,50 @@ func (i *Tema) Run(parameters any, candlesticks []*hermesModels.CandleStick) (ma
 	period := params.Period
 	if n < period {
 		output := TemaOutput{Tema: make([]decimal.Decimal, 0)}
-		return utils.StructToMap(output), nil
+		return output, nil
 	}
 
 	// Calculate first EMA
 	ema1 := NewEma()
-	ema1ResultMap, err := ema1.Run(EmaParams{Period: period, Field: params.Field}, candlesticks)
+	ema1Result, err := ema1.Run(EmaParams{Period: period, Field: params.Field}, candlesticks)
 	if err != nil {
-		return nil, err
+		return TemaOutput{}, err
 	}
-	ema1Result := ema1ResultMap["ema"]
 
 	// Calculate second EMA on the first EMA result
 	// Convert ema1Result to candlesticks format for EMA calculation
-	ema1Candlesticks := make([]*hermesModels.CandleStick, len(ema1Result))
-	for j, value := range ema1Result {
-		ema1Candlesticks[j] = &hermesModels.CandleStick{Close: value}
+	ema1Candlesticks := make([]hermesModels.CandleStick, len(ema1Result.Ema))
+	for j, value := range ema1Result.Ema {
+		ema1Candlesticks[j] = hermesModels.CandleStick{Close: value}
 	}
 
 	ema2 := NewEma()
-	ema2ResultMap, err := ema2.Run(EmaParams{Period: period, Field: FieldClose}, ema1Candlesticks)
+	ema2Result, err := ema2.Run(EmaParams{Period: period, Field: FieldClose}, ema1Candlesticks)
 	if err != nil {
-		return nil, err
+		return TemaOutput{}, err
 	}
-	ema2Result := ema2ResultMap["ema"]
 
 	// Calculate third EMA on the second EMA result
 	// Convert ema2Result to candlesticks format for EMA calculation
-	ema2Candlesticks := make([]*hermesModels.CandleStick, len(ema2Result))
-	for j, value := range ema2Result {
-		ema2Candlesticks[j] = &hermesModels.CandleStick{Close: value}
+	ema2Candlesticks := make([]hermesModels.CandleStick, len(ema2Result.Ema))
+	for j, value := range ema2Result.Ema {
+		ema2Candlesticks[j] = hermesModels.CandleStick{Close: value}
 	}
 
 	ema3 := NewEma()
-	ema3ResultMap, err := ema3.Run(EmaParams{Period: period, Field: FieldClose}, ema2Candlesticks)
+	ema3Result, err := ema3.Run(EmaParams{Period: period, Field: FieldClose}, ema2Candlesticks)
 	if err != nil {
-		return nil, err
+		return TemaOutput{}, err
 	}
-	ema3Result := ema3ResultMap["ema"]
 
 	// Calculate TEMA: 3 * EMA1 - 3 * EMA2 + EMA3
-	tema := make([]decimal.Decimal, len(ema3Result))
+	tema := make([]decimal.Decimal, len(ema3Result.Ema))
 	for j := range tema {
-		ema1Idx := len(ema1Result) - len(ema3Result) + j
-		ema2Idx := len(ema2Result) - len(ema3Result) + j
-		tema[j] = ema1Result[ema1Idx].Mul(decimal.NewFromInt(3)).Sub(ema2Result[ema2Idx].Mul(decimal.NewFromInt(3))).Add(ema3Result[j])
+		ema1Idx := len(ema1Result.Ema) - len(ema3Result.Ema) + j
+		ema2Idx := len(ema2Result.Ema) - len(ema3Result.Ema) + j
+		tema[j] = ema1Result.Ema[ema1Idx].Mul(decimal.NewFromInt(3)).Sub(ema2Result.Ema[ema2Idx].Mul(decimal.NewFromInt(3))).Add(ema3Result.Ema[j])
 	}
 
 	output := TemaOutput{Tema: tema}
-	return utils.StructToMap(output), nil
+	return output, nil
 }

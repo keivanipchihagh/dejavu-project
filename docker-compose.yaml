@@ -5,6 +5,11 @@ x-logging: &logging
       max-size: "10m"
       max-file: "3"
 
+x-prometheus-labels: &prometheus-labels
+  prometheus.scrape: "true"
+  prometheus.port: "9090"
+  prometheus.path: "/metrics"
+
 x-common-env: &common-env
   # Kafka
   KAFKA_BOOTSTRAP_SERVERS: "localhost:9092"
@@ -47,20 +52,17 @@ services:
     environment:
       <<: *common-env
       GRPC_ADDRESS: "0.0.0.0:50051"
+    labels:
+      app: apollo
+      env: prod
+      <<: *prometheus-labels
     ports:
       - "81:80"
       - "50051:50051"
     build:
       context: .
       dockerfile: ./services/apollo/deployment/Dockerfile
-    deploy:
-      resources:
-        limits:
-          cpus: 0.2
-          memory: 256M
-        reservations:
-          cpus: 0.1
-          memory: 128M
+    mem_limit: 32MiB
     networks:
       - internal
 
@@ -72,20 +74,17 @@ services:
     environment:
       <<: *common-env
       GRPC_ADDRESS: "0.0.0.0:50051"
+    labels:
+      app: artemis
+      env: prod
+      <<: *prometheus-labels
     ports:
       - "82:80"
       - "50052:50051"
     build:
       context: .
       dockerfile: ./services/artemis/deployment/Dockerfile
-    deploy:
-      resources:
-        limits:
-          cpus: 0.2
-          memory: 256M
-        reservations:
-          cpus: 0.1
-          memory: 128M
+    mem_limit: 32MiB
     networks:
       - internal
 
@@ -97,17 +96,14 @@ services:
     environment:
       <<: *common-env
       SYMBOLS: "btcusdt,ethusdt"
+    labels:
+      app: hermes
+      env: prod
+      <<: *prometheus-labels
     build:
       context: .
       dockerfile: ./services/hermes/deployment/Dockerfile
-    deploy:
-      resources:
-        limits:
-          cpus: 0.2
-          memory: 256M
-        reservations:
-          cpus: 0.1
-          memory: 128M
+    mem_limit: 32MiB
     networks:
       - internal
 

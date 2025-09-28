@@ -17,6 +17,7 @@ type Prometheus struct {
 func NewPrometheus(port int) *Prometheus {
 	return &Prometheus{
 		port: port,
+		mux:  http.NewServeMux(),
 	}
 }
 
@@ -25,7 +26,7 @@ func NewPrometheus(port int) *Prometheus {
 // If the server fails to start, a warning is logged with the error.
 func (p *Prometheus) RunHTTPServer() {
 	// Prometheus metrics endpoint
-	http.Handle("/metrics", promhttp.Handler())
+	p.mux.Handle("/metrics", promhttp.Handler())
 
 	if err := http.ListenAndServe(fmt.Sprintf(":%d", p.port), p.mux); err != nil {
 		logrus.Warn("failed to listen prometheus server: ", err)

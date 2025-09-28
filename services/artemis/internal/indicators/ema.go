@@ -2,7 +2,6 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -52,10 +51,10 @@ func (i *Ema) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Exponential Moving Average (EMA) for a given set of candlesticks
-func (i *Ema) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
+func (i *Ema) Run(parameters any, candlesticks []hermesModels.CandleStick) (EmaOutput, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
-		return nil, err
+		return EmaOutput{}, err
 	}
 	params := parameters.(EmaParams)
 
@@ -63,8 +62,7 @@ func (i *Ema) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	values := ExtractFieldValues(candlesticks, params.Field)
 	n := len(values)
 	if n < params.Period {
-		output := EmaOutput{Ema: make([]decimal.Decimal, 0)}
-		return utils.StructToMap(output), nil
+		return EmaOutput{Ema: make([]decimal.Decimal, 0)}, nil
 	}
 
 	// Preallocate result slice: one EMA per position after the initial window.
@@ -87,5 +85,5 @@ func (i *Ema) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	}
 
 	output := EmaOutput{Ema: ema}
-	return utils.StructToMap(output), nil
+	return output, nil
 }

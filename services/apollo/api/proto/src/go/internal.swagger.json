@@ -16,7 +16,7 @@
     "application/json"
   ],
   "paths": {
-    "/v1/brokers": {
+    "/api/v1/brokers": {
       "get": {
         "summary": "Brokers",
         "operationId": "ApolloService_ListBrokers",
@@ -39,7 +39,7 @@
         ]
       }
     },
-    "/v1/intervals": {
+    "/api/v1/intervals": {
       "get": {
         "summary": "Intervals",
         "operationId": "ApolloService_ListIntervals",
@@ -62,7 +62,7 @@
         ]
       }
     },
-    "/v1/symbols": {
+    "/api/v1/symbols": {
       "get": {
         "summary": "Symbols",
         "operationId": "ApolloService_ListSymbols",

@@ -10,5 +10,5 @@ type OptimizerImpl struct {
 }
 
 type Optimizer interface {
-	Optimize(strategyname string, paramGrid map[string][]any, candlesticks []*hermesModels.CandleStick) error
+	Optimize(strategyname string, paramGrid map[string][]any, candlesticks []hermesModels.CandleStick) error
 }

@@ -14,50 +14,75 @@ service ArtemisService {
     // Backtest
     rpc RunBacktest (RunBacktestRequest) returns (RunBacktestResponse) {
         option (google.api.http) = {
-            post: "/v1/backtests/run"
+            post: "/api/v1/backtests/run"
             body: "*"
         };
     };
     rpc GetBacktest (GetBacktestRequest) returns (GetBacktestResponse)  {
         option (google.api.http) = {
-            get: "/v1/backtests/{id}"
+            get: "/api/v1/backtests/{id}"
+        };
+    }
+    rpc ListBacktests (google.protobuf.Empty) returns (ListBacktestsResponse)  {
+        option (google.api.http) = {
+            get: "/api/v1/backtests"
         };
     }
     // Candlesticks
-    rpc GetCandlesticks (GetCandlesticksRequest) returns (GetCandlesticksResponse) {
+    rpc ListCandlesticks (ListCandlesticksRequest) returns (ListCandlesticksResponse) {
         option (google.api.http) = {
-            get: "/v1/candlesticks"
+            get: "/api/v1/candlesticks"
         };
     }
     // Optimizations
     rpc ListOptimizations (google.protobuf.Empty) returns (ListOptimizationsResponse) {
         option (google.api.http) = {
-            get: "/v1/optimizations"
+            get: "/api/v1/optimizations"
         };
     }
     rpc GetOptimization (GetOptimizationRequest) returns (GetOptimizationResponse)  {
         option (google.api.http) = {
-            get: "/v1/optimizations/{id}"
+            get: "/api/v1/optimizations/{id}"
+        };
+    }
+    rpc RunOptimization (RunOptimizationRequest) returns (RunOptimizationResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/optimizations/run"
+            body: "*"
         };
     }
     // Indicators
     rpc ListIndicators (google.protobuf.Empty) returns (ListIndicatorsResponse) {
         option (google.api.http) = {
-            get: "/v1/indicators"
+            get: "/api/v1/indicators"
         };
     }
     rpc RunIndicator (RunIndicatorRequest) returns (RunIndicatorResponse) {
         option (google.api.http) = {
-            post: "/v1/indicators/run"
+            post: "/api/v1/indicators/run"
             body: "*"
         };
     }
     // Strategies
     rpc ListStrategies (google.protobuf.Empty) returns (ListStrategiesResponse) {
         option (google.api.http) = {
-            get: "/v1/strategies"
+            get: "/api/v1/strategies"
         };
     }
+    rpc RunStrategy (RunStrategyRequest) returns (RunStrategyResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/strategies/run"
+            body: "*"
+        };
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListBacktests
+//-----------------------------------------------------------------------------
+
+message ListBacktestsResponse {
+    repeated Backtest backtests = 1;
 }
 
 //-----------------------------------------------------------------------------
@@ -65,9 +90,9 @@ service ArtemisService {
 //-----------------------------------------------------------------------------
 
 message RunIndicatorRequest {
-    string id                         = 1;
-    google.protobuf.Struct parameters = 2;
-    repeated Candlestick candlesticks = 3;
+    string id                            = 1;
+    google.protobuf.Struct parameters    = 2;
+    CandlestickFilter candlestick_filter = 3;
 }
 
 message RunIndicatorResponse {
@@ -80,6 +105,20 @@ message RunIndicatorResponse {
 
 message ListStrategiesResponse {
     repeated Strategy strategies = 1;
+}
+
+// -----------------------------------------------------------------------------
+// Messages: RunStrategy
+// -----------------------------------------------------------------------------
+
+message RunStrategyRequest {
+    string id                            = 1;
+    google.protobuf.Struct parameters    = 2;
+    CandlestickFilter candlestick_filter = 3;
+}
+
+message RunStrategyResponse {
+
 }
 
 //-----------------------------------------------------------------------------
@@ -110,6 +149,18 @@ message GetOptimizationResponse {
     Optimization optimization = 1;
 }
 
+// -----------------------------------------------------------------------------
+// Messages: RunOptimization
+// -----------------------------------------------------------------------------
+
+message RunOptimizationRequest {
+    CandlestickFilter candlestick_filter = 5;
+}
+
+message RunOptimizationResponse {
+    Optimization optimization = 1;
+}
+
 //-----------------------------------------------------------------------------
 // Messages: GetBacktest
 //-----------------------------------------------------------------------------
@@ -128,13 +179,12 @@ message GetBacktestResponse {
 
 message RunBacktestRequest {
     // Strategy
-    string strategy_id                 = 1;
-    map<string, string> strategy_params = 2;
+    string strategy_id                   = 1;
+    map<string, string> strategy_params  = 2;
     // Backtest
-    double initial_capital             = 3;
-    double commission_ptc              = 4;
-    // Candlesticks
-    repeated Candlestick candlesticks  = 5;
+    double initial_capital               = 3;
+    double commission_ptc                = 4;
+    CandlestickFilter candlestick_filter = 5;
 }
 
 message RunBacktestResponse {
@@ -143,17 +193,13 @@ message RunBacktestResponse {
 }
 
 //-----------------------------------------------------------------------------
-// Messages: GetCandlesticks
+// Messages: ListCandlesticks
 //-----------------------------------------------------------------------------
 
-message GetCandlesticksRequest {
-    int32 symbol_id = 1 [(google.api.field_behavior) = REQUIRED];
-    int32 broker_id = 2 [(google.api.field_behavior) = REQUIRED];
-    string interval = 3 [(google.api.field_behavior) = REQUIRED];
-    int64 from      = 4 [(google.api.field_behavior) = REQUIRED];
-    int64 to        = 5 [(google.api.field_behavior) = REQUIRED];
+message ListCandlesticksRequest {
+    CandlestickFilter candlestick_filter = 1;
 }
 
-message GetCandlesticksResponse {
+message ListCandlesticksResponse {
     repeated Candlestick candlesticks = 1;
 }

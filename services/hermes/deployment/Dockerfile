@@ -31,6 +31,4 @@ WORKDIR /app
 COPY --from=builder /app/main .
 
 # Run the executable
-RUN chmod +x /app/main
-
 CMD ["./main"]

@@ -2,7 +2,6 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -52,10 +51,10 @@ func (i *Wma) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Weighted Moving Average (WMA) for a given set of candlesticks
-func (i *Wma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
+func (i *Wma) Run(parameters any, candlesticks []hermesModels.CandleStick) (WmaOutput, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
-		return nil, err
+		return WmaOutput{}, err
 	}
 	params := parameters.(WmaParams)
 
@@ -64,8 +63,7 @@ func (i *Wma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	n := len(values)
 	period := params.Period
 	if n < period {
-		output := WmaOutput{Wma: make([]decimal.Decimal, 0)}
-		return utils.StructToMap(output), nil
+		return WmaOutput{Wma: make([]decimal.Decimal, 0)}, nil
 	}
 
 	// Preallocate result slice
@@ -88,5 +86,5 @@ func (i *Wma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	}
 
 	output := WmaOutput{Wma: wma}
-	return utils.StructToMap(output), nil
+	return output, nil
 }

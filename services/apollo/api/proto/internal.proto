@@ -12,19 +12,19 @@ service ApolloService {
     // Brokers
     rpc ListBrokers (google.protobuf.Empty) returns (ListBrokersResponse) {
         option (google.api.http) = {
-            get: "/v1/brokers"
+            get: "/api/v1/brokers"
         };
     }
     // Symbols
     rpc ListSymbols (google.protobuf.Empty) returns (ListSymbolsResponse) {
         option (google.api.http) = {
-            get: "/v1/symbols"
+            get: "/api/v1/symbols"
         };
     }
     // Intervals
    rpc ListIntervals (google.protobuf.Empty) returns (ListIntervalsResponse) {
         option (google.api.http) = {
-            get: "/v1/intervals"
+            get: "/api/v1/intervals"
         };
     }
 }

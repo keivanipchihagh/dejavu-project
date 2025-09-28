@@ -16,7 +16,29 @@
     "application/json"
   ],
   "paths": {
-    "/v1/backtests/run": {
+    "/api/v1/backtests": {
+      "get": {
+        "operationId": "ArtemisService_ListBacktests",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisListBacktestsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/backtests/run": {
       "post": {
         "summary": "Backtest",
         "operationId": "ArtemisService_RunBacktest",
@@ -49,7 +71,7 @@
         ]
       }
     },
-    "/v1/backtests/{id}": {
+    "/api/v1/backtests/{id}": {
       "get": {
         "operationId": "ArtemisService_GetBacktest",
         "responses": {
@@ -79,15 +101,15 @@
         ]
       }
     },
-    "/v1/candlesticks": {
+    "/api/v1/candlesticks": {
       "get": {
         "summary": "Candlesticks",
-        "operationId": "ArtemisService_GetCandlesticks",
+        "operationId": "ArtemisService_ListCandlesticks",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/artemisGetCandlesticksResponse"
+              "$ref": "#/definitions/artemisListCandlesticksResponse"
             }
           },
           "default": {
@@ -99,36 +121,36 @@
         },
         "parameters": [
           {
-            "name": "symbolId",
+            "name": "candlestickFilter.symbolId",
             "in": "query",
-            "required": true,
+            "required": false,
             "type": "integer",
             "format": "int32"
           },
           {
-            "name": "brokerId",
+            "name": "candlestickFilter.brokerId",
             "in": "query",
-            "required": true,
+            "required": false,
             "type": "integer",
             "format": "int32"
           },
           {
-            "name": "interval",
+            "name": "candlestickFilter.intervalId",
             "in": "query",
-            "required": true,
+            "required": false,
             "type": "string"
           },
           {
-            "name": "from",
+            "name": "candlestickFilter.from",
             "in": "query",
-            "required": true,
+            "required": false,
             "type": "string",
             "format": "int64"
           },
           {
-            "name": "to",
+            "name": "candlestickFilter.to",
             "in": "query",
-            "required": true,
+            "required": false,
             "type": "string",
             "format": "int64"
           }
@@ -138,7 +160,7 @@
         ]
       }
     },
-    "/v1/indicators": {
+    "/api/v1/indicators": {
       "get": {
         "summary": "Indicators",
         "operationId": "ArtemisService_ListIndicators",
@@ -161,7 +183,7 @@
         ]
       }
     },
-    "/v1/indicators/run": {
+    "/api/v1/indicators/run": {
       "post": {
         "operationId": "ArtemisService_RunIndicator",
         "responses": {
@@ -193,7 +215,7 @@
         ]
       }
     },
-    "/v1/optimizations": {
+    "/api/v1/optimizations": {
       "get": {
         "summary": "Optimizations",
         "operationId": "ArtemisService_ListOptimizations",
@@ -216,7 +238,39 @@
         ]
       }
     },
-    "/v1/optimizations/{id}": {
+    "/api/v1/optimizations/run": {
+      "post": {
+        "operationId": "ArtemisService_RunOptimization",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisRunOptimizationResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/artemisRunOptimizationRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/optimizations/{id}": {
       "get": {
         "operationId": "ArtemisService_GetOptimization",
         "responses": {
@@ -246,7 +300,7 @@
         ]
       }
     },
-    "/v1/strategies": {
+    "/api/v1/strategies": {
       "get": {
         "summary": "Strategies",
         "operationId": "ArtemisService_ListStrategies",
@@ -264,6 +318,38 @@
             }
           }
         },
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/strategies/run": {
+      "post": {
+        "operationId": "ArtemisService_RunStrategy",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisRunStrategyResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/artemisRunStrategyRequest"
+            }
+          }
+        ],
         "tags": [
           "ArtemisService"
         ]
@@ -350,23 +436,35 @@
         }
       }
     },
+    "artemisCandlestickFilter": {
+      "type": "object",
+      "properties": {
+        "symbolId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "brokerId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "intervalId": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string",
+          "format": "int64"
+        },
+        "to": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
     "artemisGetBacktestResponse": {
       "type": "object",
       "properties": {
         "backtest": {
           "$ref": "#/definitions/artemisBacktest"
-        }
-      }
-    },
-    "artemisGetCandlesticksResponse": {
-      "type": "object",
-      "properties": {
-        "candlesticks": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/artemisCandlestick"
-          }
         }
       }
     },
@@ -407,6 +505,30 @@
           "items": {
             "type": "object",
             "$ref": "#/definitions/artemisParameter"
+          }
+        }
+      }
+    },
+    "artemisListBacktestsResponse": {
+      "type": "object",
+      "properties": {
+        "backtests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisBacktest"
+          }
+        }
+      }
+    },
+    "artemisListCandlesticksResponse": {
+      "type": "object",
+      "properties": {
+        "candlesticks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisCandlestick"
           }
         }
       }
@@ -669,13 +791,8 @@
           "type": "number",
           "format": "double"
         },
-        "candlesticks": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/artemisCandlestick"
-          },
-          "title": "Candlesticks"
+        "candlestickFilter": {
+          "$ref": "#/definitions/artemisCandlestickFilter"
         }
       }
     },
@@ -699,12 +816,8 @@
         "parameters": {
           "type": "object"
         },
-        "candlesticks": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/artemisCandlestick"
-          }
+        "candlestickFilter": {
+          "$ref": "#/definitions/artemisCandlestickFilter"
         }
       }
     },
@@ -718,6 +831,39 @@
           }
         }
       }
+    },
+    "artemisRunOptimizationRequest": {
+      "type": "object",
+      "properties": {
+        "candlestickFilter": {
+          "$ref": "#/definitions/artemisCandlestickFilter"
+        }
+      }
+    },
+    "artemisRunOptimizationResponse": {
+      "type": "object",
+      "properties": {
+        "optimization": {
+          "$ref": "#/definitions/artemisOptimization"
+        }
+      }
+    },
+    "artemisRunStrategyRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "candlestickFilter": {
+          "$ref": "#/definitions/artemisCandlestickFilter"
+        }
+      }
+    },
+    "artemisRunStrategyResponse": {
+      "type": "object"
     },
     "artemisSeries": {
       "type": "object",

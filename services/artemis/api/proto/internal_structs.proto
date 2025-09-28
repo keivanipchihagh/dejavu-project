@@ -165,3 +165,11 @@ message Parameter {
 message Series {
   repeated double values = 1;
 }
+
+message CandlestickFilter {
+  int32 symbol_id    = 1;
+  int32 broker_id    = 2;
+  string interval_id = 3;
+  int64 from         = 4;
+  int64 to           = 5;
+}

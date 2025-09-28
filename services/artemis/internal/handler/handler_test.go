@@ -1,0 +1,355 @@
+package handler
+
+import (
+	"context"
+	"testing"
+
+	apolloModels "github.com/dejavu-project/services/apollo/pkg/models"
+	apolloRepositories "github.com/dejavu-project/services/apollo/pkg/repositories"
+	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/repositories"
+	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
+	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
+	"github.com/golang/mock/gomock"
+	"github.com/google/uuid"
+	"github.com/shopspring/decimal"
+	"github.com/sirupsen/logrus"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// HandlerTestSuite contains all the mocks and handler for testing
+type HandlerTestSuite struct {
+	ctrl             *gomock.Controller
+	handler          *Handler
+	candlestickRepo  *hermesRepositories.MockCandleStickRepository
+	symbolRepo       *apolloRepositories.MockSymbolRepository
+	brokerRepo       *apolloRepositories.MockBrokerRepository
+	backtestRepo     *repositories.MockBacktestRepository
+	optimizationRepo *repositories.MockOptimizationRepository
+	intervalRepo     *apolloRepositories.MockIntervalRepository
+}
+
+// setupHandlerTestSuite creates a new test suite with all mocks
+func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
+	ctrl := gomock.NewController(t)
+
+	// Create mock repositories
+	candlestickRepo := hermesRepositories.NewMockCandleStickRepository(ctrl)
+	symbolRepo := apolloRepositories.NewMockSymbolRepository(ctrl)
+	brokerRepo := apolloRepositories.NewMockBrokerRepository(ctrl)
+	backtestRepo := repositories.NewMockBacktestRepository(ctrl)
+	optimizationRepo := repositories.NewMockOptimizationRepository(ctrl)
+	intervalRepo := apolloRepositories.NewMockIntervalRepository(ctrl)
+
+	// Create handler
+	handler := NewTestHandler(
+		candlestickRepo,
+		symbolRepo,
+		brokerRepo,
+		backtestRepo,
+		optimizationRepo,
+		intervalRepo,
+	)
+
+	return &HandlerTestSuite{
+		ctrl:             ctrl,
+		handler:          handler,
+		candlestickRepo:  candlestickRepo,
+		symbolRepo:       symbolRepo,
+		brokerRepo:       brokerRepo,
+		backtestRepo:     backtestRepo,
+		optimizationRepo: optimizationRepo,
+		intervalRepo:     intervalRepo,
+	}
+}
+
+// teardown cleans up the test suite
+func (ts *HandlerTestSuite) teardown() {
+	ts.ctrl.Finish()
+}
+
+func NewTestHandler(
+	candlestickRepo hermesRepositories.CandleStickRepository,
+	symbolRepo apolloRepositories.SymbolRepository,
+	brokerRepo apolloRepositories.BrokerRepository,
+	backtestRepo repositories.BacktestRepository,
+	optimizationRepo repositories.OptimizationRepository,
+	intervalRepo apolloRepositories.IntervalRepository,
+) *Handler {
+	return &Handler{
+		candlestickRepo:  candlestickRepo,
+		symbolRepo:       symbolRepo,
+		brokerRepo:       brokerRepo,
+		backtestRepo:     backtestRepo,
+		optimizationRepo: optimizationRepo,
+		intervalRepo:     intervalRepo,
+		logger:           logrus.WithField("module", "handlers"),
+	}
+}
+
+// getMockBacktests returns mock backtest data for testing
+func getMockBacktests() []models.Backtest {
+	id, _ := uuid.NewUUID()
+	return []models.Backtest{
+		{Id: id},
+		{Id: id},
+		{Id: id},
+	}
+}
+
+// getMockOptimizations returns mock optimization data for testing
+func getMockOptimizations() []models.Optimization {
+	id, _ := uuid.NewUUID()
+	return []models.Optimization{
+		{Id: id},
+		{Id: id},
+	}
+}
+
+// getMockBroker returns a mock broker for testing
+func getMockBroker() *apolloModels.Broker {
+	return &apolloModels.Broker{Id: 2, Name: "test-broker"}
+}
+
+// getMockSymbol returns a mock symbol for testing
+func getMockSymbol() *apolloModels.Symbol {
+	return &apolloModels.Symbol{Id: 1, Name: "BTCUSD"}
+}
+
+// getMockInterval returns a mock interval for testing
+func getMockInterval() *apolloModels.Interval {
+	return &apolloModels.Interval{Id: "1h", Name: "1 Hour"}
+}
+
+// getMockCandlesticks returns mock candlestick data for testing
+func getMockCandlesticks() []hermesModels.CandleStick {
+	return []hermesModels.CandleStick{
+		{
+			Open:  decimal.NewFromFloat(100),
+			High:  decimal.NewFromFloat(110),
+			Low:   decimal.NewFromFloat(95),
+			Close: decimal.NewFromFloat(105),
+		},
+		{
+			Open:  decimal.NewFromFloat(105),
+			High:  decimal.NewFromFloat(115),
+			Low:   decimal.NewFromFloat(100),
+			Close: decimal.NewFromFloat(110),
+		},
+	}
+}
+
+// getMockCandlestickFilter returns a mock candlestick filter for testing
+func getMockCandlestickFilter() *pb.CandlestickFilter {
+	return &pb.CandlestickFilter{
+		SymbolId:   1,
+		BrokerId:   2,
+		IntervalId: "1h",
+		From:       1000,
+		To:         2000,
+	}
+}
+
+// getMockOptimization returns a single mock optimization for testing
+func getMockOptimization(id uuid.UUID) *models.Optimization {
+	return &models.Optimization{Id: id}
+}
+
+// getMockBacktest returns a single mock backtest for testing
+func getMockBacktest(id uuid.UUID) *models.Backtest {
+	return &models.Backtest{Id: id}
+}
+
+// Helper function to create a context for testing
+func getTestContext() context.Context {
+	return context.Background()
+}
+
+// TestListBacktests tests the ListBacktests handler
+func TestListBacktests(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return all backtests", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations
+		mockBacktests := getMockBacktests()
+		ts.backtestRepo.EXPECT().List(ctx).Return(mockBacktests, nil).Times(1)
+
+		// Call the handler
+		backtests, err := ts.handler.ListBacktests(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, backtests, len(mockBacktests))
+	})
+}
+
+func TestListOptimizations(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return all optimizations", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations
+		mockOptimizations := getMockOptimizations()
+		ts.optimizationRepo.EXPECT().List(ctx).Return(mockOptimizations, nil).Times(1)
+
+		// Call the handler
+		optimizations, err := ts.handler.ListOptimizations(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, optimizations, len(mockOptimizations))
+	})
+}
+
+func TestGetBacktest(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return backtest by id", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup test data using helper functions
+		testID := uuid.New()
+		mockBacktest := getMockBacktest(testID)
+
+		// Setup mock expectations
+		ts.backtestRepo.EXPECT().Get(ctx, testID).Return(mockBacktest, nil).Times(1)
+
+		// Call the handler
+		backtest, err := ts.handler.GetBacktest(ctx, testID)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Equal(t, testID, backtest.Id)
+	})
+}
+
+// TestListCandlesticks tests the ListCandlesticks handler
+func TestListCandlesticks(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return candlesticks successfully", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup test data using helper functions
+		filter := getMockCandlestickFilter()
+		mockBroker := getMockBroker()
+		mockSymbol := getMockSymbol()
+		mockInterval := getMockInterval()
+		mockCandlesticks := getMockCandlesticks()
+
+		// Setup mock expectations
+		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(mockBroker, nil).Times(1)
+
+		ts.symbolRepo.EXPECT().Get(ctx, int32(1)).Return(mockSymbol, nil).Times(1)
+
+		ts.intervalRepo.EXPECT().Get(ctx, "1h").Return(mockInterval, nil).Times(1)
+
+		ts.candlestickRepo.EXPECT().List(ctx, "test-broker", "BTCUSD", mockInterval, int64(1000), int64(2000)).Return(mockCandlesticks, nil).Times(1)
+
+		// Call the handler
+		candlesticks, err := ts.handler.ListCandlesticks(ctx, filter)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, candlesticks, 2)
+		assert.Equal(t, decimal.NewFromFloat(100), candlesticks[0].Open)
+		assert.Equal(t, decimal.NewFromFloat(110), candlesticks[1].Close)
+	})
+
+	t.Run("should return error when broker not found", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup test data using helper functions
+		filter := getMockCandlestickFilter()
+
+		// Setup mock expectations
+		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(nil, assert.AnError).Times(1)
+
+		// Call the handler
+		candlesticks, err := ts.handler.ListCandlesticks(ctx, filter)
+
+		// Verify results
+		require.Error(t, err)
+		assert.Nil(t, candlesticks)
+	})
+}
+
+// TestGetOptimization tests the GetOptimization handler
+func TestGetOptimization(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return optimization by id", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup test data using helper functions
+		testID := uuid.New()
+		mockOptimization := getMockOptimization(testID)
+
+		// Setup mock expectations
+		ts.optimizationRepo.EXPECT().Get(ctx, testID).Return(mockOptimization, nil).Times(1)
+
+		// Call the handler
+		optimization, err := ts.handler.GetOptimization(ctx, testID)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Equal(t, testID, optimization.Id)
+	})
+
+	t.Run("should return error when optimization not found", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup test data
+		testID := uuid.New()
+
+		// Setup mock expectations
+		ts.optimizationRepo.EXPECT().Get(ctx, testID).Return(nil, assert.AnError).Times(1)
+
+		// Call the handler
+		optimization, err := ts.handler.GetOptimization(ctx, testID)
+
+		// Verify results
+		require.Error(t, err)
+		assert.Nil(t, optimization)
+	})
+}
+
+// TestListIndicators tests the ListIndicators handler
+func TestListIndicators(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return list of indicators from registry", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Call the handler
+		indicators, err := ts.handler.ListIndicators(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		// Note: The actual number depends on what's in the indicators.Registry
+		// This test verifies that the method doesn't error and returns a slice
+		assert.NotNil(t, indicators)
+		assert.IsType(t, []models.Indicator{}, indicators)
+	})
+}

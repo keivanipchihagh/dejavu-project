@@ -4,7 +4,6 @@ import (
 	"math"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -54,10 +53,10 @@ func (i *Hma) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Hull Moving Average (HMA) for a given set of candlesticks
-func (i *Hma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
+func (i *Hma) Run(parameters any, candlesticks []hermesModels.CandleStick) (HmaOutput, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
-		return nil, err
+		return HmaOutput{}, err
 	}
 	params := parameters.(HmaParams)
 
@@ -67,7 +66,7 @@ func (i *Hma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	period := params.Period
 	if n < period {
 		output := HmaOutput{Hma: make([]decimal.Decimal, 0)}
-		return utils.StructToMap(output), nil
+		return output, nil
 	}
 
 	// Calculate WMA with period/2
@@ -78,28 +77,26 @@ func (i *Hma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 
 	wmaHalf := NewWma()
 
-	wmaHalfResultMap, err := wmaHalf.Run(WmaParams{Period: halfPeriod, Field: params.Field}, candlesticks)
+	wmaHalfResult, err := wmaHalf.Run(WmaParams{Period: halfPeriod, Field: params.Field}, candlesticks)
 	if err != nil {
-		return nil, err
+		return HmaOutput{}, err
 	}
-	wmaHalfResult := wmaHalfResultMap["wma"]
 
 	// Calculate WMA with full period
 	wmaFull := NewWma()
 
-	wmaFullResultMap, err := wmaFull.Run(WmaParams{Period: period, Field: params.Field}, candlesticks)
+	wmaFullResult, err := wmaFull.Run(WmaParams{Period: period, Field: params.Field}, candlesticks)
 	if err != nil {
-		return nil, err
+		return HmaOutput{}, err
 	}
-	wmaFullResult := wmaFullResultMap["wma"]
 
 	// Calculate raw HMA: 2 * WMA(period/2) - WMA(period)
-	rawHMA := make([]decimal.Decimal, len(wmaHalfResult))
+	rawHMA := make([]decimal.Decimal, len(wmaHalfResult.Wma))
 	for j := range rawHMA {
-		if j < len(wmaFullResult) {
-			rawHMA[j] = wmaHalfResult[j].Mul(decimal.NewFromInt(2)).Sub(wmaFullResult[j])
+		if j < len(wmaFullResult.Wma) {
+			rawHMA[j] = wmaHalfResult.Wma[j].Mul(decimal.NewFromInt(2)).Sub(wmaFullResult.Wma[j])
 		} else {
-			rawHMA[j] = wmaHalfResult[j].Mul(decimal.NewFromInt(2))
+			rawHMA[j] = wmaHalfResult.Wma[j].Mul(decimal.NewFromInt(2))
 		}
 	}
 
@@ -112,17 +109,16 @@ func (i *Hma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	wmaSqrt := NewWma()
 
 	// Convert rawHMA to candlesticks format for WMA calculation
-	rawHMACandlesticks := make([]*hermesModels.CandleStick, len(rawHMA))
+	rawHMACandlesticks := make([]hermesModels.CandleStick, len(rawHMA))
 	for j, value := range rawHMA {
-		rawHMACandlesticks[j] = &hermesModels.CandleStick{Close: value}
+		rawHMACandlesticks[j] = hermesModels.CandleStick{Close: value}
 	}
 
-	hmaResultMap, err := wmaSqrt.Run(WmaParams{Period: sqrtPeriod, Field: FieldClose}, rawHMACandlesticks)
+	hmaResult, err := wmaSqrt.Run(WmaParams{Period: sqrtPeriod, Field: FieldClose}, rawHMACandlesticks)
 	if err != nil {
-		return nil, err
+		return HmaOutput{}, err
 	}
-	hmaResult := hmaResultMap["wma"]
 
-	output := HmaOutput{Hma: hmaResult}
-	return utils.StructToMap(output), nil
+	output := HmaOutput{Hma: hmaResult.Wma}
+	return output, nil
 }

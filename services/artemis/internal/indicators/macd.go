@@ -2,7 +2,6 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -56,10 +55,10 @@ func (i *Macd) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Moving Average Convergence Divergence (MACD) for a given set of candlesticks
-func (i *Macd) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
+func (i *Macd) Run(parameters any, candlesticks []hermesModels.CandleStick) (MacdOutput, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
-		return nil, err
+		return MacdOutput{}, err
 	}
 	params := parameters.(MacdParams)
 
@@ -68,60 +67,56 @@ func (i *Macd) Run(parameters any, candlesticks []*hermesModels.CandleStick) (ma
 
 	n := len(values)
 	if n < params.SlowPeriod {
-		output := MacdOutput{
+		return MacdOutput{
 			MacdLine:   make([]decimal.Decimal, 0),
 			SignalLine: make([]decimal.Decimal, 0),
 			Histogram:  make([]decimal.Decimal, 0),
-		}
-		return utils.StructToMap(output), nil
+		}, nil
 	}
 
 	// Calculate fast EMA
 	fastEMA := NewEma()
-	fastEMAResultMap, err := fastEMA.Run(EmaParams{Period: params.FastPeriod, Field: params.Field}, candlesticks)
+	fastEMAResult, err := fastEMA.Run(EmaParams{Period: params.FastPeriod, Field: params.Field}, candlesticks)
 	if err != nil {
-		return nil, err
+		return MacdOutput{}, err
 	}
-	fastEMAResult := fastEMAResultMap["ema"]
 
 	// Calculate slow EMA
 	slowEMA := NewEma()
-	slowEMAResultMap, err := slowEMA.Run(EmaParams{Period: params.SlowPeriod, Field: params.Field}, candlesticks)
+	slowEMAResult, err := slowEMA.Run(EmaParams{Period: params.SlowPeriod, Field: params.Field}, candlesticks)
 	if err != nil {
-		return nil, err
+		return MacdOutput{}, err
 	}
-	slowEMAResult := slowEMAResultMap["ema"]
 
 	// Calculate how many MACD values we can compute
-	macdLength := len(slowEMAResult)
-	if len(fastEMAResult) < macdLength {
-		macdLength = len(fastEMAResult)
+	macdLength := len(slowEMAResult.Ema)
+	if len(fastEMAResult.Ema) < macdLength {
+		macdLength = len(fastEMAResult.Ema)
 	}
 
 	// Calculate MACD line (fast EMA - slow EMA)
 	macdLine := make([]decimal.Decimal, macdLength)
 	for j := range macdLength {
-		fastIdx := len(fastEMAResult) - macdLength + j
-		slowIdx := len(slowEMAResult) - macdLength + j
-		macdLine[j] = fastEMAResult[fastIdx].Sub(slowEMAResult[slowIdx])
+		fastIdx := len(fastEMAResult.Ema) - macdLength + j
+		slowIdx := len(slowEMAResult.Ema) - macdLength + j
+		macdLine[j] = fastEMAResult.Ema[fastIdx].Sub(slowEMAResult.Ema[slowIdx])
 	}
 
 	// Calculate signal line (EMA of MACD line)
 	// Convert macdLine to candlesticks format for EMA calculation
-	signalCandlesticks := make([]*hermesModels.CandleStick, len(macdLine))
+	signalCandlesticks := make([]hermesModels.CandleStick, len(macdLine))
 	for j, value := range macdLine {
-		signalCandlesticks[j] = &hermesModels.CandleStick{Close: value}
+		signalCandlesticks[j] = hermesModels.CandleStick{Close: value}
 	}
 
 	signalEMA := NewEma()
-	signalLineMap, err := signalEMA.Run(EmaParams{Period: params.SignalPeriod, Field: FieldClose}, signalCandlesticks)
+	signalLineResult, err := signalEMA.Run(EmaParams{Period: params.SignalPeriod, Field: FieldClose}, signalCandlesticks)
 	if err != nil {
-		return nil, err
+		return MacdOutput{}, err
 	}
-	signalLine := signalLineMap["ema"]
 
 	// Calculate histogram (MACD line - signal line)
-	histogramLength := len(signalLine)
+	histogramLength := len(signalLineResult.Ema)
 	histogram := make([]decimal.Decimal, histogramLength)
 
 	// Align MACD line with signal line
@@ -129,7 +124,7 @@ func (i *Macd) Run(parameters any, candlesticks []*hermesModels.CandleStick) (ma
 
 	for j := range histogramLength {
 		macdIdx := macdStart + j
-		histogram[j] = macdLine[macdIdx].Sub(signalLine[j])
+		histogram[j] = macdLine[macdIdx].Sub(signalLineResult.Ema[j])
 	}
 
 	// Align MACD line with signal line for output
@@ -137,8 +132,8 @@ func (i *Macd) Run(parameters any, candlesticks []*hermesModels.CandleStick) (ma
 
 	output := MacdOutput{
 		MacdLine:   alignedMacdLine,
-		SignalLine: signalLine,
+		SignalLine: signalLineResult.Ema,
 		Histogram:  histogram,
 	}
-	return utils.StructToMap(output), nil
+	return output, nil
 }

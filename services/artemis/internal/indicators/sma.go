@@ -2,7 +2,6 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"github.com/shopspring/decimal"
@@ -52,10 +51,10 @@ func (i *Sma) ParseParams(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Simple Moving Average (SMA) for a given set of candlesticks
-func (i *Sma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map[string][]decimal.Decimal, error) {
+func (i *Sma) Run(parameters any, candlesticks []hermesModels.CandleStick) (SmaOutput, error) {
 	validate := validator.New()
 	if err := validate.Struct(parameters); err != nil {
-		return nil, err
+		return SmaOutput{}, err
 	}
 	params := parameters.(SmaParams)
 
@@ -64,8 +63,7 @@ func (i *Sma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 
 	period := params.Period
 	if len(values) < period {
-		output := SmaOutput{Sma: make([]decimal.Decimal, 0)}
-		return utils.StructToMap(output), nil
+		return SmaOutput{Sma: make([]decimal.Decimal, 0)}, nil
 	}
 
 	// Preallocate result slice: one average per full window.
@@ -85,5 +83,5 @@ func (i *Sma) Run(parameters any, candlesticks []*hermesModels.CandleStick) (map
 	}
 
 	output := SmaOutput{Sma: sma}
-	return utils.StructToMap(output), nil
+	return output, nil
 }

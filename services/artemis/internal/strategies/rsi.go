@@ -41,7 +41,7 @@ func NewRsi(params RsiParams) (Strategy, error) {
 }
 
 // Calculate generates trading signals based on RSI overbought/oversold conditions
-func (s *Rsi) Run(candlesticks []*hermes.CandleStick) (signals []*models.Signal, err error) {
+func (s *Rsi) Run(candlesticks []hermes.CandleStick) (signals []*models.Signal, err error) {
 
 	// Get the closing prices of the candlesticks
 	values := make([]decimal.Decimal, len(candlesticks))
@@ -51,10 +51,10 @@ func (s *Rsi) Run(candlesticks []*hermes.CandleStick) (signals []*models.Signal,
 
 	// Calculate the RSI values
 	rsiValuesMap, err := s.indicator.Run(s.params.RsiParams, candlesticks)
+	rsiValues := rsiValuesMap.Rsi
 	if err != nil {
 		return signals, fmt.Errorf("failed to calculate RSI: %w", err)
 	}
-	rsiValues := rsiValuesMap["rsi"]
 
 	// Generate signals based on RSI overbought/oversold conditions
 	// RSI calculation reduces the number of values, so we need to align with candlesticks

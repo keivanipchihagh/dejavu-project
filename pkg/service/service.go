@@ -36,7 +36,7 @@ func Run(name string, service ServiceInterface) {
 	defer stop()
 
 	// Run Prometheus server
-	pm := prometheus.NewPrometheus(9090)
+	pm := prometheus.NewPrometheus(9091)
 	go pm.RunHTTPServer()
 
 	// Build and start the service

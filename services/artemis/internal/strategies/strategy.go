@@ -9,7 +9,7 @@ import (
 )
 
 type Strategy interface {
-	Run(candlesticks []*hermes.CandleStick) (signals []*models.Signal, err error)
+	Run(candlesticks []hermes.CandleStick) (signals []*models.Signal, err error)
 }
 
 // Parse takes a strategy name and a map of parameters and returns a Strategy
