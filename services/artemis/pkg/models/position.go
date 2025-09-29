@@ -120,6 +120,7 @@ func (p *Position) GetRealizedPnL() decimal.Decimal {
 
 // Close sets the position quantity to zero and status to closed.
 func (p *Position) Close(price decimal.Decimal, closedAt time.Time) error {
+	p.Quantity = decimal.Zero
 	p.Status = PositionStatusClosed
 	p.ExitPrice = &price
 	p.ClosedAt = &closedAt

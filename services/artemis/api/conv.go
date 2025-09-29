@@ -158,18 +158,6 @@ func strategyToProto(strategy *models.Strategy) *pb.Strategy {
 	}
 }
 
-// strategyFromProto converts a proto strategy to a strategy
-func strategyFromProto(strategy *pb.Strategy) models.Strategy {
-	return models.Strategy{
-		Id:          strategy.Id,
-		Name:        strategy.Name,
-		Acronym:     strategy.Acronym,
-		Description: strategy.Description,
-		Category:    strategy.Category,
-		Tags:        strategy.Tags,
-	}
-}
-
 // optimizationToProto converts an optimization to a proto optimization
 func optimizationToProto(optimization *models.Optimization) *pb.Optimization {
 	var backtests []*pb.Backtest

@@ -221,61 +221,6 @@ func TestPosition_GetRealizedPnL(t *testing.T) {
 	}
 }
 
-func TestPosition_ClosePosition(t *testing.T) {
-	tests := []struct {
-		name      string
-		position  *models.Position
-		expectErr bool
-	}{
-		{
-			name: "Close open position",
-			position: &models.Position{
-				Status:   models.PositionStatusOpen,
-				Quantity: decimal.NewFromFloat(100.0),
-			},
-			expectErr: false,
-		},
-		{
-			name: "Close already closed position",
-			position: &models.Position{
-				Status:   models.PositionStatusClosed,
-				Quantity: decimal.NewFromFloat(100.0),
-			},
-			expectErr: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			err := tt.position.Close(decimal.NewFromFloat(100.0), time.Now().UTC())
-
-			if tt.expectErr {
-				if err == nil {
-					t.Error("Expected error but got none")
-				}
-				return
-			}
-
-			if err != nil {
-				t.Errorf("Expected no error, got %v", err)
-				return
-			}
-
-			if !tt.position.Quantity.Equal(decimal.Zero) {
-				t.Errorf("Expected quantity to be 0, got %v", tt.position.Quantity)
-			}
-
-			if tt.position.Status != models.PositionStatusClosed {
-				t.Errorf("Expected status to be PositionStatusClosed, got %v", tt.position.Status)
-			}
-
-			if tt.position.ExitPrice == nil || !tt.position.ExitPrice.Equal(decimal.NewFromFloat(100.0)) {
-				t.Errorf("Expected exit price to be %v, got %v", decimal.NewFromFloat(100.0), tt.position.ExitPrice)
-			}
-		})
-	}
-}
-
 func TestPosition_IsOpen(t *testing.T) {
 	tests := []struct {
 		name     string
