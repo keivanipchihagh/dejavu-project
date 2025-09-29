@@ -7,6 +7,7 @@ import (
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/backtest"
 	"github.com/dejavu-project/services/artemis/internal/indicators"
+	"github.com/dejavu-project/services/artemis/internal/optimizaers"
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
@@ -155,7 +156,7 @@ func (h *Handler) RunBacktest(ctx context.Context, id string, parameters *struct
 	if err != nil {
 		return nil, err
 	}
-	// Create new backtest module with the provided configs
+	// Create backtest module
 	backtestModule, err := backtest.NewBacktestModule(BacktestConfigs)
 	if err != nil {
 		return nil, err
@@ -188,25 +189,26 @@ func (h *Handler) ListIndicators(ctx context.Context) ([]models.Indicator, error
 }
 
 // RunOptimization runs an optimization
-func (h *Handler) RunOptimization(ctx context.Context, id string, parametersGrid []*structpb.Struct, candlestickFilter *pb.CandlestickFilter) (*models.Optimization, error) {
+func (h *Handler) RunOptimization(ctx context.Context, id string, parameters map[string]*structpb.ListValue, backtestConfigs *models.BacktestConfigs, candlestickFilter *pb.CandlestickFilter) (*models.Optimization, error) {
 	// Get strategy
 	strategy, ok := strategies.Registry[id]
 	if !ok {
 		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
 	}
-	// Parse the parameters
-	parsedParameters := make([]any, len(parameters))
-	for i, parameter := range parameters {
-		parsedParameter, err := strategy.ParseParams(parameter)
-		if err != nil {
-			return nil, err
-		}
-		parsedParameters[i] = parsedParameter
-	}
 	// Get candlesticks
-	_, err := h.ListCandlesticks(ctx, candlestickFilter)
+	candlesticks, err := h.ListCandlesticks(ctx, candlestickFilter)
 	if err != nil {
 		return nil, err
 	}
-	return nil, nil
+	// Run optimization
+	optimizer, err := optimizaers.NewGridSearch(backtestConfigs)
+	if err != nil {
+		return nil, err
+	}
+	parametersGrid := optimizaers.GetParameterGrid(parameters)
+	optimization, err := optimizer.Run(strategy, parametersGrid, candlesticks)
+	if err != nil {
+		return nil, err
+	}
+	return optimization, nil
 }

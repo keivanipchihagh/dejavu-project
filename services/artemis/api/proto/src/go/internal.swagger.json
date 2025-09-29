@@ -826,6 +826,18 @@
         "id": {
           "type": "string"
         },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "backtestConfigs": {
+          "$ref": "#/definitions/artemisBacktestConfigs"
+        },
         "candlestickFilter": {
           "$ref": "#/definitions/artemisCandlestickFilter"
         }

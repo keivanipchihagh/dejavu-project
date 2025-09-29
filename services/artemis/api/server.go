@@ -174,7 +174,8 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 
 // RunOptimization runs an optimization
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
-	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.CandlestickFilter)
+	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
+	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Parameters, backtestConfigs, req.CandlestickFilter)
 	if err != nil {
 		return nil, err
 	}

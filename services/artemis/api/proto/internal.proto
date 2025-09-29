@@ -156,8 +156,10 @@ message GetOptimizationResponse {
 // -----------------------------------------------------------------------------
 
 message RunOptimizationRequest {
-    string id                            = 1;
-    CandlestickFilter candlestick_filter = 2;
+    string id                                         = 1;
+    map<string, google.protobuf.ListValue> parameters = 2;
+    BacktestConfigs backtest_configs                  = 3;
+    CandlestickFilter candlestick_filter              = 4;
 }
 
 message RunOptimizationResponse {

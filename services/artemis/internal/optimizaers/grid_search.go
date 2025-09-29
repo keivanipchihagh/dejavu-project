@@ -30,30 +30,33 @@ func NewGridSearchWithWorkers(backtestConfig *models.BacktestConfigs) (Optimizer
 	}, nil
 }
 
-func (o *GridSearch) Optimize(strategy strategies.LegacyStrategy, parametersGrid []*structpb.Struct, candlesticks []hermesModels.CandleStick) error {
-	parametersGrid := getParameterGrid(parametersGrid)
+func (o *GridSearch) Run(strategy strategies.LegacyStrategy, parametersGrid []*structpb.Struct, candlesticks []hermesModels.CandleStick) (*models.Optimization, error) {
 
-	// Submit all work items to the worker pool
-	for _, params := range parametersGrid {
+	optimization := &models.Optimization{}
+	backtests := make([]*models.Backtest, len(parametersGrid))
+
+	for i, params := range parametersGrid {
 		// Parse strategy
-		strategy, err := strategies.ParseParams(params)
+		params, err := strategy.ParseParams(params)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		// Get signals
-		signals, err := strategy.Run(candlesticks)
+		signals, err := strategy.Run(params, candlesticks)
 		if err != nil {
-			return err
+			return nil, err
 		}
-		// Run backtest
+		// Create backtest module
 		backtestModule, err := backtest.NewBacktestModule(o.BacktestConfigs)
 		if err != nil {
-			return err
+			return nil, err
 		}
-		err = backtestModule.Run(signals)
+		// Run backtest
+		backtest, err := backtestModule.Run(signals)
 		if err != nil {
-			return err
+			return nil, err
 		}
+		backtests[i] = backtest
 	}
-	return nil
+	return optimization, nil
 }
