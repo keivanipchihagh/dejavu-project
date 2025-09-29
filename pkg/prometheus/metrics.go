@@ -34,11 +34,17 @@ var (
 		0.9, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.5, 4, 4.5, 5, 6,
 		7, 8, 9, 10, 15, 20, 30, 40, 50, 100, 200, 300, 1000, 3600, 7200,
 	}
-	labels = []string{
+	methodLabels = []string{
 		"service", // the name of the service being measured
 		"method",  // the method or endpoint being called
 		"origin",  // source or origin of the call
 		"success", // Whether the call was successful or not
+	}
+	functionLabels = []string{
+		"service",  // the name of the service being measured
+		"fucntion", // the fucntion being called
+		"module",   // the module that the function is being called from
+		"success",  // Whether the call was successful or not
 	}
 )
 
@@ -56,19 +62,19 @@ func NewMetrics() *Metrics {
 				Name:    "method_duration",
 				Help:    "total rpc latency.",
 				Buckets: buckets,
-			}, labels,
+			}, methodLabels,
 		),
 		MethodCount: prometheus.NewCounterVec(
 			prometheus.CounterOpts{
 				Name: "method_total",
 				Help: "total number of rpc calls.",
-			}, labels),
+			}, methodLabels),
 		FunctionDuration: prometheus.NewHistogramVec(
 			prometheus.HistogramOpts{
 				Name:    "function_duration",
 				Help:    "total function latency.",
 				Buckets: buckets,
-			}, labels,
+			}, functionLabels,
 		),
 	}
 
