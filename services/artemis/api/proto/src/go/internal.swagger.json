@@ -1,7 +1,7 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "internal.proto",
+    "title": "go:generate mockgen -source=internal_grpc.pb.go -destination=internal_grpc_mock.pb.go -package=pb",
     "version": "version not set"
   },
   "tags": [

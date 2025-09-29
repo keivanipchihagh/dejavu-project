@@ -5,6 +5,7 @@ import (
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
+	"google.golang.org/protobuf/types/known/structpb"
 )
 
 type GridSearch struct {
@@ -29,11 +30,11 @@ func NewGridSearchWithWorkers(backtestConfig *models.BacktestConfigs) (Optimizer
 	}, nil
 }
 
-func (o *GridSearch) Optimize(strategyName string, paramsGrid map[string][]any, candlesticks []hermesModels.CandleStick) error {
-	paramss := getParameterGrid(paramsGrid)
+func (o *GridSearch) Optimize(strategy strategies.LegacyStrategy, parametersGrid []*structpb.Struct, candlesticks []hermesModels.CandleStick) error {
+	parametersGrid := getParameterGrid(parametersGrid)
 
 	// Submit all work items to the worker pool
-	for _, params := range paramss {
+	for _, params := range parametersGrid {
 		// Parse strategy
 		strategy, err := strategies.ParseParams(params)
 		if err != nil {

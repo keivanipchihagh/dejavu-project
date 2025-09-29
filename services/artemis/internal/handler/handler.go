@@ -111,7 +111,6 @@ func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *struc
 	if err != nil {
 		return nil, err
 	}
-	// Validate indicator results
 	return values, err
 }
 
@@ -137,7 +136,6 @@ func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *struct
 	if err != nil {
 		return nil, err
 	}
-	// Validate indicator results
 	return values, err
 }
 
@@ -190,11 +188,20 @@ func (h *Handler) ListIndicators(ctx context.Context) ([]models.Indicator, error
 }
 
 // RunOptimization runs an optimization
-func (h *Handler) RunOptimization(ctx context.Context, id string, candlestickFilter *pb.CandlestickFilter) (*models.Optimization, error) {
+func (h *Handler) RunOptimization(ctx context.Context, id string, parametersGrid []*structpb.Struct, candlestickFilter *pb.CandlestickFilter) (*models.Optimization, error) {
 	// Get strategy
-	_, ok := strategies.Registry[id]
+	strategy, ok := strategies.Registry[id]
 	if !ok {
 		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
+	}
+	// Parse the parameters
+	parsedParameters := make([]any, len(parameters))
+	for i, parameter := range parameters {
+		parsedParameter, err := strategy.ParseParams(parameter)
+		if err != nil {
+			return nil, err
+		}
+		parsedParameters[i] = parsedParameter
 	}
 	// Get candlesticks
 	_, err := h.ListCandlesticks(ctx, candlestickFilter)

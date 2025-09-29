@@ -4,6 +4,8 @@
 // 	protoc        v4.24.4
 // source: internal.proto
 
+//go:generate mockgen -source=internal_grpc.pb.go -destination=internal_grpc_mock.pb.go -package=pb
+
 package pb
 
 import (

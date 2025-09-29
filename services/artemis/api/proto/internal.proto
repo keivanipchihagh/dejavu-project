@@ -1,5 +1,6 @@
 syntax = "proto3";
 
+//go:generate mockgen -source=internal_grpc.pb.go -destination=internal_grpc_mock.pb.go -package=pb
 package artemis;
 
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
