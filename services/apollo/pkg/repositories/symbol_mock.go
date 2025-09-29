@@ -50,10 +50,10 @@ func (mr *MockSymbolRepositoryMockRecorder) CreateOrUpdate(ctx, symbol interface
 }
 
 // Get mocks base method.
-func (m *MockSymbolRepository) Get(ctx context.Context, id int32) (models.Symbol, error) {
+func (m *MockSymbolRepository) Get(ctx context.Context, id int32) (*models.Symbol, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", ctx, id)
-	ret0, _ := ret[0].(models.Symbol)
+	ret0, _ := ret[0].(*models.Symbol)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

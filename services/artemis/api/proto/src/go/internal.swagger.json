@@ -377,6 +377,19 @@
         }
       }
     },
+    "artemisBacktestConfigs": {
+      "type": "object",
+      "properties": {
+        "initialCapital": {
+          "type": "number",
+          "format": "double"
+        },
+        "commissionPtc": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
     "artemisCandlestick": {
       "type": "object",
       "properties": {
@@ -754,27 +767,20 @@
     "artemisRunBacktestRequest": {
       "type": "object",
       "properties": {
-        "strategyId": {
+        "id": {
           "type": "string",
           "title": "Strategy"
         },
-        "strategyParams": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          }
+        "parameters": {
+          "type": "object"
         },
-        "initialCapital": {
-          "type": "number",
-          "format": "double",
+        "backtestConfigs": {
+          "$ref": "#/definitions/artemisBacktestConfigs",
           "title": "Backtest"
         },
-        "commissionPtc": {
-          "type": "number",
-          "format": "double"
-        },
         "candlestickFilter": {
-          "$ref": "#/definitions/artemisCandlestickFilter"
+          "$ref": "#/definitions/artemisCandlestickFilter",
+          "title": "Candlesticks"
         }
       }
     },
@@ -817,6 +823,9 @@
     "artemisRunOptimizationRequest": {
       "type": "object",
       "properties": {
+        "id": {
+          "type": "string"
+        },
         "candlestickFilter": {
           "$ref": "#/definitions/artemisCandlestickFilter"
         }

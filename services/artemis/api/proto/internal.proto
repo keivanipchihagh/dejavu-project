@@ -31,7 +31,7 @@ service ArtemisService {
     // Candlesticks
     rpc ListCandlesticks (ListCandlesticksRequest) returns (ListCandlesticksResponse) {
         option (google.api.http) = {
-            post: "/api/v1/candlesticks",
+            post: "/api/v1/candlesticks"
             body: "*"
         };
     }
@@ -155,7 +155,8 @@ message GetOptimizationResponse {
 // -----------------------------------------------------------------------------
 
 message RunOptimizationRequest {
-    CandlestickFilter candlestick_filter = 5;
+    string id                            = 1;
+    CandlestickFilter candlestick_filter = 2;
 }
 
 message RunOptimizationResponse {
@@ -180,12 +181,12 @@ message GetBacktestResponse {
 
 message RunBacktestRequest {
     // Strategy
-    string strategy_id                   = 1;
-    map<string, string> strategy_params  = 2;
+    string id                            = 1;
+    google.protobuf.Struct parameters    = 2;
     // Backtest
-    double initial_capital               = 3;
-    double commission_ptc                = 4;
-    CandlestickFilter candlestick_filter = 5;
+    BacktestConfigs backtest_configs     = 3;
+    // Candlesticks
+    CandlestickFilter candlestick_filter = 4;
 }
 
 message RunBacktestResponse {

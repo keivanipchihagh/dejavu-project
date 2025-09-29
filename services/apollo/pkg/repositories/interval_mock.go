@@ -50,10 +50,10 @@ func (mr *MockIntervalRepositoryMockRecorder) CreateOrUpdate(ctx, interval inter
 }
 
 // Get mocks base method.
-func (m *MockIntervalRepository) Get(ctx context.Context, id string) (models.Interval, error) {
+func (m *MockIntervalRepository) Get(ctx context.Context, id string) (*models.Interval, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", ctx, id)
-	ret0, _ := ret[0].(models.Interval)
+	ret0, _ := ret[0].(*models.Interval)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

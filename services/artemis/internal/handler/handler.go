@@ -5,6 +5,7 @@ import (
 
 	apolloRepositories "github.com/dejavu-project/services/apollo/pkg/repositories"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/internal/backtest"
 	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg"
@@ -72,7 +73,7 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickFilter *pb.Ca
 	// Get candlesticks
 	from := candlestickFilter.From
 	to := candlestickFilter.To
-	candlesticks, err := h.candlestickRepo.List(ctx, broker.Name, symbol.Name, interval, from, to)
+	candlesticks, err := h.candlestickRepo.List(ctx, broker.Name, symbol.Name, *interval, from, to)
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +82,11 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickFilter *pb.Ca
 
 // ListStrategies returns a list of strategies
 func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error) {
-	return nil, nil
+	items := []models.Strategy{}
+	for _, strategy := range strategies.Registry {
+		items = append(items, strategy.Metadata())
+	}
+	return items, nil
 }
 
 // RunIndicator runs an indicator
@@ -146,9 +151,24 @@ func (h *Handler) ListBacktests(ctx context.Context) ([]models.Backtest, error) 
 	return h.backtestRepo.List(ctx)
 }
 
-// func (h *Handler) RunBacktest(ctx context.Context, strategy models.Strategy, candlesticks []*hermesModels.CandleStick) {
-// 	return nil, nil
-// }
+func (h *Handler) RunBacktest(ctx context.Context, id string, parameters *structpb.Struct, BacktestConfigs *models.BacktestConfigs, candlestickFilter *pb.CandlestickFilter) (*models.Backtest, error) {
+	// Run strategy
+	signals, err := h.RunStrategy(ctx, id, parameters, candlestickFilter)
+	if err != nil {
+		return nil, err
+	}
+	// Create new backtest module with the provided configs
+	backtestModule, err := backtest.NewBacktestModule(BacktestConfigs)
+	if err != nil {
+		return nil, err
+	}
+	// Run backtest
+	backtest, err := backtestModule.Run(signals)
+	if err != nil {
+		return nil, err
+	}
+	return backtest, nil
+}
 
 // GetOptimization returns an optimization
 func (h *Handler) GetOptimization(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
@@ -162,9 +182,24 @@ func (h *Handler) ListOptimizations(ctx context.Context) ([]models.Optimization,
 
 // ListIndicators returns a list of indicators
 func (h *Handler) ListIndicators(ctx context.Context) ([]models.Indicator, error) {
-	inds := []models.Indicator{}
+	items := []models.Indicator{}
 	for _, indicator := range indicators.Registry {
-		inds = append(inds, indicator.Metadata())
+		items = append(items, indicator.Metadata())
 	}
-	return inds, nil
+	return items, nil
+}
+
+// RunOptimization runs an optimization
+func (h *Handler) RunOptimization(ctx context.Context, id string, candlestickFilter *pb.CandlestickFilter) (*models.Optimization, error) {
+	// Get strategy
+	_, ok := strategies.Registry[id]
+	if !ok {
+		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
+	}
+	// Get candlesticks
+	_, err := h.ListCandlesticks(ctx, candlestickFilter)
+	if err != nil {
+		return nil, err
+	}
+	return nil, nil
 }

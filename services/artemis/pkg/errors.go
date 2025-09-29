@@ -44,4 +44,8 @@ var (
 	ErrInvalidParameters   = status.Error(codes.InvalidArgument, "invalid parameters")
 	// Strategies
 	ErrStrategyNotFound = status.Error(codes.NotFound, "strategy not found")
+	// Backtests
+	ErrBacktestNotFound = status.Error(codes.NotFound, "backtest not found")
+	// Optimizations
+	ErrOptimizationNotFound = status.Error(codes.NotFound, "optimization not found")
 )

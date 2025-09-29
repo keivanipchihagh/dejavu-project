@@ -50,10 +50,10 @@ func (mr *MockBrokerRepositoryMockRecorder) CreateOrUpdate(ctx, broker interface
 }
 
 // Get mocks base method.
-func (m *MockBrokerRepository) Get(ctx context.Context, id int32) (models.Broker, error) {
+func (m *MockBrokerRepository) Get(ctx context.Context, id int32) (*models.Broker, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", ctx, id)
-	ret0, _ := ret[0].(models.Broker)
+	ret0, _ := ret[0].(*models.Broker)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

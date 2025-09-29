@@ -9,12 +9,12 @@ import (
 )
 
 func TestRunner_RunBacktest_BasicBuySell(t *testing.T) {
-	config := &models.BacktestConfig{
+	config := &models.BacktestConfigs{
 		InitialCapital: decimal.NewFromInt(10000),
 		CommissionPtc:  decimal.NewFromFloat(0.001),
 	}
 
-	runner, err := NewBacktest(config)
+	runner, err := NewBacktestModule(config)
 	if err != nil {
 		t.Fatalf("failed to create runner: %v", err)
 	}
@@ -25,12 +25,12 @@ func TestRunner_RunBacktest_BasicBuySell(t *testing.T) {
 	priceBuy := decimal.NewFromInt(100)
 	priceSell := decimal.NewFromInt(110)
 
-	signals := []*models.Signal{
+	signals := []models.Signal{
 		{Side: models.SignalSideBuy, Price: priceBuy, CreatedAt: t0},
 		{Side: models.SignalSideSell, Price: priceSell, CreatedAt: t1},
 	}
 
-	if err := runner.Run(signals); err != nil {
+	if _, err := runner.Run(signals); err != nil {
 		t.Fatalf("Run failed: %v", err)
 	}
 

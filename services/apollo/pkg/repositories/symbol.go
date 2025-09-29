@@ -6,6 +6,7 @@ import (
 	"context"
 
 	"github.com/dejavu-project/pkg/postgres"
+	"github.com/dejavu-project/services/apollo/pkg"
 	"github.com/dejavu-project/services/apollo/pkg/models"
 	"github.com/sirupsen/logrus"
 )
@@ -18,7 +19,7 @@ type SymbolRepositoryImpl struct {
 type SymbolRepository interface {
 	CreateOrUpdate(ctx context.Context, symbol models.Symbol) error
 	List(ctx context.Context) ([]models.Symbol, error)
-	Get(ctx context.Context, id int32) (models.Symbol, error)
+	Get(ctx context.Context, id int32) (*models.Symbol, error)
 }
 
 var (
@@ -58,10 +59,15 @@ func (r *SymbolRepositoryImpl) CreateOrUpdate(ctx context.Context, symbol models
 	return r.repo.CreateOrUpdate(ctx, symbol)
 }
 
-func (r *SymbolRepositoryImpl) Get(ctx context.Context, id int32) (models.Symbol, error) {
-	var broker models.Symbol
-	err := r.repo.Get(ctx, postgres.Fields{"id": id}, &broker)
-	return broker, err
+func (r *SymbolRepositoryImpl) Get(ctx context.Context, id int32) (*models.Symbol, error) {
+	var symbol models.Symbol
+	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &symbol); err != nil {
+		if err == postgres.ErrRecordNotFound {
+			return nil, pkg.ErrSymbolNotFound
+		}
+		return nil, err
+	}
+	return &symbol, nil
 }
 
 func (r *SymbolRepositoryImpl) List(ctx context.Context) ([]models.Symbol, error) {

@@ -6,6 +6,7 @@ import (
 	"context"
 
 	"github.com/dejavu-project/pkg/postgres"
+	"github.com/dejavu-project/services/apollo/pkg"
 	"github.com/dejavu-project/services/apollo/pkg/models"
 	"github.com/sirupsen/logrus"
 )
@@ -17,7 +18,7 @@ type BrokerRepositoryImpl struct {
 
 type BrokerRepository interface {
 	CreateOrUpdate(ctx context.Context, broker models.Broker) error
-	Get(ctx context.Context, id int32) (models.Broker, error)
+	Get(ctx context.Context, id int32) (*models.Broker, error)
 	List(ctx context.Context) ([]models.Broker, error)
 }
 
@@ -58,10 +59,15 @@ func (r *BrokerRepositoryImpl) CreateOrUpdate(ctx context.Context, broker models
 	return r.repo.CreateOrUpdate(ctx, broker)
 }
 
-func (r *BrokerRepositoryImpl) Get(ctx context.Context, id int32) (models.Broker, error) {
+func (r *BrokerRepositoryImpl) Get(ctx context.Context, id int32) (*models.Broker, error) {
 	var broker models.Broker
-	err := r.repo.Get(ctx, postgres.Fields{"id": id}, &broker)
-	return broker, err
+	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &broker); err != nil {
+		if err == postgres.ErrRecordNotFound {
+			return nil, pkg.ErrBrokerNotFound
+		}
+		return nil, err
+	}
+	return &broker, nil
 }
 
 func (r *BrokerRepositoryImpl) List(ctx context.Context) ([]models.Broker, error) {

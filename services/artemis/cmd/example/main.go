@@ -46,7 +46,7 @@ func main() {
 	}
 }
 
-func generateRandomSignal(baseTime time.Time, offsetHours int) *models.Signal {
+func generateRandomSignal(baseTime time.Time, offsetHours int) models.Signal {
 	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0) // Price between 140-200
 
 	signalSide := models.SignalSideBuy
@@ -55,7 +55,7 @@ func generateRandomSignal(baseTime time.Time, offsetHours int) *models.Signal {
 	}
 
 	createdAt := baseTime.Add(time.Duration(offsetHours) * time.Hour)
-	return &models.Signal{
+	return models.Signal{
 		Id:        uuid.New(),
 		Side:      signalSide,
 		Price:     price,
@@ -174,7 +174,7 @@ func CreateMockBacktest() *models.Backtest {
 	baseTime := now.AddDate(0, -1, 0) // 1 month ago
 
 	// Generate multiple signals (15 items)
-	var signals []*models.Signal
+	var signals []models.Signal
 	for i := 0; i < 15; i++ {
 		signal := generateRandomSignal(baseTime, i*12+rand.IntN(12)) // Every ~12 hours with randomness
 		signals = append(signals, signal)
@@ -212,7 +212,7 @@ func CreateMockBacktest() *models.Backtest {
 	}
 
 	// Create config
-	config := &models.BacktestConfig{
+	configs := &models.BacktestConfigs{
 		InitialCapital: decimal.NewFromFloat(10000.0), // $10,000 starting capital
 		CommissionPtc:  decimal.NewFromFloat(0.001),   // 0.1% commission
 	}
@@ -220,7 +220,7 @@ func CreateMockBacktest() *models.Backtest {
 	// Create the main backtest object
 	backtest := &models.Backtest{
 		Id:           uuid.New(),
-		Config:       config,
+		Configs:      configs,
 		Position:     positions[len(positions)-1],
 		Trades:       trades,
 		Orders:       orders,

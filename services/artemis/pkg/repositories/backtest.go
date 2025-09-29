@@ -6,6 +6,7 @@ import (
 	"context"
 
 	"github.com/dejavu-project/pkg/postgres"
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
@@ -86,7 +87,7 @@ func (r *BacktestRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*models
 	var backtest models.Backtest
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &backtest); err != nil {
 		if err == postgres.ErrRecordNotFound {
-			return nil, nil // Return nil for not found
+			return nil, pkg.ErrBacktestNotFound
 		}
 		return nil, err
 	}

@@ -6,6 +6,7 @@ import (
 	"context"
 
 	"github.com/dejavu-project/pkg/postgres"
+	"github.com/dejavu-project/services/apollo/pkg"
 	"github.com/dejavu-project/services/apollo/pkg/models"
 	"github.com/sirupsen/logrus"
 )
@@ -18,7 +19,7 @@ type UserRepositoryImpl struct {
 type UserRepository interface {
 	Create(ctx context.Context, user models.User) error
 	List(ctx context.Context) ([]models.User, error)
-	GetById(ctx context.Context, id int64) (*models.User, error)
+	Get(ctx context.Context, id int64) (*models.User, error)
 }
 
 var (
@@ -70,9 +71,12 @@ func (r *UserRepositoryImpl) List(ctx context.Context) ([]models.User, error) {
 	return users, nil
 }
 
-func (r *UserRepositoryImpl) GetById(ctx context.Context, id int64) (*models.User, error) {
+func (r *UserRepositoryImpl) Get(ctx context.Context, id int64) (*models.User, error) {
 	var user models.User
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &user); err != nil {
+		if err == postgres.ErrRecordNotFound {
+			return nil, pkg.ErrUserNotFound
+		}
 		return nil, err
 	}
 	return &user, nil

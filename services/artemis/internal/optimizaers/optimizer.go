@@ -6,7 +6,7 @@ import (
 )
 
 type OptimizerImpl struct {
-	BacktestConfig *models.BacktestConfig
+	BacktestConfigs *models.BacktestConfigs
 }
 
 type Optimizer interface {

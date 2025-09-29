@@ -6,6 +6,7 @@ import (
 	"context"
 
 	"github.com/dejavu-project/pkg/postgres"
+	"github.com/dejavu-project/services/apollo/pkg"
 	"github.com/dejavu-project/services/apollo/pkg/models"
 	"github.com/sirupsen/logrus"
 )
@@ -18,7 +19,7 @@ type IntervalRepositoryImpl struct {
 type IntervalRepository interface {
 	CreateOrUpdate(ctx context.Context, interval models.Interval) error
 	List(ctx context.Context) ([]models.Interval, error)
-	Get(ctx context.Context, id string) (models.Interval, error)
+	Get(ctx context.Context, id string) (*models.Interval, error)
 }
 
 var (
@@ -65,10 +66,13 @@ func (r *IntervalRepositoryImpl) List(ctx context.Context) ([]models.Interval, e
 	return intervals, nil
 }
 
-func (r *IntervalRepositoryImpl) Get(ctx context.Context, id string) (models.Interval, error) {
+func (r *IntervalRepositoryImpl) Get(ctx context.Context, id string) (*models.Interval, error) {
 	var interval models.Interval
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &interval); err != nil {
-		return models.Interval{}, err
+		if err == postgres.ErrRecordNotFound {
+			return nil, pkg.ErrIntervalNotFound
+		}
+		return nil, err
 	}
-	return interval, nil
+	return &interval, nil
 }

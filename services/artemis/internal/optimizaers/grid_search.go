@@ -12,19 +12,19 @@ type GridSearch struct {
 }
 
 // NewGridSearch returns a new instance of the GridSearch optimizer
-func NewGridSearch(backtestConfig *models.BacktestConfig) (Optimizer, error) {
+func NewGridSearch(backtestConfig *models.BacktestConfigs) (Optimizer, error) {
 	return &GridSearch{
 		OptimizerImpl: OptimizerImpl{
-			BacktestConfig: backtestConfig,
+			BacktestConfigs: backtestConfig,
 		},
 	}, nil
 }
 
 // NewGridSearchWithWorkers returns a new instance with custom worker count
-func NewGridSearchWithWorkers(backtestConfig *models.BacktestConfig) (Optimizer, error) {
+func NewGridSearchWithWorkers(backtestConfig *models.BacktestConfigs) (Optimizer, error) {
 	return &GridSearch{
 		OptimizerImpl: OptimizerImpl{
-			BacktestConfig: backtestConfig,
+			BacktestConfigs: backtestConfig,
 		},
 	}, nil
 }
@@ -45,11 +45,11 @@ func (o *GridSearch) Optimize(strategyName string, paramsGrid map[string][]any, 
 			return err
 		}
 		// Run backtest
-		backtest, err := backtest.NewBacktest(o.BacktestConfig)
+		backtestModule, err := backtest.NewBacktestModule(o.BacktestConfigs)
 		if err != nil {
 			return err
 		}
-		err = backtest.Run(signals)
+		err = backtestModule.Run(signals)
 		if err != nil {
 			return err
 		}

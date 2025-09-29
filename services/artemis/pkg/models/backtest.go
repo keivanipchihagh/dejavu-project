@@ -10,11 +10,11 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-// BacktestConfig defines the configuration parameters for running historical
+// BacktestConfigs defines the configuration parameters for running historical
 // strategy backtests. This struct encapsulates all the settings needed to
 // simulate trading strategy performance using historical market data, including
 // capital constraints, transaction costs, risk management rules, and time periods.
-type BacktestConfig struct {
+type BacktestConfigs struct {
 	// InitialCapital is the starting capital amount for the backtest.
 	// Represents the total funds available at the beginning of the simulation.
 	// All position sizing and performance calculations are based on this amount.
@@ -29,11 +29,11 @@ type BacktestConfig struct {
 
 type Backtest struct {
 	Id           uuid.UUID                   `json:"id"`
-	Config       *BacktestConfig             `json:"config"`
+	Configs      *BacktestConfigs            `json:"configs"`
 	Position     *Position                   `json:"position"`
 	Trades       []*Trade                    `json:"trades"`
 	Orders       []*Order                    `json:"orders"`
-	Signals      []*Signal                   `json:"signals"`
+	Signals      []Signal                    `json:"signals"`
 	Candlesticks []*hermesModels.CandleStick `json:"candlesticks"`
 
 	Cash decimal.Decimal `json:"cash"`
@@ -44,16 +44,16 @@ type Backtest struct {
 }
 
 // NewBacktest creates a new Backtest instance with the given configuration
-func NewBacktest(config *BacktestConfig) *Backtest {
+func NewBacktest(configs *BacktestConfigs) *Backtest {
 	return &Backtest{
 		Id:           uuid.New(),
-		Config:       config,
+		Configs:      configs,
 		Position:     nil,
 		Trades:       make([]*Trade, 0),
 		Orders:       make([]*Order, 0),
-		Signals:      make([]*Signal, 0),
+		Signals:      make([]Signal, 0),
 		Candlesticks: make([]*hermesModels.CandleStick, 0),
-		Cash:         config.InitialCapital,
+		Cash:         configs.InitialCapital,
 		CurrentPrice: decimal.Zero,
 		CurrentTime:  time.Now().UTC(),
 		CreatedAt:    time.Now().UTC(),
@@ -118,7 +118,7 @@ func (b *Backtest) TotalValue() decimal.Decimal {
 // TotalPnL returns the total profit/loss including realized and unrealized gains (thread-safe).
 func (b *Backtest) TotalPnL() decimal.Decimal {
 	// Current portfolio value minus initial capital (commissions already reflected in cash)
-	return b.TotalValue().Sub(b.Config.InitialCapital)
+	return b.TotalValue().Sub(b.Configs.InitialCapital)
 }
 
 // MaxDrawdown returns the maximum peak-to-trough decline in portfolio value (thread-safe).
@@ -135,7 +135,7 @@ func (b *Backtest) MaxDrawdown() decimal.Decimal {
 	copy(trades, b.Trades)
 	sort.Slice(trades, func(i, j int) bool { return trades[i].CreatedAt.Before(trades[j].CreatedAt) })
 
-	cash := b.Config.InitialCapital
+	cash := b.Configs.InitialCapital
 	cumulativeCommission := decimal.Zero
 	hasPosition := false
 	positionSide := PositionSideLong
@@ -323,12 +323,12 @@ func (b *Backtest) ProfitFactor() decimal.Decimal {
 // TotalReturn returns the percentage gain/loss over the entire period (thread-safe).
 // This is calculated as (Current Portfolio Value - Initial Capital) / Initial Capital * 100
 func (b *Backtest) TotalReturn() decimal.Decimal {
-	if b.Config.InitialCapital.Equal(decimal.Zero) {
+	if b.Configs.InitialCapital.Equal(decimal.Zero) {
 		return decimal.Zero
 	}
 
 	totalPnL := b.TotalPnL()
-	return totalPnL.Div(b.Config.InitialCapital).Mul(decimal.NewFromInt(100))
+	return totalPnL.Div(b.Configs.InitialCapital).Mul(decimal.NewFromInt(100))
 }
 
 // calculateTradeReturns is a helper method that groups trades into pairs

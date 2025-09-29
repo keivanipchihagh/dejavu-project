@@ -1,8 +1,6 @@
 package api
 
 import (
-	"time"
-
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
@@ -28,36 +26,10 @@ func candlestickToProto(candlestick *hermesModels.CandleStick) *pb.Candlestick {
 	}
 }
 
-// candlestickFromProto converts a proto candlestick to a candlestick
-func candlestickFromProto(candlestick *pb.Candlestick) *hermesModels.CandleStick {
-	if candlestick == nil {
-		return &hermesModels.CandleStick{}
-	}
-
-	timestamp := time.Unix(candlestick.Timestamp, 0)
-	open, _ := decimal.NewFromString(candlestick.Open)
-	high, _ := decimal.NewFromString(candlestick.High)
-	low, _ := decimal.NewFromString(candlestick.Low)
-	closeVal, _ := decimal.NewFromString(candlestick.Close)
-	volume, _ := decimal.NewFromString(candlestick.Volume)
-
-	return &hermesModels.CandleStick{
-		Timestamp: timestamp,
-		Broker:    candlestick.Broker,
-		Symbol:    candlestick.Symbol,
-		Interval:  candlestick.Interval,
-		Open:      open,
-		High:      high,
-		Low:       low,
-		Close:     closeVal,
-		Volume:    volume,
-	}
-}
-
 // tradeToProto converts a trade to a proto trade
 func tradeToProto(trade *models.Trade) *pb.Trade {
 	if trade == nil {
-		return &pb.Trade{}
+		return nil
 	}
 	return &pb.Trade{
 		Id:         trade.Id.String(),
@@ -70,10 +42,7 @@ func tradeToProto(trade *models.Trade) *pb.Trade {
 }
 
 // signalToProto converts a signal to a proto signal
-func signalToProto(signal *models.Signal) *pb.Signal {
-	if signal == nil {
-		return &pb.Signal{}
-	}
+func signalToProto(signal models.Signal) *pb.Signal {
 	return &pb.Signal{
 		Id:        signal.Id.String(),
 		Side:      pb.SignalSide(signal.Side),
@@ -244,11 +213,10 @@ func ValuesToProto(values []decimal.Decimal) *pb.Series {
 	}
 }
 
-// signalsToProto converts a list of signals to a proto signals
-func signalsToProto(signals []models.Signal) []*pb.Signal {
-	signalsProto := make([]*pb.Signal, len(signals))
-	for i, signal := range signals {
-		signalsProto[i] = signalToProto(&signal)
+// backtestConfigsFromProto converts a proto backtest config to a backtest config
+func backtestConfigsFromProto(configs *pb.BacktestConfigs) *models.BacktestConfigs {
+	return &models.BacktestConfigs{
+		InitialCapital: decimal.NewFromFloat(configs.InitialCapital),
+		CommissionPtc:  decimal.NewFromFloat(configs.CommissionPtc),
 	}
-	return signalsProto
 }

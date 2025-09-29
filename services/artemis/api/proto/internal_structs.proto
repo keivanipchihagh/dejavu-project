@@ -173,3 +173,8 @@ message CandlestickFilter {
   int64 from         = 4;
   int64 to           = 5;
 }
+
+message BacktestConfigs {
+  double initial_capital = 1;
+  double commission_ptc  = 2;
+}

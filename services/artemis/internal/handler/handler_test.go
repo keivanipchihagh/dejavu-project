@@ -109,18 +109,18 @@ func getMockOptimizations() []models.Optimization {
 }
 
 // getMockBroker returns a mock broker for testing
-func getMockBroker() *apolloModels.Broker {
-	return &apolloModels.Broker{Id: 2, Name: "test-broker"}
+func getMockBroker() apolloModels.Broker {
+	return apolloModels.Broker{Id: 2, Name: "test-broker"}
 }
 
 // getMockSymbol returns a mock symbol for testing
-func getMockSymbol() *apolloModels.Symbol {
-	return &apolloModels.Symbol{Id: 1, Name: "BTCUSD"}
+func getMockSymbol() apolloModels.Symbol {
+	return apolloModels.Symbol{Id: 1, Name: "BTCUSD"}
 }
 
 // getMockInterval returns a mock interval for testing
-func getMockInterval() *apolloModels.Interval {
-	return &apolloModels.Interval{Id: "1h", Name: "1 Hour"}
+func getMockInterval() apolloModels.Interval {
+	return apolloModels.Interval{Id: "1h", Name: "1 Hour"}
 }
 
 // getMockCandlesticks returns mock candlestick data for testing
@@ -187,6 +187,24 @@ func TestListBacktests(t *testing.T) {
 		require.NoError(t, err)
 		assert.Len(t, backtests, len(mockBacktests))
 	})
+
+	t.Run("should return empty list when no backtests exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.backtestRepo.EXPECT().List(ctx).Return([]models.Backtest{}, nil).Times(1)
+
+		// Call the handler
+		backtests, err := ts.handler.ListBacktests(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, backtests)
+		assert.Len(t, backtests, 0)
+		assert.IsType(t, []models.Backtest{}, backtests)
+	})
 }
 
 func TestListOptimizations(t *testing.T) {
@@ -207,6 +225,24 @@ func TestListOptimizations(t *testing.T) {
 		// Verify results
 		require.NoError(t, err)
 		assert.Len(t, optimizations, len(mockOptimizations))
+	})
+
+	t.Run("should return empty list when no optimizations exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.optimizationRepo.EXPECT().List(ctx).Return([]models.Optimization{}, nil).Times(1)
+
+		// Call the handler
+		optimizations, err := ts.handler.ListOptimizations(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, optimizations)
+		assert.Len(t, optimizations, 0)
+		assert.IsType(t, []models.Optimization{}, optimizations)
 	})
 }
 
@@ -278,7 +314,7 @@ func TestListCandlesticks(t *testing.T) {
 		filter := getMockCandlestickFilter()
 
 		// Setup mock expectations
-		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(nil, assert.AnError).Times(1)
+		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(apolloModels.Broker{}, assert.AnError).Times(1)
 
 		// Call the handler
 		candlesticks, err := ts.handler.ListCandlesticks(ctx, filter)
@@ -351,5 +387,26 @@ func TestListIndicators(t *testing.T) {
 		// This test verifies that the method doesn't error and returns a slice
 		assert.NotNil(t, indicators)
 		assert.IsType(t, []models.Indicator{}, indicators)
+		assert.GreaterOrEqual(t, len(indicators), 1, "Should have at least 1 indicator available")
+	})
+}
+
+// TestListStrategies tests the ListStrategies handler
+func TestListStrategies(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return list of strategies from registry", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Call the handler
+		strategies, err := ts.handler.ListStrategies(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, strategies)
+		assert.IsType(t, []models.Strategy{}, strategies)
+		assert.GreaterOrEqual(t, len(strategies), 1, "Should have at least one strategy available")
 	})
 }

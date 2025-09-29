@@ -13,19 +13,19 @@ import (
 func TestNewBacktest(t *testing.T) {
 	tests := []struct {
 		name     string
-		config   *models.BacktestConfig
+		config   *models.BacktestConfigs
 		validate func(t *testing.T, bt *models.Backtest)
 	}{
 		{
 			name: "valid config with initial capital",
-			config: &models.BacktestConfig{
+			config: &models.BacktestConfigs{
 				InitialCapital: decimal.NewFromInt(10000),
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			},
 			validate: func(t *testing.T, bt *models.Backtest) {
 				assert.NotEqual(t, uuid.Nil, bt.Id)
-				assert.Equal(t, decimal.NewFromInt(10000), bt.Config.InitialCapital)
-				assert.Equal(t, decimal.NewFromFloat(0.001), bt.Config.CommissionPtc)
+				assert.Equal(t, decimal.NewFromInt(10000), bt.Configs.InitialCapital)
+				assert.Equal(t, decimal.NewFromFloat(0.001), bt.Configs.CommissionPtc)
 				assert.Equal(t, decimal.NewFromInt(10000), bt.Cash)
 				assert.Nil(t, bt.Position)
 				assert.Empty(t, bt.Trades)
@@ -39,23 +39,23 @@ func TestNewBacktest(t *testing.T) {
 		},
 		{
 			name: "zero initial capital",
-			config: &models.BacktestConfig{
+			config: &models.BacktestConfigs{
 				InitialCapital: decimal.Zero,
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			},
 			validate: func(t *testing.T, bt *models.Backtest) {
 				assert.Equal(t, decimal.Zero, bt.Cash)
-				assert.Equal(t, decimal.Zero, bt.Config.InitialCapital)
+				assert.Equal(t, decimal.Zero, bt.Configs.InitialCapital)
 			},
 		},
 		{
 			name: "high commission rate",
-			config: &models.BacktestConfig{
+			config: &models.BacktestConfigs{
 				InitialCapital: decimal.NewFromInt(5000),
 				CommissionPtc:  decimal.NewFromFloat(0.05), // 5% commission
 			},
 			validate: func(t *testing.T, bt *models.Backtest) {
-				assert.Equal(t, decimal.NewFromFloat(0.05), bt.Config.CommissionPtc)
+				assert.Equal(t, decimal.NewFromFloat(0.05), bt.Configs.CommissionPtc)
 				assert.Equal(t, decimal.NewFromInt(5000), bt.Cash)
 			},
 		},
@@ -71,7 +71,7 @@ func TestNewBacktest(t *testing.T) {
 }
 
 func TestBacktest_GetCash(t *testing.T) {
-	config := &models.BacktestConfig{
+	config := &models.BacktestConfigs{
 		InitialCapital: decimal.NewFromInt(10000),
 		CommissionPtc:  decimal.NewFromFloat(0.001),
 	}
@@ -127,7 +127,7 @@ func TestBacktest_AddCash(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			config := &models.BacktestConfig{
+			config := &models.BacktestConfigs{
 				InitialCapital: tt.initialCash,
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			}
@@ -204,7 +204,7 @@ func TestBacktest_DeductCash(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			config := &models.BacktestConfig{
+			config := &models.BacktestConfigs{
 				InitialCapital: tt.initialCash,
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			}
@@ -225,7 +225,7 @@ func TestBacktest_DeductCash(t *testing.T) {
 }
 
 func TestBacktest_CashOperations(t *testing.T) {
-	config := &models.BacktestConfig{
+	config := &models.BacktestConfigs{
 		InitialCapital: decimal.NewFromInt(1000),
 		CommissionPtc:  decimal.NewFromFloat(0.001),
 	}
@@ -250,14 +250,14 @@ func TestBacktest_CashOperations(t *testing.T) {
 }
 
 func TestBacktest_BasicStructure(t *testing.T) {
-	config := &models.BacktestConfig{
+	config := &models.BacktestConfigs{
 		InitialCapital: decimal.NewFromInt(10000),
 		CommissionPtc:  decimal.NewFromFloat(0.001),
 	}
 	bt := models.NewBacktest(config)
 
 	// Test initial structure
-	assert.NotNil(t, bt.Config)
+	assert.NotNil(t, bt.Configs)
 	assert.Nil(t, bt.Position)
 	assert.Empty(t, bt.Trades)
 	assert.Empty(t, bt.Orders)
@@ -270,28 +270,28 @@ func TestBacktest_BasicStructure(t *testing.T) {
 	assert.Equal(t, decimal.NewFromInt(100), bt.CurrentPrice)
 }
 
-func TestBacktestConfig(t *testing.T) {
+func TestBacktestConfigs(t *testing.T) {
 	tests := []struct {
 		name   string
-		config *models.BacktestConfig
+		config *models.BacktestConfigs
 	}{
 		{
 			name: "normal config",
-			config: &models.BacktestConfig{
+			config: &models.BacktestConfigs{
 				InitialCapital: decimal.NewFromInt(10000),
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			},
 		},
 		{
 			name: "zero values",
-			config: &models.BacktestConfig{
+			config: &models.BacktestConfigs{
 				InitialCapital: decimal.Zero,
 				CommissionPtc:  decimal.Zero,
 			},
 		},
 		{
 			name: "high commission",
-			config: &models.BacktestConfig{
+			config: &models.BacktestConfigs{
 				InitialCapital: decimal.NewFromInt(1000),
 				CommissionPtc:  decimal.NewFromFloat(0.05),
 			},
@@ -302,8 +302,8 @@ func TestBacktestConfig(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			bt := models.NewBacktest(tt.config)
 			assert.NotNil(t, bt)
-			assert.Equal(t, tt.config.InitialCapital, bt.Config.InitialCapital)
-			assert.Equal(t, tt.config.CommissionPtc, bt.Config.CommissionPtc)
+			assert.Equal(t, tt.config.InitialCapital, bt.Configs.InitialCapital)
+			assert.Equal(t, tt.config.CommissionPtc, bt.Configs.CommissionPtc)
 			assert.Equal(t, tt.config.InitialCapital, bt.Cash)
 		})
 	}
@@ -370,7 +370,7 @@ func TestBacktest_TotalValue(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			config := &models.BacktestConfig{
+			config := &models.BacktestConfigs{
 				InitialCapital: tt.initialCash,
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			}
@@ -436,7 +436,7 @@ func TestBacktest_TotalPnL(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			config := &models.BacktestConfig{
+			config := &models.BacktestConfigs{
 				InitialCapital: decimal.NewFromInt(10000),
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			}
@@ -511,7 +511,7 @@ func TestBacktest_MaxDrawDown(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			config := &models.BacktestConfig{
+			config := &models.BacktestConfigs{
 				InitialCapital: decimal.NewFromInt(10000),
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			}
@@ -575,7 +575,7 @@ func TestBacktest_AverageTradeReturn(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			config := &models.BacktestConfig{
+			config := &models.BacktestConfigs{
 				InitialCapital: decimal.NewFromInt(10000),
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			}
@@ -642,7 +642,7 @@ func TestBacktest_WinRate(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			config := &models.BacktestConfig{
+			config := &models.BacktestConfigs{
 				InitialCapital: decimal.NewFromInt(10000),
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			}
@@ -709,7 +709,7 @@ func TestBacktest_ProfitFactor(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			config := &models.BacktestConfig{
+			config := &models.BacktestConfigs{
 				InitialCapital: decimal.NewFromInt(10000),
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			}
@@ -763,7 +763,7 @@ func TestBacktest_TotalReturn(t *testing.T) {
 		{
 			name: "zero initial capital",
 			setup: func(bt *models.Backtest) {
-				bt.Config.InitialCapital = decimal.Zero
+				bt.Configs.InitialCapital = decimal.Zero
 			},
 			expected: decimal.Zero,
 		},
@@ -771,7 +771,7 @@ func TestBacktest_TotalReturn(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			config := &models.BacktestConfig{
+			config := &models.BacktestConfigs{
 				InitialCapital: decimal.NewFromInt(10000),
 				CommissionPtc:  decimal.NewFromFloat(0.001),
 			}

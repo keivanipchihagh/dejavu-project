@@ -530,7 +530,8 @@ type RunOptimizationRequest struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	CandlestickFilter *CandlestickFilter `protobuf:"bytes,5,opt,name=candlestick_filter,json=candlestickFilter,proto3" json:"candlestick_filter,omitempty"`
+	Id                string             `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	CandlestickFilter *CandlestickFilter `protobuf:"bytes,2,opt,name=candlestick_filter,json=candlestickFilter,proto3" json:"candlestick_filter,omitempty"`
 }
 
 func (x *RunOptimizationRequest) Reset() {
@@ -563,6 +564,13 @@ func (x *RunOptimizationRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use RunOptimizationRequest.ProtoReflect.Descriptor instead.
 func (*RunOptimizationRequest) Descriptor() ([]byte, []int) {
 	return file_internal_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *RunOptimizationRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
 }
 
 func (x *RunOptimizationRequest) GetCandlestickFilter() *CandlestickFilter {
@@ -719,12 +727,12 @@ type RunBacktestRequest struct {
 	unknownFields protoimpl.UnknownFields
 
 	// Strategy
-	StrategyId     string            `protobuf:"bytes,1,opt,name=strategy_id,json=strategyId,proto3" json:"strategy_id,omitempty"`
-	StrategyParams map[string]string `protobuf:"bytes,2,rep,name=strategy_params,json=strategyParams,proto3" json:"strategy_params,omitempty" protobuf_key:"bytes,1,opt,name=key,proto3" protobuf_val:"bytes,2,opt,name=value,proto3"`
+	Id         string           `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Parameters *structpb.Struct `protobuf:"bytes,2,opt,name=parameters,proto3" json:"parameters,omitempty"`
 	// Backtest
-	InitialCapital    float64            `protobuf:"fixed64,3,opt,name=initial_capital,json=initialCapital,proto3" json:"initial_capital,omitempty"`
-	CommissionPtc     float64            `protobuf:"fixed64,4,opt,name=commission_ptc,json=commissionPtc,proto3" json:"commission_ptc,omitempty"`
-	CandlestickFilter *CandlestickFilter `protobuf:"bytes,5,opt,name=candlestick_filter,json=candlestickFilter,proto3" json:"candlestick_filter,omitempty"`
+	BacktestConfigs *BacktestConfigs `protobuf:"bytes,3,opt,name=backtest_configs,json=backtestConfigs,proto3" json:"backtest_configs,omitempty"`
+	// Candlesticks
+	CandlestickFilter *CandlestickFilter `protobuf:"bytes,4,opt,name=candlestick_filter,json=candlestickFilter,proto3" json:"candlestick_filter,omitempty"`
 }
 
 func (x *RunBacktestRequest) Reset() {
@@ -759,32 +767,25 @@ func (*RunBacktestRequest) Descriptor() ([]byte, []int) {
 	return file_internal_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *RunBacktestRequest) GetStrategyId() string {
+func (x *RunBacktestRequest) GetId() string {
 	if x != nil {
-		return x.StrategyId
+		return x.Id
 	}
 	return ""
 }
 
-func (x *RunBacktestRequest) GetStrategyParams() map[string]string {
+func (x *RunBacktestRequest) GetParameters() *structpb.Struct {
 	if x != nil {
-		return x.StrategyParams
+		return x.Parameters
 	}
 	return nil
 }
 
-func (x *RunBacktestRequest) GetInitialCapital() float64 {
+func (x *RunBacktestRequest) GetBacktestConfigs() *BacktestConfigs {
 	if x != nil {
-		return x.InitialCapital
+		return x.BacktestConfigs
 	}
-	return 0
-}
-
-func (x *RunBacktestRequest) GetCommissionPtc() float64 {
-	if x != nil {
-		return x.CommissionPtc
-	}
-	return 0
+	return nil
 }
 
 func (x *RunBacktestRequest) GetCandlestickFilter() *CandlestickFilter {
@@ -1021,10 +1022,11 @@ var file_internal_proto_rawDesc = []byte{
 	0x69, 0x6d, 0x69, 0x7a, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32,
 	0x15, 0x2e, 0x61, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73, 0x2e, 0x4f, 0x70, 0x74, 0x69, 0x6d, 0x69,
 	0x7a, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x52, 0x0c, 0x6f, 0x70, 0x74, 0x69, 0x6d, 0x69, 0x7a, 0x61,
-	0x74, 0x69, 0x6f, 0x6e, 0x22, 0x63, 0x0a, 0x16, 0x52, 0x75, 0x6e, 0x4f, 0x70, 0x74, 0x69, 0x6d,
-	0x69, 0x7a, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x49,
+	0x74, 0x69, 0x6f, 0x6e, 0x22, 0x73, 0x0a, 0x16, 0x52, 0x75, 0x6e, 0x4f, 0x70, 0x74, 0x69, 0x6d,
+	0x69, 0x7a, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x0e,
+	0x0a, 0x02, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x02, 0x69, 0x64, 0x12, 0x49,
 	0x0a, 0x12, 0x63, 0x61, 0x6e, 0x64, 0x6c, 0x65, 0x73, 0x74, 0x69, 0x63, 0x6b, 0x5f, 0x66, 0x69,
-	0x6c, 0x74, 0x65, 0x72, 0x18, 0x05, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x61, 0x72, 0x74,
+	0x6c, 0x74, 0x65, 0x72, 0x18, 0x02, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a, 0x2e, 0x61, 0x72, 0x74,
 	0x65, 0x6d, 0x69, 0x73, 0x2e, 0x43, 0x61, 0x6e, 0x64, 0x6c, 0x65, 0x73, 0x74, 0x69, 0x63, 0x6b,
 	0x46, 0x69, 0x6c, 0x74, 0x65, 0x72, 0x52, 0x11, 0x63, 0x61, 0x6e, 0x64, 0x6c, 0x65, 0x73, 0x74,
 	0x69, 0x63, 0x6b, 0x46, 0x69, 0x6c, 0x74, 0x65, 0x72, 0x22, 0x54, 0x0a, 0x17, 0x52, 0x75, 0x6e,
@@ -1040,29 +1042,21 @@ var file_internal_proto_rawDesc = []byte{
 	0x65, 0x12, 0x2d, 0x0a, 0x08, 0x62, 0x61, 0x63, 0x6b, 0x74, 0x65, 0x73, 0x74, 0x18, 0x01, 0x20,
 	0x01, 0x28, 0x0b, 0x32, 0x11, 0x2e, 0x61, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73, 0x2e, 0x42, 0x61,
 	0x63, 0x6b, 0x74, 0x65, 0x73, 0x74, 0x52, 0x08, 0x62, 0x61, 0x63, 0x6b, 0x74, 0x65, 0x73, 0x74,
-	0x22, 0xed, 0x02, 0x0a, 0x12, 0x52, 0x75, 0x6e, 0x42, 0x61, 0x63, 0x6b, 0x74, 0x65, 0x73, 0x74,
-	0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x1f, 0x0a, 0x0b, 0x73, 0x74, 0x72, 0x61, 0x74,
-	0x65, 0x67, 0x79, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x0a, 0x73, 0x74,
-	0x72, 0x61, 0x74, 0x65, 0x67, 0x79, 0x49, 0x64, 0x12, 0x58, 0x0a, 0x0f, 0x73, 0x74, 0x72, 0x61,
-	0x74, 0x65, 0x67, 0x79, 0x5f, 0x70, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x18, 0x02, 0x20, 0x03, 0x28,
-	0x0b, 0x32, 0x2f, 0x2e, 0x61, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73, 0x2e, 0x52, 0x75, 0x6e, 0x42,
-	0x61, 0x63, 0x6b, 0x74, 0x65, 0x73, 0x74, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x2e, 0x53,
-	0x74, 0x72, 0x61, 0x74, 0x65, 0x67, 0x79, 0x50, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x45, 0x6e, 0x74,
-	0x72, 0x79, 0x52, 0x0e, 0x73, 0x74, 0x72, 0x61, 0x74, 0x65, 0x67, 0x79, 0x50, 0x61, 0x72, 0x61,
-	0x6d, 0x73, 0x12, 0x27, 0x0a, 0x0f, 0x69, 0x6e, 0x69, 0x74, 0x69, 0x61, 0x6c, 0x5f, 0x63, 0x61,
-	0x70, 0x69, 0x74, 0x61, 0x6c, 0x18, 0x03, 0x20, 0x01, 0x28, 0x01, 0x52, 0x0e, 0x69, 0x6e, 0x69,
-	0x74, 0x69, 0x61, 0x6c, 0x43, 0x61, 0x70, 0x69, 0x74, 0x61, 0x6c, 0x12, 0x25, 0x0a, 0x0e, 0x63,
-	0x6f, 0x6d, 0x6d, 0x69, 0x73, 0x73, 0x69, 0x6f, 0x6e, 0x5f, 0x70, 0x74, 0x63, 0x18, 0x04, 0x20,
-	0x01, 0x28, 0x01, 0x52, 0x0d, 0x63, 0x6f, 0x6d, 0x6d, 0x69, 0x73, 0x73, 0x69, 0x6f, 0x6e, 0x50,
-	0x74, 0x63, 0x12, 0x49, 0x0a, 0x12, 0x63, 0x61, 0x6e, 0x64, 0x6c, 0x65, 0x73, 0x74, 0x69, 0x63,
-	0x6b, 0x5f, 0x66, 0x69, 0x6c, 0x74, 0x65, 0x72, 0x18, 0x05, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x1a,
-	0x2e, 0x61, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73, 0x2e, 0x43, 0x61, 0x6e, 0x64, 0x6c, 0x65, 0x73,
-	0x74, 0x69, 0x63, 0x6b, 0x46, 0x69, 0x6c, 0x74, 0x65, 0x72, 0x52, 0x11, 0x63, 0x61, 0x6e, 0x64,
-	0x6c, 0x65, 0x73, 0x74, 0x69, 0x63, 0x6b, 0x46, 0x69, 0x6c, 0x74, 0x65, 0x72, 0x1a, 0x41, 0x0a,
-	0x13, 0x53, 0x74, 0x72, 0x61, 0x74, 0x65, 0x67, 0x79, 0x50, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x45,
-	0x6e, 0x74, 0x72, 0x79, 0x12, 0x10, 0x0a, 0x03, 0x6b, 0x65, 0x79, 0x18, 0x01, 0x20, 0x01, 0x28,
-	0x09, 0x52, 0x03, 0x6b, 0x65, 0x79, 0x12, 0x14, 0x0a, 0x05, 0x76, 0x61, 0x6c, 0x75, 0x65, 0x18,
-	0x02, 0x20, 0x01, 0x28, 0x09, 0x52, 0x05, 0x76, 0x61, 0x6c, 0x75, 0x65, 0x3a, 0x02, 0x38, 0x01,
+	0x22, 0xed, 0x01, 0x0a, 0x12, 0x52, 0x75, 0x6e, 0x42, 0x61, 0x63, 0x6b, 0x74, 0x65, 0x73, 0x74,
+	0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x0e, 0x0a, 0x02, 0x69, 0x64, 0x18, 0x01, 0x20,
+	0x01, 0x28, 0x09, 0x52, 0x02, 0x69, 0x64, 0x12, 0x37, 0x0a, 0x0a, 0x70, 0x61, 0x72, 0x61, 0x6d,
+	0x65, 0x74, 0x65, 0x72, 0x73, 0x18, 0x02, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x17, 0x2e, 0x67, 0x6f,
+	0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x53, 0x74,
+	0x72, 0x75, 0x63, 0x74, 0x52, 0x0a, 0x70, 0x61, 0x72, 0x61, 0x6d, 0x65, 0x74, 0x65, 0x72, 0x73,
+	0x12, 0x43, 0x0a, 0x10, 0x62, 0x61, 0x63, 0x6b, 0x74, 0x65, 0x73, 0x74, 0x5f, 0x63, 0x6f, 0x6e,
+	0x66, 0x69, 0x67, 0x73, 0x18, 0x03, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x18, 0x2e, 0x61, 0x72, 0x74,
+	0x65, 0x6d, 0x69, 0x73, 0x2e, 0x42, 0x61, 0x63, 0x6b, 0x74, 0x65, 0x73, 0x74, 0x43, 0x6f, 0x6e,
+	0x66, 0x69, 0x67, 0x73, 0x52, 0x0f, 0x62, 0x61, 0x63, 0x6b, 0x74, 0x65, 0x73, 0x74, 0x43, 0x6f,
+	0x6e, 0x66, 0x69, 0x67, 0x73, 0x12, 0x49, 0x0a, 0x12, 0x63, 0x61, 0x6e, 0x64, 0x6c, 0x65, 0x73,
+	0x74, 0x69, 0x63, 0x6b, 0x5f, 0x66, 0x69, 0x6c, 0x74, 0x65, 0x72, 0x18, 0x04, 0x20, 0x01, 0x28,
+	0x0b, 0x32, 0x1a, 0x2e, 0x61, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73, 0x2e, 0x43, 0x61, 0x6e, 0x64,
+	0x6c, 0x65, 0x73, 0x74, 0x69, 0x63, 0x6b, 0x46, 0x69, 0x6c, 0x74, 0x65, 0x72, 0x52, 0x11, 0x63,
+	0x61, 0x6e, 0x64, 0x6c, 0x65, 0x73, 0x74, 0x69, 0x63, 0x6b, 0x46, 0x69, 0x6c, 0x74, 0x65, 0x72,
 	0x22, 0x73, 0x0a, 0x13, 0x52, 0x75, 0x6e, 0x42, 0x61, 0x63, 0x6b, 0x74, 0x65, 0x73, 0x74, 0x52,
 	0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x2d, 0x0a, 0x08, 0x62, 0x61, 0x63, 0x6b, 0x74,
 	0x65, 0x73, 0x74, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x11, 0x2e, 0x61, 0x72, 0x74, 0x65,
@@ -1178,7 +1172,7 @@ func file_internal_proto_rawDescGZIP() []byte {
 	return file_internal_proto_rawDescData
 }
 
-var file_internal_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_internal_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_internal_proto_goTypes = []any{
 	(*ListBacktestsResponse)(nil),     // 0: artemis.ListBacktestsResponse
 	(*RunIndicatorRequest)(nil),       // 1: artemis.RunIndicatorRequest
@@ -1199,67 +1193,68 @@ var file_internal_proto_goTypes = []any{
 	(*ListCandlesticksRequest)(nil),   // 16: artemis.ListCandlesticksRequest
 	(*ListCandlesticksResponse)(nil),  // 17: artemis.ListCandlesticksResponse
 	nil,                               // 18: artemis.RunIndicatorResponse.OutputsEntry
-	nil,                               // 19: artemis.RunBacktestRequest.StrategyParamsEntry
-	(*Backtest)(nil),                  // 20: artemis.Backtest
-	(*structpb.Struct)(nil),           // 21: google.protobuf.Struct
-	(*CandlestickFilter)(nil),         // 22: artemis.CandlestickFilter
-	(*Strategy)(nil),                  // 23: artemis.Strategy
-	(*Signal)(nil),                    // 24: artemis.Signal
-	(*Indicator)(nil),                 // 25: artemis.Indicator
-	(*Optimization)(nil),              // 26: artemis.Optimization
+	(*Backtest)(nil),                  // 19: artemis.Backtest
+	(*structpb.Struct)(nil),           // 20: google.protobuf.Struct
+	(*CandlestickFilter)(nil),         // 21: artemis.CandlestickFilter
+	(*Strategy)(nil),                  // 22: artemis.Strategy
+	(*Signal)(nil),                    // 23: artemis.Signal
+	(*Indicator)(nil),                 // 24: artemis.Indicator
+	(*Optimization)(nil),              // 25: artemis.Optimization
+	(*BacktestConfigs)(nil),           // 26: artemis.BacktestConfigs
 	(*Candlestick)(nil),               // 27: artemis.Candlestick
 	(*Series)(nil),                    // 28: artemis.Series
 	(*emptypb.Empty)(nil),             // 29: google.protobuf.Empty
 }
 var file_internal_proto_depIdxs = []int32{
-	20, // 0: artemis.ListBacktestsResponse.backtests:type_name -> artemis.Backtest
-	21, // 1: artemis.RunIndicatorRequest.parameters:type_name -> google.protobuf.Struct
-	22, // 2: artemis.RunIndicatorRequest.candlestick_filter:type_name -> artemis.CandlestickFilter
+	19, // 0: artemis.ListBacktestsResponse.backtests:type_name -> artemis.Backtest
+	20, // 1: artemis.RunIndicatorRequest.parameters:type_name -> google.protobuf.Struct
+	21, // 2: artemis.RunIndicatorRequest.candlestick_filter:type_name -> artemis.CandlestickFilter
 	18, // 3: artemis.RunIndicatorResponse.outputs:type_name -> artemis.RunIndicatorResponse.OutputsEntry
-	23, // 4: artemis.ListStrategiesResponse.strategies:type_name -> artemis.Strategy
-	21, // 5: artemis.RunStrategyRequest.parameters:type_name -> google.protobuf.Struct
-	22, // 6: artemis.RunStrategyRequest.candlestick_filter:type_name -> artemis.CandlestickFilter
-	24, // 7: artemis.RunStrategyResponse.signals:type_name -> artemis.Signal
-	25, // 8: artemis.ListIndicatorsResponse.indicators:type_name -> artemis.Indicator
-	26, // 9: artemis.ListOptimizationsResponse.optimizations:type_name -> artemis.Optimization
-	26, // 10: artemis.GetOptimizationResponse.optimization:type_name -> artemis.Optimization
-	22, // 11: artemis.RunOptimizationRequest.candlestick_filter:type_name -> artemis.CandlestickFilter
-	26, // 12: artemis.RunOptimizationResponse.optimization:type_name -> artemis.Optimization
-	20, // 13: artemis.GetBacktestResponse.backtest:type_name -> artemis.Backtest
-	19, // 14: artemis.RunBacktestRequest.strategy_params:type_name -> artemis.RunBacktestRequest.StrategyParamsEntry
-	22, // 15: artemis.RunBacktestRequest.candlestick_filter:type_name -> artemis.CandlestickFilter
-	20, // 16: artemis.RunBacktestResponse.backtest:type_name -> artemis.Backtest
-	23, // 17: artemis.RunBacktestResponse.strategy:type_name -> artemis.Strategy
-	22, // 18: artemis.ListCandlesticksRequest.candlestick_filter:type_name -> artemis.CandlestickFilter
-	27, // 19: artemis.ListCandlesticksResponse.candlesticks:type_name -> artemis.Candlestick
-	28, // 20: artemis.RunIndicatorResponse.OutputsEntry.value:type_name -> artemis.Series
-	14, // 21: artemis.ArtemisService.RunBacktest:input_type -> artemis.RunBacktestRequest
-	12, // 22: artemis.ArtemisService.GetBacktest:input_type -> artemis.GetBacktestRequest
-	29, // 23: artemis.ArtemisService.ListBacktests:input_type -> google.protobuf.Empty
-	16, // 24: artemis.ArtemisService.ListCandlesticks:input_type -> artemis.ListCandlesticksRequest
-	29, // 25: artemis.ArtemisService.ListOptimizations:input_type -> google.protobuf.Empty
-	8,  // 26: artemis.ArtemisService.GetOptimization:input_type -> artemis.GetOptimizationRequest
-	10, // 27: artemis.ArtemisService.RunOptimization:input_type -> artemis.RunOptimizationRequest
-	29, // 28: artemis.ArtemisService.ListIndicators:input_type -> google.protobuf.Empty
-	1,  // 29: artemis.ArtemisService.RunIndicator:input_type -> artemis.RunIndicatorRequest
-	29, // 30: artemis.ArtemisService.ListStrategies:input_type -> google.protobuf.Empty
-	4,  // 31: artemis.ArtemisService.RunStrategy:input_type -> artemis.RunStrategyRequest
-	15, // 32: artemis.ArtemisService.RunBacktest:output_type -> artemis.RunBacktestResponse
-	13, // 33: artemis.ArtemisService.GetBacktest:output_type -> artemis.GetBacktestResponse
-	0,  // 34: artemis.ArtemisService.ListBacktests:output_type -> artemis.ListBacktestsResponse
-	17, // 35: artemis.ArtemisService.ListCandlesticks:output_type -> artemis.ListCandlesticksResponse
-	7,  // 36: artemis.ArtemisService.ListOptimizations:output_type -> artemis.ListOptimizationsResponse
-	9,  // 37: artemis.ArtemisService.GetOptimization:output_type -> artemis.GetOptimizationResponse
-	11, // 38: artemis.ArtemisService.RunOptimization:output_type -> artemis.RunOptimizationResponse
-	6,  // 39: artemis.ArtemisService.ListIndicators:output_type -> artemis.ListIndicatorsResponse
-	2,  // 40: artemis.ArtemisService.RunIndicator:output_type -> artemis.RunIndicatorResponse
-	3,  // 41: artemis.ArtemisService.ListStrategies:output_type -> artemis.ListStrategiesResponse
-	5,  // 42: artemis.ArtemisService.RunStrategy:output_type -> artemis.RunStrategyResponse
-	32, // [32:43] is the sub-list for method output_type
-	21, // [21:32] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	22, // 4: artemis.ListStrategiesResponse.strategies:type_name -> artemis.Strategy
+	20, // 5: artemis.RunStrategyRequest.parameters:type_name -> google.protobuf.Struct
+	21, // 6: artemis.RunStrategyRequest.candlestick_filter:type_name -> artemis.CandlestickFilter
+	23, // 7: artemis.RunStrategyResponse.signals:type_name -> artemis.Signal
+	24, // 8: artemis.ListIndicatorsResponse.indicators:type_name -> artemis.Indicator
+	25, // 9: artemis.ListOptimizationsResponse.optimizations:type_name -> artemis.Optimization
+	25, // 10: artemis.GetOptimizationResponse.optimization:type_name -> artemis.Optimization
+	21, // 11: artemis.RunOptimizationRequest.candlestick_filter:type_name -> artemis.CandlestickFilter
+	25, // 12: artemis.RunOptimizationResponse.optimization:type_name -> artemis.Optimization
+	19, // 13: artemis.GetBacktestResponse.backtest:type_name -> artemis.Backtest
+	20, // 14: artemis.RunBacktestRequest.parameters:type_name -> google.protobuf.Struct
+	26, // 15: artemis.RunBacktestRequest.backtest_configs:type_name -> artemis.BacktestConfigs
+	21, // 16: artemis.RunBacktestRequest.candlestick_filter:type_name -> artemis.CandlestickFilter
+	19, // 17: artemis.RunBacktestResponse.backtest:type_name -> artemis.Backtest
+	22, // 18: artemis.RunBacktestResponse.strategy:type_name -> artemis.Strategy
+	21, // 19: artemis.ListCandlesticksRequest.candlestick_filter:type_name -> artemis.CandlestickFilter
+	27, // 20: artemis.ListCandlesticksResponse.candlesticks:type_name -> artemis.Candlestick
+	28, // 21: artemis.RunIndicatorResponse.OutputsEntry.value:type_name -> artemis.Series
+	14, // 22: artemis.ArtemisService.RunBacktest:input_type -> artemis.RunBacktestRequest
+	12, // 23: artemis.ArtemisService.GetBacktest:input_type -> artemis.GetBacktestRequest
+	29, // 24: artemis.ArtemisService.ListBacktests:input_type -> google.protobuf.Empty
+	16, // 25: artemis.ArtemisService.ListCandlesticks:input_type -> artemis.ListCandlesticksRequest
+	29, // 26: artemis.ArtemisService.ListOptimizations:input_type -> google.protobuf.Empty
+	8,  // 27: artemis.ArtemisService.GetOptimization:input_type -> artemis.GetOptimizationRequest
+	10, // 28: artemis.ArtemisService.RunOptimization:input_type -> artemis.RunOptimizationRequest
+	29, // 29: artemis.ArtemisService.ListIndicators:input_type -> google.protobuf.Empty
+	1,  // 30: artemis.ArtemisService.RunIndicator:input_type -> artemis.RunIndicatorRequest
+	29, // 31: artemis.ArtemisService.ListStrategies:input_type -> google.protobuf.Empty
+	4,  // 32: artemis.ArtemisService.RunStrategy:input_type -> artemis.RunStrategyRequest
+	15, // 33: artemis.ArtemisService.RunBacktest:output_type -> artemis.RunBacktestResponse
+	13, // 34: artemis.ArtemisService.GetBacktest:output_type -> artemis.GetBacktestResponse
+	0,  // 35: artemis.ArtemisService.ListBacktests:output_type -> artemis.ListBacktestsResponse
+	17, // 36: artemis.ArtemisService.ListCandlesticks:output_type -> artemis.ListCandlesticksResponse
+	7,  // 37: artemis.ArtemisService.ListOptimizations:output_type -> artemis.ListOptimizationsResponse
+	9,  // 38: artemis.ArtemisService.GetOptimization:output_type -> artemis.GetOptimizationResponse
+	11, // 39: artemis.ArtemisService.RunOptimization:output_type -> artemis.RunOptimizationResponse
+	6,  // 40: artemis.ArtemisService.ListIndicators:output_type -> artemis.ListIndicatorsResponse
+	2,  // 41: artemis.ArtemisService.RunIndicator:output_type -> artemis.RunIndicatorResponse
+	3,  // 42: artemis.ArtemisService.ListStrategies:output_type -> artemis.ListStrategiesResponse
+	5,  // 43: artemis.ArtemisService.RunStrategy:output_type -> artemis.RunStrategyResponse
+	33, // [33:44] is the sub-list for method output_type
+	22, // [22:33] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_internal_proto_init() }
@@ -1492,7 +1487,7 @@ func file_internal_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_internal_proto_rawDesc,
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

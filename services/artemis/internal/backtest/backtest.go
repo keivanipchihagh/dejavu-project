@@ -11,24 +11,24 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-type Runner struct {
+type BacktestModule struct {
 	*models.Backtest
 }
 
-// NewBacktest creates a new backtest instance
-func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
+// BacktestModule creates a new backtest instance
+func NewBacktestModule(configs *models.BacktestConfigs) (*BacktestModule, error) {
 
-	return &Runner{
+	return &BacktestModule{
 		&models.Backtest{
-			Config:       config,
+			Configs:      configs,
 			Position:     nil,
 			Trades:       make([]*models.Trade, 0),
 			Orders:       make([]*models.Order, 0),
-			Signals:      make([]*models.Signal, 0),
+			Signals:      make([]models.Signal, 0),
 			CurrentPrice: decimal.Zero,
 			CurrentTime:  time.Now().UTC(),
 			CreatedAt:    time.Now().UTC(),
-			Cash:         config.InitialCapital,
+			Cash:         configs.InitialCapital,
 		},
 	}, nil
 }
@@ -44,7 +44,7 @@ func NewBacktest(config *models.BacktestConfig) (*Runner, error) {
 //   - If there is no open position, open a new short position.
 //   - If there is an open long position, close it and open a new short position.
 //   - If there is an open short position, do nothing (already short).
-func (b *Runner) processSignal(signal *models.Signal) error {
+func (b *BacktestModule) processSignal(signal models.Signal) error {
 
 	if signal.Side == models.SignalSideBuy {
 		// Buy signal
@@ -78,7 +78,7 @@ func (b *Runner) processSignal(signal *models.Signal) error {
 }
 
 // openPosition opens a new position based on the signal
-func (b *Runner) openPosition(signal *models.Signal, side models.PositionSide) error {
+func (b *BacktestModule) openPosition(signal models.Signal, side models.PositionSide) error {
 
 	// Calculate position quantity based on available cash (accounting for commission)
 	var quantity decimal.Decimal
@@ -105,12 +105,12 @@ func (b *Runner) openPosition(signal *models.Signal, side models.PositionSide) e
 
 	// Create order for the position
 	orderSide := position.GetOrderSide()
-	order, _, err := models.NewMarketOrder(signal.Price, quantity, b.Config.CommissionPtc, orderSide, signal.CreatedAt)
+	order, _, err := models.NewMarketOrder(signal.Price, quantity, b.Configs.CommissionPtc, orderSide, signal.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("failed to create order: %w", err)
 	}
 	// Execute the market order immediately at signal price to obtain the trade
-	trade, err := order.Fill(signal.Price, b.Config.CommissionPtc, signal.CreatedAt)
+	trade, err := order.Fill(signal.Price, b.Configs.CommissionPtc, signal.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("failed to fill order: %w", err)
 	}
@@ -119,7 +119,7 @@ func (b *Runner) openPosition(signal *models.Signal, side models.PositionSide) e
 	if side == models.PositionSideLong {
 		// Long position: deduct cash (we're buying)
 		notional := quantity.Mul(signal.Price)
-		commission := notional.Mul(b.Config.CommissionPtc)
+		commission := notional.Mul(b.Configs.CommissionPtc)
 		totalCost := notional.Add(commission)
 		if err := b.Backtest.DeductCash(totalCost); err != nil {
 			return fmt.Errorf("failed to deduct cash for long position: %w", err)
@@ -127,7 +127,7 @@ func (b *Runner) openPosition(signal *models.Signal, side models.PositionSide) e
 	} else {
 		// Short position: add cash (we're selling borrowed shares)
 		notional := quantity.Mul(signal.Price)
-		commission := notional.Mul(b.Config.CommissionPtc)
+		commission := notional.Mul(b.Configs.CommissionPtc)
 		proceeds := notional.Sub(commission)
 		if err := b.Backtest.AddCash(proceeds); err != nil {
 			return fmt.Errorf("failed to add cash for short position: %w", err)
@@ -145,7 +145,7 @@ func (b *Runner) openPosition(signal *models.Signal, side models.PositionSide) e
 }
 
 // closePosition closes an existing position
-func (b *Runner) closePosition(position *models.Position) error {
+func (b *BacktestModule) closePosition(position *models.Position) error {
 	if position == nil || position.IsClosed() {
 		return errors.New("no open position to close")
 	}
@@ -155,12 +155,12 @@ func (b *Runner) closePosition(position *models.Position) error {
 
 	// Create closing order
 	orderSide := position.GetOppositeOrderSide()
-	order, _, err := models.NewMarketOrder(b.CurrentPrice, quantity, b.Config.CommissionPtc, orderSide, b.CurrentTime)
+	order, _, err := models.NewMarketOrder(b.CurrentPrice, quantity, b.Configs.CommissionPtc, orderSide, b.CurrentTime)
 	if err != nil {
 		return fmt.Errorf("failed to create closing order: %w", err)
 	}
 	// Execute the market order immediately at current price to obtain the trade
-	trade, err := order.Fill(b.CurrentPrice, b.Config.CommissionPtc, b.CurrentTime)
+	trade, err := order.Fill(b.CurrentPrice, b.Configs.CommissionPtc, b.CurrentTime)
 	if err != nil {
 		return fmt.Errorf("failed to fill closing order: %w", err)
 	}
@@ -188,7 +188,7 @@ func (b *Runner) closePosition(position *models.Position) error {
 	} else {
 		// Short position: we buy back to cover; deduct buy-to-cover notional plus commission
 		notional := quantity.Mul(b.CurrentPrice)
-		commission := notional.Mul(b.Config.CommissionPtc)
+		commission := notional.Mul(b.Configs.CommissionPtc)
 		totalCost := notional.Add(commission)
 		if err := b.Backtest.DeductCash(totalCost); err != nil {
 			return fmt.Errorf("failed to deduct cash for closing short position: %w", err)
@@ -211,18 +211,18 @@ func (b *Runner) closePosition(position *models.Position) error {
 // cash accounting and ensure proper portfolio management.
 
 // calculateQuantity calculates the position size based on available cash
-func (b *Runner) calculateQuantity(price decimal.Decimal) decimal.Decimal {
+func (b *BacktestModule) calculateQuantity(price decimal.Decimal) decimal.Decimal {
 	cash := b.Backtest.GetCash()
 	return cash.Div(price)
 }
 
 // calculateQuantityWithCommission calculates the position size accounting for commission fees
-func (b *Runner) calculateQuantityWithCommission(price decimal.Decimal) decimal.Decimal {
+func (b *BacktestModule) calculateQuantityWithCommission(price decimal.Decimal) decimal.Decimal {
 	cash := b.Backtest.GetCash()
 
 	// We need to solve: cash = quantity * price * (1 + commission_ptc)
 	// Therefore: quantity = cash / (price * (1 + commission_ptc))
-	priceWithCommission := price.Mul(decimal.NewFromInt(1).Add(b.Config.CommissionPtc))
+	priceWithCommission := price.Mul(decimal.NewFromInt(1).Add(b.Configs.CommissionPtc))
 	if priceWithCommission.LessThanOrEqual(decimal.Zero) {
 		return decimal.Zero
 	}
@@ -233,16 +233,16 @@ func (b *Runner) calculateQuantityWithCommission(price decimal.Decimal) decimal.
 // GetQuantityAfterCommission determines the actual quantity of an asset that can be bought or sold after accounting for commission fees.
 // It takes the intended price and quantity, calculates the total trade value, subtracts the commission, and then divides the remaining value by the price.
 // This gives the effective quantity that can be transacted after deducting commission costs from the trade.
-func (b *Runner) GetQuantityAfterCommission(price decimal.Decimal, quantity decimal.Decimal, commission decimal.Decimal) decimal.Decimal {
+func (b *BacktestModule) GetQuantityAfterCommission(price decimal.Decimal, quantity decimal.Decimal, commission decimal.Decimal) decimal.Decimal {
 	// Deprecated: quantity handling now occurs within order.Fill without mutating quantity
 	return quantity
 }
 
 // Run runs the backtest with the provided signals
-func (b *Runner) Run(signals []*models.Signal) error {
+func (b *BacktestModule) Run(signals []models.Signal) (*models.Backtest, error) {
 	b.Signals = signals
 
-	logrus.Infof("Starting backtest with %d signals, initial capital: %s", len(signals), b.Config.InitialCapital)
+	logrus.Infof("Starting backtest with %d signals, initial capital: %s", len(signals), b.Configs.InitialCapital)
 
 	// Sort signals by timestamp ascending
 	sort.Slice(signals, func(i, j int) bool {
@@ -260,14 +260,26 @@ func (b *Runner) Run(signals []*models.Signal) error {
 		// Process the signal
 		if err := b.processSignal(signal); err != nil {
 			logrus.Errorf("Failed to process signal at %v: %v", signal.CreatedAt, err)
-			return fmt.Errorf("failed to process signal at %v: %w", signal.CreatedAt, err)
+			return nil, fmt.Errorf("failed to process signal at %v: %w", signal.CreatedAt, err)
 		}
 	}
 
-	return nil
+	return &models.Backtest{
+		Id:           b.Id,
+		Configs:      b.Configs,
+		Position:     b.Position,
+		Trades:       b.Trades,
+		Orders:       b.Orders,
+		Signals:      b.Signals,
+		Candlesticks: b.Candlesticks,
+		Cash:         b.Cash,
+		CurrentPrice: b.CurrentPrice,
+		CurrentTime:  b.CurrentTime,
+		CreatedAt:    b.CreatedAt,
+	}, nil
 }
 
 // hasPosition returns true if there is an open position
-func (b *Runner) hasPosition() bool {
+func (b *BacktestModule) hasPosition() bool {
 	return b.Position != nil && !b.Position.IsClosed()
 }

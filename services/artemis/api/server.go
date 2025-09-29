@@ -49,18 +49,19 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 	return &pb.ListStrategiesResponse{}, nil
 }
 
-// func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
+func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
+	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
+	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Parameters, backtestConfigs, req.CandlestickFilter)
+	if err != nil {
+		return nil, err
+	}
 
-// 	strategy := strategyFromProto(req.Strategy)
+	backtestStruct := backtestToProto(backtest)
 
-// 	candlesticks := lo.Map(req.Candlesticks, func(candlestick *pb.Candlestick, _ int) *hermesModels.CandleStick {
-// 		return candlestickFromProto(candlestick)
-// 	})
-
-// 	s.handler.RunBacktest(ctx, strategy, candlesticks)
-
-// 	return &pb.RunBacktestResponse{}, nil
-// }
+	return &pb.RunBacktestResponse{
+		Backtest: backtestStruct,
+	}, nil
+}
 
 // GetBacktest returns a backtest
 func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*pb.GetBacktestResponse, error) {
@@ -163,10 +164,24 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 	}
 
 	signalStructs := lo.Map(signals, func(signal models.Signal, _ int) *pb.Signal {
-		return signalToProto(&signal)
+		return signalToProto(signal)
 	})
 
 	return &pb.RunStrategyResponse{
 		Signals: signalStructs,
+	}, nil
+}
+
+// RunOptimization runs an optimization
+func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
+	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.CandlestickFilter)
+	if err != nil {
+		return nil, err
+	}
+
+	optimizationStruct := optimizationToProto(optimization)
+
+	return &pb.RunOptimizationResponse{
+		Optimization: optimizationStruct,
 	}, nil
 }
