@@ -50,12 +50,12 @@ var (
 		DO $$
 		DECLARE
 			intervals JSONB := '[
-				{"name": "candlesticks_1m",  "bucket": "1 minute",   "source": "candlesticks",       "compress_after": "3 day",    "secs": 60},
-				{"name": "candlesticks_5m",  "bucket": "5 minutes",  "source": "candlesticks_1m",    "compress_after": "7 days",   "secs": 300},
-				{"name": "candlesticks_15m", "bucket": "15 minutes", "source": "candlesticks_1m",    "compress_after": "10 days",  "secs": 900},
-				{"name": "candlesticks_1h",  "bucket": "1 hour",     "source": "candlesticks_3m",    "compress_after": "30 days",  "secs": 3600},
-				{"name": "candlesticks_4h",  "bucket": "4 hours",    "source": "candlesticks_5m",    "compress_after": "90 days",  "secs": 14400},
-				{"name": "candlesticks_1d",  "bucket": "1 day",      "source": "candlesticks_15m",   "compress_after": "180 days", "secs": 86400}
+				{"name": "candlesticks_1m",  "bucket": "1 minute",   "source": "candlesticks",     "compress_after": "3 day",    "secs": 60},
+				{"name": "candlesticks_5m",  "bucket": "5 minutes",  "source": "candlesticks_1m",  "compress_after": "7 days",   "secs": 300},
+				{"name": "candlesticks_15m", "bucket": "15 minutes", "source": "candlesticks_5m",  "compress_after": "10 days",  "secs": 900},
+				{"name": "candlesticks_1h",  "bucket": "1 hour",     "source": "candlesticks_15m", "compress_after": "30 days",  "secs": 3600},
+				{"name": "candlesticks_4h",  "bucket": "4 hours",    "source": "candlesticks_1h",  "compress_after": "90 days",  "secs": 14400},
+				{"name": "candlesticks_1d",  "bucket": "1 day",      "source": "candlesticks_4h",  "compress_after": "180 days", "secs": 86400}
 			]'::jsonb;
 
 			v RECORD;

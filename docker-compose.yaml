@@ -56,9 +56,9 @@ services:
       app: apollo
       env: prod
       <<: *prometheus-labels
-    ports:
-      - "81:80"
-      - "50051:50051"
+    # ports:
+    #   - "80:80"
+    #   - "50051:50051"
     build:
       context: .
       dockerfile: ./services/apollo/deployment/Dockerfile
@@ -78,9 +78,9 @@ services:
       app: artemis
       env: prod
       <<: *prometheus-labels
-    ports:
-      - "82:80"
-      - "50052:50051"
+    # ports:
+    #   - "80:80"
+    #   - "50051:50051"
     build:
       context: .
       dockerfile: ./services/artemis/deployment/Dockerfile

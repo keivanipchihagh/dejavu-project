@@ -1,7 +1,6 @@
 package indicators
 
 import (
-	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
@@ -58,26 +57,28 @@ func (i *Sma) Run(parameters any, candlesticks []hermesModels.CandleStick) (*Sma
 	}
 
 	period := params.Period
-	if len(candlesticks) < period {
-		return nil, pkg.ErrInsufficientCandles
-	}
-
-	sma := make([]decimal.Decimal, len(candlesticks)-period+1)
+	sma := make([]decimal.Decimal, len(candlesticks))
 
 	// Extract values from candlesticks based on the specified field
 	values := ExtractFieldValues(candlesticks, params.Field)
 
-	// Compute the sum of the first window.
-	sum := decimal.Zero
-	for j := 0; j < period; j++ {
-		sum = sum.Add(values[j])
-	}
-	sma[0] = sum.Div(decimal.NewFromInt(int64(period)))
+	// For each position, calculate SMA using available data
+	for i := range values {
+		// Determine the start index for the moving average window
+		startIndex := i - period + 1
+		if startIndex < 0 {
+			startIndex = 0
+		}
+		windowSize := i - startIndex + 1
 
-	// Slide the window across the rest of the values.
-	for j := period; j < len(values); j++ {
-		sum = sum.Add(values[j]).Sub(values[j-period])
-		sma[j-period+1] = sum.Div(decimal.NewFromInt(int64(period)))
+		// Calculate the sum of the window
+		sum := decimal.Zero
+		for j := startIndex; j <= i; j++ {
+			sum = sum.Add(values[j])
+		}
+
+		// Calculate the average
+		sma[i] = sum.Div(decimal.NewFromInt(int64(windowSize)))
 	}
 
 	return &SmaOutput{Sma: sma}, nil

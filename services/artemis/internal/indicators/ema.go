@@ -3,6 +3,7 @@ package indicators
 import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -68,10 +69,7 @@ func (i *Ema) Run(parameters any, candlesticks []hermesModels.CandleStick) (*Ema
 	ema := make([]decimal.Decimal, n-params.Period+1)
 
 	// Initialize the first EMA value as a simple average of the first window.
-	sum := decimal.Zero
-	for j := 0; j < params.Period; j++ {
-		sum = sum.Add(values[j])
-	}
+	sum := utils.Sum(values[:params.Period])
 	ema[0] = sum.Div(decimal.NewFromInt(int64(params.Period)))
 
 	// Smoothing factor
