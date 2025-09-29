@@ -35,10 +35,11 @@ var (
 		7, 8, 9, 10, 15, 20, 30, 40, 50, 100, 200, 300, 1000, 3600, 7200,
 	}
 	methodLabels = []string{
-		"service", // the name of the service being measured
-		"method",  // the method or endpoint being called
-		"origin",  // source or origin of the call
-		"success", // Whether the call was successful or not
+		"service",  // the name of the service being measured
+		"protocol", // the protocol used (grpc, http)
+		"method",   // the method or endpoint being called
+		"origin",   // source or origin of the call
+		"success",  // Whether the call was successful or not
 	}
 	functionLabels = []string{
 		"service",  // the name of the service being measured

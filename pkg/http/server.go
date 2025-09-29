@@ -79,10 +79,11 @@ func httpMetricsMiddleware(serviceName string, metrics *prometheus.Metrics) http
 
 		// Record metrics
 		labels := map[string]string{
-			"service": serviceName,
-			"method":  getHttpMethod(r),
-			"origin":  getHttpOrigin(r),
-			"success": getHttpStatusCode(wrappedWriter.statusCode),
+			"service":  serviceName,
+			"protocol": "http",
+			"method":   getHttpMethod(r),
+			"origin":   getHttpOrigin(r),
+			"success":  getHttpStatusCode(wrappedWriter.statusCode),
 		}
 		metrics.MethodDuration.With(labels).Observe(duration)
 		metrics.MethodCount.With(labels).Inc()
@@ -106,10 +107,11 @@ func httpMetricsMiddlewareWithHandler(serviceName string, metrics *prometheus.Me
 
 		// Record metrics
 		labels := map[string]string{
-			"service": serviceName,
-			"method":  getHttpMethod(r),
-			"origin":  getHttpOrigin(r),
-			"success": getHttpStatusCode(wrappedWriter.statusCode),
+			"service":  serviceName,
+			"protocol": "http",
+			"method":   getHttpMethod(r),
+			"origin":   getHttpOrigin(r),
+			"success":  getHttpStatusCode(wrappedWriter.statusCode),
 		}
 		metrics.MethodDuration.With(labels).Observe(duration)
 		metrics.MethodCount.With(labels).Inc()

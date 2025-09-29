@@ -74,10 +74,11 @@ func unaryPrometheusInterceptor(serviceName string, metrics *prometheus.Metrics)
 
 		// Record metrics
 		labels := map[string]string{
-			"service": serviceName,
-			"method":  getMethodName(info.FullMethod),
-			"origin":  getOrigin(ctx),
-			"success": getStatusCode(err),
+			"service":  serviceName,
+			"protocol": "grpc",
+			"method":   getMethodName(info.FullMethod),
+			"origin":   getOrigin(ctx),
+			"success":  getStatusCode(err),
 		}
 		metrics.MethodDuration.With(labels).Observe(duration)
 		metrics.MethodCount.With(labels).Inc()
