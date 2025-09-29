@@ -287,11 +287,11 @@ func TestListCandlesticks(t *testing.T) {
 		mockCandlesticks := getMockCandlesticks()
 
 		// Setup mock expectations
-		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(mockBroker, nil).Times(1)
+		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(&mockBroker, nil).Times(1)
 
-		ts.symbolRepo.EXPECT().Get(ctx, int32(1)).Return(mockSymbol, nil).Times(1)
+		ts.symbolRepo.EXPECT().Get(ctx, int32(1)).Return(&mockSymbol, nil).Times(1)
 
-		ts.intervalRepo.EXPECT().Get(ctx, "1h").Return(mockInterval, nil).Times(1)
+		ts.intervalRepo.EXPECT().Get(ctx, "1h").Return(&mockInterval, nil).Times(1)
 
 		ts.candlestickRepo.EXPECT().List(ctx, "test-broker", "BTCUSD", mockInterval, int64(1000), int64(2000)).Return(mockCandlesticks, nil).Times(1)
 
@@ -314,7 +314,7 @@ func TestListCandlesticks(t *testing.T) {
 		filter := getMockCandlestickFilter()
 
 		// Setup mock expectations
-		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(apolloModels.Broker{}, assert.AnError).Times(1)
+		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(nil, assert.AnError).Times(1)
 
 		// Call the handler
 		candlesticks, err := ts.handler.ListCandlesticks(ctx, filter)
