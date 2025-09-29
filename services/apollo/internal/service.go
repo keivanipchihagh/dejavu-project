@@ -7,6 +7,7 @@ import (
 	"time"
 
 	pkgGrpc "github.com/dejavu-project/pkg/grpc"
+	pkgHttp "github.com/dejavu-project/pkg/http"
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/pkg/service"
@@ -24,7 +25,7 @@ import (
 
 type Service struct {
 	grpcServer *pkgGrpc.GrpcServer
-	httpServer *http.Server
+	httpServer *pkgHttp.HttpServer
 	ctx        context.Context
 }
 
@@ -109,18 +110,14 @@ func (s *Service) startHTTPGateway(grpcAddr, httpAddr string) {
 		})
 	}
 
-	// Start HTTP server with CORS middleware
-	s.httpServer = &http.Server{
-		Addr:    httpAddr,
-		Handler: corsHandler(mux),
-	}
+	// Create HTTP server with Prometheus metrics
+	s.httpServer = pkgHttp.NewHttpServer("apollo")
 
-	go func() {
-		if err := s.httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			logrus.Fatalf("failed to serve HTTP: %v", err)
-		}
-	}()
-	logrus.Infof("HTTP gateway listening on %s", httpAddr)
+	// Set the handler with CORS middleware
+	s.httpServer.SetHandler(corsHandler(mux))
+
+	// Start the HTTP server
+	s.httpServer.Start(httpAddr)
 }
 
 func (s *Service) Close() {
