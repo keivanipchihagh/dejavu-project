@@ -12,6 +12,7 @@ type Config struct {
 	HttpServer configs.HttpServerConfig `envconfig:"http_server"`
 	Postgres   configs.PostgresConfig   `envconfig:"postgres"`
 	Logger     configs.LoggerConfig     `envconfig:"logger"`
+	Jwt        configs.JwtConfig        `envconfig:"jwt"`
 }
 
 func NewConfig() (Config, error) {

@@ -111,43 +111,44 @@ services:
     networks:
       - internal
 
-  # redis:
-  #   image: redis:8-alpine
-  #   restart: always
-  #   ports:
-  #     - 6378:6379
-  #   healthcheck:
-  #     test: ["CMD", "redis-cli", "ping"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 10s
-  #   volumes:
-  #     - ./volume/redis/data:/data
-  #   networks:
-  #     - internal
+  redis:
+    <<: *logging
+    image: redis:8-alpine
+    container_name: redis
+    restart: always
+    # ports:
+    #   - 6378:6379
+    labels:
+      app: "redis"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - ./.volume/redis/data:/data
+    networks:
+      - internal
 
-  # redis-exporter:
-  #   image: oliver006/redis_exporter:v1.58.0
-  #   environment:
-  #     REDIS_ADDR: "redis://redis:6379"
-  #   labels:
-  #     prometheus.scrape: "true"
-  #     prometheus.port: "9121"
-  #     prometheus.path: "/metrics"
-  #     app: "redis-exporter"
-  #   depends_on:
-  #     - redis
-  #   ports:
-  #     - "9121:9121"
-  #   healthcheck:
-  #     test: ["CMD", "wget", "--spider", "-q", "http://localhost:9121/metrics"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 10s
-  #   networks:
-  #     - internal
+  redis-exporter:
+    <<: *logging
+    image: oliver006/redis_exporter:v1.77.0
+    container_name: redis-exporter
+    restart: always
+    environment:
+      REDIS_ADDR: "redis://redis:6379"
+    labels:
+      prometheus.scrape: "true"
+      prometheus.port: "9121"
+      prometheus.path: "/metrics"
+      app: "redis-exporter"
+    depends_on:
+      - redis
+    # ports:
+    #   - "9121:9121"
+    networks:
+      - internal
 
 networks:
   internal:

@@ -1,5 +1,7 @@
 package configs
 
+import "time"
+
 // KafkaConfig contains configuration settings for connecting to Kafka.
 type KafkaConfig struct {
 	BootstrapServers       []string `envconfig:"bootstrap_servers"`
@@ -61,4 +63,13 @@ type GrpcServerConfig struct {
 type HttpServerConfig struct {
 	Host string `envconfig:"host"`
 	Port int    `envconfig:"port"`
+}
+
+// JwtConfig contains configuration settings for JWT authentication.
+type JwtConfig struct {
+	SecretKey       string        `envconfig:"secret_key"`
+	AccessTokenTTL  time.Duration `envconfig:"access_token_ttl"`
+	RefreshTokenTTL time.Duration `envconfig:"refresh_token_ttl"`
+	Issuer          string        `envconfig:"issuer"`
+	Audience        string        `envconfig:"audience"`
 }

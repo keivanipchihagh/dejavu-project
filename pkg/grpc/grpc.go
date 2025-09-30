@@ -4,8 +4,8 @@ import (
 	"context"
 	"net"
 	"path"
-	"time"
 
+	"github.com/dejavu-project/pkg/jwt"
 	"github.com/dejavu-project/pkg/prometheus"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
@@ -22,13 +22,14 @@ type GrpcServer struct {
 
 // NewGrpcServer creates a new GrpcServer for the given serviceName.
 // All unary RPCs on this server will be instrumented with Prometheus metrics and logging.
-func NewGrpcServer(serviceName string) *GrpcServer {
+func NewGrpcServer(serviceName string, jwtService jwt.Service) *GrpcServer {
 	// Get Prometheus metrics instance
 	metrics := prometheus.GetMetrics()
 
 	// Create server with chained interceptors
 	server := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
+			unaryJwtInterceptor(jwtService),
 			unaryPrometheusInterceptor(serviceName, metrics),
 		),
 	)
@@ -60,31 +61,6 @@ func (s *GrpcServer) Start(addr string) {
 // before shutting down the server. It does not accept new connections during the shutdown process.
 func (s *GrpcServer) Close() {
 	s.GracefulStop()
-}
-
-// unaryPrometheusInterceptor returns a grpc.UnaryServerInterceptor that
-// records metrics around every unary RPC: start time, duration, status code,
-// and origin (from incoming metadata).
-func unaryPrometheusInterceptor(serviceName string, metrics *prometheus.Metrics) grpc.UnaryServerInterceptor {
-	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
-		start := time.Now()
-
-		resp, err := handler(ctx, req)
-		duration := time.Since(start).Seconds()
-
-		// Record metrics
-		labels := map[string]string{
-			"service":  serviceName,
-			"protocol": "grpc",
-			"method":   getMethodName(info.FullMethod),
-			"origin":   getOrigin(ctx),
-			"success":  getStatusCode(err),
-		}
-		metrics.MethodDuration.With(labels).Observe(duration)
-		metrics.MethodCount.With(labels).Inc()
-
-		return resp, err
-	}
 }
 
 // getMethodName returns only the base method name from a full RPC path.

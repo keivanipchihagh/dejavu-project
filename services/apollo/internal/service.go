@@ -3,11 +3,11 @@ package internal
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"time"
 
 	pkgGrpc "github.com/dejavu-project/pkg/grpc"
 	pkgHttp "github.com/dejavu-project/pkg/http"
+	"github.com/dejavu-project/pkg/jwt"
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/pkg/service"
@@ -27,9 +27,11 @@ type Service struct {
 	grpcServer *pkgGrpc.GrpcServer
 	httpServer *pkgHttp.HttpServer
 	ctx        context.Context
+	service    *service.Service
 }
 
 func (s *Service) Start(service *service.Service) {
+	s.service = service
 
 	// Load configuration
 	cfg, err := config.NewConfig()
@@ -40,6 +42,12 @@ func (s *Service) Start(service *service.Service) {
 	// Configure logging
 	logger.SetLogFormat(cfg.Logger.Format)
 	logger.SetLogLevel(cfg.Logger.Level)
+
+	// Initialize JWT service
+	jwtService, err := jwt.NewJwt(cfg.Jwt)
+	if err != nil {
+		logrus.Fatalf("failed to initialize JWT service: %v", err)
+	}
 
 	// Initialize PostgreSQL client
 	postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
@@ -63,17 +71,18 @@ func (s *Service) Start(service *service.Service) {
 	server := api.NewServer(handler)
 
 	// Start gRPC server
-	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name)
+	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService)
 	pb.RegisterApolloServiceServer(s.grpcServer.Server, server)
 
 	grpcAddr := fmt.Sprintf("%s:%d", cfg.GrpcServer.Host, cfg.GrpcServer.Port)
 	httpAddr := fmt.Sprintf("%s:%d", cfg.HttpServer.Host, cfg.HttpServer.Port)
 
 	s.grpcServer.Start(grpcAddr)
-	s.startHTTPGateway(grpcAddr, httpAddr)
+	s.startHTTPGateway(grpcAddr, httpAddr, jwtService)
 }
 
-func (s *Service) startHTTPGateway(grpcAddr, httpAddr string) {
+func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.Service) {
+
 	// Create a new gRPC-gateway mux
 	mux := runtime.NewServeMux()
 
@@ -90,31 +99,16 @@ func (s *Service) startHTTPGateway(grpcAddr, httpAddr string) {
 		logrus.Fatalf("failed to register gateway: %v", err)
 	}
 
-	// Add CORS middleware
-	corsHandler := func(h http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// Set CORS headers
-			w.Header().Set("Access-Control-Allow-Origin", "*")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
-			w.Header().Set("Access-Control-Max-Age", "86400")
-
-			// Handle preflight OPTIONS request
-			if r.Method == "OPTIONS" {
-				w.WriteHeader(http.StatusOK)
-				return
-			}
-
-			// Call the next handler
-			h.ServeHTTP(w, r)
-		})
-	}
+	// Create middleware chain with CORS and JWT middlewares
+	// CORS middleware should be first (outermost) to handle preflight requests
+	middlewareChain := pkgHttp.MiddlewareChain(
+		pkgHttp.CorsMiddleware(),
+		pkgHttp.JwtMiddleware(jwtService),
+		pkgHttp.MetricsMiddleware(s.service.Name),
+	)
 
 	// Create HTTP server with Prometheus metrics
-	s.httpServer = pkgHttp.NewHttpServer("apollo")
-
-	// Set the handler with CORS middleware
-	s.httpServer.SetHandler(corsHandler(mux))
+	s.httpServer = pkgHttp.NewHttpServer(middlewareChain(mux))
 
 	// Start the HTTP server
 	s.httpServer.Start(httpAddr)
