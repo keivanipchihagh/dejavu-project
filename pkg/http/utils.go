@@ -26,5 +26,7 @@ func writeErrorResponse(w http.ResponseWriter, statusCode int, err error) {
 		"error": err.Error(),
 	}
 
-	json.NewEncoder(w).Encode(errorResponse)
+	if err := json.NewEncoder(w).Encode(errorResponse); err != nil {
+		http.Error(w, "failed to encode error response", http.StatusInternalServerError)
+	}
 }

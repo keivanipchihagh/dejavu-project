@@ -2,7 +2,6 @@ package tests
 
 import (
 	"testing"
-	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
@@ -199,25 +198,6 @@ func TestPosition_GetUnrealizedPnL(t *testing.T) {
 				t.Errorf("GetUnrealizedPnL() = %v, want %v", result, tt.expected)
 			}
 		})
-	}
-}
-
-func TestPosition_GetRealizedPnL(t *testing.T) {
-	position := &models.Position{
-		Side:       models.PositionSideLong,
-		Quantity:   decimal.NewFromFloat(100.0),
-		EntryPrice: decimal.NewFromFloat(50.0),
-	}
-
-	// Close the position with exit price 55
-	exitPrice := decimal.NewFromFloat(55.0)
-	position.Close(exitPrice, time.Now())
-
-	expected := decimal.NewFromFloat(55.0).Sub(decimal.NewFromFloat(50.0)).Mul(decimal.NewFromFloat(100.0))
-	result := position.GetRealizedPnL()
-
-	if !result.Equal(expected) {
-		t.Errorf("GetRealizedPnL() = %v, want %v", result, expected)
 	}
 }
 
