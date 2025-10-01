@@ -60,17 +60,17 @@ func (s *Service) Start(service *service.Service) {
 	candlestickRepo := hermesRepositories.NewCandleStickRepository(service.Name, postgresClient)
 	symbolRepo := apolloRepositories.NewSymbolRepository(service.Name, postgresClient)
 	brokerRepo := apolloRepositories.NewBrokerRepository(service.Name, postgresClient)
-	optimizationRepo := repositories.NewOptimizationRepository(service.Name, postgresClient)
 	intervalRepo := apolloRepositories.NewIntervalRepository(service.Name, postgresClient)
+	optimizationRepo := repositories.NewOptimizationRepository(service.Name, postgresClient)
 
 	// Initialize modules
-	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, backtestRepo, optimizationRepo, intervalRepo)
+	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo)
 
 	// Initialie Handlers
 	server := api.NewServer(handler)
 
 	// Start gRPC server
-	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService)
+	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService, api.PublicPaths)
 	pb.RegisterArtemisServiceServer(s.grpcServer.Server, server)
 
 	grpcAddr := fmt.Sprintf("%s:%d", cfg.GrpcServer.Host, cfg.GrpcServer.Port)
@@ -85,7 +85,7 @@ func (s *Service) Close() {
 	s.grpcServer.Close() // Stop the gRPC server
 }
 
-func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.Service) {
+func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.JwtService) {
 
 	// Create a new gRPC-gateway mux
 	mux := runtime.NewServeMux()
@@ -107,7 +107,7 @@ func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.Ser
 	// CORS middleware should be first (outermost) to handle preflight requests
 	middlewareChain := pkgHttp.MiddlewareChain(
 		pkgHttp.CorsMiddleware(),
-		pkgHttp.JwtMiddleware(jwtService),
+		pkgHttp.JwtMiddleware(jwtService, api.PublicPaths),
 		pkgHttp.MetricsMiddleware(s.service.Name),
 	)
 

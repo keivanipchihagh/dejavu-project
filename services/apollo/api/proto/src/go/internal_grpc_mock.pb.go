@@ -96,6 +96,46 @@ func (mr *MockApolloServiceClientMockRecorder) ListSymbols(ctx, in interface{}, 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSymbols", reflect.TypeOf((*MockApolloServiceClient)(nil).ListSymbols), varargs...)
 }
 
+// SignIn mocks base method.
+func (m *MockApolloServiceClient) SignIn(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*SignInResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SignIn", varargs...)
+	ret0, _ := ret[0].(*SignInResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SignIn indicates an expected call of SignIn.
+func (mr *MockApolloServiceClientMockRecorder) SignIn(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SignIn", reflect.TypeOf((*MockApolloServiceClient)(nil).SignIn), varargs...)
+}
+
+// SignUp mocks base method.
+func (m *MockApolloServiceClient) SignUp(ctx context.Context, in *SignUpRequest, opts ...grpc.CallOption) (*SignUpResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "SignUp", varargs...)
+	ret0, _ := ret[0].(*SignUpResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SignUp indicates an expected call of SignUp.
+func (mr *MockApolloServiceClientMockRecorder) SignUp(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SignUp", reflect.TypeOf((*MockApolloServiceClient)(nil).SignUp), varargs...)
+}
+
 // MockApolloServiceServer is a mock of ApolloServiceServer interface.
 type MockApolloServiceServer struct {
 	ctrl     *gomock.Controller
@@ -162,6 +202,36 @@ func (m *MockApolloServiceServer) ListSymbols(arg0 context.Context, arg1 *emptyp
 func (mr *MockApolloServiceServerMockRecorder) ListSymbols(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSymbols", reflect.TypeOf((*MockApolloServiceServer)(nil).ListSymbols), arg0, arg1)
+}
+
+// SignIn mocks base method.
+func (m *MockApolloServiceServer) SignIn(arg0 context.Context, arg1 *SignInRequest) (*SignInResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SignIn", arg0, arg1)
+	ret0, _ := ret[0].(*SignInResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SignIn indicates an expected call of SignIn.
+func (mr *MockApolloServiceServerMockRecorder) SignIn(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SignIn", reflect.TypeOf((*MockApolloServiceServer)(nil).SignIn), arg0, arg1)
+}
+
+// SignUp mocks base method.
+func (m *MockApolloServiceServer) SignUp(arg0 context.Context, arg1 *SignUpRequest) (*SignUpResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SignUp", arg0, arg1)
+	ret0, _ := ret[0].(*SignUpResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SignUp indicates an expected call of SignUp.
+func (mr *MockApolloServiceServerMockRecorder) SignUp(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SignUp", reflect.TypeOf((*MockApolloServiceServer)(nil).SignUp), arg0, arg1)
 }
 
 // mustEmbedUnimplementedApolloServiceServer mocks base method.

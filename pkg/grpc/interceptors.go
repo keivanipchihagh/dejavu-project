@@ -2,6 +2,7 @@ package grpc
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"time"
 
@@ -40,8 +41,13 @@ func unaryPrometheusInterceptor(serviceName string, metrics *prometheus.Metrics)
 
 // unaryJwtInterceptor returns a grpc.UnaryServerInterceptor that validates JWT tokens
 // from the Authorization metadata and adds claims to the context.
-func unaryJwtInterceptor(jwtService jwt.Service) grpc.UnaryServerInterceptor {
+func unaryJwtInterceptor(jwtService jwt.JwtService, publicPaths []string) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+		// Skip JWT validation for specific methods
+		if slices.Contains(publicPaths, info.FullMethod) {
+			return handler(ctx, req)
+		}
+
 		// Extract metadata from context
 		md, ok := metadata.FromIncomingContext(ctx)
 		if !ok {

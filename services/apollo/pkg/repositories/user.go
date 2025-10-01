@@ -4,10 +4,11 @@ package repositories
 
 import (
 	"context"
+	"errors"
 
 	"github.com/dejavu-project/pkg/postgres"
-	"github.com/dejavu-project/services/apollo/pkg"
 	"github.com/dejavu-project/services/apollo/pkg/models"
+	"github.com/jackc/pgx/v4"
 	"github.com/sirupsen/logrus"
 )
 
@@ -20,16 +21,17 @@ type UserRepository interface {
 	Create(ctx context.Context, user models.User) error
 	List(ctx context.Context) ([]models.User, error)
 	Get(ctx context.Context, id int64) (*models.User, error)
+	GetByEmail(ctx context.Context, email string) (*models.User, error)
+	Authenticate(ctx context.Context, email, password string) (*models.User, error)
 }
 
 var (
-	userColumns     = []string{"id", "username", "password", "email", "first_name", "last_name", "created_at", "deleted_at"}
+	userColumns     = []string{"id", "password", "email", "first_name", "last_name", "created_at", "deleted_at"}
 	userPrimaryKeys = []string{"id"}
 	userTableName   = "users"
 	userTableSchema = `
 		CREATE TABLE IF NOT EXISTS users (
 			id BIGINT PRIMARY KEY,
-			username VARCHAR(255) NOT NULL,
 			password VARCHAR(255) NOT NULL,
 			email VARCHAR(255) NOT NULL UNIQUE,
 			first_name VARCHAR(255) NOT NULL,
@@ -73,9 +75,39 @@ func (r *UserRepositoryImpl) List(ctx context.Context) ([]models.User, error) {
 
 func (r *UserRepositoryImpl) Get(ctx context.Context, id int64) (*models.User, error) {
 	var user models.User
-	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &user); err != nil {
-		if err == postgres.ErrRecordNotFound {
-			return nil, pkg.ErrUserNotFound
+	if err := r.repo.Get(ctx, postgres.Fields{
+		"id": id,
+	}, &user); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (r *UserRepositoryImpl) GetByEmail(ctx context.Context, email string) (*models.User, error) {
+	var user models.User
+	if err := r.repo.Get(ctx, postgres.Fields{
+		"email": email,
+	}, &user); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (r *UserRepositoryImpl) Authenticate(ctx context.Context, email, password string) (*models.User, error) {
+	var user models.User
+	err := r.repo.Get(ctx, postgres.Fields{
+		"email":    email,
+		"password": password,
+	}, &user)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil
 		}
 		return nil, err
 	}

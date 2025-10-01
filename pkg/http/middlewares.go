@@ -2,6 +2,7 @@ package http
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -34,9 +35,15 @@ func CorsMiddleware() func(http.Handler) http.Handler {
 
 // JwtMiddleware returns an HTTP middleware that validates JWT tokens.
 // It extracts the token from the Authorization header, validates it, and adds claims to the request context.
-func JwtMiddleware(jwtService jwt.Service) func(http.Handler) http.Handler {
+func JwtMiddleware(jwtService jwt.JwtService, publicPaths []string) func(http.Handler) http.Handler {
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Skip JWT validation for specific paths
+			if slices.Contains(publicPaths, r.URL.Path) {
+				h.ServeHTTP(w, r)
+				return
+			}
+
 			// Extract token from Authorization header
 			authHeader := r.Header.Get("Authorization")
 			if authHeader == "" {

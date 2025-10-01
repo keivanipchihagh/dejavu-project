@@ -2,7 +2,6 @@ package postgres
 
 import (
 	"context"
-	"database/sql"
 	"strconv"
 	"strings"
 	"time"
@@ -264,14 +263,7 @@ func (r *RepositoryImpl[T]) Get(ctx context.Context, conditions Fields, bindStru
 			scanArgs[i] = reflection.GetFieldAddr(bindStruct, col)
 		}
 
-		err = r.Client.QueryRow(ctx, query.String(), values...).Scan(scanArgs...)
-		if err != nil {
-			if err == sql.ErrNoRows {
-				return ErrRecordNotFound
-			}
-			return err
-		}
-		return nil
+		return r.Client.QueryRow(ctx, query.String(), values...).Scan(scanArgs...)
 	})
 }
 

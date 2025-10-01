@@ -22,6 +22,8 @@ import (
 const _ = grpc.SupportPackageIsVersion8
 
 const (
+	ApolloService_SignIn_FullMethodName        = "/apollo.ApolloService/SignIn"
+	ApolloService_SignUp_FullMethodName        = "/apollo.ApolloService/SignUp"
 	ApolloService_ListBrokers_FullMethodName   = "/apollo.ApolloService/ListBrokers"
 	ApolloService_ListSymbols_FullMethodName   = "/apollo.ApolloService/ListSymbols"
 	ApolloService_ListIntervals_FullMethodName = "/apollo.ApolloService/ListIntervals"
@@ -31,6 +33,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ApolloServiceClient interface {
+	// Signing
+	SignIn(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*SignInResponse, error)
+	SignUp(ctx context.Context, in *SignUpRequest, opts ...grpc.CallOption) (*SignUpResponse, error)
 	// Brokers
 	ListBrokers(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListBrokersResponse, error)
 	// Symbols
@@ -45,6 +50,26 @@ type apolloServiceClient struct {
 
 func NewApolloServiceClient(cc grpc.ClientConnInterface) ApolloServiceClient {
 	return &apolloServiceClient{cc}
+}
+
+func (c *apolloServiceClient) SignIn(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*SignInResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SignInResponse)
+	err := c.cc.Invoke(ctx, ApolloService_SignIn_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *apolloServiceClient) SignUp(ctx context.Context, in *SignUpRequest, opts ...grpc.CallOption) (*SignUpResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SignUpResponse)
+	err := c.cc.Invoke(ctx, ApolloService_SignUp_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *apolloServiceClient) ListBrokers(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListBrokersResponse, error) {
@@ -81,6 +106,9 @@ func (c *apolloServiceClient) ListIntervals(ctx context.Context, in *emptypb.Emp
 // All implementations must embed UnimplementedApolloServiceServer
 // for forward compatibility
 type ApolloServiceServer interface {
+	// Signing
+	SignIn(context.Context, *SignInRequest) (*SignInResponse, error)
+	SignUp(context.Context, *SignUpRequest) (*SignUpResponse, error)
 	// Brokers
 	ListBrokers(context.Context, *emptypb.Empty) (*ListBrokersResponse, error)
 	// Symbols
@@ -94,6 +122,12 @@ type ApolloServiceServer interface {
 type UnimplementedApolloServiceServer struct {
 }
 
+func (UnimplementedApolloServiceServer) SignIn(context.Context, *SignInRequest) (*SignInResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SignIn not implemented")
+}
+func (UnimplementedApolloServiceServer) SignUp(context.Context, *SignUpRequest) (*SignUpResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SignUp not implemented")
+}
 func (UnimplementedApolloServiceServer) ListBrokers(context.Context, *emptypb.Empty) (*ListBrokersResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListBrokers not implemented")
 }
@@ -114,6 +148,42 @@ type UnsafeApolloServiceServer interface {
 
 func RegisterApolloServiceServer(s grpc.ServiceRegistrar, srv ApolloServiceServer) {
 	s.RegisterService(&ApolloService_ServiceDesc, srv)
+}
+
+func _ApolloService_SignIn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignInRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApolloServiceServer).SignIn(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApolloService_SignIn_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApolloServiceServer).SignIn(ctx, req.(*SignInRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ApolloService_SignUp_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignUpRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApolloServiceServer).SignUp(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApolloService_SignUp_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApolloServiceServer).SignUp(ctx, req.(*SignUpRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _ApolloService_ListBrokers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -177,6 +247,14 @@ var ApolloService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "apollo.ApolloService",
 	HandlerType: (*ApolloServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "SignIn",
+			Handler:    _ApolloService_SignIn_Handler,
+		},
+		{
+			MethodName: "SignUp",
+			Handler:    _ApolloService_SignUp_Handler,
+		},
 		{
 			MethodName: "ListBrokers",
 			Handler:    _ApolloService_ListBrokers_Handler,

@@ -4,10 +4,11 @@ package repositories
 
 import (
 	"context"
+	"errors"
 
 	"github.com/dejavu-project/pkg/postgres"
-	"github.com/dejavu-project/services/apollo/pkg"
 	"github.com/dejavu-project/services/apollo/pkg/models"
+	"github.com/jackc/pgx/v4"
 	"github.com/sirupsen/logrus"
 )
 
@@ -69,8 +70,8 @@ func (r *IntervalRepositoryImpl) List(ctx context.Context) ([]models.Interval, e
 func (r *IntervalRepositoryImpl) Get(ctx context.Context, id string) (*models.Interval, error) {
 	var interval models.Interval
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &interval); err != nil {
-		if err == postgres.ErrRecordNotFound {
-			return nil, pkg.ErrIntervalNotFound
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil
 		}
 		return nil, err
 	}

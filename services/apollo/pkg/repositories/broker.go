@@ -4,10 +4,11 @@ package repositories
 
 import (
 	"context"
+	"errors"
 
 	"github.com/dejavu-project/pkg/postgres"
-	"github.com/dejavu-project/services/apollo/pkg"
 	"github.com/dejavu-project/services/apollo/pkg/models"
+	"github.com/jackc/pgx/v4"
 	"github.com/sirupsen/logrus"
 )
 
@@ -62,8 +63,8 @@ func (r *BrokerRepositoryImpl) CreateOrUpdate(ctx context.Context, broker models
 func (r *BrokerRepositoryImpl) Get(ctx context.Context, id int32) (*models.Broker, error) {
 	var broker models.Broker
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &broker); err != nil {
-		if err == postgres.ErrRecordNotFound {
-			return nil, pkg.ErrBrokerNotFound
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil
 		}
 		return nil, err
 	}

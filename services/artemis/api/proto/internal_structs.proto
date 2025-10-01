@@ -178,3 +178,18 @@ message BacktestConfigs {
   double initial_capital = 1;
   double commission_ptc  = 2;
 }
+
+message Symbol {
+    int64 id    = 1;
+    string name = 2;
+}
+
+message Broker {
+    int64 id    = 1;
+    string name = 2;
+}
+
+message Interval {
+    string id   = 1;
+    string name = 2;
+}

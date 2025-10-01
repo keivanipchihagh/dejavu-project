@@ -62,6 +62,71 @@
         ]
       }
     },
+    "/api/v1/signin": {
+      "post": {
+        "summary": "Signing",
+        "operationId": "ApolloService_SignIn",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/apolloSignInResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/apolloSignInRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ApolloService"
+        ]
+      }
+    },
+    "/api/v1/signup": {
+      "post": {
+        "operationId": "ApolloService_SignUp",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/apolloSignUpResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/apolloSignUpRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ApolloService"
+        ]
+      }
+    },
     "/api/v1/symbols": {
       "get": {
         "summary": "Symbols",
@@ -143,6 +208,50 @@
             "type": "object",
             "$ref": "#/definitions/apolloSymbol"
           }
+        }
+      }
+    },
+    "apolloSignInRequest": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      }
+    },
+    "apolloSignInResponse": {
+      "type": "object",
+      "properties": {
+        "accessToken": {
+          "type": "string"
+        }
+      }
+    },
+    "apolloSignUpRequest": {
+      "type": "object",
+      "properties": {
+        "firstName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      }
+    },
+    "apolloSignUpResponse": {
+      "type": "object",
+      "properties": {
+        "accessToken": {
+          "type": "string"
         }
       }
     },

@@ -4,10 +4,11 @@ package repositories
 
 import (
 	"context"
+	"errors"
 
 	"github.com/dejavu-project/pkg/postgres"
-	"github.com/dejavu-project/services/apollo/pkg"
 	"github.com/dejavu-project/services/apollo/pkg/models"
+	"github.com/jackc/pgx/v4"
 	"github.com/sirupsen/logrus"
 )
 
@@ -62,8 +63,8 @@ func (r *SymbolRepositoryImpl) CreateOrUpdate(ctx context.Context, symbol models
 func (r *SymbolRepositoryImpl) Get(ctx context.Context, id int32) (*models.Symbol, error) {
 	var symbol models.Symbol
 	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &symbol); err != nil {
-		if err == postgres.ErrRecordNotFound {
-			return nil, pkg.ErrSymbolNotFound
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil
 		}
 		return nil, err
 	}

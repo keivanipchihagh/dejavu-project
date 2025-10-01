@@ -26,9 +26,9 @@ type HandlerTestSuite struct {
 	candlestickRepo  *hermesRepositories.MockCandleStickRepository
 	symbolRepo       *apolloRepositories.MockSymbolRepository
 	brokerRepo       *apolloRepositories.MockBrokerRepository
+	intervalRepo     *apolloRepositories.MockIntervalRepository
 	backtestRepo     *repositories.MockBacktestRepository
 	optimizationRepo *repositories.MockOptimizationRepository
-	intervalRepo     *apolloRepositories.MockIntervalRepository
 }
 
 // setupHandlerTestSuite creates a new test suite with all mocks
@@ -39,18 +39,18 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 	candlestickRepo := hermesRepositories.NewMockCandleStickRepository(ctrl)
 	symbolRepo := apolloRepositories.NewMockSymbolRepository(ctrl)
 	brokerRepo := apolloRepositories.NewMockBrokerRepository(ctrl)
+	intervalRepo := apolloRepositories.NewMockIntervalRepository(ctrl)
 	backtestRepo := repositories.NewMockBacktestRepository(ctrl)
 	optimizationRepo := repositories.NewMockOptimizationRepository(ctrl)
-	intervalRepo := apolloRepositories.NewMockIntervalRepository(ctrl)
 
 	// Create handler
 	handler := NewTestHandler(
 		candlestickRepo,
 		symbolRepo,
 		brokerRepo,
+		intervalRepo,
 		backtestRepo,
 		optimizationRepo,
-		intervalRepo,
 	)
 
 	return &HandlerTestSuite{
@@ -74,9 +74,9 @@ func NewTestHandler(
 	candlestickRepo hermesRepositories.CandleStickRepository,
 	symbolRepo apolloRepositories.SymbolRepository,
 	brokerRepo apolloRepositories.BrokerRepository,
+	intervalRepo apolloRepositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
-	intervalRepo apolloRepositories.IntervalRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,

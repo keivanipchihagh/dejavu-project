@@ -34,7 +34,7 @@ func (ts *TestService) Start() *TestService {
 	candlestickRepo := hermesRepositories.NewMockCandleStickRepository(ctrl)
 
 	// Create handler
-	h := handler.NewHandler(candlestickRepo, symbolRepo, brokerRepo, backtestRepo, optimizationRepo, intervalRepo)
+	h := handler.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo)
 
 	// Assign to the receiver
 	ts.Controller = ctrl

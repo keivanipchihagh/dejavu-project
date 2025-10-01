@@ -65,13 +65,13 @@ func (s *Service) Start(service *service.Service) {
 	s.ctx = service.Ctx
 
 	// Initialize modules
-	handler := handlers.NewHandler(userRepo, backtestRepo, symbolRepo, brokerRepo, intervalRepo)
+	handler := handlers.NewHandler(service.Name, userRepo, backtestRepo, symbolRepo, brokerRepo, intervalRepo, jwtService)
 
 	// Initialie Handlers
 	server := api.NewServer(handler)
 
 	// Start gRPC server
-	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService)
+	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService, api.PublicPaths)
 	pb.RegisterApolloServiceServer(s.grpcServer.Server, server)
 
 	grpcAddr := fmt.Sprintf("%s:%d", cfg.GrpcServer.Host, cfg.GrpcServer.Port)
@@ -81,7 +81,7 @@ func (s *Service) Start(service *service.Service) {
 	s.startHTTPGateway(grpcAddr, httpAddr, jwtService)
 }
 
-func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.Service) {
+func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.JwtService) {
 
 	// Create a new gRPC-gateway mux
 	mux := runtime.NewServeMux()
@@ -103,7 +103,7 @@ func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.Ser
 	// CORS middleware should be first (outermost) to handle preflight requests
 	middlewareChain := pkgHttp.MiddlewareChain(
 		pkgHttp.CorsMiddleware(),
-		pkgHttp.JwtMiddleware(jwtService),
+		pkgHttp.JwtMiddleware(jwtService, api.PublicPaths),
 		pkgHttp.MetricsMiddleware(s.service.Name),
 	)
 

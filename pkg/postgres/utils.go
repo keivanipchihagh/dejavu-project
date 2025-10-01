@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"errors"
 	"slices"
 	"strconv"
 	"strings"
@@ -14,7 +15,7 @@ func (r *RepositoryImpl[T]) separateColumnsAndValues(conditions Fields) ([]strin
 	var values []interface{}
 	for key, value := range conditions {
 		if !slices.Contains(r.Columns, key) {
-			return nil, nil, ErrUnknownColumn
+			return nil, nil, errors.New("sql: column not found")
 		}
 		columns = append(columns, key)
 		values = append(values, value)

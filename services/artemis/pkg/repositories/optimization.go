@@ -4,11 +4,13 @@ package repositories
 
 import (
 	"context"
+	"errors"
 
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v4"
 	"github.com/sirupsen/logrus"
 )
 
@@ -75,8 +77,10 @@ func (r *OptimizationRepositoryImpl) List(ctx context.Context) ([]models.Optimiz
 
 func (r *OptimizationRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
 	var optimization models.Optimization
-	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &optimization); err != nil {
-		if err == postgres.ErrRecordNotFound {
+	if err := r.repo.Get(ctx, postgres.Fields{
+		"id": id,
+	}, &optimization); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, pkg.ErrOptimizationNotFound
 		}
 		return nil, err

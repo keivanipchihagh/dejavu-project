@@ -10,6 +10,19 @@ import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
 
 service ApolloService {
+    // Signing
+    rpc SignIn(SignInRequest) returns (SignInResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/signin"
+            body: "*"
+        };
+    }
+    rpc SignUp(SignUpRequest) returns (SignUpResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/signup"
+            body: "*"
+        };
+    }
     // Brokers
     rpc ListBrokers (google.protobuf.Empty) returns (ListBrokersResponse) {
         option (google.api.http) = {
@@ -28,6 +41,34 @@ service ApolloService {
             get: "/api/v1/intervals"
         };
     }
+}
+
+//-----------------------------------------------------------------------------
+// Messages: SignUp
+//-----------------------------------------------------------------------------
+
+message SignUpRequest {
+    string first_name = 1;
+    string last_name  = 2;
+    string password   = 3;
+    string email      = 4;
+}
+
+message SignUpResponse {
+    string access_token = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: SignIn
+//-----------------------------------------------------------------------------
+
+message SignInRequest {
+    string email    = 1;
+    string password = 2;
+}
+
+message SignInResponse {
+    string access_token = 1;
 }
 
 //-----------------------------------------------------------------------------

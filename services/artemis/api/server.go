@@ -19,6 +19,8 @@ type Server struct {
 	logger  *logrus.Entry
 }
 
+var PublicPaths = []string{}
+
 // NewServer creates a new handler
 func NewServer(
 	handler *handlers.Handler,

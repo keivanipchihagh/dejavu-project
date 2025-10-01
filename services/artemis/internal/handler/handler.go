@@ -26,9 +26,9 @@ type Handler struct {
 	candlestickRepo  hermesRepositories.CandleStickRepository
 	symbolRepo       apolloRepositories.SymbolRepository
 	brokerRepo       apolloRepositories.BrokerRepository
+	intervalRepo     apolloRepositories.IntervalRepository
 	backtestRepo     repositories.BacktestRepository
 	optimizationRepo repositories.OptimizationRepository
-	intervalRepo     apolloRepositories.IntervalRepository
 	logger           *logrus.Entry
 }
 
@@ -36,9 +36,9 @@ func NewHandler(
 	candlestickRepo hermesRepositories.CandleStickRepository,
 	symbolRepo apolloRepositories.SymbolRepository,
 	brokerRepo apolloRepositories.BrokerRepository,
+	intervalRepo apolloRepositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
-	intervalRepo apolloRepositories.IntervalRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,

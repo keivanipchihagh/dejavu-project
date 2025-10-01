@@ -1,5 +1,7 @@
 package jwt
 
+//go:generate mockgen -source=jwt.go -destination=jwt_mock.go -package=jwt
+
 import (
 	"time"
 
@@ -8,7 +10,7 @@ import (
 )
 
 // Service defines the interface for JWT operations
-type Service interface {
+type JwtService interface {
 	// GenerateToken creates a new JWT token with the given claims
 	GenerateToken(claims *Claims) (string, error)
 
@@ -17,6 +19,9 @@ type Service interface {
 
 	// RefreshToken generates a new token from an existing valid token
 	RefreshToken(tokenString string) (string, error)
+
+	// CreateAccessToken creates an access token with the given claims
+	CreateAccessToken(userId int64, sessionId int64, origin string) (string, error)
 }
 
 // Jwt implements the Service interface
@@ -25,7 +30,7 @@ type JwtImpl struct {
 }
 
 // NewJwt creates a new JWT service instance
-func NewJwt(config configs.JwtConfig) (Service, error) {
+func NewJwt(config configs.JwtConfig) (JwtService, error) {
 
 	if config.SecretKey == "" {
 		return nil, ErrMissingSecretKey
@@ -93,12 +98,12 @@ func (s *JwtImpl) RefreshToken(tokenString string) (string, error) {
 	}
 
 	// Create new claims with updated expiration time
-	newClaims := NewClaims(claims.UserId, claims.SessionId, time.Now().Add(s.config.RefreshTokenTTL))
+	newClaims := NewClaims(claims.UserId, claims.SessionId, claims.Origin, time.Now().Add(s.config.RefreshTokenTTL))
 	return s.GenerateToken(newClaims)
 }
 
 // CreateAccessToken creates an access token with the given claims
-func (s *JwtImpl) CreateAccessToken(userId, sessionId string, expiresAt time.Time) (string, error) {
-	claims := NewClaims(userId, sessionId, expiresAt)
+func (s *JwtImpl) CreateAccessToken(userId int64, sessionId int64, origin string) (string, error) {
+	claims := NewClaims(userId, sessionId, origin, time.Now().Add(s.config.AccessTokenTTL))
 	return s.GenerateToken(claims)
 }
