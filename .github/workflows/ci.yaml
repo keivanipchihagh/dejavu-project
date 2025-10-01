@@ -30,7 +30,6 @@ jobs:
 
       - id: get_service_name
         name: Extract service name
-        continue-on-error: false
         run: |
           SERVICE="$(./scripts/utils/get_service_name.sh "${{ github.event.head_commit.message }}")"
           echo "service=$SERVICE" >> $GITHUB_OUTPUT
@@ -38,7 +37,6 @@ jobs:
   lint:
     name: Lint "${{ needs.setup.outputs.service }}"
     needs: setup
-    if: needs.setup.outputs.service != '' && needs.setup.outputs.service != null
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -90,9 +88,8 @@ jobs:
         run: ./scripts/lint.sh "${{ needs.setup.outputs.service }}"
 
   test:
-    name: Test “${{ needs.setup.outputs.service }}”
+    name: Test "${{ needs.setup.outputs.service }}"
     needs: setup
-    if: needs.setup.outputs.service != '' && needs.setup.outputs.service != null
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -139,9 +136,8 @@ jobs:
         run: ./scripts/test.sh "${{ needs.setup.outputs.service }}"
 
   security:
-    name: Security Scan “${{ needs.setup.outputs.service }}”
+    name: Security Scan "${{ needs.setup.outputs.service }}"
     needs: setup
-    if: needs.setup.outputs.service != '' && needs.setup.outputs.service != null
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -192,8 +188,7 @@ jobs:
 
   build:
     name: Build Image "${{ needs.setup.outputs.service }}"
-    needs: [lint, test, security]
-    if: needs.setup.outputs.service != '' && needs.setup.outputs.service != null
+    needs: [setup, lint, test, security]
     runs-on: ubuntu-latest
     permissions:
       packages: write
