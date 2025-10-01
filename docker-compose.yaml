@@ -10,14 +10,15 @@ x-prometheus-labels: &prometheus-labels
   prometheus.port: "9090"
   prometheus.path: "/metrics"
 
-X-jwt-env: &jwt-env
-  JWT_SECRET_KEY: "dejavu"
+x-jwt-env: &jwt-env
+  JWT_SECRET_KEY: 7AzKfy9jVstvyJSntEXU7XNU6RFwKxNZ7YbYk54AN9YsqdwsZtTgZjq3MafEzkaL
   JWT_ACCESS_TOKEN_TTL: 1h
   JWT_REFRESH_TOKEN_TTL: 1h
-  JWT_ISSUER: "dejavu"
-  JWT_AUDIENCE: "dejavu"
+  JWT_ISSUER: dejavu
+  JWT_AUDIENCE: dejavu
 
 x-common-env: &common-env
+  <<: *jwt-env
   # Kafka
   KAFKA_BOOTSTRAP_SERVERS: "localhost:9092"
   KAFKA_SECURITY_PROTOCOL: "PLAINTEXT"
