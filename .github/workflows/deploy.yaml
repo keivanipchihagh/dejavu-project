@@ -1,0 +1,138 @@
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        required: true
+        type: string
+      environment:
+        required: false
+        type: string
+        default: 'production'
+    secrets:
+      SERVER_PRIVATE_KEY:
+        required: true
+      SERVER_HOST:
+        required: true
+      SERVER_USER:
+        required: true
+      SERVER_PORT:
+        required: false
+        default: '22'
+
+jobs:
+  deploy:
+    name: Deploy "${{ inputs.service }}" to "${{ inputs.environment }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SERVER_PRIVATE_KEY }}
+
+      - name: Add server to known hosts
+        run: |
+          ssh-keyscan -p ${{ secrets.SERVER_PORT }} ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy application
+        run: |
+          ssh -p ${{ secrets.SERVER_PORT }} ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
+            set -e
+            
+            # Set variables
+            SERVICE="${{ inputs.service }}"
+            IMAGE_NAME="ghcr.io/${{ github.repository }}/${{ inputs.service }}"
+            CONTAINER_NAME="${{ inputs.service }}-${{ inputs.environment }}"
+            NETWORK_NAME="dejavu-network"
+            
+            echo "🚀 Starting deployment of $SERVICE to ${{ inputs.environment }}"
+            
+            # Login to GitHub Container Registry
+            echo "🔐 Logging into GitHub Container Registry..."
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            
+            # Pull the latest image
+            echo "📥 Pulling latest image: $IMAGE_NAME"
+            docker pull $IMAGE_NAME:latest || docker pull $IMAGE_NAME:${{ github.sha }}
+            
+            # Stop and remove existing container if it exists
+            echo "🛑 Stopping existing container if running..."
+            if docker ps -q -f name=$CONTAINER_NAME | grep -q .; then
+              docker stop $CONTAINER_NAME
+              echo "✅ Stopped existing container"
+            fi
+            
+            if docker ps -aq -f name=$CONTAINER_NAME | grep -q .; then
+              docker rm $CONTAINER_NAME
+              echo "🗑️ Removed existing container"
+            fi
+            
+            # Create network if it doesn't exist
+            echo "🌐 Ensuring network exists..."
+            docker network create $NETWORK_NAME 2>/dev/null || true
+            
+            # Run the new container
+            echo "🚀 Starting new container..."
+            docker run -d \
+              --name $CONTAINER_NAME \
+              --network $NETWORK_NAME \
+              --restart unless-stopped \
+              -e ENVIRONMENT=${{ inputs.environment }} \
+              -e SERVICE_NAME=$SERVICE \
+              $IMAGE_NAME:latest
+            
+            # Wait a moment for container to start
+            sleep 5
+            
+            # Check if container is running
+            if docker ps -q -f name=$CONTAINER_NAME | grep -q .; then
+              echo "✅ Container $CONTAINER_NAME is running successfully!"
+              docker ps -f name=$CONTAINER_NAME
+            else
+              echo "❌ Container failed to start!"
+              docker logs $CONTAINER_NAME
+              exit 1
+            fi
+            
+            # Clean up old images (keep last 3 versions)
+            echo "🧹 Cleaning up old images..."
+            docker images $IMAGE_NAME --format "table {{.Tag}}\t{{.CreatedAt}}" | \
+              tail -n +2 | \
+              sort -k2 -r | \
+              tail -n +4 | \
+              awk '{print $1}' | \
+              xargs -r -I {} docker rmi $IMAGE_NAME:{} 2>/dev/null || true
+            
+            echo "🎉 Deployment completed successfully!"
+          EOF
+
+      - name: Verify deployment
+        run: |
+          ssh -p ${{ secrets.SERVER_PORT }} ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
+            SERVICE="${{ inputs.service }}"
+            CONTAINER_NAME="${{ inputs.service }}-${{ inputs.environment }}"
+            
+            echo "🔍 Verifying deployment..."
+            
+            # Check container status
+            if docker ps -f name=$CONTAINER_NAME --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" | grep -q $CONTAINER_NAME; then
+              echo "✅ Container is running"
+              docker ps -f name=$CONTAINER_NAME
+            else
+              echo "❌ Container is not running"
+              exit 1
+            fi
+            
+            # Check container health (if healthcheck is configured)
+            if docker inspect $CONTAINER_NAME --format='{{.State.Health.Status}}' 2>/dev/null; then
+              HEALTH_STATUS=$(docker inspect $CONTAINER_NAME --format='{{.State.Health.Status}}')
+              echo "🏥 Health status: $HEALTH_STATUS"
+            fi
+            
+            echo "✅ Deployment verification completed"
+          EOF

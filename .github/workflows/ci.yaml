@@ -3,7 +3,11 @@ name: CI
 
 on:
   push:
-  # pull_request:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -67,3 +71,20 @@ jobs:
     uses: ./.github/workflows/build.yaml
     with:
       service: ${{ needs.setup.outputs.service }}
+
+  deploy:
+    name: Deploy
+    needs: [setup, build]
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      packages: read
+      contents: read
+    uses: ./.github/workflows/deploy.yaml
+    with:
+      service: ${{ needs.setup.outputs.service }}
+      environment: 'production'
+    secrets:
+      SERVER_PRIVATE_KEY: ${{ secrets.SERVER_PRIVATE_KEY }}
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+      SERVER_USER: ${{ secrets.SERVER_USER }}
+      SERVER_PORT: ${{ secrets.SERVER_PORT }}
