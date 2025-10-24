@@ -5,7 +5,7 @@ on:
   push:
     branches:
       # - main
-  pull_request:
+  # pull_request:
     # branches:
     #   - main
 
@@ -75,6 +75,7 @@ jobs:
   deploy:
     name: Deploy
     needs: [setup, build]
+    if: success() && needs.build.result == 'success'
     permissions:
       packages: read
       contents: read
