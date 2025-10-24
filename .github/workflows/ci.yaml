@@ -61,6 +61,9 @@ jobs:
   build:
     name: Build
     needs: [setup, lint, test, security]
+    permissions:
+      packages: write
+      contents: read
     uses: ./.github/workflows/build.yaml
     with:
       service: ${{ needs.setup.outputs.service }}
