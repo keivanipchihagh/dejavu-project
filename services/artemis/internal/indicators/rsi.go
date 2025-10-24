@@ -3,6 +3,7 @@ package indicators
 import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -18,7 +19,7 @@ type RsiParams struct {
 }
 
 type RsiOutput struct {
-	Rsi []decimal.Decimal `json:"rsi"`
+	Rsi []*decimal.Decimal `json:"rsi"`
 }
 
 func NewRsi() *Rsi {
@@ -66,28 +67,33 @@ func (i *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (*Rsi
 	}
 
 	// Separate gains and losses
-	gains := CalculateGains(values)
-	losses := CalculateLosses(values)
+	gains := utils.CalculateGains(values)
+	losses := utils.CalculateLosses(values)
 
 	// Calculate initial average gain and loss
-	avgGain := Average(gains)
-	avgLoss := Average(losses)
+	avgGain := utils.Average(gains)
+	avgLoss := utils.Average(losses)
 
-	// Calculate RSI values
-	rsi := make([]decimal.Decimal, n-params.Period)
+	// Calculate RSI values - output should match input candlesticks length
+	rsi := make([]*decimal.Decimal, n)
 
-	// First RSI value
-	rsi[0] = i.calculateRSI(avgGain, avgLoss)
+	// For the first period values, set to nil (no RSI calculation available)
+	for i := 0; i < params.Period; i++ {
+		rsi[i] = nil
+	}
+
+	// First RSI value at position period
+	firstRsi := i.calculateRSI(avgGain, avgLoss)
+	rsi[params.Period] = &firstRsi
 
 	// Calculate subsequent RSI values using smoothing
-	for j := params.Period; j < n-1; j++ {
-		idx := j - params.Period
-
+	for j := params.Period + 1; j < n; j++ {
 		// Update average gain and loss using smoothing
-		avgGain = avgGain.Mul(decimal.NewFromInt(int64(params.Period - 1))).Add(gains[j]).Div(decimal.NewFromInt(int64(params.Period)))
-		avgLoss = avgLoss.Mul(decimal.NewFromInt(int64(params.Period - 1))).Add(losses[j]).Div(decimal.NewFromInt(int64(params.Period)))
+		avgGain = avgGain.Mul(decimal.NewFromInt(int64(params.Period - 1))).Add(gains[j-1]).Div(decimal.NewFromInt(int64(params.Period)))
+		avgLoss = avgLoss.Mul(decimal.NewFromInt(int64(params.Period - 1))).Add(losses[j-1]).Div(decimal.NewFromInt(int64(params.Period)))
 
-		rsi[idx+1] = i.calculateRSI(avgGain, avgLoss)
+		rsiValue := i.calculateRSI(avgGain, avgLoss)
+		rsi[j] = &rsiValue
 	}
 
 	return &RsiOutput{Rsi: rsi}, nil
