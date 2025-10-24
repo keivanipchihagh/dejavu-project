@@ -19,7 +19,6 @@ on:
         required: true
       SERVER_PORT:
         required: false
-        default: '22'
 
 jobs:
   deploy:
