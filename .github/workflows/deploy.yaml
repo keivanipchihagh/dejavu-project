@@ -74,12 +74,13 @@ jobs:
             echo "🌐 Ensuring network exists..."
             docker network create $NETWORK_NAME 2>/dev/null || true
             
-            # Run the new container
+            # Run the new container with .env file mounted
             echo "🚀 Starting new container..."
             docker run -d \
               --name $CONTAINER_NAME \
               --network $NETWORK_NAME \
               --restart unless-stopped \
+              -v /home/github-deployer/dejavu-project/.env:/app/.env:ro \
               -e ENVIRONMENT=${{ inputs.environment }} \
               -e SERVICE_NAME=$SERVICE \
               $IMAGE_NAME:latest
