@@ -9,7 +9,6 @@ on:
       environment:
         required: false
         type: string
-        default: 'production'
     secrets:
       SERVER_PRIVATE_KEY:
         required: true
