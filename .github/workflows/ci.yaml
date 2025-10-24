@@ -75,7 +75,6 @@ jobs:
   deploy:
     name: Deploy
     needs: [setup, build]
-    if: github.ref == 'refs/heads/main'
     permissions:
       packages: read
       contents: read
