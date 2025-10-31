@@ -10,56 +10,12 @@ x-prometheus-labels: &prometheus-labels
   prometheus.port: "9090"
   prometheus.path: "/metrics"
 
-x-jwt-env: &jwt-env
-  JWT_SECRET_KEY: 7AzKfy9jVstvyJSntEXU7XNU6RFwKxNZ7YbYk54AN9YsqdwsZtTgZjq3MafEzkaL
-  JWT_ACCESS_TOKEN_TTL: 1h
-  JWT_REFRESH_TOKEN_TTL: 1h
-  JWT_ISSUER: dejavu
-  JWT_AUDIENCE: dejavu
-
-x-common-env: &common-env
-  <<: *jwt-env
-  # Kafka
-  KAFKA_BOOTSTRAP_SERVERS: "localhost:9092"
-  KAFKA_SECURITY_PROTOCOL: "PLAINTEXT"
-  KAFKA_GROUP_ID: "aggregator"
-  KAFKA_TOPIC: "my-topic"
-  KAFKA_BATCH_SIZE: "64"
-  KAFKA_STATISTICS_INTERVAL_MS: "3000"
-  # Postgres
-  POSTGRES_HOST: "timescaledb"
-  POSTGRES_PORT: "5432"
-  POSTGRES_USERNAME: "keivanipchihagh"
-  POSTGRES_PASSWORD: "9vd7S8LEQrjBhTgNsxwsfsWM2acJUmhb"
-  POSTGRES_DATABASE: "timescaledb"
-  POSTGRES_SSLMODE: "disable"
-  POSTGRES_MIN_CONNS: "3"
-  POSTGRES_MAX_CONNS: "10"
-  # Logging
-  LOGGER_LEVEL: "info"
-  LOGGER_FORMAT: "json"
-  # Redis
-  REDIS_HOST: "localhost"
-  REDIS_PORT: "6379"
-  REDIS_DATABASE: "0"
-  REDIS_POOL_SIZE: "10"
-  REDIS_PASSWORD: ""
-  # Grpc
-  GRPC_SERVER_HOST: "0.0.0.0"
-  GRPC_SERVER_PORT: "50051"
-  # Http
-  HTTP_SERVER_HOST: "0.0.0.0"
-  HTTP_SERVER_PORT: "80"
-
 services:
   apollo:
     <<: *logging
     image: apollo:latest
     container_name: apollo
     restart: always
-    environment:
-      <<: *common-env
-      GRPC_ADDRESS: "0.0.0.0:50051"
     labels:
       app: apollo
       env: prod
@@ -72,6 +28,8 @@ services:
       context: .
       dockerfile: ./services/apollo/deployment/Dockerfile
     mem_limit: 32MiB
+    env_file:
+      - .env
     networks:
       - internal
 
@@ -80,9 +38,6 @@ services:
     image: artemis:latest
     container_name: artemis
     restart: always
-    environment:
-      <<: *common-env
-      GRPC_ADDRESS: "0.0.0.0:50051"
     labels:
       app: artemis
       env: prod
@@ -95,6 +50,8 @@ services:
       context: .
       dockerfile: ./services/artemis/deployment/Dockerfile
     mem_limit: 32MiB
+    env_file:
+      - .env
     networks:
       - internal
 
@@ -103,9 +60,6 @@ services:
     image: hermes:latest
     container_name: hermes
     restart: always
-    environment:
-      <<: *common-env
-      SYMBOLS: "btcusdt,ethusdt"
     labels:
       app: hermes
       env: prod
@@ -116,12 +70,14 @@ services:
       context: .
       dockerfile: ./services/hermes/deployment/Dockerfile
     mem_limit: 32MiB
+    env_file:
+      - .env
     networks:
       - internal
 
   redis:
     <<: *logging
-    image: redis:8-alpine
+    image: redis:8.2.2-alpine
     container_name: redis
     restart: always
     # ports:
