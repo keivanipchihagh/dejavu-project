@@ -1,10 +1,13 @@
 package optimizaers
 
 import (
+	"time"
+
 	"github.com/dejavu-project/services/artemis/internal/backtest"
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -32,8 +35,7 @@ func NewGridSearchWithWorkers(backtestConfig *models.BacktestConfigs) (Optimizer
 
 func (o *GridSearch) Run(strategy strategies.LegacyStrategy, parametersGrid []*structpb.Struct, candlesticks []hermesModels.CandleStick) (*models.Optimization, error) {
 
-	optimization := &models.Optimization{}
-	backtests := make([]*models.Backtest, len(parametersGrid))
+	backtests := make([]models.Backtest, len(parametersGrid))
 
 	for i, params := range parametersGrid {
 		// Parse strategy
@@ -56,7 +58,12 @@ func (o *GridSearch) Run(strategy strategies.LegacyStrategy, parametersGrid []*s
 		if err != nil {
 			return nil, err
 		}
-		backtests[i] = backtest
+		backtests[i] = *backtest
 	}
-	return optimization, nil
+	return &models.Optimization{
+		Id:        uuid.New(),
+		Strategy:  strategy.Metadata(),
+		Backtests: backtests,
+		CreatedAt: time.Now().UTC(),
+	}, nil
 }

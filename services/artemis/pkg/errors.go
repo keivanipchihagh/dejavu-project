@@ -37,7 +37,6 @@ var (
 	// Take-profit
 	ErrInvalidTakeProfit      = errors.New("invalid take-profit")
 	ErrInvalidTakeProfitPrice = errors.New("invalid take-profit price")
-
 	// Indicators
 	ErrIndicatorNotFound   = status.Error(codes.NotFound, "indicator not found")
 	ErrInsufficientCandles = status.Error(codes.InvalidArgument, "insufficient candles")
@@ -48,4 +47,10 @@ var (
 	ErrBacktestNotFound = status.Error(codes.NotFound, "backtest not found")
 	// Optimizations
 	ErrOptimizationNotFound = status.Error(codes.NotFound, "optimization not found")
+	// Brokers
+	ErrBrokerNotFound = status.Error(codes.NotFound, "broker not found")
+	// Symbols
+	ErrSymbolNotFound = status.Error(codes.NotFound, "symbol not found")
+	// Intervals
+	ErrIntervalNotFound = status.Error(codes.NotFound, "interval not found")
 )

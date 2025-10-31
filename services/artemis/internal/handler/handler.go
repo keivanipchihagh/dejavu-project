@@ -57,19 +57,22 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickFilter *pb.Ca
 	brokerId := candlestickFilter.BrokerId
 	broker, err := h.brokerRepo.Get(ctx, brokerId)
 	if err != nil {
-		return nil, err
+		h.logger.WithField("broker_id", brokerId).Warn("broker not found")
+		return nil, pkg.ErrBrokerNotFound
 	}
 	// Get symbol
 	symbolId := candlestickFilter.SymbolId
 	symbol, err := h.symbolRepo.Get(ctx, symbolId)
 	if err != nil {
-		return nil, err
+		h.logger.WithField("symbol_id", symbolId).Warn("symbol not found")
+		return nil, pkg.ErrSymbolNotFound
 	}
 	// Get interval
 	intervalId := candlestickFilter.IntervalId
 	interval, err := h.intervalRepo.Get(ctx, intervalId)
 	if err != nil {
-		return nil, err
+		h.logger.WithField("interval_id", intervalId).Warn("interval not found")
+		return nil, pkg.ErrIntervalNotFound
 	}
 	// Get candlesticks
 	from := candlestickFilter.From
@@ -120,6 +123,7 @@ func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *struct
 	// Get strategy
 	strategy, ok := strategies.Registry[id]
 	if !ok {
+		h.logger.WithField("strategy_id", id).Warn("strategy not found")
 		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
 	}
 	// Parse the parameters
@@ -166,6 +170,11 @@ func (h *Handler) RunBacktest(ctx context.Context, id string, parameters *struct
 	if err != nil {
 		return nil, err
 	}
+	// Save backtest
+	err = h.backtestRepo.Create(ctx, *backtest)
+	if err != nil {
+		return nil, err
+	}
 	return backtest, nil
 }
 
@@ -207,6 +216,11 @@ func (h *Handler) RunOptimization(ctx context.Context, id string, parameters map
 	}
 	parametersGrid := optimizaers.GetParameterGrid(parameters)
 	optimization, err := optimizer.Run(strategy, parametersGrid, candlesticks)
+	if err != nil {
+		return nil, err
+	}
+	// Save optimization
+	err = h.optimizationRepo.Create(ctx, *optimization)
 	if err != nil {
 		return nil, err
 	}
