@@ -19,18 +19,6 @@ import (
 
 var Registry = map[string]LegacyIndicator{
 	"rsi":      &LegacyAdapter[RsiOutput]{indicator: NewRsi()},
-	"sma":      &LegacyAdapter[SmaOutput]{indicator: NewSma()},
-	"ema":      &LegacyAdapter[EmaOutput]{indicator: NewEma()},
-	"atr":      &LegacyAdapter[AtrOutput]{indicator: NewAtr()},
-	"macd":     &LegacyAdapter[MacdOutput]{indicator: NewMacd()},
-	"wma":      &LegacyAdapter[WmaOutput]{indicator: NewWma()},
-	"tema":     &LegacyAdapter[TemaOutput]{indicator: NewTema()},
-	"hma":      &LegacyAdapter[HmaOutput]{indicator: NewHma()},
-	"dema":     &LegacyAdapter[DemaOutput]{indicator: NewDema()},
-	"tma":      &LegacyAdapter[TmaOutput]{indicator: NewTma()},
-	"kama":     &LegacyAdapter[KamaOutput]{indicator: NewKama()},
-	"cci":      &LegacyAdapter[CciOutput]{indicator: NewCci()},
-	"boll":     &LegacyAdapter[BollingerBandsOutput]{indicator: NewBollingerBands()},
 	"ichimoku": &LegacyAdapter[IchimokuOutput]{indicator: NewIchimoku()},
 }
 
@@ -100,8 +88,8 @@ const (
 )
 
 // ExtractFieldValues extracts values from candlesticks based on the specified field
-func ExtractFieldValues(candlesticks []hermesModels.CandleStick, field FieldType) []decimal.Decimal {
-	values := make([]decimal.Decimal, len(candlesticks))
+func ExtractFieldValues(candlesticks []hermesModels.CandleStick, field FieldType) []float64 {
+	values := make([]float64, len(candlesticks))
 	for i, candle := range candlesticks {
 		switch field {
 		case FieldOpen:

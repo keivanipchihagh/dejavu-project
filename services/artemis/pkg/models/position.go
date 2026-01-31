@@ -6,7 +6,6 @@ import (
 
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
 
@@ -43,10 +42,10 @@ type Position struct {
 	Side PositionSide `json:"side" validate:"required"`
 
 	// Net number of units held (positive for long, positive for short)
-	Quantity decimal.Decimal `json:"quantity" validate:"required"`
+	Quantity float64 `json:"quantity" validate:"required"`
 
 	// Weighted average price of all opening trades
-	EntryPrice decimal.Decimal `json:"entry_price" validate:"gte=0"`
+	EntryPrice float64 `json:"entry_price" validate:"gte=0"`
 
 	// Current lifecycle stage (Open, Closed)
 	Status PositionStatus `json:"status" validate:"required"`
@@ -58,21 +57,21 @@ type Position struct {
 	ClosedAt *time.Time `json:"closed_at,omitempty"`
 
 	// Optional exit price
-	ExitPrice *decimal.Decimal `json:"exit_price,omitempty" validate:"omitempty,gte=0"`
+	ExitPrice *float64 `json:"exit_price,omitempty" validate:"omitempty,gte=0"`
 }
 
 // NewPosition constructs a fresh Position.
 func NewPosition(
 	side PositionSide,
-	quantity decimal.Decimal,
-	price decimal.Decimal,
+	quantity float64,
+	price float64,
 	createdAt time.Time,
 ) (*Position, error) {
 
-	if quantity.LessThanOrEqual(decimal.Zero) {
+	if quantity <= 0 {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
 	}
-	if price.LessThan(decimal.Zero) {
+	if price <= 0 {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
 	}
 
@@ -90,37 +89,37 @@ func NewPosition(
 }
 
 // GetTotalValue returns Quantity * EntryPrice (thread-safe).
-func (p *Position) GetTotalValue() decimal.Decimal {
-	return p.Quantity.Mul(p.EntryPrice)
+func (p *Position) GetTotalValue() float64 {
+	return p.Quantity * p.EntryPrice
 }
 
 // GetUnrealizedPnL returns the unrealized profit/loss (thread-safe).
 // For long positions: (price - EntryPrice) * Quantity
 // For short positions: (EntryPrice - price) * Quantity
-func (p *Position) GetUnrealizedPnL(price decimal.Decimal) decimal.Decimal {
+func (p *Position) GetUnrealizedPnL(price float64) float64 {
 	if p.Side == PositionSideLong {
-		return price.Sub(p.EntryPrice).Mul(p.Quantity)
+		return price - p.EntryPrice*p.Quantity
 	}
-	return p.EntryPrice.Sub(price).Mul(p.Quantity)
+	return p.EntryPrice - price*p.Quantity
 }
 
 // GetRealizedPnL returns the realized profit/loss (thread-safe).
 // For long positions: (ExitPrice - EntryPrice) * Quantity
 // For short positions: (EntryPrice - ExitPrice) * Quantity
-func (p *Position) GetRealizedPnL() decimal.Decimal {
+func (p *Position) GetRealizedPnL() float64 {
 	if p.ExitPrice == nil || p.ClosedAt == nil {
-		return decimal.Zero
+		return 0
 	}
 
 	if p.Side == PositionSideLong {
-		return p.ExitPrice.Sub(p.EntryPrice).Mul(p.Quantity)
+		return *p.ExitPrice - p.EntryPrice*p.Quantity
 	}
-	return p.EntryPrice.Sub(*p.ExitPrice).Mul(p.Quantity)
+	return p.EntryPrice - *p.ExitPrice*p.Quantity
 }
 
 // Close sets the position quantity to zero and status to closed.
-func (p *Position) Close(price decimal.Decimal, closedAt time.Time) error {
-	p.Quantity = decimal.Zero
+func (p *Position) Close(price float64, closedAt time.Time) error {
+	p.Quantity = 0
 	p.Status = PositionStatusClosed
 	p.ExitPrice = &price
 	p.ClosedAt = &closedAt
@@ -166,7 +165,7 @@ func (p *Position) IsClosed() bool {
 // String returns a string representation of the position.
 func (p *Position) String() string {
 	return fmt.Sprintf(
-		"Position{Id: %s, Side: %v, Quantity: %s, EntryPrice: %s, Status: %v}",
-		p.Id, p.Side, p.Quantity.String(), p.EntryPrice.String(), p.Status,
+		"Position{Id: %s, Side: %v, Quantity: %f, EntryPrice: %f, Status: %v}",
+		p.Id, p.Side, p.Quantity, p.EntryPrice, p.Status,
 	)
 }

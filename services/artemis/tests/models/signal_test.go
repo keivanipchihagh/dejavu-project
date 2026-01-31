@@ -6,12 +6,11 @@ import (
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 )
 
 func TestNewSignal(t *testing.T) {
 	createdAt := time.Now()
-	price := decimal.NewFromFloat(100.0)
+	price := 100.0
 
 	signal, err := models.NewSignal(models.SignalSideBuy, price, createdAt)
 	if err != nil {

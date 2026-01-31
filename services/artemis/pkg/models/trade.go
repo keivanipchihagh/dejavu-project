@@ -6,7 +6,6 @@ import (
 
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
 
@@ -18,13 +17,13 @@ type Trade struct {
 	Side OrderSide `json:"side" validate:"required"`
 
 	// Quantity represents the amount that was actually executed in this trade.
-	Quantity decimal.Decimal `json:"quantity" validate:"required,gt=0"`
+	Quantity float64 `json:"quantity" validate:"required,gt=0"`
 
 	// Price is the actual execution price at which the trade occurred.
-	Price decimal.Decimal `json:"price" validate:"required,gt=0"`
+	Price float64 `json:"price" validate:"required,gt=0"`
 
 	// Commission represents the total trading fees charged for this specific trade.
-	Commission decimal.Decimal `json:"commission" validate:"gte=0"`
+	Commission float64 `json:"commission" validate:"gte=0"`
 
 	// CreatedAt is the timestamp when this trade record was first created in the system.
 	CreatedAt time.Time `json:"created_at"`
@@ -33,19 +32,19 @@ type Trade struct {
 // NewTrade creates a new Trade.
 func NewTrade(
 	side OrderSide,
-	quantity decimal.Decimal,
-	price decimal.Decimal,
-	commission decimal.Decimal,
+	quantity float64,
+	price float64,
+	commission float64,
 	createdAt time.Time,
 ) (*Trade, error) {
 
-	if quantity.LessThanOrEqual(decimal.Zero) {
+	if quantity <= 0 {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
 	}
-	if price.LessThanOrEqual(decimal.Zero) {
+	if price <= 0 {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
 	}
-	if commission.LessThan(decimal.Zero) {
+	if commission < 0 {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidCommission, commission)
 	}
 
@@ -62,13 +61,13 @@ func NewTrade(
 }
 
 // GetTotalValue returns the total value of the trade (quantity * price)
-func (t *Trade) GetTotalValue() decimal.Decimal {
-	return t.Quantity.Mul(t.Price)
+func (t *Trade) GetTotalValue() float64 {
+	return t.Quantity * t.Price
 }
 
 // GetNetValue returns the net value of the trade after commission
-func (t *Trade) GetNetValue() decimal.Decimal {
-	return t.GetTotalValue().Sub(t.Commission)
+func (t *Trade) GetNetValue() float64 {
+	return t.GetTotalValue() - t.Commission
 }
 
 // IsBuy returns true if the trade is a buy trade
@@ -83,12 +82,12 @@ func (t *Trade) IsSell() bool {
 
 // String returns a string representation of the trade
 func (t *Trade) String() string {
-    return fmt.Sprintf(
-        "Trade{Id: %s, Side: %s, Quantity: %s, Price: %s, Commission: %s}",
-        t.Id,
-        orderSideToString(t.Side),
-        t.Quantity.String(),
-        t.Price.String(),
-        t.Commission.String(),
-    )
+	return fmt.Sprintf(
+		"Trade{Id: %s, Side: %s, Quantity: %f, Price: %f, Commission: %f}",
+		t.Id,
+		orderSideToString(t.Side),
+		t.Quantity,
+		t.Price,
+		t.Commission,
+	)
 }

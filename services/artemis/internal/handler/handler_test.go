@@ -13,7 +13,6 @@ import (
 	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -127,16 +126,16 @@ func getMockInterval() apolloModels.Interval {
 func getMockCandlesticks() []hermesModels.CandleStick {
 	return []hermesModels.CandleStick{
 		{
-			Open:  decimal.NewFromFloat(100),
-			High:  decimal.NewFromFloat(110),
-			Low:   decimal.NewFromFloat(95),
-			Close: decimal.NewFromFloat(105),
+			Open:  100,
+			High:  110,
+			Low:   95,
+			Close: 105,
 		},
 		{
-			Open:  decimal.NewFromFloat(105),
-			High:  decimal.NewFromFloat(115),
-			Low:   decimal.NewFromFloat(100),
-			Close: decimal.NewFromFloat(110),
+			Open:  105,
+			High:  115,
+			Low:   100,
+			Close: 110,
 		},
 	}
 }
@@ -301,8 +300,8 @@ func TestListCandlesticks(t *testing.T) {
 		// Verify results
 		require.NoError(t, err)
 		assert.Len(t, candlesticks, 2)
-		assert.Equal(t, decimal.NewFromFloat(100), candlesticks[0].Open)
-		assert.Equal(t, decimal.NewFromFloat(110), candlesticks[1].Close)
+		assert.Equal(t, 100, candlesticks[0].Open)
+		assert.Equal(t, 110, candlesticks[1].Close)
 	})
 
 	t.Run("should return error when broker not found", func(t *testing.T) {

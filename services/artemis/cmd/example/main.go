@@ -13,7 +13,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
 
@@ -47,7 +46,7 @@ func main() {
 }
 
 func generateRandomSignal(baseTime time.Time, offsetHours int) models.Signal {
-	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0) // Price between 140-200
+	price := 140.0 + rand.Float64()*60.0 // Price between 140-200
 
 	signalSide := models.SignalSideBuy
 	if rand.Float64() > 0.5 {
@@ -75,8 +74,8 @@ func generateRandomOrder(baseTime time.Time, offsetHours int) *models.Order {
 	statuses := []models.OrderStatus{models.OrderStatusFilled, models.OrderStatusPending, models.OrderStatusCancelled}
 	status := statuses[rand.IntN(len(statuses))]
 
-	quantity := decimal.NewFromFloat(50 + rand.Float64()*200) // 50-250 shares
-	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0)
+	quantity := 50 + rand.Float64()*200 // 50-250 shares
+	price := 140.0 + rand.Float64()*60.0
 
 	timestamp := baseTime.Add(time.Duration(offsetHours) * time.Hour)
 	filledAt := timestamp.Add(time.Minute * time.Duration(rand.IntN(10)))
@@ -102,9 +101,9 @@ func generateRandomTrade(baseTime time.Time, offsetHours int, orderId uuid.UUID)
 		side = models.OrderSideSell
 	}
 
-	quantity := decimal.NewFromFloat(25 + rand.Float64()*150) // 25-175 shares
-	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0)
-	commission := price.Mul(quantity).Mul(decimal.NewFromFloat(0.001)) // 0.1% commission
+	quantity := 25 + rand.Float64()*150 // 25-175 shares
+	price := 140.0 + rand.Float64()*60.0
+	commission := price * quantity * 0.001 // 0.1% commission
 
 	createdAt := baseTime.Add(time.Duration(offsetHours) * time.Hour)
 
@@ -118,22 +117,22 @@ func generateRandomTrade(baseTime time.Time, offsetHours int, orderId uuid.UUID)
 	}
 }
 
-func generateRandomCandlestick(baseTime time.Time, offsetHours int, prevClose decimal.Decimal) hermesModels.CandleStick {
+func generateRandomCandlestick(baseTime time.Time, offsetHours int, prevClose float64) hermesModels.CandleStick {
 	// Generate realistic OHLC data
-	openPrice := prevClose.Add(decimal.NewFromFloat((rand.Float64() - 0.5) * 2)) // +/- $2 from prev close
+	openPrice := prevClose + (rand.Float64()-0.5)*2 // +/- $2 from prev close
 
 	highOffset := rand.Float64() * 3 // up to $3 higher than open
 	lowOffset := rand.Float64() * 3  // up to $3 lower than open
 
-	high := openPrice.Add(decimal.NewFromFloat(highOffset))
-	low := openPrice.Sub(decimal.NewFromFloat(lowOffset))
+	high := openPrice + highOffset
+	low := openPrice - lowOffset
 
 	// Close price somewhere between low and high
-	closeRange := high.Sub(low)
-	closePct := decimal.NewFromFloat(rand.Float64())
-	close := low.Add(closeRange.Mul(closePct))
+	closeRange := high - low
+	closePct := rand.Float64()
+	close := low + closeRange*closePct
 
-	volume := decimal.NewFromFloat(500000 + rand.Float64()*2000000) // 500k-2.5M volume
+	volume := 500000 + rand.Float64()*2000000 // 500k-2.5M volume
 
 	return hermesModels.CandleStick{
 		Timestamp:      baseTime.Add(time.Duration(offsetHours) * time.Hour),
@@ -156,13 +155,13 @@ func generateRandomPosition(baseTime time.Time, offsetHours int) *models.Positio
 		positionSide = models.PositionSideShort
 	}
 
-	price := decimal.NewFromFloat(140.0 + rand.Float64()*60.0) // Price between 140-200
-	size := decimal.NewFromFloat(0.01 + rand.Float64()*0.1)    // Size between 0.01-0.1 BTC
+	price := 140.0 + rand.Float64()*60.0 // Price between 140-200
+	size := 0.01 + rand.Float64()*0.1    // Size between 0.01-0.1 BTC
 
 	return &models.Position{
 		Id:         uuid.New(),
 		Side:       positionSide,
-		Quantity:   size.Mul(decimal.NewFromInt(1e8)),
+		Quantity:   size * 1e8,
 		EntryPrice: price,
 		Status:     models.PositionStatusOpen,
 		CreatedAt:  baseTime.Add(time.Duration(offsetHours) * time.Hour),
@@ -197,7 +196,7 @@ func CreateMockBacktest() *models.Backtest {
 
 	// Generate candlesticks (30 items - daily data for a month)
 	var candlesticks []*hermesModels.CandleStick
-	currentClose := decimal.NewFromFloat(150.0)
+	currentClose := 150.0
 	for i := 0; i < 30; i++ {
 		candle := generateRandomCandlestick(baseTime, i*24, currentClose) // Daily candles
 		candlesticks = append(candlesticks, &candle)
@@ -213,8 +212,8 @@ func CreateMockBacktest() *models.Backtest {
 
 	// Create config
 	configs := &models.BacktestConfigs{
-		InitialCapital: decimal.NewFromFloat(10000.0), // $10,000 starting capital
-		CommissionPtc:  decimal.NewFromFloat(0.001),   // 0.1% commission
+		InitialCapital: 10000.0, // $10,000 starting capital
+		CommissionPtc:  0.001,   // 0.1% commission
 	}
 
 	// Create the main backtest object

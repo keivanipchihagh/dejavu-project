@@ -5,7 +5,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -19,7 +18,7 @@ type RsiParams struct {
 }
 
 type RsiOutput struct {
-	Rsi []*decimal.Decimal `json:"rsi"`
+	Rsi []*float64 `json:"rsi"`
 }
 
 func NewRsi() *Rsi {
@@ -75,7 +74,7 @@ func (i *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (*Rsi
 	avgLoss := utils.Average(losses)
 
 	// Calculate RSI values - output should match input candlesticks length
-	rsi := make([]*decimal.Decimal, n)
+	rsi := make([]*float64, n)
 
 	// For the first period values, set to nil (no RSI calculation available)
 	for i := 0; i < params.Period; i++ {
@@ -89,8 +88,8 @@ func (i *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (*Rsi
 	// Calculate subsequent RSI values using smoothing
 	for j := params.Period + 1; j < n; j++ {
 		// Update average gain and loss using smoothing
-		avgGain = avgGain.Mul(decimal.NewFromInt(int64(params.Period - 1))).Add(gains[j-1]).Div(decimal.NewFromInt(int64(params.Period)))
-		avgLoss = avgLoss.Mul(decimal.NewFromInt(int64(params.Period - 1))).Add(losses[j-1]).Div(decimal.NewFromInt(int64(params.Period)))
+		avgGain = (avgGain*float64(params.Period-1) + gains[j-1]) / float64(params.Period)
+		avgLoss = (avgLoss*float64(params.Period-1) + losses[j-1]) / float64(params.Period)
 
 		rsiValue := i.calculateRSI(avgGain, avgLoss)
 		rsi[j] = &rsiValue
@@ -100,24 +99,24 @@ func (i *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (*Rsi
 }
 
 // calculateRSI calculates the RSI from average gain and average loss
-func (i *Rsi) calculateRSI(avgGain, avgLoss decimal.Decimal) decimal.Decimal {
+func (i *Rsi) calculateRSI(avgGain, avgLoss float64) float64 {
 	// Handle edge cases
-	if avgLoss.Equal(decimal.Zero) {
+	if avgLoss == 0 {
 		// If there are no losses, RSI should be 100
-		return decimal.NewFromInt(100)
+		return 100
 	}
 
-	if avgGain.Equal(decimal.Zero) {
+	if avgGain == 0 {
 		// If there are no gains, RSI should be 0
-		return decimal.Zero
+		return 0
 	}
 
 	// Calculate Relative Strength (RS)
-	rs := avgGain.Div(avgLoss)
+	rs := avgGain / avgLoss
 
 	// Calculate RSI using the formula: RSI = 100 - (100 / (1 + RS))
 	// This ensures RSI is always between 0 and 100
-	rsi := decimal.NewFromInt(100).Sub(decimal.NewFromInt(100).Div(decimal.NewFromInt(1).Add(rs)))
+	rsi := 100 - (100 / (1 + rs))
 
 	return rsi
 }

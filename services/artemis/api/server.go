@@ -22,9 +22,7 @@ type Server struct {
 var PublicPaths = []string{}
 
 // NewServer creates a new handler
-func NewServer(
-	handler *handlers.Handler,
-) *Server {
+func NewServer(handler *handlers.Handler) *Server {
 	return &Server{
 		handler: handler,
 		logger:  logrus.WithField("module", "server"),
@@ -47,10 +45,22 @@ func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.Li
 	}, nil
 }
 
+// ListStrategies returns a list of strategies
 func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.ListStrategiesResponse, error) {
-	return &pb.ListStrategiesResponse{}, nil
+	strategies, err := s.handler.ListStrategies(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	strategyStructs := lo.Map(strategies, func(strategy models.Strategy, _ int) *pb.Strategy {
+		return strategyToProto(&strategy)
+	})
+	return &pb.ListStrategiesResponse{
+		Strategies: strategyStructs,
+	}, nil
 }
 
+// RunBacktest runs a backtest
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
 	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
 	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Parameters, backtestConfigs, req.CandlestickFilter)

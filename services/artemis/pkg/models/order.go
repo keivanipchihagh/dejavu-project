@@ -6,7 +6,6 @@ import (
 
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
 
@@ -81,10 +80,10 @@ type Order struct {
 	Status OrderStatus `json:"status" validate:"required"`
 
 	// Total amount to buy or sell
-	Quantity decimal.Decimal `json:"quantity" validate:"required"`
+	Quantity float64 `json:"quantity" validate:"required"`
 
 	// Limit price for limit orders, execution price for market orders
-	Price decimal.Decimal `json:"price" validate:"gte=0"`
+	Price float64 `json:"price" validate:"gte=0"`
 
 	// When the order was first created
 	CreatedAt time.Time `json:"created_at"`
@@ -98,67 +97,67 @@ type Order struct {
 
 // NewOrder creates a new Order with default values
 func NewOrder(
-    price decimal.Decimal,
-    quantity decimal.Decimal,
-    side OrderSide,
-    orderType OrderType,
-    createdAt time.Time,
+	price float64,
+	quantity float64,
+	side OrderSide,
+	orderType OrderType,
+	createdAt time.Time,
 ) (*Order, error) {
 
-    if quantity.LessThanOrEqual(decimal.Zero) {
-        return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
-    }
-    // Allow zero price for market orders (no explicit limit price). For all other types, price must be > 0.
-    if orderType == OrderTypeMarket {
-        if price.LessThan(decimal.Zero) {
-            return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
-        }
-    } else {
-        if price.LessThanOrEqual(decimal.Zero) {
-            return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
-        }
-    }
+	if quantity <= 0 {
+		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
+	}
+	// Allow zero price for market orders (no explicit limit price). For all other types, price must be > 0.
+	if orderType == OrderTypeMarket {
+		if price <= 0 {
+			return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
+		}
+	} else {
+		if price <= 0 {
+			return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
+		}
+	}
 
-    order := &Order{
-        Id:        uuid.New(),
-        Side:      side,
-        Type:      orderType,
-        Status:    OrderStatusPending,
-        Quantity:  quantity,
-        Price:     price,
-        CreatedAt: createdAt,
-    }
-    logrus.Debugf("Order created: %v", order)
-    return order, nil
+	order := &Order{
+		Id:        uuid.New(),
+		Side:      side,
+		Type:      orderType,
+		Status:    OrderStatusPending,
+		Quantity:  quantity,
+		Price:     price,
+		CreatedAt: createdAt,
+	}
+	logrus.Debugf("Order created: %v", order)
+	return order, nil
 }
 
 // NewMarketOrder creates and fills a market order
-func NewMarketOrder(price, quantity, commissionPtc decimal.Decimal, side OrderSide, createdAt time.Time) (*Order, *Trade, error) {
-    // Create the order with zero limit price for market orders.
-    order, err := NewOrder(decimal.Zero, quantity, side, OrderTypeMarket, createdAt)
-    if err != nil {
-        return nil, nil, err
-    }
+func NewMarketOrder(price, quantity, commissionPtc float64, side OrderSide, createdAt time.Time) (*Order, *Trade, error) {
+	// Create the order with zero limit price for market orders.
+	order, err := NewOrder(0.0, quantity, side, OrderTypeMarket, createdAt)
+	if err != nil {
+		return nil, nil, err
+	}
 
-    // Do not auto-fill here; caller should invoke Fill when execution occurs.
-    return order, nil, nil
+	// Do not auto-fill here; caller should invoke Fill when execution occurs.
+	return order, nil, nil
 }
 
 // Fill updates the filled quantity
-func (o *Order) Fill(price decimal.Decimal, commissionPtc decimal.Decimal, time time.Time) (*Trade, error) {
-	if o.Quantity.LessThanOrEqual(decimal.Zero) {
+func (o *Order) Fill(price float64, commissionPtc float64, time time.Time) (*Trade, error) {
+	if o.Quantity <= 0 {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, o.Quantity)
 	}
 	if !o.IsPending() {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidOrderStatus, o.Status)
 	}
 
-    // Commission is charged on notional executed value; quantity should not be reduced by commission
-    totalValue := o.Quantity.Mul(price)
-    commission := totalValue.Mul(commissionPtc)
+	// Commission is charged on notional executed value; quantity should not be reduced by commission
+	totalValue := o.Quantity * price
+	commission := totalValue * commissionPtc
 
-    // Create trade with the original order quantity
-    trade, err := NewTrade(o.Side, o.Quantity, price, commission, time)
+	// Create trade with the original order quantity
+	trade, err := NewTrade(o.Side, o.Quantity, price, commission, time)
 	if err != nil {
 		return nil, err
 	}
@@ -203,8 +202,8 @@ func (o *Order) Expire(expiresAt time.Time) error {
 }
 
 // GetTotalValue returns the total value of the order (quantity * price)
-func (o *Order) GetTotalValue() decimal.Decimal {
-	return o.Quantity.Mul(o.Price)
+func (o *Order) GetTotalValue() float64 {
+	return o.Quantity * o.Price
 }
 
 // IsMarketOrder returns true if the order is a market order
@@ -259,24 +258,24 @@ func (o *Order) IsRejected() bool {
 
 // IsExpired returns true if the order is expired
 func (o *Order) IsExpired() bool {
-    if o.Status == OrderStatusExpired {
-        return true
-    }
-    if o.ExpiresAt != nil && time.Now().After(*o.ExpiresAt) {
-        return true
-    }
-    return false
+	if o.Status == OrderStatusExpired {
+		return true
+	}
+	if o.ExpiresAt != nil && time.Now().After(*o.ExpiresAt) {
+		return true
+	}
+	return false
 }
 
 // IsExpiredAt returns true if the order is expired as of the provided time.
 func (o *Order) IsExpiredAt(at time.Time) bool {
-    if o.Status == OrderStatusExpired {
-        return true
-    }
-    if o.ExpiresAt != nil && at.After(*o.ExpiresAt) {
-        return true
-    }
-    return false
+	if o.Status == OrderStatusExpired {
+		return true
+	}
+	if o.ExpiresAt != nil && at.After(*o.ExpiresAt) {
+		return true
+	}
+	return false
 }
 
 // OppositeOrderSide returns the opposite order side
@@ -289,56 +288,56 @@ func (o *Order) OppositeOrderSide() OrderSide {
 
 // String returns a string representation of the order
 func (o *Order) String() string {
-    return fmt.Sprintf(
-        "Order{Id: %s, Side: %s, Type: %s, Status: %s, Quantity: %s, Price: %s}",
-        o.Id,
-        orderSideToString(o.Side),
-        orderTypeToString(o.Type),
-        orderStatusToString(o.Status),
-        o.Quantity.String(),
-        o.Price.String(),
-    )
+	return fmt.Sprintf(
+		"Order{Id: %s, Side: %s, Type: %s, Status: %s, Quantity: %f, Price: %f}",
+		o.Id,
+		orderSideToString(o.Side),
+		orderTypeToString(o.Type),
+		orderStatusToString(o.Status),
+		o.Quantity,
+		o.Price,
+	)
 }
 
 func orderSideToString(side OrderSide) string {
-    switch side {
-    case OrderSideBuy:
-        return "buy"
-    case OrderSideSell:
-        return "sell"
-    default:
-        return fmt.Sprintf("%d", side)
-    }
+	switch side {
+	case OrderSideBuy:
+		return "buy"
+	case OrderSideSell:
+		return "sell"
+	default:
+		return fmt.Sprintf("%d", side)
+	}
 }
 
 func orderTypeToString(t OrderType) string {
-    switch t {
-    case OrderTypeMarket:
-        return "market"
-    case OrderTypeLimit:
-        return "limit"
-    case OrderTypeStop:
-        return "stop"
-    case OrderTypeStopLimit:
-        return "stop_limit"
-    default:
-        return fmt.Sprintf("%d", t)
-    }
+	switch t {
+	case OrderTypeMarket:
+		return "market"
+	case OrderTypeLimit:
+		return "limit"
+	case OrderTypeStop:
+		return "stop"
+	case OrderTypeStopLimit:
+		return "stop_limit"
+	default:
+		return fmt.Sprintf("%d", t)
+	}
 }
 
 func orderStatusToString(s OrderStatus) string {
-    switch s {
-    case OrderStatusPending:
-        return "pending"
-    case OrderStatusFilled:
-        return "filled"
-    case OrderStatusCancelled:
-        return "cancelled"
-    case OrderStatusRejected:
-        return "rejected"
-    case OrderStatusExpired:
-        return "expired"
-    default:
-        return fmt.Sprintf("%d", s)
-    }
+	switch s {
+	case OrderStatusPending:
+		return "pending"
+	case OrderStatusFilled:
+		return "filled"
+	case OrderStatusCancelled:
+		return "cancelled"
+	case OrderStatusRejected:
+		return "rejected"
+	case OrderStatusExpired:
+		return "expired"
+	default:
+		return fmt.Sprintf("%d", s)
+	}
 }

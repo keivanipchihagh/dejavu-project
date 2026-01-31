@@ -4,12 +4,13 @@ import (
 	"bufio"
 	"encoding/csv"
 	"fmt"
+	"math"
 	"os"
+	"strconv"
 	"testing"
 	"time"
 
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -30,7 +31,7 @@ func generateTestCandlesticks(count int) []hermesModels.CandleStick {
 
 	// Skip header row and limit to requested count
 	startRow := 1
-	endRow := min(startRow + count, len(records))
+	endRow := min(startRow+count, len(records))
 
 	candlesticks := make([]hermesModels.CandleStick, 0, count)
 
@@ -47,23 +48,23 @@ func generateTestCandlesticks(count int) []hermesModels.CandleStick {
 		}
 
 		// Parse OHLCV values
-		open, err := decimal.NewFromString(record[1])
+		open, err := strconv.ParseFloat(record[1], 64)
 		if err != nil {
 			continue
 		}
-		high, err := decimal.NewFromString(record[2])
+		high, err := strconv.ParseFloat(record[2], 64)
 		if err != nil {
 			continue
 		}
-		low, err := decimal.NewFromString(record[3])
+		low, err := strconv.ParseFloat(record[3], 64)
 		if err != nil {
 			continue
 		}
-		close, err := decimal.NewFromString(record[4])
+		close, err := strconv.ParseFloat(record[4], 64)
 		if err != nil {
 			continue
 		}
-		volume, err := decimal.NewFromString(record[5])
+		volume, err := strconv.ParseFloat(record[5], 64)
 		if err != nil {
 			continue
 		}
@@ -158,12 +159,11 @@ func TestRsi_Integration(t *testing.T) {
 			for i, expected := range tt.expectedRSI {
 				actualIndex := tt.period + i
 				if actualIndex < len(result.Rsi) && result.Rsi[actualIndex] != nil {
-					expectedDecimal := decimal.NewFromFloat(expected)
 					// Allow for small floating point differences (within 0.1) for precision tolerance
-					diff := result.Rsi[actualIndex].Sub(expectedDecimal).Abs()
-					assert.True(t, diff.LessThanOrEqual(decimal.NewFromFloat(0.1)),
-						"RSI value at index %d should be approximately %f, got %s",
-						actualIndex, expected, result.Rsi[actualIndex].String())
+					diff := math.Abs(*result.Rsi[actualIndex] - expected)
+					assert.True(t, diff <= 0.1,
+						"RSI value at index %d should be approximately %f, got %f",
+						actualIndex, expected, *result.Rsi[actualIndex])
 				}
 			}
 		})

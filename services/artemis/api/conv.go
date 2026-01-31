@@ -18,11 +18,11 @@ func candlestickToProto(candlestick *hermesModels.CandleStick) *pb.Candlestick {
 		Broker:    candlestick.Broker,
 		Symbol:    candlestick.Symbol,
 		Interval:  candlestick.Interval,
-		Open:      candlestick.Open.String(),
-		High:      candlestick.High.String(),
-		Low:       candlestick.Low.String(),
-		Close:     candlestick.Close.String(),
-		Volume:    candlestick.Volume.String(),
+		Open:      candlestick.Open,
+		High:      candlestick.High,
+		Low:       candlestick.Low,
+		Close:     candlestick.Close,
+		Volume:    candlestick.Volume,
 	}
 }
 
@@ -34,9 +34,9 @@ func tradeToProto(trade *models.Trade) *pb.Trade {
 	return &pb.Trade{
 		Id:         trade.Id.String(),
 		Side:       pb.OrderSide(trade.Side),
-		Quantity:   trade.Quantity.String(),
-		Price:      trade.Price.String(),
-		Commission: trade.Commission.String(),
+		Quantity:   trade.Quantity,
+		Price:      trade.Price,
+		Commission: trade.Commission,
 		CreatedAt:  trade.CreatedAt.Unix(),
 	}
 }
@@ -46,7 +46,7 @@ func signalToProto(signal models.Signal) *pb.Signal {
 	return &pb.Signal{
 		Id:        signal.Id.String(),
 		Side:      pb.SignalSide(signal.Side),
-		Price:     signal.Price.String(),
+		Price:     signal.Price,
 		CreatedAt: signal.CreatedAt.Unix(),
 	}
 }
@@ -72,8 +72,8 @@ func orderToProto(order *models.Order) *pb.Order {
 		Side:      pb.OrderSide(order.Side),
 		Type:      pb.OrderType(order.Type),
 		Status:    pb.OrderStatus(order.Status),
-		Quantity:  order.Quantity.String(),
-		Price:     order.Price.String(),
+		Quantity:  order.Quantity,
+		Price:     order.Price,
 		CreatedAt: order.CreatedAt.Unix(),
 		FilledAt:  filledAt,
 		ExpiresAt: expiresAt,
@@ -91,20 +91,15 @@ func positionToProto(position *models.Position) *pb.Position {
 		closedAt = position.ClosedAt.Unix()
 	}
 
-	var exitPrice string
-	if position.ExitPrice != nil {
-		exitPrice = position.ExitPrice.String()
-	}
-
 	return &pb.Position{
 		Id:         position.Id.String(),
 		Side:       pb.PositionSide(position.Side),
-		Quantity:   position.Quantity.String(),
-		EntryPrice: position.EntryPrice.String(),
+		Quantity:   position.Quantity,
+		EntryPrice: position.EntryPrice,
 		Status:     pb.PositionStatus(position.Status),
 		CreatedAt:  position.CreatedAt.Unix(),
 		ClosedAt:   closedAt,
-		ExitPrice:  exitPrice,
+		ExitPrice:  *position.ExitPrice,
 	}
 }
 
@@ -141,7 +136,7 @@ func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 		Orders:       orders,
 		Signals:      signals,
 		Candlesticks: candlesticks,
-		Cash:         backtest.Cash.String(),
+		Cash:         backtest.Cash,
 		CreatedAt:    backtest.CreatedAt.Unix(),
 	}
 }
@@ -204,7 +199,7 @@ func ValuesToProto(values []decimal.Decimal) *pb.Series {
 // backtestConfigsFromProto converts a proto backtest config to a backtest config
 func backtestConfigsFromProto(configs *pb.BacktestConfigs) *models.BacktestConfigs {
 	return &models.BacktestConfigs{
-		InitialCapital: decimal.NewFromFloat(configs.InitialCapital),
-		CommissionPtc:  decimal.NewFromFloat(configs.CommissionPtc),
+		InitialCapital: configs.InitialCapital,
+		CommissionPtc:  configs.CommissionPtc,
 	}
 }

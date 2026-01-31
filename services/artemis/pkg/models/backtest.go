@@ -2,12 +2,12 @@ package models
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"time"
 
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 )
 
 // BacktestConfigs defines the configuration parameters for running historical
@@ -18,13 +18,13 @@ type BacktestConfigs struct {
 	// InitialCapital is the starting capital amount for the backtest.
 	// Represents the total funds available at the beginning of the simulation.
 	// All position sizing and performance calculations are based on this amount.
-	InitialCapital decimal.Decimal `json:"initial_capital"`
+	InitialCapital float64 `json:"initial_capital"`
 
 	// CommissionPtc is the transaction cost charged per trade as a percentage,
 	// expressed as a decimal. Applied to both buy and sell trades to simulate
 	// realistic trading costs.
 	// Example: A value of 0.001 represents a 0.1% commission per trade.
-	CommissionPtc decimal.Decimal `json:"commission"`
+	CommissionPtc float64 `json:"commission"`
 }
 
 type Backtest struct {
@@ -36,11 +36,11 @@ type Backtest struct {
 	Signals      []Signal                    `json:"signals"`
 	Candlesticks []*hermesModels.CandleStick `json:"candlesticks"`
 
-	Cash decimal.Decimal `json:"cash"`
+	Cash float64 `json:"cash"`
 
-	CurrentPrice decimal.Decimal `json:"current_price"`
-	CurrentTime  time.Time       `json:"current_time"`
-	CreatedAt    time.Time       `json:"created_at"`
+	CurrentPrice float64   `json:"current_price"`
+	CurrentTime  time.Time `json:"current_time"`
+	CreatedAt    time.Time `json:"created_at"`
 }
 
 // NewBacktest creates a new Backtest instance with the given configuration
@@ -54,61 +54,61 @@ func NewBacktest(configs *BacktestConfigs) *Backtest {
 		Signals:      make([]Signal, 0),
 		Candlesticks: make([]*hermesModels.CandleStick, 0),
 		Cash:         configs.InitialCapital,
-		CurrentPrice: decimal.Zero,
+		CurrentPrice: 0.0,
 		CurrentTime:  time.Now().UTC(),
 		CreatedAt:    time.Now().UTC(),
 	}
 }
 
 // GetCash returns the current cash balance (thread-safe).
-func (b *Backtest) GetCash() decimal.Decimal {
+func (b *Backtest) GetCash() float64 {
 	return b.Cash
 }
 
 // AddCash adds the specified amount to the cash balance (thread-safe).
-func (b *Backtest) AddCash(amount decimal.Decimal) error {
-	if amount.LessThan(decimal.Zero) {
+func (b *Backtest) AddCash(amount float64) error {
+	if amount <= 0 {
 		return fmt.Errorf("cannot add negative amount: %v", amount)
 	}
 
-	b.Cash = b.Cash.Add(amount)
+	b.Cash = b.Cash + amount
 	return nil
 }
 
 // DeductCash deducts the specified amount from the cash balance (thread-safe).
-func (b *Backtest) DeductCash(amount decimal.Decimal) error {
-	if amount.LessThan(decimal.Zero) {
+func (b *Backtest) DeductCash(amount float64) error {
+	if amount <= 0 {
 		return fmt.Errorf("cannot deduct negative amount: %v", amount)
 	}
 
-	if b.Cash.LessThan(amount) {
+	if b.Cash < amount {
 		// Allow tiny rounding discrepancies
-		diff := amount.Sub(b.Cash).Abs()
-		epsilon := decimal.NewFromFloat(1e-9)
-		if diff.LessThan(epsilon) {
+		diff := math.Abs(amount - b.Cash)
+		epsilon := 1e-9
+		if diff < epsilon {
 			amount = b.Cash
 		} else {
 			return fmt.Errorf("insufficient cash: have %v, need %v", b.Cash, amount)
 		}
 	}
 
-	b.Cash = b.Cash.Sub(amount)
+	b.Cash = b.Cash - amount
 	return nil
 }
 
 // TotalValue returns the total portfolio value (cash + position value) (thread-safe).
-func (b *Backtest) TotalValue() decimal.Decimal {
+func (b *Backtest) TotalValue() float64 {
 	totalValue := b.Cash
 
 	// Include position market value if we have an open position
 	if b.Position != nil && b.Position.IsOpen() {
-		positionMarketValue := b.Position.Quantity.Mul(b.CurrentPrice)
+		positionMarketValue := b.Position.Quantity * b.CurrentPrice
 		if b.Position.IsLong() {
 			// Long exposure increases portfolio value
-			totalValue = totalValue.Add(positionMarketValue)
+			totalValue = totalValue + positionMarketValue
 		} else if b.Position.IsShort() {
 			// Short exposure is a liability: subtract current market value
-			totalValue = totalValue.Sub(positionMarketValue)
+			totalValue = totalValue - positionMarketValue
 		}
 	}
 
@@ -116,18 +116,18 @@ func (b *Backtest) TotalValue() decimal.Decimal {
 }
 
 // TotalPnL returns the total profit/loss including realized and unrealized gains (thread-safe).
-func (b *Backtest) TotalPnL() decimal.Decimal {
+func (b *Backtest) TotalPnL() float64 {
 	// Current portfolio value minus initial capital (commissions already reflected in cash)
-	return b.TotalValue().Sub(b.Configs.InitialCapital)
+	return b.TotalValue() - b.Configs.InitialCapital
 }
 
 // MaxDrawdown returns the maximum peak-to-trough decline in portfolio value (thread-safe).
 // This method calculates drawdown by analyzing the portfolio value progression through
 // all historical trades and current position.
-func (b *Backtest) MaxDrawdown() decimal.Decimal {
+func (b *Backtest) MaxDrawdown() float64 {
 	// If there are no trades, drawdown is zero
 	if len(b.Trades) == 0 {
-		return decimal.Zero
+		return 0
 	}
 
 	// Build an equity curve by replaying trades with proper cash-flow accounting
@@ -136,33 +136,33 @@ func (b *Backtest) MaxDrawdown() decimal.Decimal {
 	sort.Slice(trades, func(i, j int) bool { return trades[i].CreatedAt.Before(trades[j].CreatedAt) })
 
 	cash := b.Configs.InitialCapital
-	cumulativeCommission := decimal.Zero
+	cumulativeCommission := 0.0
 	hasPosition := false
 	positionSide := PositionSideLong
-	positionQuantity := decimal.Zero
+	positionQuantity := 0.0
 
 	peak := cash
-	maxDrawdown := decimal.Zero
+	maxDrawdown := 0.0
 
 	for _, trade := range trades {
 		if trade.IsBuy() {
 			// Buy: cash outflow is notional plus commission
-			totalCost := trade.GetTotalValue().Add(trade.Commission)
-			cash = cash.Sub(totalCost)
-			cumulativeCommission = cumulativeCommission.Add(trade.Commission)
+			totalCost := trade.GetTotalValue() + trade.Commission
+			cash = cash - totalCost
+			cumulativeCommission = cumulativeCommission + trade.Commission
 
 			if hasPosition && positionSide == PositionSideShort {
 				// Covering a short partially or fully
-				if trade.Quantity.GreaterThanOrEqual(positionQuantity) {
+				if trade.Quantity >= positionQuantity {
 					hasPosition = false
-					positionQuantity = decimal.Zero
+					positionQuantity = 0.0
 				} else {
-					positionQuantity = positionQuantity.Sub(trade.Quantity)
+					positionQuantity = positionQuantity - trade.Quantity
 				}
 			} else {
 				// Opening or adding to a long
 				if hasPosition && positionSide == PositionSideLong {
-					positionQuantity = positionQuantity.Add(trade.Quantity)
+					positionQuantity = positionQuantity + trade.Quantity
 				} else {
 					positionSide = PositionSideLong
 					positionQuantity = trade.Quantity
@@ -172,21 +172,21 @@ func (b *Backtest) MaxDrawdown() decimal.Decimal {
 		} else {
 			// Sell: cash inflow equals notional minus commission
 			proceeds := trade.GetNetValue()
-			cash = cash.Add(proceeds)
-			cumulativeCommission = cumulativeCommission.Add(trade.Commission)
+			cash = cash + proceeds
+			cumulativeCommission = cumulativeCommission + trade.Commission
 
 			if hasPosition && positionSide == PositionSideLong {
 				// Selling to close a long partially or fully
-				if trade.Quantity.GreaterThanOrEqual(positionQuantity) {
+				if trade.Quantity >= positionQuantity {
 					hasPosition = false
-					positionQuantity = decimal.Zero
+					positionQuantity = 0.0
 				} else {
-					positionQuantity = positionQuantity.Sub(trade.Quantity)
+					positionQuantity = positionQuantity - trade.Quantity
 				}
 			} else {
 				// Opening or adding to a short
 				if hasPosition && positionSide == PositionSideShort {
-					positionQuantity = positionQuantity.Add(trade.Quantity)
+					positionQuantity = positionQuantity + trade.Quantity
 				} else {
 					positionSide = PositionSideShort
 					positionQuantity = trade.Quantity
@@ -198,19 +198,19 @@ func (b *Backtest) MaxDrawdown() decimal.Decimal {
 		// Calculate equity after this trade
 		equity := cash
 		if hasPosition {
-			exposure := positionQuantity.Mul(trade.Price)
+			exposure := positionQuantity * trade.Price
 			if positionSide == PositionSideLong {
-				equity = equity.Add(exposure)
+				equity = equity + exposure
 			} else {
-				equity = equity.Sub(exposure)
+				equity = equity - exposure
 			}
 		}
 
-		if equity.GreaterThan(peak) {
+		if equity > peak {
 			peak = equity
 		}
-		drawdown := peak.Sub(equity)
-		if drawdown.GreaterThan(maxDrawdown) {
+		drawdown := peak - equity
+		if drawdown > maxDrawdown {
 			maxDrawdown = drawdown
 		}
 	}
@@ -218,18 +218,18 @@ func (b *Backtest) MaxDrawdown() decimal.Decimal {
 	// Consider the final equity valued at the latest known price
 	finalEquity := cash
 	if hasPosition {
-		exposure := positionQuantity.Mul(b.CurrentPrice)
+		exposure := positionQuantity * b.CurrentPrice
 		if positionSide == PositionSideLong {
-			finalEquity = finalEquity.Add(exposure)
+			finalEquity = finalEquity + exposure
 		} else {
-			finalEquity = finalEquity.Sub(exposure)
+			finalEquity = finalEquity - exposure
 		}
 	}
 
 	// Do not consider final equity exceeding peak to adjust peak; drawdown compares to prior peaks
-	if finalEquity.LessThan(peak) {
-		finalDrawdown := peak.Sub(finalEquity)
-		if finalDrawdown.GreaterThan(maxDrawdown) {
+	if finalEquity < peak {
+		finalDrawdown := peak - finalEquity
+		if finalDrawdown > maxDrawdown {
 			maxDrawdown = finalDrawdown
 		}
 	}
@@ -240,102 +240,102 @@ func (b *Backtest) MaxDrawdown() decimal.Decimal {
 // AverageTradeReturn returns the mean return per trade (thread-safe).
 // This method calculates the average return by analyzing completed trade pairs
 // (open/close combinations) from the trades history.
-func (b *Backtest) AverageTradeReturn() decimal.Decimal {
+func (b *Backtest) AverageTradeReturn() float64 {
 	if len(b.Trades) == 0 {
-		return decimal.Zero
+		return 0.0
 	}
 
 	// Group trades into pairs to calculate individual trade returns
 	tradeReturns := b.calculateTradeReturns()
 	if len(tradeReturns) == 0 {
-		return decimal.Zero
+		return 0.0
 	}
 
 	// Calculate average return
-	totalReturn := decimal.Zero
+	totalReturn := 0.0
 	for _, ret := range tradeReturns {
-		totalReturn = totalReturn.Add(ret)
+		totalReturn = totalReturn + ret
 	}
 
-	return totalReturn.Div(decimal.NewFromInt(int64(len(tradeReturns))))
+	return totalReturn / float64(len(tradeReturns))
 }
 
 // WinRate returns the percentage of trades that are profitable (thread-safe).
 // This method calculates the win rate by analyzing completed trade pairs
 // and determining what percentage had positive returns.
-func (b *Backtest) WinRate() decimal.Decimal {
+func (b *Backtest) WinRate() float64 {
 	if len(b.Trades) == 0 {
-		return decimal.Zero
+		return 0.0
 	}
 
 	tradeReturns := b.calculateTradeReturns()
 	if len(tradeReturns) == 0 {
-		return decimal.Zero
+		return 0.0
 	}
 
 	// Count profitable trades
 	profitableTrades := 0
 	for _, ret := range tradeReturns {
-		if ret.GreaterThan(decimal.Zero) {
+		if ret > 0.0 {
 			profitableTrades++
 		}
 	}
 
 	// Calculate win rate as percentage
-	winRate := decimal.NewFromInt(int64(profitableTrades)).Div(decimal.NewFromInt(int64(len(tradeReturns))))
+	winRate := float64(profitableTrades) / float64(len(tradeReturns))
 	return winRate
 }
 
 // ProfitFactor returns the ratio of gross profits to gross losses (thread-safe).
 // A value greater than 1 indicates overall profitability.
-func (b *Backtest) ProfitFactor() decimal.Decimal {
+func (b *Backtest) ProfitFactor() float64 {
 	if len(b.Trades) == 0 {
-		return decimal.Zero
+		return 0.0
 	}
 
 	tradeReturns := b.calculateTradeReturns()
 	if len(tradeReturns) == 0 {
-		return decimal.Zero
+		return 0.0
 	}
 
-	grossProfits := decimal.Zero
-	grossLosses := decimal.Zero
+	grossProfits := 0.0
+	grossLosses := 0.0
 
 	for _, ret := range tradeReturns {
-		if ret.GreaterThan(decimal.Zero) {
-			grossProfits = grossProfits.Add(ret)
+		if ret > 0.0 {
+			grossProfits = grossProfits + ret
 		} else {
-			grossLosses = grossLosses.Add(ret.Abs())
+			grossLosses = grossLosses + math.Abs(ret)
 		}
 	}
 
 	// If no losses, return a high profit factor
-	if grossLosses.Equal(decimal.Zero) {
-		if grossProfits.GreaterThan(decimal.Zero) {
-			return decimal.NewFromInt(999) // Indicate very high profit factor
+	if grossLosses == 0.0 {
+		if grossProfits > 0.0 {
+			return 999.0 // Indicate very high profit factor
 		}
-		return decimal.Zero
+		return 0.0
 	}
 
-	return grossProfits.Div(grossLosses)
+	return grossProfits / grossLosses
 }
 
 // TotalReturn returns the percentage gain/loss over the entire period (thread-safe).
 // This is calculated as (Current Portfolio Value - Initial Capital) / Initial Capital * 100
-func (b *Backtest) TotalReturn() decimal.Decimal {
-	if b.Configs.InitialCapital.Equal(decimal.Zero) {
-		return decimal.Zero
+func (b *Backtest) TotalReturn() float64 {
+	if b.Configs.InitialCapital == 0.0 {
+		return 0.0
 	}
 
 	totalPnL := b.TotalPnL()
-	return totalPnL.Div(b.Configs.InitialCapital).Mul(decimal.NewFromInt(100))
+	return totalPnL / b.Configs.InitialCapital * 100.0
 }
 
 // calculateTradeReturns is a helper method that groups trades into pairs
 // and calculates the return for each completed trade pair.
-func (b *Backtest) calculateTradeReturns() []decimal.Decimal {
+func (b *Backtest) calculateTradeReturns() []float64 {
 	if len(b.Trades) == 0 {
-		return []decimal.Decimal{}
+		return []float64{}
 	}
 
 	trades := make([]*Trade, len(b.Trades))
@@ -346,7 +346,7 @@ func (b *Backtest) calculateTradeReturns() []decimal.Decimal {
 		return trades[i].CreatedAt.Before(trades[j].CreatedAt)
 	})
 
-	var tradeReturns []decimal.Decimal
+	var tradeReturns []float64
 	var openTrades []*Trade
 
 	for _, trade := range trades {
@@ -365,8 +365,8 @@ func (b *Backtest) calculateTradeReturns() []decimal.Decimal {
 				// For short positions: (sell_price - buy_price) / buy_price (inverted)
 				if openingTrade.IsBuy() {
 					// Long position: profit when sell price > buy price
-					priceDiff := trade.Price.Sub(openingTrade.Price)
-					returnPct := priceDiff.Div(openingTrade.Price)
+					priceDiff := trade.Price - openingTrade.Price
+					returnPct := priceDiff / openingTrade.Price
 					tradeReturns = append(tradeReturns, returnPct)
 				}
 			}

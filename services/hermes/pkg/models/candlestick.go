@@ -2,8 +2,6 @@ package models
 
 import (
 	"time"
-
-	"github.com/shopspring/decimal"
 )
 
 // CandleStick represents a unified candlestick data structure that abstracts
@@ -39,24 +37,24 @@ type CandleStick struct {
 
 	// Open is the opening price of the trading period.
 	// This is the price at which the first trade occurred in this candlestick.
-	Open decimal.Decimal `json:"open"`
+	Open float64 `json:"open"`
 
 	// High is the highest price reached during the trading period.
 	// This represents the peak price within the candlestick timeframe.
-	High decimal.Decimal `json:"high"`
+	High float64 `json:"high"`
 
 	// Low is the lowest price reached during the trading period.
 	// This represents the lowest price within the candlestick timeframe.
-	Low decimal.Decimal `json:"low"`
+	Low float64 `json:"low"`
 
 	// Close is the closing price of the trading period.
 	// This is the price at which the last trade occurred in this candlestick.
-	Close decimal.Decimal `json:"close"`
+	Close float64 `json:"close"`
 
 	// Volume represents the total trading volume of the base asset
 	// during this candlestick period. For example, if the symbol is BTCUSDT,
 	// this would be the total amount of BTC traded.
-	Volume decimal.Decimal `json:"volume"`
+	Volume float64 `json:"volume"`
 
 	// NumberOfTrades indicates the total number of trades that occurred
 	// during this candlestick period. This provides insight into market

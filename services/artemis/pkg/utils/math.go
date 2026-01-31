@@ -1,52 +1,54 @@
 package utils
 
-import "github.com/shopspring/decimal"
+import (
+	"math"
+)
 
-// Sum returns the sum of a slice of decimal.Decimal
-func Sum(values []decimal.Decimal) decimal.Decimal {
-	sum := decimal.Zero
+// Sum returns the sum of a slice of numbers
+func Sum(values []float64) float64 {
+	sum := 0.0
 	for _, value := range values {
-		sum = sum.Add(value)
+		sum = sum + value
 	}
 	return sum
 }
 
-// Average returns the average of a slice of decimal.Decimal
-func Average(values []decimal.Decimal) decimal.Decimal {
-	return Sum(values).Div(decimal.NewFromInt(int64(len(values))))
+// Average returns the average of a slice of numbers
+func Average(values []float64) float64 {
+	return Sum(values) / float64(len(values))
 }
 
-// calculateLosses returns the absolute values of negative changes
-func CalculateLosses(values []decimal.Decimal) []decimal.Decimal {
+// CalculateLosses returns the absolute values of negative changes
+func CalculateLosses(values []float64) []float64 {
 	if len(values) < 2 {
-		return []decimal.Decimal{}
+		return []float64{}
 	}
-	changes := make([]decimal.Decimal, len(values)-1)
+	changes := make([]float64, len(values)-1)
 	for j := 1; j < len(values); j++ {
-		changes[j-1] = values[j].Sub(values[j-1])
-		if changes[j-1].GreaterThan(decimal.Zero) {
-			changes[j-1] = decimal.Zero
-		} else if changes[j-1].LessThan(decimal.Zero) {
+		changes[j-1] = values[j] - values[j-1]
+		if changes[j-1] > 0.0 {
+			changes[j-1] = 0.0
+		} else if changes[j-1] < 0.0 {
 			// Convert negative changes to positive values for loss calculation
-			changes[j-1] = changes[j-1].Abs()
+			changes[j-1] = math.Abs(changes[j-1])
 		}
 	}
 	return changes
 }
 
-// calculateGains returns the absolute values of positive changes
-func CalculateGains(values []decimal.Decimal) []decimal.Decimal {
+// CalculateGains returns the absolute values of positive changes
+func CalculateGains(values []float64) []float64 {
 	if len(values) < 2 {
-		return []decimal.Decimal{}
+		return []float64{}
 	}
-	changes := make([]decimal.Decimal, len(values)-1)
+	changes := make([]float64, len(values)-1)
 	for j := 1; j < len(values); j++ {
-		changes[j-1] = values[j].Sub(values[j-1])
-		if changes[j-1].LessThan(decimal.Zero) {
-			changes[j-1] = decimal.Zero
-		} else if changes[j-1].GreaterThan(decimal.Zero) {
+		changes[j-1] = values[j] - values[j-1]
+		if changes[j-1] < 0.0 {
+			changes[j-1] = 0.0
+		} else if changes[j-1] > 0.0 {
 			// Convert positive changes to positive values for gain calculation
-			changes[j-1] = changes[j-1].Abs()
+			changes[j-1] = math.Abs(changes[j-1])
 		}
 	}
 	return changes

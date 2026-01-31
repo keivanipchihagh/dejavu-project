@@ -369,7 +369,8 @@
           }
         },
         "cash": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "createdAt": {
           "type": "string",
@@ -407,19 +408,24 @@
           "type": "string"
         },
         "open": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "high": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "low": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "close": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "volume": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         }
       }
     },
@@ -619,10 +625,12 @@
           "$ref": "#/definitions/artemisOrderStatus"
         },
         "quantity": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "price": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "createdAt": {
           "type": "string",
@@ -725,10 +733,12 @@
           "$ref": "#/definitions/artemisPositionSide"
         },
         "quantity": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "entryPrice": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "status": {
           "$ref": "#/definitions/artemisPositionStatus"
@@ -742,7 +752,8 @@
           "format": "int64"
         },
         "exitPrice": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         }
       }
     },
@@ -899,7 +910,8 @@
           "$ref": "#/definitions/artemisSignalSide"
         },
         "price": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "createdAt": {
           "type": "string",
@@ -966,13 +978,16 @@
           "$ref": "#/definitions/artemisOrderSide"
         },
         "quantity": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "price": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "commission": {
-          "type": "string"
+          "type": "number",
+          "format": "double"
         },
         "createdAt": {
           "type": "string",

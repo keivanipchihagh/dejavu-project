@@ -6,7 +6,6 @@ import (
 
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
 
@@ -27,7 +26,7 @@ type Signal struct {
 	Side SignalSide `json:"side" validate:"required"`
 
 	// Price at which the signal was generated
-	Price decimal.Decimal `json:"price"`
+	Price float64 `json:"price"`
 
 	// When the signal was generated
 	CreatedAt time.Time `json:"created_at"`
@@ -36,11 +35,11 @@ type Signal struct {
 // NewSignal creates a new Signal.
 func NewSignal(
 	side SignalSide,
-	price decimal.Decimal,
+	price float64,
 	createdAt time.Time,
 ) (*Signal, error) {
 
-	if price.LessThan(decimal.Zero) {
+	if price <= 0 {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
 	}
 
@@ -80,8 +79,8 @@ func (s *Signal) GetPositionSide() PositionSide {
 
 // String returns a string representation of the signal
 func (s *Signal) String() string {
-	return fmt.Sprintf("Signal{Id: %s, Side: %v, CreatedAt: %v, Price: %s}",
-		s.Id, s.Side, s.CreatedAt, s.Price.String())
+	return fmt.Sprintf("Signal{Id: %s, Side: %v, CreatedAt: %v, Price: %f}",
+		s.Id, s.Side, s.CreatedAt, s.Price)
 }
 
 // IsBuy returns true if the signal is a buy signal

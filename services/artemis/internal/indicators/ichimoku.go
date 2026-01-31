@@ -4,7 +4,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -21,11 +20,11 @@ type IchimokuParams struct {
 }
 
 type IchimokuOutput struct {
-	TenkanSen   []decimal.Decimal `json:"tenkan_sen"`
-	KijunSen    []decimal.Decimal `json:"kijun_sen"`
-	SenkouSpanA []decimal.Decimal `json:"senkou_span_a"`
-	SenkouSpanB []decimal.Decimal `json:"senkou_span_b"`
-	ChikouSpan  []decimal.Decimal `json:"chikou_span"`
+	TenkanSen   []float64 `json:"tenkan_sen"`
+	KijunSen    []float64 `json:"kijun_sen"`
+	SenkouSpanA []float64 `json:"senkou_span_a"`
+	SenkouSpanB []float64 `json:"senkou_span_b"`
+	ChikouSpan  []float64 `json:"chikou_span"`
 }
 
 func NewIchimoku() *Ichimoku {
@@ -99,9 +98,9 @@ func (i *Ichimoku) Run(parameters any, candlesticks []hermesModels.CandleStick) 
 }
 
 // CalculateMidpoint calculates the midpoint between the highest high and lowest low
-func (i *Ichimoku) calculateMidpoint(values []decimal.Decimal, period int) []decimal.Decimal {
+func (i *Ichimoku) calculateMidpoint(values []float64, period int) []float64 {
 	n := len(values)
-	result := make([]decimal.Decimal, n-period+1)
+	result := make([]float64, n-period+1)
 
 	for j := 0; j <= n-period; j++ {
 		high := values[j]
@@ -109,44 +108,44 @@ func (i *Ichimoku) calculateMidpoint(values []decimal.Decimal, period int) []dec
 
 		// Find highest high and lowest low in the period
 		for k := 1; k < period; k++ {
-			if values[j+k].GreaterThan(high) {
+			if values[j+k] > high {
 				high = values[j+k]
 			}
-			if values[j+k].LessThan(low) {
+			if values[j+k] < low {
 				low = values[j+k]
 			}
 		}
 
 		// Calculate midpoint
-		result[j] = high.Add(low).Div(decimal.NewFromInt(2))
+		result[j] = (high + low) / 2
 	}
 
 	return result
 }
 
 // CalculateSenkouSpanA calculates Senkou Span A
-func (i *Ichimoku) calculateSenkouSpanA(tenkanSen, kijunSen []decimal.Decimal) []decimal.Decimal {
+func (i *Ichimoku) calculateSenkouSpanA(tenkanSen, kijunSen []float64) []float64 {
 	// Senkou Span A = (Tenkan-sen + Kijun-sen) / 2
 	// Need to align the arrays properly
 	minLen := min(len(tenkanSen), len(kijunSen))
-	result := make([]decimal.Decimal, minLen)
+	result := make([]float64, minLen)
 
 	for j := 0; j < minLen; j++ {
-		result[j] = tenkanSen[j].Add(kijunSen[j]).Div(decimal.NewFromInt(2))
+		result[j] = (tenkanSen[j] + kijunSen[j]) / 2
 	}
 
 	return result
 }
 
 // CalculateChikouSpan calculates Chikou Span
-func (i *Ichimoku) calculateChikouSpan(values []decimal.Decimal, displacement int) []decimal.Decimal {
+func (i *Ichimoku) calculateChikouSpan(values []float64, displacement int) []float64 {
 	// Chikou Span = current price shifted back by displacement periods
 	n := len(values)
 	if n < displacement {
-		return []decimal.Decimal{}
+		return []float64{}
 	}
 
-	result := make([]decimal.Decimal, n-displacement)
+	result := make([]float64, n-displacement)
 	for j := 0; j < n-displacement; j++ {
 		result[j] = values[j+displacement]
 	}

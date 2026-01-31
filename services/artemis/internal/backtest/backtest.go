@@ -25,7 +25,7 @@ func NewBacktestModule(configs *models.BacktestConfigs) (*BacktestModule, error)
 			Trades:       make([]*models.Trade, 0),
 			Orders:       make([]*models.Order, 0),
 			Signals:      make([]models.Signal, 0),
-			CurrentPrice: decimal.Zero,
+			CurrentPrice: 0.0,
 			CurrentTime:  time.Now().UTC(),
 			CreatedAt:    time.Now().UTC(),
 			Cash:         configs.InitialCapital,
@@ -81,18 +81,18 @@ func (b *BacktestModule) processSignal(signal models.Signal) error {
 func (b *BacktestModule) openPosition(signal models.Signal, side models.PositionSide) error {
 
 	// Calculate position quantity based on available cash (accounting for commission)
-	var quantity decimal.Decimal
+	var quantity float64
 	if side == models.PositionSideLong {
 		// For long positions, we're limited by available cash
 		quantity = b.calculateQuantityWithCommission(signal.Price)
-		if quantity.LessThanOrEqual(decimal.Zero) {
+		if quantity <= 0 {
 			return errors.New("insufficient cash to open long position")
 		}
 	} else {
 		// For short positions, we can use all available cash as collateral
 		// This is a simplification - in reality, margin requirements would apply
 		quantity = b.calculateQuantity(signal.Price)
-		if quantity.LessThanOrEqual(decimal.Zero) {
+		if quantity <= 0 {
 			return errors.New("insufficient cash to open short position")
 		}
 	}
@@ -118,17 +118,17 @@ func (b *BacktestModule) openPosition(signal models.Signal, side models.Position
 	// Handle cash flow based on position type
 	if side == models.PositionSideLong {
 		// Long position: deduct cash (we're buying)
-		notional := quantity.Mul(signal.Price)
-		commission := notional.Mul(b.Configs.CommissionPtc)
-		totalCost := notional.Add(commission)
+		notional := quantity * signal.Price
+		commission := notional * b.Configs.CommissionPtc
+		totalCost := notional + commission
 		if err := b.Backtest.DeductCash(totalCost); err != nil {
 			return fmt.Errorf("failed to deduct cash for long position: %w", err)
 		}
 	} else {
 		// Short position: add cash (we're selling borrowed shares)
-		notional := quantity.Mul(signal.Price)
-		commission := notional.Mul(b.Configs.CommissionPtc)
-		proceeds := notional.Sub(commission)
+		notional := quantity * signal.Price
+		commission := notional * b.Configs.CommissionPtc
+		proceeds := notional - commission
 		if err := b.Backtest.AddCash(proceeds); err != nil {
 			return fmt.Errorf("failed to add cash for short position: %w", err)
 		}
@@ -187,9 +187,9 @@ func (b *BacktestModule) closePosition(position *models.Position) error {
 		}
 	} else {
 		// Short position: we buy back to cover; deduct buy-to-cover notional plus commission
-		notional := quantity.Mul(b.CurrentPrice)
-		commission := notional.Mul(b.Configs.CommissionPtc)
-		totalCost := notional.Add(commission)
+		notional := quantity * b.CurrentPrice
+		commission := notional * b.Configs.CommissionPtc
+		totalCost := notional + commission
 		if err := b.Backtest.DeductCash(totalCost); err != nil {
 			return fmt.Errorf("failed to deduct cash for closing short position: %w", err)
 		}
@@ -199,7 +199,7 @@ func (b *BacktestModule) closePosition(position *models.Position) error {
 	b.Orders = append(b.Orders, order)
 	b.Trades = append(b.Trades, trade)
 
-	logrus.Debugf("Closed %s position: quantity=%s, entry_price=%s, exit_price=%s, realized_pnl=%s",
+	logrus.Debugf("Closed %s position: quantity=%f, entry_price=%f, exit_price=%f, realized_pnl=%f",
 		map[models.PositionSide]string{models.PositionSideLong: "LONG", models.PositionSideShort: "SHORT"}[position.Side],
 		quantity, position.EntryPrice, b.CurrentPrice, realizedPnL)
 
@@ -211,23 +211,23 @@ func (b *BacktestModule) closePosition(position *models.Position) error {
 // cash accounting and ensure proper portfolio management.
 
 // calculateQuantity calculates the position size based on available cash
-func (b *BacktestModule) calculateQuantity(price decimal.Decimal) decimal.Decimal {
+func (b *BacktestModule) calculateQuantity(price float64) float64 {
 	cash := b.Backtest.GetCash()
-	return cash.Div(price)
+	return cash / price
 }
 
 // calculateQuantityWithCommission calculates the position size accounting for commission fees
-func (b *BacktestModule) calculateQuantityWithCommission(price decimal.Decimal) decimal.Decimal {
+func (b *BacktestModule) calculateQuantityWithCommission(price float64) float64 {
 	cash := b.Backtest.GetCash()
 
 	// We need to solve: cash = quantity * price * (1 + commission_ptc)
 	// Therefore: quantity = cash / (price * (1 + commission_ptc))
-	priceWithCommission := price.Mul(decimal.NewFromInt(1).Add(b.Configs.CommissionPtc))
-	if priceWithCommission.LessThanOrEqual(decimal.Zero) {
-		return decimal.Zero
+	priceWithCommission := price * (1 + b.Configs.CommissionPtc)
+	if priceWithCommission <= 0 {
+		return 0
 	}
 
-	return cash.Div(priceWithCommission)
+	return cash / priceWithCommission
 }
 
 // GetQuantityAfterCommission determines the actual quantity of an asset that can be bought or sold after accounting for commission fees.

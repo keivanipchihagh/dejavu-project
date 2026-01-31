@@ -5,7 +5,6 @@ import (
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 )
 
 func TestNewPosition(t *testing.T) {
@@ -16,56 +15,56 @@ func TestNewPosition(t *testing.T) {
 	tests := []struct {
 		name       string
 		side       models.PositionSide
-		quantity   decimal.Decimal
-		entryPrice decimal.Decimal
+		quantity   float64
+		entryPrice float64
 		signal     models.Signal
 		expectErr  bool
 	}{
 		{
 			name:       "Valid long position",
 			side:       models.PositionSideLong,
-			quantity:   decimal.NewFromFloat(100.0),
-			entryPrice: decimal.NewFromFloat(50.25),
+			quantity:   100.0,
+			entryPrice: 50.25,
 			signal:     *signal,
 			expectErr:  false,
 		},
 		{
 			name:       "Valid short position",
 			side:       models.PositionSideShort,
-			quantity:   decimal.NewFromFloat(100.0),
-			entryPrice: decimal.NewFromFloat(50.25),
+			quantity:   100.0,
+			entryPrice: 50.25,
 			signal:     models.Signal{Side: models.SignalSideSell},
 			expectErr:  false,
 		},
 		{
 			name:       "Invalid quantity (zero)",
 			side:       models.PositionSideLong,
-			quantity:   decimal.Zero,
-			entryPrice: decimal.NewFromFloat(50.25),
+			quantity:   0.0,
+			entryPrice: 50.25,
 			signal:     *signal,
 			expectErr:  true,
 		},
 		{
 			name:       "Invalid quantity (negative)",
 			side:       models.PositionSideLong,
-			quantity:   decimal.NewFromFloat(-100.0),
-			entryPrice: decimal.NewFromFloat(50.25),
+			quantity:   -100.0,
+			entryPrice: 50.25,
 			signal:     *signal,
 			expectErr:  true,
 		},
 		{
 			name:       "Invalid entry price (negative)",
 			side:       models.PositionSideLong,
-			quantity:   decimal.NewFromFloat(100.0),
-			entryPrice: decimal.NewFromFloat(-50.25),
+			quantity:   100.0,
+			entryPrice: -50.25,
 			signal:     *signal,
 			expectErr:  true,
 		},
 		{
 			name:       "Side mismatch with signal",
 			side:       models.PositionSideLong,
-			quantity:   decimal.NewFromFloat(100.0),
-			entryPrice: decimal.NewFromFloat(50.25),
+			quantity:   100.0,
+			entryPrice: 50.25,
 			signal:     models.Signal{Side: models.SignalSideSell}, // Sell signal with long position
 			expectErr:  false,                                      // NewPosition doesn't validate against signals
 		},
@@ -93,10 +92,10 @@ func TestNewPosition(t *testing.T) {
 			if position.Side != tt.side {
 				t.Errorf("Expected side to be %v, got %v", tt.side, position.Side)
 			}
-			if !position.Quantity.Equal(tt.quantity) {
+			if position.Quantity != tt.quantity {
 				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, position.Quantity)
 			}
-			if !position.EntryPrice.Equal(tt.entryPrice) {
+			if position.EntryPrice != tt.entryPrice {
 				t.Errorf("Expected entry price to be %v, got %v", tt.entryPrice, position.EntryPrice)
 			}
 			if position.Status != models.PositionStatusOpen {
@@ -108,28 +107,28 @@ func TestNewPosition(t *testing.T) {
 
 func TestPosition_GetPositionValue(t *testing.T) {
 	position := &models.Position{
-		Quantity:   decimal.NewFromFloat(100.0),
-		EntryPrice: decimal.NewFromFloat(50.25),
+		Quantity:   100.0,
+		EntryPrice: 50.25,
 	}
 
-	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))
+	expected := 100.0 * 50.25
 	result := position.GetTotalValue()
 
-	if !result.Equal(expected) {
+	if result != expected {
 		t.Errorf("GetTotalValue() = %v, want %v", result, expected)
 	}
 }
 
 func TestPosition_GetEntryValue(t *testing.T) {
 	position := &models.Position{
-		Quantity:   decimal.NewFromFloat(100.0),
-		EntryPrice: decimal.NewFromFloat(50.25),
+		Quantity:   100.0,
+		EntryPrice: 50.25,
 	}
 
-	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))
+	expected := 100.0 * 50.25
 	result := position.GetTotalValue()
 
-	if !result.Equal(expected) {
+	if result != expected {
 		t.Errorf("GetTotalValue() = %v, want %v", result, expected)
 	}
 }
@@ -138,63 +137,63 @@ func TestPosition_GetUnrealizedPnL(t *testing.T) {
 	tests := []struct {
 		name     string
 		position *models.Position
-		expected decimal.Decimal
+		expected float64
 	}{
 		{
 			name: "Long position with profit",
 			position: &models.Position{
 				Side:       models.PositionSideLong,
-				Quantity:   decimal.NewFromFloat(100.0),
-				EntryPrice: decimal.NewFromFloat(50.0),
+				Quantity:   100.0,
+				EntryPrice: 50.0,
 			},
-			expected: decimal.NewFromFloat(55.0).Sub(decimal.NewFromFloat(50.0)).Mul(decimal.NewFromFloat(100.0)),
+			expected: 55.0 - 50.0*100.0,
 		},
 		{
 			name: "Long position with loss",
 			position: &models.Position{
 				Side:       models.PositionSideLong,
-				Quantity:   decimal.NewFromFloat(100.0),
-				EntryPrice: decimal.NewFromFloat(50.0),
+				Quantity:   100.0,
+				EntryPrice: 50.0,
 			},
-			expected: decimal.NewFromFloat(45.0).Sub(decimal.NewFromFloat(50.0)).Mul(decimal.NewFromFloat(100.0)),
+			expected: 45.0 - 50.0*100.0,
 		},
 		{
 			name: "Short position with profit",
 			position: &models.Position{
 				Side:       models.PositionSideShort,
-				Quantity:   decimal.NewFromFloat(100.0),
-				EntryPrice: decimal.NewFromFloat(50.0),
+				Quantity:   100.0,
+				EntryPrice: 50.0,
 			},
-			expected: decimal.NewFromFloat(50.0).Sub(decimal.NewFromFloat(45.0)).Mul(decimal.NewFromFloat(100.0)),
+			expected: 50.0 - 45.0*100.0,
 		},
 		{
 			name: "Short position with loss",
 			position: &models.Position{
 				Side:       models.PositionSideShort,
-				Quantity:   decimal.NewFromFloat(100.0),
-				EntryPrice: decimal.NewFromFloat(50.0),
+				Quantity:   100.0,
+				EntryPrice: 50.0,
 			},
-			expected: decimal.NewFromFloat(50.0).Sub(decimal.NewFromFloat(55.0)).Mul(decimal.NewFromFloat(100.0)),
+			expected: 50.0 - 55.0*100.0,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			var price decimal.Decimal
+			var price float64
 			switch tt.name {
 			case "Long position with profit":
-				price = decimal.NewFromFloat(55.0)
+				price = 55.0
 			case "Long position with loss":
-				price = decimal.NewFromFloat(45.0)
+				price = 45.0
 			case "Short position with profit":
-				price = decimal.NewFromFloat(45.0)
+				price = 45.0
 			case "Short position with loss":
-				price = decimal.NewFromFloat(55.0)
+				price = 55.0
 			default:
-				price = decimal.NewFromFloat(55.0)
+				price = 55.0
 			}
 			result := tt.position.GetUnrealizedPnL(price)
-			if !result.Equal(tt.expected) {
+			if result != tt.expected {
 				t.Errorf("GetUnrealizedPnL() = %v, want %v", result, tt.expected)
 			}
 		})
@@ -211,7 +210,7 @@ func TestPosition_IsOpen(t *testing.T) {
 			name: "Open position",
 			position: &models.Position{
 				Status:   models.PositionStatusOpen,
-				Quantity: decimal.NewFromFloat(100.0),
+				Quantity: 100.0,
 			},
 			expected: true,
 		},
@@ -244,7 +243,7 @@ func TestPosition_IsClosed(t *testing.T) {
 			name: "Open position",
 			position: &models.Position{
 				Status:   models.PositionStatusOpen,
-				Quantity: decimal.NewFromFloat(100.0),
+				Quantity: 100.0,
 			},
 			expected: false,
 		},

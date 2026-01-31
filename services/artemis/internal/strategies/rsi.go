@@ -6,7 +6,6 @@ import (
 	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/shopspring/decimal"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -82,10 +81,10 @@ func (s *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) ([]mo
 		var shouldCreateSignal bool
 
 		// Generate sell signal (overbought)
-		if rsiValue.GreaterThan(decimal.NewFromFloat(params.OverboughtThreshold)) {
+		if *rsiValue > params.OverboughtThreshold {
 			signalSide = models.SignalSideSell
 			shouldCreateSignal = true
-		} else if rsiValue.LessThan(decimal.NewFromFloat(params.OversoldThreshold)) {
+		} else if *rsiValue < params.OversoldThreshold {
 			// Generate buy signal (oversold)
 			signalSide = models.SignalSideBuy
 			shouldCreateSignal = true

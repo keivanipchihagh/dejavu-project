@@ -58,26 +58,26 @@ message Candlestick {
     string broker   = 2;
     string symbol   = 3;
     string interval = 4;
-    string open     = 5;
-    string high     = 6;
-    string low      = 7;
-    string close    = 8;
-    string volume   = 9;
+    double open     = 5;
+    double high     = 6;
+    double low      = 7;
+    double close    = 8;
+    double volume   = 9;
 }
 
 message Trade {
   string id         = 1;
   OrderSide side    = 2;
-  string quantity   = 3;
-  string price      = 4;
-  string commission = 5;
+  double quantity   = 3;
+  double price      = 4;
+  double commission = 5;
   int64 created_at  = 6;
 }
 
 message Signal {
   string id        = 1;
   SignalSide side  = 2;
-  string price     = 3;
+  double price     = 3;
   int64 created_at = 4;
 }
 
@@ -86,8 +86,8 @@ message Order {
   OrderSide side     = 2;
   OrderType type     = 3;
   OrderStatus status = 4;
-  string quantity    = 5;
-  string price       = 6;
+  double quantity    = 5;
+  double price       = 6;
   int64 created_at   = 7;
   int64 filled_at    = 8;
   int64 expires_at   = 9;
@@ -100,19 +100,19 @@ message Backtest {
   repeated Order orders             = 4;
   repeated Signal signals           = 5;
   repeated Candlestick candlesticks = 6;
-  string cash                       = 7;
+  double cash                       = 7;
   int64 created_at                  = 8;
 }
 
 message Position {
   string id             = 1;
   PositionSide side     = 2;
-  string quantity       = 3;
-  string entry_price    = 4;
+  double quantity       = 3;
+  double entry_price    = 4;
   PositionStatus status = 5;
   int64 created_at      = 6;
   int64 closed_at       = 7;
-  string exit_price     = 8;
+  double exit_price     = 8;
 }
 
 message Indicator {

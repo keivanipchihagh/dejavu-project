@@ -6,48 +6,47 @@ import (
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 )
 
 func TestNewMarketOrder(t *testing.T) {
 	tests := []struct {
 		name          string
 		side          models.OrderSide
-		quantity      decimal.Decimal
-		price         decimal.Decimal
-		commissionPtc decimal.Decimal
+		quantity      float64
+		price         float64
+		commissionPtc float64
 		expectErr     bool
 	}{
 		{
 			name:          "Valid buy market order",
 			side:          models.OrderSideBuy,
-			quantity:      decimal.NewFromFloat(100.0),
-			price:         decimal.NewFromFloat(50.25),
-			commissionPtc: decimal.NewFromFloat(0.01),
+			quantity:      100.0,
+			price:         50.25,
+			commissionPtc: 0.01,
 			expectErr:     false,
 		},
 		{
 			name:          "Valid sell market order",
 			side:          models.OrderSideSell,
-			quantity:      decimal.NewFromFloat(100.0),
-			price:         decimal.NewFromFloat(50.25),
-			commissionPtc: decimal.NewFromFloat(0.01),
+			quantity:      100.0,
+			price:         50.25,
+			commissionPtc: 0.01,
 			expectErr:     false,
 		},
 		{
 			name:          "Invalid quantity (zero)",
 			side:          models.OrderSideBuy,
-			quantity:      decimal.Zero,
-			price:         decimal.NewFromFloat(50.25),
-			commissionPtc: decimal.NewFromFloat(0.01),
+			quantity:      0.0,
+			price:         50.25,
+			commissionPtc: 0.01,
 			expectErr:     true,
 		},
 		{
 			name:          "Invalid quantity (negative)",
 			side:          models.OrderSideBuy,
-			quantity:      decimal.NewFromFloat(-100.0),
-			price:         decimal.NewFromFloat(50.25),
-			commissionPtc: decimal.NewFromFloat(0.01),
+			quantity:      -100.0,
+			price:         50.25,
+			commissionPtc: 0.01,
 			expectErr:     true,
 		},
 	}
@@ -80,10 +79,10 @@ func TestNewMarketOrder(t *testing.T) {
 			if order.Status != models.OrderStatusPending {
 				t.Errorf("Expected status to be models.OrderStatusPending, got %v", order.Status)
 			}
-			if !order.Quantity.Equal(tt.quantity) {
+			if order.Quantity != tt.quantity {
 				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, order.Quantity)
 			}
-			if !order.Price.Equal(decimal.Zero) {
+			if order.Price != 0.0 {
 				t.Errorf("Expected price to be 0, got %v", order.Price)
 			}
 		})
@@ -270,14 +269,14 @@ func TestOrder_GetTotalValue(t *testing.T) {
 		Side:      models.OrderSideBuy,
 		Type:      models.OrderTypeMarket,
 		CreatedAt: time.Now(),
-		Quantity:  decimal.NewFromFloat(100.0),
-		Price:     decimal.NewFromFloat(50.25),
+		Quantity:  100.0,
+		Price:     50.25,
 	}
 
-	expected := decimal.NewFromFloat(100.0).Mul(decimal.NewFromFloat(50.25))
+	expected := 100.0 * 50.25
 	result := order.GetTotalValue()
 
-	if !result.Equal(expected) {
+	if result != expected {
 		t.Errorf("GetTotalValue() = %v, want %v", result, expected)
 	}
 }
@@ -513,8 +512,8 @@ func TestOrder_String(t *testing.T) {
 				Side:     models.OrderSideBuy,
 				Type:     models.OrderTypeLimit,
 				Status:   models.OrderStatusPending,
-				Quantity: decimal.NewFromFloat(100.0),
-				Price:    decimal.NewFromFloat(50.25),
+				Quantity: 100.0,
+				Price:    50.25,
 			},
 			expected: "Order{Id: 123e4567-e89b-12d3-a456-426614174000, Side: buy, Type: limit, Status: pending, Quantity: 100, Price: 50.25}",
 		},
@@ -525,8 +524,8 @@ func TestOrder_String(t *testing.T) {
 				Side:     models.OrderSideSell,
 				Type:     models.OrderTypeMarket,
 				Status:   models.OrderStatusFilled,
-				Quantity: decimal.NewFromFloat(50.0),
-				Price:    decimal.NewFromFloat(25.75),
+				Quantity: 50.0,
+				Price:    25.75,
 			},
 			expected: "Order{Id: 987fcdeb-51a2-43d7-8f9e-123456789abc, Side: sell, Type: market, Status: filled, Quantity: 50, Price: 25.75}",
 		},

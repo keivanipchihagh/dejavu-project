@@ -45,11 +45,11 @@ func (k BinanceKlineMessage) ToCandleStick() models.CandleStick {
 		Symbol:         k.parseSymbol(k.Symbol),
 		Timestamp:      time.UnixMilli(k.Kline.OpenTime),
 		Interval:       k.parseInterval(k.Kline.Interval),
-		Open:           utils.ParseDecimal(k.Kline.OpenPrice),
-		High:           utils.ParseDecimal(k.Kline.HighPrice),
-		Low:            utils.ParseDecimal(k.Kline.LowPrice),
-		Close:          utils.ParseDecimal(k.Kline.ClosePrice),
-		Volume:         utils.ParseDecimal(k.Kline.Volume),
+		Open:           utils.ParseFloat(k.Kline.OpenPrice),
+		High:           utils.ParseFloat(k.Kline.HighPrice),
+		Low:            utils.ParseFloat(k.Kline.LowPrice),
+		Close:          utils.ParseFloat(k.Kline.ClosePrice),
+		Volume:         utils.ParseFloat(k.Kline.Volume),
 		NumberOfTrades: k.Kline.NumberOfTrades,
 	}
 }
@@ -97,11 +97,11 @@ func (k BybitKlineMessage) ToCandleStick() models.CandleStick {
 		Symbol:         k.parseSymbol(k.Topic),
 		Timestamp:      time.UnixMilli(data.Start),
 		Interval:       k.parseInterval(data.Interval),
-		Open:           utils.ParseDecimal(data.Open),
-		High:           utils.ParseDecimal(data.High),
-		Low:            utils.ParseDecimal(data.Low),
-		Close:          utils.ParseDecimal(data.Close),
-		Volume:         utils.ParseDecimal(data.Volume),
+		Open:           utils.ParseFloat(data.Open),
+		High:           utils.ParseFloat(data.High),
+		Low:            utils.ParseFloat(data.Low),
+		Close:          utils.ParseFloat(data.Close),
+		Volume:         utils.ParseFloat(data.Volume),
 		NumberOfTrades: 0, // Bybit doesn't provide this field
 	}
 }
@@ -148,11 +148,11 @@ func (k KucoinKlineMessage) ToCandleStick() models.CandleStick {
 		Symbol:         k.parseSymbol(k.Topic),
 		Timestamp:      time.UnixMilli(openTime),
 		Interval:       interval,
-		Open:           utils.ParseDecimal(k.Data.Candles[1]),
-		High:           utils.ParseDecimal(k.Data.Candles[3]),
-		Low:            utils.ParseDecimal(k.Data.Candles[4]),
-		Close:          utils.ParseDecimal(k.Data.Candles[2]),
-		Volume:         utils.ParseDecimal(k.Data.Candles[5]),
+		Open:           utils.ParseFloat(k.Data.Candles[1]),
+		High:           utils.ParseFloat(k.Data.Candles[3]),
+		Low:            utils.ParseFloat(k.Data.Candles[4]),
+		Close:          utils.ParseFloat(k.Data.Candles[2]),
+		Volume:         utils.ParseFloat(k.Data.Candles[5]),
 		NumberOfTrades: 0, // Kucoin doesn't provide this field
 	}
 }
