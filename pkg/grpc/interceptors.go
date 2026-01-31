@@ -14,17 +14,13 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// unaryPrometheusInterceptor returns a grpc.UnaryServerInterceptor that
-// records metrics around every unary RPC: start time, duration, status code,
-// and origin (from incoming metadata).
+// unaryPrometheusInterceptor returns a grpc.UnaryServerInterceptor for Prometheus metrics
 func unaryPrometheusInterceptor(serviceName string, metrics *prometheus.Metrics) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 		start := time.Now()
-
 		resp, err := handler(ctx, req)
 		duration := time.Since(start).Seconds()
 
-		// Record metrics
 		labels := map[string]string{
 			"service":  serviceName,
 			"protocol": "grpc",
@@ -39,8 +35,7 @@ func unaryPrometheusInterceptor(serviceName string, metrics *prometheus.Metrics)
 	}
 }
 
-// unaryJwtInterceptor returns a grpc.UnaryServerInterceptor that validates JWT tokens
-// from the Authorization metadata and adds claims to the context.
+// unaryJwtInterceptor returns a grpc.UnaryServerInterceptor for JWT validation
 func unaryJwtInterceptor(jwtService jwt.JwtService, publicPaths []string) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 		// Skip JWT validation for specific methods
@@ -59,7 +54,6 @@ func unaryJwtInterceptor(jwtService jwt.JwtService, publicPaths []string) grpc.U
 		if len(authHeaders) == 0 {
 			return nil, status.Error(codes.Unauthenticated, "missing authorization header")
 		}
-
 		authHeader := authHeaders[0]
 
 		// Check if the header starts with "Bearer "
@@ -67,7 +61,6 @@ func unaryJwtInterceptor(jwtService jwt.JwtService, publicPaths []string) grpc.U
 		if len(tokenParts) != 2 || tokenParts[0] != "Bearer" {
 			return nil, status.Error(codes.Unauthenticated, "invalid authorization header format")
 		}
-
 		tokenString := tokenParts[1]
 
 		// Validate the token

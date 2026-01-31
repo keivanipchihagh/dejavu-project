@@ -3,6 +3,8 @@ package reflection
 import (
 	"fmt"
 	"reflect"
+	"runtime"
+	"strings"
 
 	"github.com/iancoleman/strcase"
 )
@@ -33,4 +35,11 @@ func GetFieldAddr(entity interface{}, fieldName string) interface{} {
 		return field.Addr().Interface()
 	}
 	return nil
+}
+
+// GetCallerFuncName returns the name of the function that called the current function
+func GetCallerFuncName(depth int) string {
+	pc, _, _, _ := runtime.Caller(1 + depth)
+	strs := strings.Split(runtime.FuncForPC(pc).Name(), ".")
+	return strs[len(strs)-1]
 }

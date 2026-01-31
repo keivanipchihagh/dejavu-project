@@ -57,7 +57,6 @@ func JwtMiddleware(jwtService jwt.JwtService, publicPaths []string) func(http.Ha
 				writeErrorResponse(w, http.StatusUnauthorized, jwt.ErrInvalidAuthHeader)
 				return
 			}
-
 			tokenString := tokenParts[1]
 
 			// Validate the token
@@ -67,7 +66,7 @@ func JwtMiddleware(jwtService jwt.JwtService, publicPaths []string) func(http.Ha
 				return
 			}
 
-			// Add claims to request context
+			// Add claims to context
 			ctx := jwt.WithClaims(r.Context(), claims)
 			r = r.WithContext(ctx)
 
@@ -77,9 +76,8 @@ func JwtMiddleware(jwtService jwt.JwtService, publicPaths []string) func(http.Ha
 	}
 }
 
-// MetricsMiddleware returns a middleware function that records metrics for requests.
-// It follows the standard middleware pattern: func(http.Handler) http.Handler
-func MetricsMiddleware(serviceName string) func(http.Handler) http.Handler {
+// PrometheusMiddleware returns a middleware function that records metrics for requests
+func PrometheusMiddleware(serviceName string) func(http.Handler) http.Handler {
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			start := time.Now()

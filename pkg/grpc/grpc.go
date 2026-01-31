@@ -1,32 +1,25 @@
 package grpc
 
 import (
-	"context"
 	"net"
-	"path"
 
 	"github.com/dejavu-project/pkg/jwt"
 	"github.com/dejavu-project/pkg/prometheus"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/metadata"
-	"google.golang.org/grpc/status"
 )
 
-// GrpcServer wraps a grpc.Server and associates it with a service name
-// for metric labeling.
+// GrpcServer wraps a grpc.Server
 type GrpcServer struct {
 	*grpc.Server
 	serviceName string
 }
 
-// NewGrpcServer creates a new GrpcServer for the given serviceName.
-// All unary RPCs on this server will be instrumented with Prometheus metrics and logging.
+// NewGrpcServer creates a new GrpcServer
 func NewGrpcServer(serviceName string, jwtService jwt.JwtService, publicPaths []string) *GrpcServer {
 	// Get Prometheus metrics instance
 	metrics := prometheus.GetMetrics()
 
-	// Create server with chained interceptors
 	server := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
 			unaryJwtInterceptor(jwtService, publicPaths),
@@ -40,9 +33,7 @@ func NewGrpcServer(serviceName string, jwtService jwt.JwtService, publicPaths []
 	}
 }
 
-// Start begins serving the gRPC service on the given address.
-// It listens for incoming connections, and logs a fatal error
-// if the service fails to start or serve.
+// Start begins serving the gRPC service on the given address
 func (s *GrpcServer) Start(addr string) {
 	lis, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -57,44 +48,7 @@ func (s *GrpcServer) Start(addr string) {
 	logrus.Infof("gRPC server listening on %s", addr)
 }
 
-// Close gracefully stops the gRPC server, ensuring that all ongoing RPCs are completed
-// before shutting down the server. It does not accept new connections during the shutdown process.
+// Close gracefully stops the gRPC server
 func (s *GrpcServer) Close() {
 	s.GracefulStop()
-}
-
-// getMethodName returns only the base method name from a full RPC path.
-// e.g. "/package.Service/Method" → "Method".
-func getMethodName(fullMethod string) string {
-	return path.Base(fullMethod)
-}
-
-// getStatusCode maps a gRPC error to its canonical status code string.
-// If err is nil, returns "OK". If err is not a gRPC status, returns "unknown".
-func getStatusCode(err error) string {
-	if err == nil {
-		return "OK"
-	}
-
-	st, ok := status.FromError(err)
-	if !ok {
-		return "unknown"
-	}
-
-	return st.Code().String()
-}
-
-// getOrigin looks for an "origin" header in the incoming metadata.
-// If none is set, returns "unknown".
-func getOrigin(ctx context.Context) string {
-	md, ok := metadata.FromIncomingContext(ctx)
-	if !ok {
-		return "unknown"
-	}
-
-	origins := md.Get("origin")
-	if len(origins) == 0 {
-		return "unknown"
-	}
-	return origins[0]
 }

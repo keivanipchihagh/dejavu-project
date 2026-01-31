@@ -99,16 +99,8 @@ func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.Jwt
 		logrus.Fatalf("failed to register gateway: %v", err)
 	}
 
-	// Create middleware chain with CORS and JWT middlewares
-	// CORS middleware should be first (outermost) to handle preflight requests
-	middlewareChain := pkgHttp.MiddlewareChain(
-		pkgHttp.CorsMiddleware(),
-		pkgHttp.JwtMiddleware(jwtService, api.PublicPaths),
-		pkgHttp.MetricsMiddleware(s.service.Name),
-	)
-
-	// Create HTTP server with Prometheus metrics
-	s.httpServer = pkgHttp.NewHttpServer(middlewareChain(mux))
+	// Create HTTP server (middlewares are applied internally)
+	s.httpServer = pkgHttp.NewHttpServer(s.service.Name, mux, jwtService, api.PublicPaths)
 
 	// Start the HTTP server
 	s.httpServer.Start(httpAddr)

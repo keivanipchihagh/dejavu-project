@@ -28,20 +28,20 @@ type PostgresConfig struct {
 	Username string `envconfig:"username"`
 	Password string `envconfig:"password"`
 	Database string `envconfig:"database"`
-	SSLMode  string `envconfig:"sslmode"` // SSL mode ("disable", "require", "verify-full", etc.)
+	SSLMode  string `envconfig:"sslmode"`
 	MaxConns int32  `envconfig:"max_conns"`
 	MinConns int32  `envconfig:"min_conns"`
 }
 
 // LoggerConfig defines logging behavior and output format.
 type LoggerConfig struct {
-	Level  string `envconfig:"level"`  // "debug", "info", "warn", "error"
-	Format string `envconfig:"format"` // Output format: "json" or "text"
+	Level  string `envconfig:"level"`
+	Format string `envconfig:"format"`
 }
 
 // PrometheusConfig defines the configuration for the Prometheus metrics endpoint.
 type PrometheusConfig struct {
-	Port int `envconfig:"port"` // Port to expose Prometheus metrics on
+	Port int `envconfig:"port"`
 }
 
 // RedisConfig contains settings for connecting to a Redis server.
@@ -49,8 +49,8 @@ type RedisConfig struct {
 	Host     string `envconfig:"host"`
 	Port     int    `envconfig:"port"`
 	Database int    `envconfig:"database"`
-	PoolSize int    `envconfig:"pool_size"` // Size of the Redis connection pool
-	Password string `envconfig:"password"`  // Redis password (optional)
+	PoolSize int    `envconfig:"pool_size"`
+	Password string `envconfig:"password"`
 }
 
 // GrpcServerConfig contains configuration settings for the gRPC server.
