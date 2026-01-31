@@ -1,8 +1,8 @@
 proto:
-	bash ./scripts/generate_proto.bash
+	bash ./scripts/proto.bash
 
 mocks:
-	bash ./scripts/generate_mocks.bash
+	bash ./scripts/mocks.bash
 
 docker:
 	export DOCKER_BUILDKIT=1

@@ -4,5 +4,5 @@ set -euo pipefail
 # Remove all existing mock files
 find . -name "*_mock.go" -type f -delete
 
-# Generate new mock files
+# Generate mock files
 go generate ./...
