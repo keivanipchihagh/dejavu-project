@@ -19,7 +19,9 @@ type TestService struct {
 	IntervalRepo     *apolloRepositories.MockIntervalRepository
 	CandlestickRepo  *hermesRepositories.MockCandleStickRepository
 	BacktestRepo     *repositories.MockBacktestRepository
-	optimizationRepo *repositories.MockOptimizationRepository
+	OptimizationRepo *repositories.MockOptimizationRepository
+	IndicatorRepo    *repositories.MockIndicatorRepository
+	StrategyRepo     *repositories.MockStrategyRepository
 }
 
 func (ts *TestService) Start() *TestService {
@@ -32,9 +34,11 @@ func (ts *TestService) Start() *TestService {
 	brokerRepo := apolloRepositories.NewMockBrokerRepository(ctrl)
 	intervalRepo := apolloRepositories.NewMockIntervalRepository(ctrl)
 	candlestickRepo := hermesRepositories.NewMockCandleStickRepository(ctrl)
+	indicatorRepo := repositories.NewMockIndicatorRepository(ctrl)
+	strategyRepo := repositories.NewMockStrategyRepository(ctrl)
 
 	// Create handler
-	h := handler.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo)
+	h := handler.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo, indicatorRepo, strategyRepo)
 
 	// Assign to the receiver
 	ts.Controller = ctrl
@@ -44,7 +48,9 @@ func (ts *TestService) Start() *TestService {
 	ts.SymbolRepo = symbolRepo
 	ts.BrokerRepo = brokerRepo
 	ts.IntervalRepo = intervalRepo
-	ts.optimizationRepo = optimizationRepo
+	ts.OptimizationRepo = optimizationRepo
+	ts.IndicatorRepo = indicatorRepo
+	ts.StrategyRepo = strategyRepo
 
 	return ts
 }

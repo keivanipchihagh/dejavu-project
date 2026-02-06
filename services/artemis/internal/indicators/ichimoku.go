@@ -2,14 +2,11 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg"
-	"github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type Ichimoku struct {
-	BaseIndicator[IchimokuParams]
-}
+type Ichimoku struct{}
 
 type IchimokuParams struct {
 	TenkanPeriod int       `json:"tenkan_period" validate:"gte=2,lte=50" min:"2" max:"50" step:"1" default:"9"`
@@ -28,28 +25,7 @@ type IchimokuOutput struct {
 }
 
 func NewIchimoku() *Ichimoku {
-	return &Ichimoku{
-		BaseIndicator: BaseIndicator[IchimokuParams]{
-			Id:          "ichimoku",
-			Name:        "Ichimoku Cloud",
-			Acronym:     "Ichimoku",
-			Description: "The Ichimoku Cloud is a comprehensive indicator that shows support/resistance, momentum, and trend direction using multiple time-based calculations.",
-			Category:    "trend",
-			Tags:        []string{"trend", "support", "resistance", "momentum", "cloud"},
-		},
-	}
-}
-
-func (i *Ichimoku) Metadata() models.Indicator {
-	return models.Indicator{
-		Id:          i.Id,
-		Name:        i.Name,
-		Acronym:     i.Acronym,
-		Description: i.Description,
-		Category:    i.Category,
-		Tags:        i.Tags,
-		Parameters:  IchimokuParams{},
-	}
+	return &Ichimoku{}
 }
 
 func (i *Ichimoku) ParseParams(s *structpb.Struct) (any, error) {

@@ -2,15 +2,12 @@ package indicators
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg"
-	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type Rsi struct {
-	BaseIndicator[RsiParams]
-}
+type Rsi struct{}
 
 type RsiParams struct {
 	Period int       `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"14"`
@@ -22,28 +19,7 @@ type RsiOutput struct {
 }
 
 func NewRsi() *Rsi {
-	return &Rsi{
-		BaseIndicator: BaseIndicator[RsiParams]{
-			Id:          "rsi",
-			Name:        "Relative Strength Index",
-			Acronym:     "RSI",
-			Description: "The RSI is a momentum oscillator that measures the speed and magnitude of recent price changes to evaluate overbought or oversold conditions.",
-			Category:    "momentum",
-			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
-		},
-	}
-}
-
-func (i *Rsi) Metadata() models.Indicator {
-	return models.Indicator{
-		Id:          i.Id,
-		Name:        i.Name,
-		Acronym:     i.Acronym,
-		Description: i.Description,
-		Category:    i.Category,
-		Tags:        i.Tags,
-		Parameters:  RsiParams{},
-	}
+	return &Rsi{}
 }
 
 func (i *Rsi) ParseParams(s *structpb.Struct) (any, error) {
@@ -82,7 +58,7 @@ func (i *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (*Rsi
 	}
 
 	// First RSI value at position period
-	firstRsi := i.calculateRSI(avgGain, avgLoss)
+	firstRsi := calculateRSI(avgGain, avgLoss)
 	rsi[params.Period] = &firstRsi
 
 	// Calculate subsequent RSI values using smoothing
@@ -91,7 +67,7 @@ func (i *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (*Rsi
 		avgGain = (avgGain*float64(params.Period-1) + gains[j-1]) / float64(params.Period)
 		avgLoss = (avgLoss*float64(params.Period-1) + losses[j-1]) / float64(params.Period)
 
-		rsiValue := i.calculateRSI(avgGain, avgLoss)
+		rsiValue := calculateRSI(avgGain, avgLoss)
 		rsi[j] = &rsiValue
 	}
 
@@ -99,24 +75,16 @@ func (i *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (*Rsi
 }
 
 // calculateRSI calculates the RSI from average gain and average loss
-func (i *Rsi) calculateRSI(avgGain, avgLoss float64) float64 {
-	// Handle edge cases
+func calculateRSI(avgGain, avgLoss float64) float64 {
+	// If there are no losses, RSI should be 100
 	if avgLoss == 0 {
-		// If there are no losses, RSI should be 100
 		return 100
 	}
-
+	// If there are no gains, RSI should be 0
 	if avgGain == 0 {
-		// If there are no gains, RSI should be 0
 		return 0
 	}
-
-	// Calculate Relative Strength (RS)
 	rs := avgGain / avgLoss
-
-	// Calculate RSI using the formula: RSI = 100 - (100 / (1 + RS))
-	// This ensures RSI is always between 0 and 100
 	rsi := 100 - (100 / (1 + rs))
-
 	return rsi
 }

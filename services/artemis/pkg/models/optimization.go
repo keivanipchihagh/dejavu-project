@@ -15,5 +15,5 @@ type Optimization struct {
 }
 
 func (i Optimization) String() string {
-	return fmt.Sprintf("Indicator{Id: %s, Strategy: %s}", i.Id, i.Strategy)
+	return fmt.Sprintf("Optimization{Id: %s, Strategy: %s}", i.Id, i.Strategy)
 }

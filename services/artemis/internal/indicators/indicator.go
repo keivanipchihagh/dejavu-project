@@ -7,7 +7,6 @@ import (
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg"
-	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/go-playground/validator/v10"
@@ -22,25 +21,14 @@ var Registry = map[string]LegacyIndicator{
 	"ichimoku": &LegacyAdapter[IchimokuOutput]{indicator: NewIchimoku()},
 }
 
-type BaseIndicator[T any] struct {
-	Id          string
-	Name        string
-	Acronym     string
-	Description string
-	Category    string
-	Tags        []string
-}
-
 // Generic indicator interface that allows specific output types
 type Indicator[T any] interface {
-	Metadata() models.Indicator
 	ParseParams(*structpb.Struct) (any, error)
 	Run(params any, candlesticks []hermesModels.CandleStick) (*T, error)
 }
 
 // Legacy interface for backward compatibility
 type LegacyIndicator interface {
-	Metadata() models.Indicator
 	ParseParams(*structpb.Struct) (any, error)
 	Run(params any, candlesticks []hermesModels.CandleStick) (map[string][]decimal.Decimal, error)
 }
@@ -48,10 +36,6 @@ type LegacyIndicator interface {
 // Adapter to convert generic indicators to legacy interface
 type LegacyAdapter[T any] struct {
 	indicator Indicator[T]
-}
-
-func (a *LegacyAdapter[T]) Metadata() models.Indicator {
-	return a.indicator.Metadata()
 }
 
 func (a *LegacyAdapter[T]) ParseParams(s *structpb.Struct) (any, error) {

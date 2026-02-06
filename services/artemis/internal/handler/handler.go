@@ -29,6 +29,8 @@ type Handler struct {
 	intervalRepo     apolloRepositories.IntervalRepository
 	backtestRepo     repositories.BacktestRepository
 	optimizationRepo repositories.OptimizationRepository
+	indicatorRepo    repositories.IndicatorRepository
+	strategyRepo     repositories.StrategyRepository
 	logger           *logrus.Entry
 }
 
@@ -39,6 +41,8 @@ func NewHandler(
 	intervalRepo apolloRepositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
+	indicatorRepo repositories.IndicatorRepository,
+	strategyRepo repositories.StrategyRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -47,6 +51,8 @@ func NewHandler(
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
+		indicatorRepo:    indicatorRepo,
+		strategyRepo:     strategyRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }
@@ -82,15 +88,6 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickFilter *pb.Ca
 		return nil, err
 	}
 	return candlesticks, nil
-}
-
-// ListStrategies returns a list of strategies
-func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error) {
-	items := []models.Strategy{}
-	for _, strategy := range strategies.Registry {
-		items = append(items, strategy.Metadata())
-	}
-	return items, nil
 }
 
 // RunIndicator runs an indicator
@@ -190,11 +187,12 @@ func (h *Handler) ListOptimizations(ctx context.Context) ([]models.Optimization,
 
 // ListIndicators returns a list of indicators
 func (h *Handler) ListIndicators(ctx context.Context) ([]models.Indicator, error) {
-	items := []models.Indicator{}
-	for _, indicator := range indicators.Registry {
-		items = append(items, indicator.Metadata())
-	}
-	return items, nil
+	return h.indicatorRepo.List(ctx)
+}
+
+// ListStrategies returns a list of strategies
+func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error) {
+	return h.strategyRepo.List(ctx)
 }
 
 // RunOptimization runs an optimization

@@ -62,9 +62,11 @@ func (s *Service) Start(service *service.Service) {
 	brokerRepo := apolloRepositories.NewBrokerRepository(service.Name, postgresClient)
 	intervalRepo := apolloRepositories.NewIntervalRepository(service.Name, postgresClient)
 	optimizationRepo := repositories.NewOptimizationRepository(service.Name, postgresClient)
+	indicatorRepo := repositories.NewIndicatorRepository(service.Name, postgresClient)
+	strategyRepo := repositories.NewStrategyRepository(service.Name, postgresClient)
 
 	// Initialize modules
-	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo)
+	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo, indicatorRepo, strategyRepo)
 
 	// Initialie Handlers
 	server := api.NewServer(handler)
