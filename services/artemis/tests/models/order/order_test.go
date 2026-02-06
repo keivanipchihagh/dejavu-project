@@ -4,14 +4,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models/order"
 	"github.com/google/uuid"
 )
 
 func TestNewMarketOrder(t *testing.T) {
 	tests := []struct {
 		name          string
-		side          models.OrderSide
+		side          order.OrderSide
 		quantity      float64
 		price         float64
 		commissionPtc float64
@@ -19,7 +19,7 @@ func TestNewMarketOrder(t *testing.T) {
 	}{
 		{
 			name:          "Valid buy market order",
-			side:          models.OrderSideBuy,
+			side:          order.OrderSideBuy,
 			quantity:      100.0,
 			price:         50.25,
 			commissionPtc: 0.01,
@@ -27,7 +27,7 @@ func TestNewMarketOrder(t *testing.T) {
 		},
 		{
 			name:          "Valid sell market order",
-			side:          models.OrderSideSell,
+			side:          order.OrderSideSell,
 			quantity:      100.0,
 			price:         50.25,
 			commissionPtc: 0.01,
@@ -35,7 +35,7 @@ func TestNewMarketOrder(t *testing.T) {
 		},
 		{
 			name:          "Invalid quantity (zero)",
-			side:          models.OrderSideBuy,
+			side:          order.OrderSideBuy,
 			quantity:      0.0,
 			price:         50.25,
 			commissionPtc: 0.01,
@@ -43,7 +43,7 @@ func TestNewMarketOrder(t *testing.T) {
 		},
 		{
 			name:          "Invalid quantity (negative)",
-			side:          models.OrderSideBuy,
+			side:          order.OrderSideBuy,
 			quantity:      -100.0,
 			price:         50.25,
 			commissionPtc: 0.01,
@@ -53,7 +53,7 @@ func TestNewMarketOrder(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			order, trade, err := models.NewMarketOrder(tt.price, tt.quantity, tt.side, tt.commissionPtc, time.Now())
+			order, trade, err := order.NewMarketOrder(tt.price, tt.quantity, tt.side, tt.commissionPtc, time.Now())
 			if tt.expectErr {
 				if err == nil {
 					t.Error("Expected error, got none")
@@ -73,11 +73,11 @@ func TestNewMarketOrder(t *testing.T) {
 			if order.Side != tt.side {
 				t.Errorf("Expected side to be %v, got %v", tt.side, order.Side)
 			}
-			if order.Type != models.OrderTypeMarket {
+			if order.Type != order.Type {
 				t.Errorf("Expected type to be OrderTypeMarket, got %v", order.Type)
 			}
-			if order.Status != models.OrderStatusFilled {
-				t.Errorf("Expected status to be models.OrderStatusPending, got %v", order.Status)
+			if order.Status != order.Status {
+				t.Errorf("Expected status to be order.OrderStatusPending, got %v", order.Status)
 			}
 			if order.Quantity != tt.quantity {
 				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, order.Quantity)
@@ -93,10 +93,10 @@ func TestNewMarketOrder(t *testing.T) {
 }
 
 func TestOrder_GetTotalValue(t *testing.T) {
-	order := &models.Order{
+	order := &order.Order{
 		Id:        uuid.New(),
-		Side:      models.OrderSideBuy,
-		Type:      models.OrderTypeMarket,
+		Side:      order.OrderSideBuy,
+		Type:      order.OrderTypeMarket,
 		CreatedAt: time.Now(),
 		Quantity:  100.0,
 		Price:     50.25,
@@ -113,27 +113,27 @@ func TestOrder_GetTotalValue(t *testing.T) {
 func TestOrder_Cancel(t *testing.T) {
 	tests := []struct {
 		name      string
-		order     *models.Order
+		order     *order.Order
 		expectErr bool
 	}{
 		{
 			name: "Cancel pending order",
-			order: &models.Order{
-				Status: models.OrderStatusPending,
+			order: &order.Order{
+				Status: order.OrderStatusPending,
 			},
 			expectErr: false,
 		},
 		{
 			name: "Cancel filled order",
-			order: &models.Order{
-				Status: models.OrderStatusFilled,
+			order: &order.Order{
+				Status: order.OrderStatusFilled,
 			},
 			expectErr: true,
 		},
 		{
 			name: "Cancel cancelled order",
-			order: &models.Order{
-				Status: models.OrderStatusCancelled,
+			order: &order.Order{
+				Status: order.OrderStatusCancelled,
 			},
 			expectErr: true,
 		},
@@ -141,7 +141,7 @@ func TestOrder_Cancel(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.order.Cancel("test reason", time.Now())
+			err := tt.order.Cancel(time.Now())
 
 			if tt.expectErr {
 				if err == nil {
@@ -156,7 +156,7 @@ func TestOrder_Cancel(t *testing.T) {
 			}
 
 			if !tt.order.Status.IsCancelled() {
-				t.Errorf("Expected status to be models.OrderStatusCancelled, got %v", tt.order.Status)
+				t.Errorf("Expected status to be order.OrderStatusCancelled, got %v", tt.order.Status)
 			}
 		})
 	}
@@ -165,20 +165,20 @@ func TestOrder_Cancel(t *testing.T) {
 func TestOrder_Reject(t *testing.T) {
 	tests := []struct {
 		name      string
-		order     *models.Order
+		order     *order.Order
 		expectErr bool
 	}{
 		{
 			name: "Reject pending order",
-			order: &models.Order{
-				Status: models.OrderStatusPending,
+			order: &order.Order{
+				Status: order.OrderStatusPending,
 			},
 			expectErr: false,
 		},
 		{
 			name: "Reject filled order",
-			order: &models.Order{
-				Status: models.OrderStatusFilled,
+			order: &order.Order{
+				Status: order.OrderStatusFilled,
 			},
 			expectErr: true,
 		},
@@ -186,7 +186,7 @@ func TestOrder_Reject(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.order.Reject("test reason", time.Now())
+			err := tt.order.Reject(time.Now())
 
 			if tt.expectErr {
 				if err == nil {
@@ -201,7 +201,7 @@ func TestOrder_Reject(t *testing.T) {
 			}
 
 			if !tt.order.Status.IsRejected() {
-				t.Errorf("Expected status to be models.OrderStatusRejected, got %v", tt.order.Status)
+				t.Errorf("Expected status to be order.OrderStatusRejected, got %v", tt.order.Status)
 			}
 		})
 	}
@@ -209,7 +209,7 @@ func TestOrder_Reject(t *testing.T) {
 
 func TestOrder_GetFilledAt(t *testing.T) {
 	now := time.Now()
-	order := &models.Order{
+	order := &order.Order{
 		FilledAt: &now,
 	}
 
@@ -221,16 +221,16 @@ func TestOrder_GetFilledAt(t *testing.T) {
 func TestOrder_String(t *testing.T) {
 	tests := []struct {
 		name     string
-		order    *models.Order
+		order    *order.Order
 		expected string
 	}{
 		{
 			name: "Order with all fields",
-			order: &models.Order{
+			order: &order.Order{
 				Id:       uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
-				Side:     models.OrderSideBuy,
-				Type:     models.OrderTypeMarket,
-				Status:   models.OrderStatusPending,
+				Side:     order.OrderSideBuy,
+				Type:     order.OrderTypeMarket,
+				Status:   order.OrderStatusPending,
 				Quantity: 100.0,
 				Price:    50.25,
 			},

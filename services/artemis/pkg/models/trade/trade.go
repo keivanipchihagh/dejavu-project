@@ -1,4 +1,4 @@
-package models
+package trade
 
 import (
 	"fmt"
@@ -11,7 +11,6 @@ import (
 
 type Trade struct {
 	Id         uuid.UUID `json:"id" validate:"required"`
-	Side       OrderSide `json:"side" validate:"required"`
 	Quantity   float64   `json:"quantity" validate:"required,gt=0"`
 	Price      float64   `json:"price" validate:"required,gt=0"`
 	Commission float64   `json:"commission" validate:"required,gte=0"`
@@ -20,7 +19,6 @@ type Trade struct {
 
 // NewTrade creates a new Trade instance.
 func NewTrade(
-	side OrderSide,
 	quantity float64,
 	price float64,
 	commission float64,
@@ -39,7 +37,6 @@ func NewTrade(
 
 	trade := &Trade{
 		Id:         uuid.New(),
-		Side:       side,
 		Quantity:   quantity,
 		Price:      price,
 		Commission: commission,
@@ -61,17 +58,17 @@ func (t *Trade) GetNetValue() float64 {
 
 // IsBuy returns true if the trade is to buy.
 func (t *Trade) IsBuy() bool {
-	return t.Side == OrderSideBuy
+	return t.Quantity > 0
 }
 
 // IsSell returns true if the trade is to sell.
 func (t *Trade) IsSell() bool {
-	return t.Side == OrderSideSell
+	return t.Quantity < 0
 }
 
 func (t *Trade) String() string {
 	return fmt.Sprintf(
-		"Trade{Id: %s, Side: %s, Quantity: %g, Price: %g, Commission: %g}",
-		t.Id, t.Side, t.Quantity, t.Price, t.Commission,
+		"Trade{Id: %s, Quantity: %g, Price: %g, Commission: %g}",
+		t.Id, t.Quantity, t.Price, t.Commission,
 	)
 }

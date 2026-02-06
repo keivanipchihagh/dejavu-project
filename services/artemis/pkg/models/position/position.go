@@ -1,4 +1,4 @@
-package models
+package position
 
 import (
 	"fmt"
@@ -15,7 +15,7 @@ type Position struct {
 	Quantity   float64        `json:"quantity" validate:"required"`
 	EntryPrice float64        `json:"entry_price" validate:"gte=0"`
 	Status     PositionStatus `json:"status" validate:"required"`
-	CreatedAt  time.Time      `json:"created_at"`
+	CreatedAt  time.Time      `json:"created_at" validate:"required"`
 	ClosedAt   *time.Time     `json:"closed_at,omitempty"`
 	ExitPrice  *float64       `json:"exit_price,omitempty" validate:"omitempty,gte=0"`
 }

@@ -8,6 +8,9 @@ import (
 
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models/order"
+	"github.com/dejavu-project/services/artemis/pkg/models/position"
+	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"
@@ -36,30 +39,29 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 					InitialCapital: 10000.0,
 					CommissionPtc:  0.001,
 				},
-				Position: &models.Position{
+				Position: &position.Position{
 					Id:         uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-					Side:       models.PositionSideLong,
+					Side:       position.PositionSideLong,
 					Quantity:   1.0,
 					EntryPrice: 50000.0,
-					Status:     models.PositionStatusOpen,
+					Status:     position.PositionStatusOpen,
 					CreatedAt:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
-				Trades: []*models.Trade{
+				Trades: []*trade.Trade{
 					{
 						Id:         uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-						Side:       models.OrderSideBuy,
 						Quantity:   1.0,
 						Price:      50000.0,
 						Commission: 50.0,
 						CreatedAt:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 				},
-				Orders: []*models.Order{
+				Orders: []*order.Order{
 					{
 						Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-						Side:      models.OrderSideBuy,
-						Type:      models.OrderTypeMarket,
-						Status:    models.OrderStatusFilled,
+						Side:      order.OrderSideBuy,
+						Type:      order.OrderTypeMarket,
+						Status:    order.OrderStatusFilled,
 						Quantity:  1.0,
 						Price:     50000.0,
 						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -68,7 +70,7 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 				Signals: []models.Signal{
 					{
 						Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-						Side:      models.OrderSideBuy,
+						Side:      order.OrderSideBuy,
 						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 				},
@@ -109,8 +111,8 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 					CommissionPtc:  0.002,
 				},
 				Position:     nil,
-				Trades:       []*models.Trade{},
-				Orders:       []*models.Order{},
+				Trades:       []*trade.Trade{},
+				Orders:       []*order.Order{},
 				Signals:      []models.Signal{},
 				Candlesticks: []*hermesModels.CandleStick{},
 				Cash:         5000.0,
@@ -172,8 +174,8 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 						CommissionPtc:  0.001,
 					},
 					Position:     nil,
-					Trades:       []*models.Trade{},
-					Orders:       []*models.Order{},
+					Trades:       []*trade.Trade{},
+					Orders:       []*order.Order{},
 					Signals:      []models.Signal{},
 					Candlesticks: []*hermesModels.CandleStick{},
 					Cash:         10000.0,
@@ -193,8 +195,8 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 					CommissionPtc:  0.001,
 				},
 				Position:     nil,
-				Trades:       []*models.Trade{},
-				Orders:       []*models.Order{},
+				Trades:       []*trade.Trade{},
+				Orders:       []*order.Order{},
 				Signals:      []models.Signal{},
 				Candlesticks: []*hermesModels.CandleStick{},
 				Cash:         10000.0,
@@ -275,8 +277,8 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 							CommissionPtc:  0.001,
 						},
 						Position:     nil,
-						Trades:       []*models.Trade{},
-						Orders:       []*models.Order{},
+						Trades:       []*trade.Trade{},
+						Orders:       []*order.Order{},
 						Signals:      []models.Signal{},
 						Candlesticks: []*hermesModels.CandleStick{},
 						Cash:         10000.0,
@@ -291,8 +293,8 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 							CommissionPtc:  0.002,
 						},
 						Position:     nil,
-						Trades:       []*models.Trade{},
-						Orders:       []*models.Order{},
+						Trades:       []*trade.Trade{},
+						Orders:       []*order.Order{},
 						Signals:      []models.Signal{},
 						Candlesticks: []*hermesModels.CandleStick{},
 						Cash:         20000.0,
@@ -314,8 +316,8 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 						CommissionPtc:  0.001,
 					},
 					Position:     nil,
-					Trades:       []*models.Trade{},
-					Orders:       []*models.Order{},
+					Trades:       []*trade.Trade{},
+					Orders:       []*order.Order{},
 					Signals:      []models.Signal{},
 					Candlesticks: []*hermesModels.CandleStick{},
 					Cash:         10000.0,
@@ -330,8 +332,8 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 						CommissionPtc:  0.002,
 					},
 					Position:     nil,
-					Trades:       []*models.Trade{},
-					Orders:       []*models.Order{},
+					Trades:       []*trade.Trade{},
+					Orders:       []*order.Order{},
 					Signals:      []models.Signal{},
 					Candlesticks: []*hermesModels.CandleStick{},
 					Cash:         20000.0,
@@ -399,30 +401,29 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 				InitialCapital: 15000.0,
 				CommissionPtc:  0.0015,
 			},
-			Position: &models.Position{
+			Position: &position.Position{
 				Id:         uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-				Side:       models.PositionSideLong,
+				Side:       position.PositionSideLong,
 				Quantity:   0.5,
 				EntryPrice: 50000.0,
-				Status:     models.PositionStatusOpen,
+				Status:     position.PositionStatusOpen,
 				CreatedAt:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
-			Trades: []*models.Trade{
+			Trades: []*trade.Trade{
 				{
 					Id:         uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-					Side:       models.OrderSideBuy,
 					Quantity:   0.5,
 					Price:      50000.0,
 					Commission: 37.5,
 					CreatedAt:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
 			},
-			Orders: []*models.Order{
+			Orders: []*order.Order{
 				{
 					Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-					Side:      models.OrderSideBuy,
-					Type:      models.OrderTypeMarket,
-					Status:    models.OrderStatusFilled,
+					Side:      order.OrderSideBuy,
+					Type:      order.OrderTypeMarket,
+					Status:    order.OrderStatusFilled,
 					Quantity:  0.5,
 					Price:     50000.0,
 					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -431,7 +432,7 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 			Signals: []models.Signal{
 				{
 					Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-					Side:      models.OrderSideBuy,
+					Side:      order.OrderSideBuy,
 					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
 			},

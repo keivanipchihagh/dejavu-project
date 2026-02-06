@@ -4,6 +4,9 @@ import (
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models/order"
+	"github.com/dejavu-project/services/artemis/pkg/models/position"
+	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/shopspring/decimal"
 )
@@ -27,13 +30,12 @@ func candlestickToProto(candlestick *hermesModels.CandleStick) *pb.Candlestick {
 }
 
 // tradeToProto converts a trade to a proto trade
-func tradeToProto(trade *models.Trade) *pb.Trade {
+func tradeToProto(trade *trade.Trade) *pb.Trade {
 	if trade == nil {
 		return nil
 	}
 	return &pb.Trade{
 		Id:         trade.Id.String(),
-		Side:       pb.OrderSide(trade.Side),
 		Quantity:   trade.Quantity,
 		Price:      trade.Price,
 		Commission: trade.Commission,
@@ -51,7 +53,7 @@ func signalToProto(signal models.Signal) *pb.Signal {
 }
 
 // orderToProto converts an order to a proto order
-func orderToProto(order *models.Order) *pb.Order {
+func orderToProto(order *order.Order) *pb.Order {
 	if order == nil {
 		return &pb.Order{}
 	}
@@ -74,7 +76,7 @@ func orderToProto(order *models.Order) *pb.Order {
 }
 
 // positionToProto converts a position to a proto position
-func positionToProto(position *models.Position) *pb.Position {
+func positionToProto(position *position.Position) *pb.Position {
 	if position == nil {
 		return &pb.Position{}
 	}

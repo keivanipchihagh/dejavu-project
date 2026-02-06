@@ -5,6 +5,7 @@ import (
 
 	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models/order"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -77,16 +78,16 @@ func (s *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) ([]mo
 		}
 		candlestick := candlesticks[candlestickIndex]
 
-		var signalSide models.OrderSide
+		var signalSide order.OrderSide
 		var shouldCreateSignal bool
 
 		// Generate sell signal (overbought)
 		if *rsiValue > params.OverboughtThreshold {
-			signalSide = models.OrderSideSell
+			signalSide = order.OrderSideSell
 			shouldCreateSignal = true
 		} else if *rsiValue < params.OversoldThreshold {
 			// Generate buy signal (oversold)
-			signalSide = models.OrderSideBuy
+			signalSide = order.OrderSideBuy
 			shouldCreateSignal = true
 		}
 

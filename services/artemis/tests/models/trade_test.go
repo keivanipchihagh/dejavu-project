@@ -4,14 +4,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 	"github.com/google/uuid"
 )
 
 func TestNewTrade(t *testing.T) {
 	tests := []struct {
 		name       string
-		side       models.OrderSide
 		quantity   float64
 		price      float64
 		commission float64
@@ -19,8 +18,7 @@ func TestNewTrade(t *testing.T) {
 		expectErr  bool
 	}{
 		{
-			name:       "Valid trade",
-			side:       models.OrderSideBuy,
+			name:       "Valid buy trade",
 			quantity:   100.0,
 			price:      50.25,
 			commission: 2.50,
@@ -28,8 +26,15 @@ func TestNewTrade(t *testing.T) {
 			expectErr:  false,
 		},
 		{
+			name:       "Valid sell trade",
+			quantity:   -100.0,
+			price:      50.25,
+			commission: 2.50,
+			createdAt:  time.Now(),
+			expectErr:  false,
+		},
+		{
 			name:       "Invalid quantity (zero)",
-			side:       models.OrderSideBuy,
 			quantity:   0.0,
 			price:      50.25,
 			commission: 2.50,
@@ -37,16 +42,7 @@ func TestNewTrade(t *testing.T) {
 			expectErr:  true,
 		},
 		{
-			name:       "Invalid quantity (negative)",
-			side:       models.OrderSideBuy,
-			quantity:   -100.0,
-			price:      50.25,
-			commission: 2.50,
-			expectErr:  true,
-		},
-		{
 			name:       "Invalid price (zero)",
-			side:       models.OrderSideBuy,
 			quantity:   100.0,
 			price:      0.0,
 			commission: 2.50,
@@ -55,7 +51,6 @@ func TestNewTrade(t *testing.T) {
 		},
 		{
 			name:       "Invalid price (negative)",
-			side:       models.OrderSideBuy,
 			quantity:   100.0,
 			price:      -50.25,
 			commission: 2.50,
@@ -64,7 +59,6 @@ func TestNewTrade(t *testing.T) {
 		},
 		{
 			name:       "Invalid commission (negative)",
-			side:       models.OrderSideBuy,
 			quantity:   100.0,
 			price:      50.25,
 			commission: -2.50,
@@ -75,7 +69,7 @@ func TestNewTrade(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			trade, err := models.NewTrade(tt.side, tt.quantity, tt.price, tt.commission, tt.createdAt)
+			trade, err := trade.NewTrade(tt.quantity, tt.price, tt.commission, tt.createdAt)
 
 			if tt.expectErr {
 				if err == nil {
@@ -91,9 +85,6 @@ func TestNewTrade(t *testing.T) {
 
 			if trade.Id == uuid.Nil {
 				t.Error("Expected trade ID to be set")
-			}
-			if trade.Side != tt.side {
-				t.Errorf("Expected side to be %v, got %v", tt.side, trade.Side)
 			}
 			if trade.Quantity != tt.quantity {
 				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, trade.Quantity)
@@ -112,7 +103,7 @@ func TestNewTrade(t *testing.T) {
 }
 
 func TestTrade_GetTotalValue(t *testing.T) {
-	trade := &models.Trade{
+	trade := &trade.Trade{
 		Id:         uuid.New(),
 		Quantity:   100.0,
 		Price:      50.25,
@@ -128,7 +119,7 @@ func TestTrade_GetTotalValue(t *testing.T) {
 }
 
 func TestTrade_GetNetValue(t *testing.T) {
-	trade := &models.Trade{
+	trade := &trade.Trade{
 		Id:         uuid.New(),
 		Quantity:   100.0,
 		Price:      50.25,
@@ -146,17 +137,17 @@ func TestTrade_GetNetValue(t *testing.T) {
 func TestTrade_IsBuy(t *testing.T) {
 	tests := []struct {
 		name     string
-		trade    *models.Trade
+		trade    *trade.Trade
 		expected bool
 	}{
 		{
 			name:     "Buy trade",
-			trade:    &models.Trade{Side: models.OrderSideBuy},
+			trade:    &trade.Trade{Quantity: 100.0},
 			expected: true,
 		},
 		{
 			name:     "Sell trade",
-			trade:    &models.Trade{Side: models.OrderSideSell},
+			trade:    &trade.Trade{Quantity: -100.0},
 			expected: false,
 		},
 	}
@@ -174,17 +165,17 @@ func TestTrade_IsBuy(t *testing.T) {
 func TestTrade_IsSell(t *testing.T) {
 	tests := []struct {
 		name     string
-		trade    *models.Trade
+		trade    *trade.Trade
 		expected bool
 	}{
 		{
 			name:     "Buy trade",
-			trade:    &models.Trade{Side: models.OrderSideBuy},
+			trade:    &trade.Trade{Quantity: 100.0},
 			expected: false,
 		},
 		{
 			name:     "Sell trade",
-			trade:    &models.Trade{Side: models.OrderSideSell},
+			trade:    &trade.Trade{Quantity: -100.0},
 			expected: true,
 		},
 	}
@@ -202,14 +193,13 @@ func TestTrade_IsSell(t *testing.T) {
 func TestTrade_String(t *testing.T) {
 	tests := []struct {
 		name     string
-		trade    *models.Trade
+		trade    *trade.Trade
 		expected string
 	}{
 		{
 			name: "Buy trade string representation",
-			trade: &models.Trade{
+			trade: &trade.Trade{
 				Id:         uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
-				Side:       models.OrderSideBuy,
 				Quantity:   100.0,
 				Price:      50.25,
 				Commission: 2.50,
@@ -218,10 +208,9 @@ func TestTrade_String(t *testing.T) {
 		},
 		{
 			name: "Sell trade string representation",
-			trade: &models.Trade{
+			trade: &trade.Trade{
 				Id:         uuid.MustParse("987fcdeb-51a2-43d7-8f9e-123456789abc"),
-				Side:       models.OrderSideSell,
-				Quantity:   50.0,
+				Quantity:   -50.0,
 				Price:      25.75,
 				Commission: 1.25,
 			},
@@ -229,9 +218,8 @@ func TestTrade_String(t *testing.T) {
 		},
 		{
 			name: "Trade with zero commission",
-			trade: &models.Trade{
+			trade: &trade.Trade{
 				Id:         uuid.MustParse("456e7890-e89b-12d3-a456-426614174000"),
-				Side:       models.OrderSideBuy,
 				Quantity:   10.0,
 				Price:      100.0,
 				Commission: 0.0,

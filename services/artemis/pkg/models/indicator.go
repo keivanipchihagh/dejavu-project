@@ -1,5 +1,7 @@
 package models
 
+import "fmt"
+
 type Indicator struct {
 	Id          string   `json:"id"`
 	Name        string   `json:"name"`
@@ -8,4 +10,8 @@ type Indicator struct {
 	Category    string   `json:"category"`
 	Tags        []string `json:"tags"`
 	Parameters  any      `json:"parameters"`
+}
+
+func (i Indicator) String() string {
+	return fmt.Sprintf("Indicator{Id: %s, Name: %s}", i.Id, i.Name)
 }

@@ -1,10 +1,11 @@
-package models
+package order
 
 import (
 	"fmt"
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg"
+	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 )
@@ -15,9 +16,9 @@ type Order struct {
 	Type          OrderType   `json:"type" validate:"required"`
 	Status        OrderStatus `json:"status" validate:"required"`
 	Quantity      float64     `json:"quantity" validate:"required"`
-	Price         float64     `json:"price" validate:"gte=0"`
-	CommissionPtc float64     `json:"commission_ptc" validate:"gte=0,lte=1"`
-	CreatedAt     time.Time   `json:"created_at"`
+	Price         float64     `json:"price" validate:"gte=0,required"`
+	CommissionPtc float64     `json:"commission_ptc" validate:"gte=0,lte=1,required"`
+	CreatedAt     time.Time   `json:"created_at" validate:"required"`
 	FilledAt      *time.Time  `json:"filled_at"`
 	CancelledAt   *time.Time  `json:"cancelled_at,omitempty"`
 	RejectedAt    *time.Time  `json:"rejected_at,omitempty"`
@@ -51,7 +52,7 @@ func NewOrder(
 }
 
 // NewMarketOrder creates a market order.
-func NewMarketOrder(price float64, quantity float64, side OrderSide, commissionPtc float64, createdAt time.Time) (*Order, *Trade, error) {
+func NewMarketOrder(price float64, quantity float64, side OrderSide, commissionPtc float64, createdAt time.Time) (*Order, *trade.Trade, error) {
 	order, err := NewOrder(price, quantity, side, OrderTypeMarket, commissionPtc, createdAt)
 	if err != nil {
 		return nil, nil, err
@@ -67,14 +68,14 @@ func NewMarketOrder(price float64, quantity float64, side OrderSide, commissionP
 }
 
 // Fill updates the filled quantity and creates a trade.
-func (o *Order) Fill(price float64, filledAt time.Time) (*Trade, error) {
+func (o *Order) Fill(price float64, filledAt time.Time) (*trade.Trade, error) {
 	if !o.Status.IsPending() {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidOrderStatus, "can only fill pending orders")
 	}
 
 	// Create the trade
 	commission := (o.Quantity * price) * o.CommissionPtc
-	trade, err := NewTrade(o.Side, o.Quantity, price, commission, filledAt)
+	trade, err := trade.NewTrade(o.Quantity, price, commission, filledAt)
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +87,7 @@ func (o *Order) Fill(price float64, filledAt time.Time) (*Trade, error) {
 }
 
 // Cancel sets the order status to cancelled.
-func (o *Order) Cancel(reason string, cancelledAt time.Time) error {
+func (o *Order) Cancel(cancelledAt time.Time) error {
 	if !o.Status.IsPending() {
 		return fmt.Errorf("%w: %s", pkg.ErrInvalidOrderStatus, "can only cancel pending orders")
 	}
@@ -96,7 +97,7 @@ func (o *Order) Cancel(reason string, cancelledAt time.Time) error {
 }
 
 // Reject sets the order status to rejected.
-func (o *Order) Reject(reason string, rejectedAt time.Time) error {
+func (o *Order) Reject(rejectedAt time.Time) error {
 	if !o.Status.IsPending() {
 		return fmt.Errorf("%w: %s", pkg.ErrInvalidOrderStatus, "can only reject pending orders")
 	}
