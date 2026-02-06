@@ -53,20 +53,20 @@ func TestNewMarketOrder(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			order, _, err := models.NewMarketOrder(tt.price, tt.quantity, tt.commissionPtc, tt.side, time.Now())
-
+			order, trade, err := models.NewMarketOrder(tt.price, tt.quantity, tt.side, tt.commissionPtc, time.Now())
 			if tt.expectErr {
 				if err == nil {
-					t.Error("Expected error but got none")
+					t.Error("Expected error, got none")
 				}
 				return
 			}
-
 			if err != nil {
 				t.Errorf("Expected no error, got %v", err)
 				return
 			}
-
+			if trade == nil {
+				t.Error("Expected trade to be set")
+			}
 			if order.Id == uuid.Nil {
 				t.Error("Expected order ID to be set")
 			}
@@ -76,188 +76,17 @@ func TestNewMarketOrder(t *testing.T) {
 			if order.Type != models.OrderTypeMarket {
 				t.Errorf("Expected type to be OrderTypeMarket, got %v", order.Type)
 			}
-			if order.Status != models.OrderStatusPending {
+			if order.Status != models.OrderStatusFilled {
 				t.Errorf("Expected status to be models.OrderStatusPending, got %v", order.Status)
 			}
 			if order.Quantity != tt.quantity {
 				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, order.Quantity)
 			}
-			if order.Price != 0.0 {
-				t.Errorf("Expected price to be 0, got %v", order.Price)
+			if order.Price != tt.price {
+				t.Errorf("Expected price to be %v, got %v", tt.price, order.Price)
 			}
-		})
-	}
-}
-
-func TestOrder_IsFilled(t *testing.T) {
-	tests := []struct {
-		name     string
-		order    *models.Order
-		expected bool
-	}{
-		{
-			name: "Filled order",
-			order: &models.Order{
-				Status: models.OrderStatusFilled,
-			},
-			expected: true,
-		},
-		{
-			name: "Pending order",
-			order: &models.Order{
-				Status: models.OrderStatusPending,
-			},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsFilled()
-			if result != tt.expected {
-				t.Errorf("IsFilled() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestOrder_IsPending(t *testing.T) {
-	tests := []struct {
-		name     string
-		order    *models.Order
-		expected bool
-	}{
-		{
-			name: "Pending order",
-			order: &models.Order{
-				Status: models.OrderStatusPending,
-			},
-			expected: true,
-		},
-		{
-			name: "Filled order",
-			order: &models.Order{
-				Status: models.OrderStatusFilled,
-			},
-			expected: false,
-		},
-		{
-			name: "Cancelled order",
-			order: &models.Order{
-				Status: models.OrderStatusCancelled,
-			},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsPending()
-			if result != tt.expected {
-				t.Errorf("IsPending() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestOrder_IsCancelled(t *testing.T) {
-	tests := []struct {
-		name     string
-		order    *models.Order
-		expected bool
-	}{
-		{
-			name: "Cancelled order",
-			order: &models.Order{
-				Status: models.OrderStatusCancelled,
-			},
-			expected: true,
-		},
-		{
-			name: "Pending order",
-			order: &models.Order{
-				Status: models.OrderStatusPending,
-			},
-			expected: false,
-		},
-		{
-			name: "Filled order",
-			order: &models.Order{
-				Status: models.OrderStatusFilled,
-			},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsCancelled()
-			if result != tt.expected {
-				t.Errorf("IsCancelled() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestOrder_IsRejected(t *testing.T) {
-	tests := []struct {
-		name     string
-		order    *models.Order
-		expected bool
-	}{
-		{
-			name: "Rejected order",
-			order: &models.Order{
-				Status: models.OrderStatusRejected,
-			},
-			expected: true,
-		},
-		{
-			name: "Pending order",
-			order: &models.Order{
-				Status: models.OrderStatusPending,
-			},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsRejected()
-			if result != tt.expected {
-				t.Errorf("IsRejected() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestOrder_IsExpired(t *testing.T) {
-	tests := []struct {
-		name     string
-		order    *models.Order
-		expected bool
-	}{
-		{
-			name: "Expired order",
-			order: &models.Order{
-				Status: models.OrderStatusExpired,
-			},
-			expected: true,
-		},
-		{
-			name: "Pending order",
-			order: &models.Order{
-				Status: models.OrderStatusPending,
-			},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsExpired()
-			if result != tt.expected {
-				t.Errorf("IsExpired() = %v, want %v", result, tt.expected)
+			if order.CommissionPtc != tt.commissionPtc {
+				t.Errorf("Expected commission PTC to be %v, got %v", tt.commissionPtc, order.CommissionPtc)
 			}
 		})
 	}
@@ -278,116 +107,6 @@ func TestOrder_GetTotalValue(t *testing.T) {
 
 	if result != expected {
 		t.Errorf("GetTotalValue() = %v, want %v", result, expected)
-	}
-}
-
-func TestOrder_IsBuy(t *testing.T) {
-	tests := []struct {
-		name     string
-		order    *models.Order
-		expected bool
-	}{
-		{
-			name: "Buy order",
-			order: &models.Order{
-				Side: models.OrderSideBuy,
-			},
-			expected: true,
-		},
-		{
-			name: "Sell order",
-			order: &models.Order{
-				Side: models.OrderSideSell,
-			},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsBuy()
-			if result != tt.expected {
-				t.Errorf("IsBuy() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestOrder_IsSell(t *testing.T) {
-	tests := []struct {
-		name     string
-		order    *models.Order
-		expected bool
-	}{
-		{
-			name: "Buy order",
-			order: &models.Order{
-				Side: models.OrderSideBuy,
-			},
-			expected: false,
-		},
-		{
-			name: "Sell order",
-			order: &models.Order{
-				Side: models.OrderSideSell,
-			},
-			expected: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsSell()
-			if result != tt.expected {
-				t.Errorf("IsSell() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestOrder_IsExpiredAt(t *testing.T) {
-	now := time.Now()
-	expiresAt := now.Add(time.Hour)
-
-	tests := []struct {
-		name     string
-		order    *models.Order
-		checkAt  time.Time
-		expected bool
-	}{
-		{
-			name: "Order with expiration in future",
-			order: &models.Order{
-				ExpiresAt: &expiresAt,
-			},
-			checkAt:  now,
-			expected: false,
-		},
-		{
-			name: "Order with expiration in past",
-			order: &models.Order{
-				ExpiresAt: &now,
-			},
-			checkAt:  expiresAt,
-			expected: true,
-		},
-		{
-			name: "Order without expiration",
-			order: &models.Order{
-				ExpiresAt: nil,
-			},
-			checkAt:  now,
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.order.IsExpired()
-			if result != tt.expected {
-				t.Errorf("IsExpiredAt() = %v, want %v", result, tt.expected)
-			}
-		})
 	}
 }
 
@@ -422,7 +141,7 @@ func TestOrder_Cancel(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.order.Cancel("test reason")
+			err := tt.order.Cancel("test reason", time.Now())
 
 			if tt.expectErr {
 				if err == nil {
@@ -436,7 +155,7 @@ func TestOrder_Cancel(t *testing.T) {
 				return
 			}
 
-			if !tt.order.IsCancelled() {
+			if !tt.order.Status.IsCancelled() {
 				t.Errorf("Expected status to be models.OrderStatusCancelled, got %v", tt.order.Status)
 			}
 		})
@@ -467,7 +186,7 @@ func TestOrder_Reject(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := tt.order.Reject("test reason")
+			err := tt.order.Reject("test reason", time.Now())
 
 			if tt.expectErr {
 				if err == nil {
@@ -481,7 +200,7 @@ func TestOrder_Reject(t *testing.T) {
 				return
 			}
 
-			if !tt.order.IsRejected() {
+			if !tt.order.Status.IsRejected() {
 				t.Errorf("Expected status to be models.OrderStatusRejected, got %v", tt.order.Status)
 			}
 		})
@@ -510,24 +229,12 @@ func TestOrder_String(t *testing.T) {
 			order: &models.Order{
 				Id:       uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
 				Side:     models.OrderSideBuy,
-				Type:     models.OrderTypeLimit,
+				Type:     models.OrderTypeMarket,
 				Status:   models.OrderStatusPending,
 				Quantity: 100.0,
 				Price:    50.25,
 			},
-			expected: "Order{Id: 123e4567-e89b-12d3-a456-426614174000, Side: buy, Type: limit, Status: pending, Quantity: 100, Price: 50.25}",
-		},
-		{
-			name: "Order without stop loss and take profit",
-			order: &models.Order{
-				Id:       uuid.MustParse("987fcdeb-51a2-43d7-8f9e-123456789abc"),
-				Side:     models.OrderSideSell,
-				Type:     models.OrderTypeMarket,
-				Status:   models.OrderStatusFilled,
-				Quantity: 50.0,
-				Price:    25.75,
-			},
-			expected: "Order{Id: 987fcdeb-51a2-43d7-8f9e-123456789abc, Side: sell, Type: market, Status: filled, Quantity: 50, Price: 25.75}",
+			expected: "Order{Id: 123e4567-e89b-12d3-a456-426614174000, Side: buy, Type: market, Status: pending, Quantity: 100, Price: 50.25}",
 		},
 	}
 

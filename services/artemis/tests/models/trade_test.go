@@ -119,7 +119,7 @@ func TestTrade_GetTotalValue(t *testing.T) {
 		Commission: 2.50,
 	}
 
-	expected := 100.0 * 50.25
+	expected := (100.0 * 50.25)
 	result := trade.GetTotalValue()
 
 	if result != expected {
@@ -135,7 +135,7 @@ func TestTrade_GetNetValue(t *testing.T) {
 		Commission: 2.50,
 	}
 
-	expected := 100.0*50.25 - 2.50
+	expected := (100.0 * 50.25) - 2.50
 	result := trade.GetNetValue()
 
 	if result != expected {

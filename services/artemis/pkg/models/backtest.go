@@ -10,10 +10,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// BacktestConfigs defines the configuration parameters for running historical
-// strategy backtests. This struct encapsulates all the settings needed to
-// simulate trading strategy performance using historical market data, including
-// capital constraints, transaction costs, risk management rules, and time periods.
 type BacktestConfigs struct {
 	// InitialCapital is the starting capital amount for the backtest.
 	// Represents the total funds available at the beginning of the simulation.
@@ -60,11 +56,6 @@ func NewBacktest(configs *BacktestConfigs) *Backtest {
 	}
 }
 
-// GetCash returns the current cash balance (thread-safe).
-func (b *Backtest) GetCash() float64 {
-	return b.Cash
-}
-
 // AddCash adds the specified amount to the cash balance (thread-safe).
 func (b *Backtest) AddCash(amount float64) error {
 	if amount <= 0 {
@@ -101,12 +92,12 @@ func (b *Backtest) TotalValue() float64 {
 	totalValue := b.Cash
 
 	// Include position market value if we have an open position
-	if b.Position != nil && b.Position.IsOpen() {
+	if b.Position != nil && b.Position.Status.IsOpen() {
 		positionMarketValue := b.Position.Quantity * b.CurrentPrice
-		if b.Position.IsLong() {
+		if b.Position.Side.IsLong() {
 			// Long exposure increases portfolio value
 			totalValue = totalValue + positionMarketValue
-		} else if b.Position.IsShort() {
+		} else if b.Position.Side.IsShort() {
 			// Short exposure is a liability: subtract current market value
 			totalValue = totalValue - positionMarketValue
 		}

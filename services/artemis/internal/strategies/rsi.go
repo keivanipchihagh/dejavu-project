@@ -77,22 +77,22 @@ func (s *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) ([]mo
 		}
 		candlestick := candlesticks[candlestickIndex]
 
-		var signalSide models.SignalSide
+		var signalSide models.OrderSide
 		var shouldCreateSignal bool
 
 		// Generate sell signal (overbought)
 		if *rsiValue > params.OverboughtThreshold {
-			signalSide = models.SignalSideSell
+			signalSide = models.OrderSideSell
 			shouldCreateSignal = true
 		} else if *rsiValue < params.OversoldThreshold {
 			// Generate buy signal (oversold)
-			signalSide = models.SignalSideBuy
+			signalSide = models.OrderSideBuy
 			shouldCreateSignal = true
 		}
 
 		// Create a signal only if we have a valid signal condition
 		if shouldCreateSignal {
-			signal, err := models.NewSignal(signalSide, candlestick.Close, candlestick.Timestamp)
+			signal, err := models.NewSignal(signalSide, candlestick.Timestamp)
 			if err != nil {
 				return nil, fmt.Errorf("failed to create signal: %w", err)
 			}

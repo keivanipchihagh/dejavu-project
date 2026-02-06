@@ -9,7 +9,7 @@ import (
 
 func TestNewPosition(t *testing.T) {
 	signal := &models.Signal{
-		Side: models.SignalSideBuy,
+		Side: models.OrderSideBuy,
 	}
 
 	tests := []struct {
@@ -33,7 +33,7 @@ func TestNewPosition(t *testing.T) {
 			side:       models.PositionSideShort,
 			quantity:   100.0,
 			entryPrice: 50.25,
-			signal:     models.Signal{Side: models.SignalSideSell},
+			signal:     models.Signal{Side: models.OrderSideSell},
 			expectErr:  false,
 		},
 		{
@@ -65,8 +65,8 @@ func TestNewPosition(t *testing.T) {
 			side:       models.PositionSideLong,
 			quantity:   100.0,
 			entryPrice: 50.25,
-			signal:     models.Signal{Side: models.SignalSideSell}, // Sell signal with long position
-			expectErr:  false,                                      // NewPosition doesn't validate against signals
+			signal:     models.Signal{Side: models.OrderSideSell}, // Sell signal with long position
+			expectErr:  false,                                     // NewPosition doesn't validate against signals
 		},
 	}
 
@@ -195,184 +195,6 @@ func TestPosition_GetUnrealizedPnL(t *testing.T) {
 			result := tt.position.GetUnrealizedPnL(price)
 			if result != tt.expected {
 				t.Errorf("GetUnrealizedPnL() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestPosition_IsOpen(t *testing.T) {
-	tests := []struct {
-		name     string
-		position *models.Position
-		expected bool
-	}{
-		{
-			name: "Open position",
-			position: &models.Position{
-				Status:   models.PositionStatusOpen,
-				Quantity: 100.0,
-			},
-			expected: true,
-		},
-		{
-			name: "Closed position",
-			position: &models.Position{
-				Status: models.PositionStatusClosed,
-			},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.position.IsOpen()
-			if result != tt.expected {
-				t.Errorf("IsOpen() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestPosition_IsClosed(t *testing.T) {
-	tests := []struct {
-		name     string
-		position *models.Position
-		expected bool
-	}{
-		{
-			name: "Open position",
-			position: &models.Position{
-				Status:   models.PositionStatusOpen,
-				Quantity: 100.0,
-			},
-			expected: false,
-		},
-		{
-			name: "Closed position",
-			position: &models.Position{
-				Status: models.PositionStatusClosed,
-			},
-			expected: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.position.IsClosed()
-			if result != tt.expected {
-				t.Errorf("IsClosed() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestPosition_GetOrderSide(t *testing.T) {
-	tests := []struct {
-		name     string
-		position *models.Position
-		expected models.OrderSide
-	}{
-		{
-			name:     "Long position",
-			position: &models.Position{Side: models.PositionSideLong},
-			expected: models.OrderSideBuy,
-		},
-		{
-			name:     "Short position",
-			position: &models.Position{Side: models.PositionSideShort},
-			expected: models.OrderSideSell,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.position.GetOrderSide()
-			if result != tt.expected {
-				t.Errorf("GetOrderSide() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestPosition_GetOppositeOrderSide(t *testing.T) {
-	tests := []struct {
-		name     string
-		position *models.Position
-		expected models.OrderSide
-	}{
-		{
-			name:     "Long position",
-			position: &models.Position{Side: models.PositionSideLong},
-			expected: models.OrderSideSell,
-		},
-		{
-			name:     "Short position",
-			position: &models.Position{Side: models.PositionSideShort},
-			expected: models.OrderSideBuy,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.position.GetOppositeOrderSide()
-			if result != tt.expected {
-				t.Errorf("GetOppositeOrderSide() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestPosition_IsLong(t *testing.T) {
-	tests := []struct {
-		name     string
-		position *models.Position
-		expected bool
-	}{
-		{
-			name:     "Long position",
-			position: &models.Position{Side: models.PositionSideLong},
-			expected: true,
-		},
-		{
-			name:     "Short position",
-			position: &models.Position{Side: models.PositionSideShort},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.position.IsLong()
-			if result != tt.expected {
-				t.Errorf("IsLong() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestPosition_IsShort(t *testing.T) {
-	tests := []struct {
-		name     string
-		position *models.Position
-		expected bool
-	}{
-		{
-			name:     "Long position",
-			position: &models.Position{Side: models.PositionSideLong},
-			expected: false,
-		},
-		{
-			name:     "Short position",
-			position: &models.Position{Side: models.PositionSideShort},
-			expected: true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.position.IsShort()
-			if result != tt.expected {
-				t.Errorf("IsShort() = %v, want %v", result, tt.expected)
 			}
 		})
 	}

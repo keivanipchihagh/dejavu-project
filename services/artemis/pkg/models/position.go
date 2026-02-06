@@ -9,58 +9,18 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-type (
-	PositionSide   int
-	PositionStatus int
-)
-
-const (
-	// PositionSideLong indicates a long position, which profits from price rises.
-	PositionSideLong PositionSide = iota
-
-	// PositionSideShort indicates a short position, which profits from price falls.
-	PositionSideShort
-)
-
-// Supported PositionStatus values.
-const (
-	// PositionStatusOpen indicates the position is fully open and active.
-	// An open position may be closed or partially closed later.
-	PositionStatusOpen PositionStatus = iota
-
-	// PositionStatusClosed indicates the position has been fully closed.
-	// This is a terminal state: no further transitions occur.
-	PositionStatusClosed
-)
-
-// Position represents an active trading position in a single instrument.
 type Position struct {
-	// Globally unique identifier for this position
-	Id uuid.UUID `json:"id" validate:"required"`
-
-	// Whether this is a long or short position
-	Side PositionSide `json:"side" validate:"required"`
-
-	// Net number of units held (positive for long, positive for short)
-	Quantity float64 `json:"quantity" validate:"required"`
-
-	// Weighted average price of all opening trades
-	EntryPrice float64 `json:"entry_price" validate:"gte=0"`
-
-	// Current lifecycle stage (Open, Closed)
-	Status PositionStatus `json:"status" validate:"required"`
-
-	// When the position was opened (UTC)
-	CreatedAt time.Time `json:"created_at"`
-
-	// When the position was closed (UTC)
-	ClosedAt *time.Time `json:"closed_at,omitempty"`
-
-	// Optional exit price
-	ExitPrice *float64 `json:"exit_price,omitempty" validate:"omitempty,gte=0"`
+	Id         uuid.UUID      `json:"id" validate:"required"`
+	Side       PositionSide   `json:"side" validate:"required"`
+	Quantity   float64        `json:"quantity" validate:"required"`
+	EntryPrice float64        `json:"entry_price" validate:"gte=0"`
+	Status     PositionStatus `json:"status" validate:"required"`
+	CreatedAt  time.Time      `json:"created_at"`
+	ClosedAt   *time.Time     `json:"closed_at,omitempty"`
+	ExitPrice  *float64       `json:"exit_price,omitempty" validate:"omitempty,gte=0"`
 }
 
-// NewPosition constructs a fresh Position.
+// NewPosition creates a new position.
 func NewPosition(
 	side PositionSide,
 	quantity float64,
@@ -88,14 +48,14 @@ func NewPosition(
 	return position, nil
 }
 
-// GetTotalValue returns Quantity * EntryPrice (thread-safe).
+// GetTotalValue returns the total value of the position.
 func (p *Position) GetTotalValue() float64 {
 	return p.Quantity * p.EntryPrice
 }
 
-// GetUnrealizedPnL returns the unrealized profit/loss (thread-safe).
-// For long positions: (price - EntryPrice) * Quantity
-// For short positions: (EntryPrice - price) * Quantity
+// GetUnrealizedPnL returns the unrealized profit/loss.
+//   - For long positions: (price - EntryPrice) * Quantity
+//   - For short positions: (EntryPrice - price) * Quantity
 func (p *Position) GetUnrealizedPnL(price float64) float64 {
 	if p.Side == PositionSideLong {
 		return price - p.EntryPrice*p.Quantity
@@ -103,9 +63,9 @@ func (p *Position) GetUnrealizedPnL(price float64) float64 {
 	return p.EntryPrice - price*p.Quantity
 }
 
-// GetRealizedPnL returns the realized profit/loss (thread-safe).
-// For long positions: (ExitPrice - EntryPrice) * Quantity
-// For short positions: (EntryPrice - ExitPrice) * Quantity
+// GetRealizedPnL returns the realized profit/loss.
+//   - For long positions: (ExitPrice - EntryPrice) * Quantity
+//   - For short positions: (EntryPrice - ExitPrice) * Quantity
 func (p *Position) GetRealizedPnL() float64 {
 	if p.ExitPrice == nil || p.ClosedAt == nil {
 		return 0
@@ -117,7 +77,7 @@ func (p *Position) GetRealizedPnL() float64 {
 	return p.EntryPrice - *p.ExitPrice*p.Quantity
 }
 
-// Close sets the position quantity to zero and status to closed.
+// Close closes the position.
 func (p *Position) Close(price float64, closedAt time.Time) error {
 	p.Quantity = 0
 	p.Status = PositionStatusClosed
@@ -126,43 +86,6 @@ func (p *Position) Close(price float64, closedAt time.Time) error {
 	return nil
 }
 
-// GetOrderSide returns the order side needed to open this position.
-func (p *Position) GetOrderSide() OrderSide {
-	if p.Side == PositionSideLong {
-		return OrderSideBuy
-	}
-	return OrderSideSell
-}
-
-// GetOppositeOrderSide returns the order side needed to close this position.
-func (p *Position) GetOppositeOrderSide() OrderSide {
-	if p.Side == PositionSideLong {
-		return OrderSideSell
-	}
-	return OrderSideBuy
-}
-
-// IsLong returns true if the position is a long position
-func (p *Position) IsLong() bool {
-	return p.Side == PositionSideLong
-}
-
-// IsShort returns true if the position is a short position
-func (p *Position) IsShort() bool {
-	return p.Side == PositionSideShort
-}
-
-// IsOpen returns true if the position is open (has quantity > 0).
-func (p *Position) IsOpen() bool {
-	return p.Status == PositionStatusOpen
-}
-
-// IsClosed returns true if the position is closed (quantity = 0).
-func (p *Position) IsClosed() bool {
-	return p.Status == PositionStatusClosed
-}
-
-// String returns a string representation of the position.
 func (p *Position) String() string {
 	return fmt.Sprintf(
 		"Position{Id: %s, Side: %v, Quantity: %f, EntryPrice: %f, Status: %v}",

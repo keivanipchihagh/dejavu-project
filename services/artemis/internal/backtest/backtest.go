@@ -46,12 +46,12 @@ func NewBacktestModule(configs *models.BacktestConfigs) (*BacktestModule, error)
 //   - If there is an open short position, do nothing (already short).
 func (b *BacktestModule) processSignal(signal models.Signal) error {
 
-	if signal.Side == models.SignalSideBuy {
+	if signal.Side == models.OrderSideBuy {
 		// Buy signal
 		if !b.hasPosition() {
 			// No position, open new long position
 			return b.openPosition(signal, models.PositionSideLong)
-		} else if b.Position.IsShort() {
+		} else if b.Position.Side.IsShort() {
 			// Close existing short position and open long position
 			if err := b.closePosition(b.Position); err != nil {
 				return fmt.Errorf("failed to close short position: %w", err)
@@ -64,7 +64,7 @@ func (b *BacktestModule) processSignal(signal models.Signal) error {
 		if !b.hasPosition() {
 			// No position, open new short position
 			return b.openPosition(signal, models.PositionSideShort)
-		} else if b.Position.IsLong() {
+		} else if b.Position.Side.IsLong() {
 			// Close existing long position and open short position
 			if err := b.closePosition(b.Position); err != nil {
 				return fmt.Errorf("failed to close long position: %w", err)
@@ -84,33 +84,33 @@ func (b *BacktestModule) openPosition(signal models.Signal, side models.Position
 	var quantity float64
 	if side == models.PositionSideLong {
 		// For long positions, we're limited by available cash
-		quantity = b.calculateQuantityWithCommission(signal.Price)
+		quantity = b.calculateQuantityWithCommission(b.CurrentPrice)
 		if quantity <= 0 {
 			return errors.New("insufficient cash to open long position")
 		}
 	} else {
 		// For short positions, we can use all available cash as collateral
 		// This is a simplification - in reality, margin requirements would apply
-		quantity = b.calculateQuantity(signal.Price)
+		quantity = b.calculateQuantity(b.CurrentPrice)
 		if quantity <= 0 {
 			return errors.New("insufficient cash to open short position")
 		}
 	}
 
 	// Create new position
-	position, err := models.NewPosition(side, quantity, signal.Price, signal.CreatedAt)
+	position, err := models.NewPosition(side, quantity, b.CurrentPrice, signal.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("failed to create position: %w", err)
 	}
 
 	// Create order for the position
-	orderSide := position.GetOrderSide()
-	order, _, err := models.NewMarketOrder(signal.Price, quantity, b.Configs.CommissionPtc, orderSide, signal.CreatedAt)
+	orderSide := position.Side.OppositeOrderSide()
+	order, _, err := models.NewMarketOrder(b.CurrentPrice, quantity, orderSide, b.Configs.CommissionPtc, signal.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("failed to create order: %w", err)
 	}
 	// Execute the market order immediately at signal price to obtain the trade
-	trade, err := order.Fill(signal.Price, b.Configs.CommissionPtc, signal.CreatedAt)
+	trade, err := order.Fill(b.CurrentPrice, signal.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("failed to fill order: %w", err)
 	}
@@ -118,7 +118,7 @@ func (b *BacktestModule) openPosition(signal models.Signal, side models.Position
 	// Handle cash flow based on position type
 	if side == models.PositionSideLong {
 		// Long position: deduct cash (we're buying)
-		notional := quantity * signal.Price
+		notional := quantity * b.CurrentPrice
 		commission := notional * b.Configs.CommissionPtc
 		totalCost := notional + commission
 		if err := b.Backtest.DeductCash(totalCost); err != nil {
@@ -126,7 +126,7 @@ func (b *BacktestModule) openPosition(signal models.Signal, side models.Position
 		}
 	} else {
 		// Short position: add cash (we're selling borrowed shares)
-		notional := quantity * signal.Price
+		notional := quantity * b.CurrentPrice
 		commission := notional * b.Configs.CommissionPtc
 		proceeds := notional - commission
 		if err := b.Backtest.AddCash(proceeds); err != nil {
@@ -146,7 +146,7 @@ func (b *BacktestModule) openPosition(signal models.Signal, side models.Position
 
 // closePosition closes an existing position
 func (b *BacktestModule) closePosition(position *models.Position) error {
-	if position == nil || position.IsClosed() {
+	if position == nil || position.Status.IsClosed() {
 		return errors.New("no open position to close")
 	}
 
@@ -154,13 +154,13 @@ func (b *BacktestModule) closePosition(position *models.Position) error {
 	quantity := position.Quantity
 
 	// Create closing order
-	orderSide := position.GetOppositeOrderSide()
-	order, _, err := models.NewMarketOrder(b.CurrentPrice, quantity, b.Configs.CommissionPtc, orderSide, b.CurrentTime)
+	orderSide := position.Side.OppositeOrderSide()
+	order, _, err := models.NewMarketOrder(b.CurrentPrice, quantity, orderSide, b.Configs.CommissionPtc, b.CurrentTime)
 	if err != nil {
 		return fmt.Errorf("failed to create closing order: %w", err)
 	}
 	// Execute the market order immediately at current price to obtain the trade
-	trade, err := order.Fill(b.CurrentPrice, b.Configs.CommissionPtc, b.CurrentTime)
+	trade, err := order.Fill(b.CurrentPrice, b.CurrentTime)
 	if err != nil {
 		return fmt.Errorf("failed to fill closing order: %w", err)
 	}
@@ -180,7 +180,7 @@ func (b *BacktestModule) closePosition(position *models.Position) error {
 	// For short positions, we need to handle cash differently
 	// For long positions: we get proceeds from selling
 	// For short positions: we pay back the borrowed amount
-	if position.IsLong() {
+	if position.Side.IsLong() {
 		// Long position: we sell and get cash
 		if err := b.Backtest.AddCash(proceeds); err != nil {
 			return fmt.Errorf("failed to add cash from closing long position: %w", err)
@@ -212,13 +212,13 @@ func (b *BacktestModule) closePosition(position *models.Position) error {
 
 // calculateQuantity calculates the position size based on available cash
 func (b *BacktestModule) calculateQuantity(price float64) float64 {
-	cash := b.Backtest.GetCash()
+	cash := b.Backtest.Cash
 	return cash / price
 }
 
 // calculateQuantityWithCommission calculates the position size accounting for commission fees
 func (b *BacktestModule) calculateQuantityWithCommission(price float64) float64 {
-	cash := b.Backtest.GetCash()
+	cash := b.Backtest.Cash
 
 	// We need to solve: cash = quantity * price * (1 + commission_ptc)
 	// Therefore: quantity = cash / (price * (1 + commission_ptc))
@@ -242,7 +242,7 @@ func (b *BacktestModule) GetQuantityAfterCommission(price decimal.Decimal, quant
 func (b *BacktestModule) Run(signals []models.Signal) (*models.Backtest, error) {
 	b.Signals = signals
 
-	logrus.Infof("Starting backtest with %d signals, initial capital: %s", len(signals), b.Configs.InitialCapital)
+	logrus.Infof("Starting backtest with %d signals, initial capital: %f", len(signals), b.Configs.InitialCapital)
 
 	// Sort signals by timestamp ascending
 	sort.Slice(signals, func(i, j int) bool {
@@ -254,7 +254,7 @@ func (b *BacktestModule) Run(signals []models.Signal) (*models.Backtest, error) 
 		logrus.Debugf("Processing signal %d/%d: %v", i+1, len(signals), signal)
 
 		// Update current price and time from signal
-		b.CurrentPrice = signal.Price
+		b.CurrentPrice = b.Candlesticks[i].Close
 		b.CurrentTime = signal.CreatedAt
 
 		// Process the signal
@@ -281,5 +281,5 @@ func (b *BacktestModule) Run(signals []models.Signal) (*models.Backtest, error) 
 
 // hasPosition returns true if there is an open position
 func (b *BacktestModule) hasPosition() bool {
-	return b.Position != nil && !b.Position.IsClosed()
+	return b.Position != nil && !b.Position.Status.IsClosed()
 }

@@ -46,18 +46,15 @@ func main() {
 }
 
 func generateRandomSignal(baseTime time.Time, offsetHours int) models.Signal {
-	price := 140.0 + rand.Float64()*60.0 // Price between 140-200
-
-	signalSide := models.SignalSideBuy
+	signalSide := models.OrderSideBuy
 	if rand.Float64() > 0.5 {
-		signalSide = models.SignalSideSell
+		signalSide = models.OrderSideSell
 	}
 
 	createdAt := baseTime.Add(time.Duration(offsetHours) * time.Hour)
 	return models.Signal{
 		Id:        uuid.New(),
 		Side:      signalSide,
-		Price:     price,
 		CreatedAt: createdAt,
 	}
 }
@@ -68,7 +65,7 @@ func generateRandomOrder(baseTime time.Time, offsetHours int) *models.Order {
 		side = models.OrderSideSell
 	}
 
-	orderTypes := []models.OrderType{models.OrderTypeMarket, models.OrderTypeLimit, models.OrderTypeStop}
+	orderTypes := []models.OrderType{models.OrderTypeMarket}
 	orderType := orderTypes[rand.IntN(len(orderTypes))]
 
 	statuses := []models.OrderStatus{models.OrderStatusFilled, models.OrderStatusPending, models.OrderStatusCancelled}
@@ -89,7 +86,6 @@ func generateRandomOrder(baseTime time.Time, offsetHours int) *models.Order {
 		Price:     price,
 		CreatedAt: timestamp,
 		FilledAt:  &filledAt,
-		ExpiresAt: nil,
 	}
 
 	return order

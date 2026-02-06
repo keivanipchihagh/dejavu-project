@@ -77,7 +77,6 @@ message Trade {
 message Signal {
   string id        = 1;
   SignalSide side  = 2;
-  double price     = 3;
   int64 created_at = 4;
 }
 

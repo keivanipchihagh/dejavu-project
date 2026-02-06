@@ -300,8 +300,8 @@ func TestListCandlesticks(t *testing.T) {
 		// Verify results
 		require.NoError(t, err)
 		assert.Len(t, candlesticks, 2)
-		assert.Equal(t, 100, candlesticks[0].Open)
-		assert.Equal(t, 110, candlesticks[1].Close)
+		assert.Equal(t, 100.0, candlesticks[0].Open)
+		assert.Equal(t, 110.0, candlesticks[1].Close)
 	})
 
 	t.Run("should return error when broker not found", func(t *testing.T) {

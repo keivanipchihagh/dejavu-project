@@ -481,7 +481,7 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 						{
 							Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 							Side:      models.OrderSideBuy,
-							Type:      models.OrderTypeLimit,
+							Type:      models.OrderTypeMarket,
 							Status:    models.OrderStatusFilled,
 							Quantity:  5.0,
 							Price:     50000.0,
@@ -491,8 +491,7 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 					Signals: []models.Signal{
 						{
 							Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-							Side:      models.SignalSideBuy,
-							Price:     50000.0,
+							Side:      models.OrderSideBuy,
 							CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						},
 					},

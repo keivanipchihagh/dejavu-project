@@ -68,8 +68,7 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 				Signals: []models.Signal{
 					{
 						Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-						Side:      models.SignalSideBuy,
-						Price:     50000.0,
+						Side:      models.OrderSideBuy,
 						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 				},
@@ -432,8 +431,7 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 			Signals: []models.Signal{
 				{
 					Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-					Side:      models.SignalSideBuy,
-					Price:     50000.0,
+					Side:      models.OrderSideBuy,
 					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
 			},

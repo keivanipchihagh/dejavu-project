@@ -8,11 +8,13 @@ import (
 )
 
 var (
-	ErrInvalidQuantity   = errors.New("invalid quantity")
-	ErrInvalidPrice      = errors.New("invalid price")
-	ErrInvalidCommission = errors.New("invalid commission")
+	ErrInvalidQuantity = errors.New("invalid quantity")
+	ErrInvalidPrice    = errors.New("invalid price")
+	// Trade
+	ErrInvalidTradeCommission = errors.New("invalid trade commission")
 	// Order Status
 	ErrInvalidOrderStatus = errors.New("invalid order status")
+	ErrUnknownOrderStatus = errors.New("unknown order status value")
 	// Order Side
 	ErrInvalidOrderSide = errors.New("invalid order side")
 	ErrUnknownOrderSide = errors.New("unknown order side value")
@@ -25,9 +27,6 @@ var (
 	// Position Status
 	ErrInvalidPositionStatus = errors.New("invalid position status")
 	ErrUnknownPositionStatus = errors.New("unknown position status value")
-	// Signal Side
-	ErrInvalidSignalSide = errors.New("invalid signal side")
-	ErrUnknownSignalSide = errors.New("unknown signal side value")
 	// Position
 	ErrInvalidPosition = errors.New("invalid position")
 	ErrClosedPosition  = errors.New("position is closed")

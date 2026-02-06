@@ -46,7 +46,6 @@ func signalToProto(signal models.Signal) *pb.Signal {
 	return &pb.Signal{
 		Id:        signal.Id.String(),
 		Side:      pb.SignalSide(signal.Side),
-		Price:     signal.Price,
 		CreatedAt: signal.CreatedAt.Unix(),
 	}
 }
@@ -62,11 +61,6 @@ func orderToProto(order *models.Order) *pb.Order {
 		filledAt = order.FilledAt.Unix()
 	}
 
-	var expiresAt int64
-	if order.ExpiresAt != nil {
-		expiresAt = order.ExpiresAt.Unix()
-	}
-
 	return &pb.Order{
 		Id:        order.Id.String(),
 		Side:      pb.OrderSide(order.Side),
@@ -76,7 +70,6 @@ func orderToProto(order *models.Order) *pb.Order {
 		Price:     order.Price,
 		CreatedAt: order.CreatedAt.Unix(),
 		FilledAt:  filledAt,
-		ExpiresAt: expiresAt,
 	}
 }
 
