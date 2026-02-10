@@ -9,7 +9,6 @@ type Indicator struct {
 	Description string   `json:"description"`
 	Category    string   `json:"category"`
 	Tags        []string `json:"tags"`
-	Parameters  any      `json:"parameters"`
 }
 
 func (i Indicator) String() string {

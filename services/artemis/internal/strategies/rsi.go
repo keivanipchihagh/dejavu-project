@@ -3,7 +3,7 @@ package strategies
 import (
 	"fmt"
 
-	"github.com/dejavu-project/services/artemis/internal/indicators"
+	"github.com/dejavu-project/services/artemis/internal/indicators/rsi"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/models/order"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
@@ -12,11 +12,11 @@ import (
 
 type Rsi struct {
 	BaseStrategy[RsiParams]
-	indicator *indicators.Rsi
+	indicator rsi.Rsi
 }
 
 type RsiParams struct {
-	indicators.RsiParams
+	rsi.RsiConfig
 	OverboughtThreshold float64 `json:"overbought_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"70"`
 	OversoldThreshold   float64 `json:"oversold_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"30"`
 }
@@ -31,7 +31,7 @@ func NewRsi() *Rsi {
 			Category:    "momentum",
 			Tags:        []string{"momentum", "oscillator", "overbought", "oversold", "strategy"},
 		},
-		indicator: indicators.NewRsi(),
+		indicator: rsi.NewRsi(),
 	}
 }
 
@@ -58,7 +58,7 @@ func (s *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) ([]mo
 	}
 
 	// Calculate the RSI values using the indicator
-	rsiOutput, err := s.indicator.Run(params.RsiParams, candlesticks)
+	rsiOutput, err := s.indicator.RunTyped(params.RsiConfig, candlesticks)
 	if err != nil {
 		return nil, fmt.Errorf("failed to calculate RSI: %w", err)
 	}
@@ -82,10 +82,10 @@ func (s *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) ([]mo
 		var shouldCreateSignal bool
 
 		// Generate sell signal (overbought)
-		if *rsiValue > params.OverboughtThreshold {
+		if rsiValue > params.OverboughtThreshold {
 			signalSide = order.OrderSideSell
 			shouldCreateSignal = true
-		} else if *rsiValue < params.OversoldThreshold {
+		} else if rsiValue < params.OversoldThreshold {
 			// Generate buy signal (oversold)
 			signalSide = order.OrderSideBuy
 			shouldCreateSignal = true

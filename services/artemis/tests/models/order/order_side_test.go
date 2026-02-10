@@ -3,23 +3,23 @@ package tests
 import (
 	"testing"
 
-	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models/order"
 )
 
 func TestOrderSide_String(t *testing.T) {
 	tests := []struct {
 		name      string
-		orderSide models.OrderSide
+		orderSide order.OrderSide
 		expected  string
 	}{
 		{
 			name:      "buy order",
-			orderSide: models.OrderSideBuy,
+			orderSide: order.OrderSideBuy,
 			expected:  "buy",
 		},
 		{
 			name:      "sell order",
-			orderSide: models.OrderSideSell,
+			orderSide: order.OrderSideSell,
 			expected:  "sell",
 		},
 	}
@@ -37,18 +37,18 @@ func TestOrderSide_String(t *testing.T) {
 func TestOrderSide_Opposite(t *testing.T) {
 	tests := []struct {
 		name      string
-		orderSide models.OrderSide
-		expected  models.OrderSide
+		orderSide order.OrderSide
+		expected  order.OrderSide
 	}{
 		{
 			name:      "buy order",
-			orderSide: models.OrderSideBuy,
-			expected:  models.OrderSideSell,
+			orderSide: order.OrderSideBuy,
+			expected:  order.OrderSideSell,
 		},
 		{
 			name:      "sell order",
-			orderSide: models.OrderSideSell,
-			expected:  models.OrderSideBuy,
+			orderSide: order.OrderSideSell,
+			expected:  order.OrderSideBuy,
 		},
 	}
 
@@ -65,17 +65,17 @@ func TestOrderSide_Opposite(t *testing.T) {
 func TestOrderSide_IsBuy(t *testing.T) {
 	tests := []struct {
 		name      string
-		orderSide models.OrderSide
+		orderSide order.OrderSide
 		expected  bool
 	}{
 		{
 			name:      "buy order",
-			orderSide: models.OrderSideBuy,
+			orderSide: order.OrderSideBuy,
 			expected:  true,
 		},
 		{
 			name:      "sell order",
-			orderSide: models.OrderSideSell,
+			orderSide: order.OrderSideSell,
 			expected:  false,
 		},
 	}
@@ -93,17 +93,17 @@ func TestOrderSide_IsBuy(t *testing.T) {
 func TestOrderSide_IsSell(t *testing.T) {
 	tests := []struct {
 		name      string
-		orderSide models.OrderSide
+		orderSide order.OrderSide
 		expected  bool
 	}{
 		{
 			name:      "buy order",
-			orderSide: models.OrderSideBuy,
+			orderSide: order.OrderSideBuy,
 			expected:  false,
 		},
 		{
 			name:      "sell order",
-			orderSide: models.OrderSideSell,
+			orderSide: order.OrderSideSell,
 			expected:  true,
 		},
 	}

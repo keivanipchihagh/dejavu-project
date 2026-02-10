@@ -2,13 +2,11 @@ package api
 
 import (
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
-	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/models/order"
 	"github.com/dejavu-project/services/artemis/pkg/models/position"
 	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/shopspring/decimal"
 )
 
 // candlestickToProto converts a candlestick to a proto candlestick
@@ -164,11 +162,6 @@ func optimizationToProto(optimization *models.Optimization) *pb.Optimization {
 
 // indicatorToProto converts an indicator to a proto indicator
 func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
-	parameters, err := indicators.BuildParameters(indicator.Parameters)
-	if err != nil {
-		return nil
-	}
-
 	return &pb.Indicator{
 		Id:          indicator.Id,
 		Name:        indicator.Name,
@@ -176,18 +169,13 @@ func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
 		Description: indicator.Description,
 		Category:    indicator.Category,
 		Tags:        indicator.Tags,
-		Parameters:  parameters,
 	}
 }
 
-// ValuesToProto converts a list of decimal.Decimal to a proto series
-func ValuesToProto(values []decimal.Decimal) *pb.Series {
-	series := make([]float64, len(values))
-	for i, v := range values {
-		series[i], _ = v.Float64()
-	}
+// ValuesToProto converts a list of float64 to a proto series
+func ValuesToProto(values []float64) *pb.Series {
 	return &pb.Series{
-		Values: series,
+		Values: values,
 	}
 }
 

@@ -10,7 +10,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models/order"
 	"github.com/dejavu-project/services/artemis/pkg/models/position"
 	"github.com/dejavu-project/services/artemis/pkg/models/trade"
-	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 )
 
@@ -236,7 +235,7 @@ func (b *BacktestModule) calculateQuantityWithCommission(price float64) float64 
 // GetQuantityAfterCommission determines the actual quantity of an asset that can be bought or sold after accounting for commission fees.
 // It takes the intended price and quantity, calculates the total trade value, subtracts the commission, and then divides the remaining value by the price.
 // This gives the effective quantity that can be transacted after deducting commission costs from the trade.
-func (b *BacktestModule) GetQuantityAfterCommission(price decimal.Decimal, quantity decimal.Decimal, commission decimal.Decimal) decimal.Decimal {
+func (b *BacktestModule) GetQuantityAfterCommission(price float64, quantity float64, commission float64) float64 {
 	// Deprecated: quantity handling now occurs within order.Fill without mutating quantity
 	return quantity
 }

@@ -15,7 +15,6 @@ import (
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -91,14 +90,14 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickFilter *pb.Ca
 }
 
 // RunIndicator runs an indicator
-func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *structpb.Struct, candlestickFilter *pb.CandlestickFilter) (map[string][]decimal.Decimal, error) {
+func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *structpb.Struct, candlestickFilter *pb.CandlestickFilter) (map[string][]float64, error) {
 	// Get indicator
 	indicator, ok := indicators.Registry[id]
 	if !ok {
 		return nil, status.Error(codes.NotFound, pkg.ErrIndicatorNotFound.Error())
 	}
 	// Parse the parameters
-	parsedParams, err := indicator.ParseParams(parameters)
+	parsedParams, err := indicator.ParseConfig(parameters)
 	if err != nil {
 		return nil, err
 	}
