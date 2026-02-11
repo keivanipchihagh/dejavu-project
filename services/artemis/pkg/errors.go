@@ -11,6 +11,7 @@ var (
 	ErrInvalidQuantity = errors.New("invalid quantity")
 	ErrInvalidPrice    = errors.New("invalid price")
 	ErrNotFound        = errors.New("not found")
+	ErrInvalidConfig   = status.Error(codes.InvalidArgument, "invalid config")
 	// Trade
 	ErrInvalidTradeCommission = errors.New("invalid trade commission")
 	// Order Status
@@ -40,7 +41,6 @@ var (
 	// Indicators
 	ErrIndicatorNotFound   = status.Error(codes.NotFound, "indicator not found")
 	ErrInsufficientCandles = status.Error(codes.InvalidArgument, "insufficient candles")
-	ErrInvalidParameters   = status.Error(codes.InvalidArgument, "invalid parameters")
 	// Strategies
 	ErrStrategyNotFound = status.Error(codes.NotFound, "strategy not found")
 	// Backtests

@@ -23,16 +23,16 @@ func NewRsi() Rsi {
 }
 
 func (i Rsi) ParseConfig(s *structpb.Struct) (any, error) {
-	return utils.ParseParams[RsiConfig](s)
+	return utils.ParseConfig[RsiConfig](s)
 }
 
 // Run calculates the RSI values for the given parameters and candlesticks.
-func (i Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
-	params, err := utils.ValidateIndicatorParams[RsiConfig](parameters)
+func (i Rsi) Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
+	parsedConfig, err := utils.ValidateConfig[RsiConfig](config)
 	if err != nil {
 		return nil, err
 	}
-	out, err := i.RunTyped(params, candlesticks)
+	out, err := i.RunTyped(parsedConfig, candlesticks)
 	if err != nil {
 		return nil, err
 	}

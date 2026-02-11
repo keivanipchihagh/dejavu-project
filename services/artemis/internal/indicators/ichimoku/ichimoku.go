@@ -30,16 +30,16 @@ func NewIchimoku() *Ichimoku {
 }
 
 func (i *Ichimoku) ParseConfig(s *structpb.Struct) (any, error) {
-	return utils.ParseParams[IchimokuConfig](s)
+	return utils.ParseConfig[IchimokuConfig](s)
 }
 
 // Run calculates the Ichimoku values for the given parameters and candlesticks.
-func (i *Ichimoku) Run(parameters any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
-	params, err := utils.ValidateIndicatorParams[IchimokuConfig](parameters)
+func (i *Ichimoku) Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
+	parsedConfig, err := utils.ValidateConfig[IchimokuConfig](config)
 	if err != nil {
 		return nil, err
 	}
-	out, err := i.RunTyped(params, candlesticks)
+	out, err := i.RunTyped(parsedConfig, candlesticks)
 	if err != nil {
 		return nil, err
 	}

@@ -6,16 +6,17 @@ import (
 	"github.com/dejavu-project/services/artemis/internal/indicators/rsi"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/models/order"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
 type Rsi struct {
-	BaseStrategy[RsiParams]
+	RsiConfig
 	indicator rsi.Rsi
 }
 
-type RsiParams struct {
+type RsiConfig struct {
 	rsi.RsiConfig
 	OverboughtThreshold float64 `json:"overbought_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"70"`
 	OversoldThreshold   float64 `json:"oversold_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"30"`
@@ -23,36 +24,17 @@ type RsiParams struct {
 
 func NewRsi() *Rsi {
 	return &Rsi{
-		BaseStrategy: BaseStrategy[RsiParams]{
-			Id:          "rsi",
-			Name:        "Relative Strength Index Strategy",
-			Acronym:     "RSI",
-			Description: "RSI strategy generates buy/sell signals based on RSI overbought/oversold conditions.",
-			Category:    "momentum",
-			Tags:        []string{"momentum", "oscillator", "overbought", "oversold", "strategy"},
-		},
 		indicator: rsi.NewRsi(),
 	}
 }
 
-func (s *Rsi) Metadata() models.Strategy {
-	return models.Strategy{
-		Id:          s.Id,
-		Name:        s.Name,
-		Acronym:     s.Acronym,
-		Description: s.Description,
-		Category:    s.Category,
-		Tags:        s.Tags,
-	}
-}
-
-func (s *Rsi) ParseParams(reqParams *structpb.Struct) (any, error) {
-	return ParseParams[RsiParams](reqParams)
+func (s *Rsi) ParseConfig(config *structpb.Struct) (any, error) {
+	return utils.ParseConfig[RsiConfig](config)
 }
 
 // Run generates trading signals based on RSI overbought/oversold conditions
-func (s *Rsi) Run(parameters any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {
-	params, err := ValidateStrategyParams[RsiParams](parameters)
+func (s *Rsi) Run(config any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {
+	params, err := utils.ValidateConfig[RsiConfig](config)
 	if err != nil {
 		return nil, err
 	}

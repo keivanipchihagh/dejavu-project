@@ -39,12 +39,12 @@ func (o *GridSearch) Run(strategy strategies.LegacyStrategy, parametersGrid []*s
 
 	for i, params := range parametersGrid {
 		// Parse strategy
-		params, err := strategy.ParseParams(params)
+		config, err := strategy.ParseConfig(params)
 		if err != nil {
 			return nil, err
 		}
 		// Get signals
-		signals, err := strategy.Run(params, candlesticks)
+		signals, err := strategy.Run(config, candlesticks)
 		if err != nil {
 			return nil, err
 		}
@@ -62,7 +62,6 @@ func (o *GridSearch) Run(strategy strategies.LegacyStrategy, parametersGrid []*s
 	}
 	return &models.Optimization{
 		Id:        uuid.New(),
-		Strategy:  strategy.Metadata(),
 		Backtests: backtests,
 		CreatedAt: time.Now().UTC(),
 	}, nil

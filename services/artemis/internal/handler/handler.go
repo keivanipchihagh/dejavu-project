@@ -122,8 +122,8 @@ func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *struct
 		h.logger.WithField("strategy_id", id).Warn("strategy not found")
 		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
 	}
-	// Parse the parameters
-	parsedParams, err := strategy.ParseParams(parameters)
+	// Parse the config
+	parsedConfig, err := strategy.ParseConfig(parameters)
 	if err != nil {
 		return nil, err
 	}
@@ -133,7 +133,7 @@ func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *struct
 		return nil, err
 	}
 	// Run indicator
-	values, err := strategy.Run(parsedParams, candlesticks)
+	values, err := strategy.Run(parsedConfig, candlesticks)
 	if err != nil {
 		return nil, err
 	}

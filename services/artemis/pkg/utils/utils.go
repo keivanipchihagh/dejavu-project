@@ -14,7 +14,7 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-func ParseParams[T any](reqParams *structpb.Struct) (T, error) {
+func ParseConfig[T any](reqParams *structpb.Struct) (T, error) {
 	var result T
 	data, err := protojson.Marshal(reqParams)
 	if err != nil {
@@ -136,20 +136,20 @@ func BuildParameters(params any) ([]*pb.Parameter, error) {
 
 // ValidateIndicatorParams performs common validation for indicator parameters
 // It validates the struct and casts to the expected type
-func ValidateIndicatorParams[T any](parameters any) (T, error) {
+func ValidateConfig[T any](config any) (T, error) {
 	var result T
 
 	// Validate struct
 	validate := validator.New()
-	if err := validate.Struct(parameters); err != nil {
+	if err := validate.Struct(config); err != nil {
 		return result, err
 	}
 
 	// Cast to expected type
-	params, ok := parameters.(T)
+	parsedConfig, ok := config.(T)
 	if !ok {
-		return result, pkg.ErrInvalidParameters
+		return result, pkg.ErrInvalidConfig
 	}
 
-	return params, nil
+	return parsedConfig, nil
 }

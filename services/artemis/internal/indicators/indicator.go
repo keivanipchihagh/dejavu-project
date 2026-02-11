@@ -7,14 +7,32 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// Registry maps indicator id to implementation.
-var Registry = map[string]Indicator{
-	"rsi":      rsi.NewRsi(),
-	"ichimoku": ichimoku.NewIchimoku(),
+var Registry = map[string]LegacyIndicator{
+	"rsi":      &LegacyAdapter[rsi.RsiConfig]{indicator: rsi.NewRsi()},
+	"ichimoku": &LegacyAdapter[ichimoku.IchimokuConfig]{indicator: ichimoku.NewIchimoku()},
 }
 
-// Indicator is the single interface for all indicators.
-type Indicator interface {
+// Generic strategy interface that allows specific output types
+type Indicator[T any] interface {
 	ParseConfig(*structpb.Struct) (any, error)
-	Run(params any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error)
+	Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error)
+}
+
+// Generic strategy interface that allows specific output types
+type LegacyIndicator interface {
+	ParseConfig(*structpb.Struct) (any, error)
+	Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error)
+}
+
+// Adapter to convert generic strategies to legacy interface
+type LegacyAdapter[T any] struct {
+	indicator Indicator[T]
+}
+
+func (a *LegacyAdapter[T]) ParseConfig(s *structpb.Struct) (any, error) {
+	return a.indicator.ParseConfig(s)
+}
+
+func (a *LegacyAdapter[T]) Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
+	return a.indicator.Run(config, candlesticks)
 }
