@@ -3,23 +3,23 @@ package tests
 import (
 	"testing"
 
-	"github.com/dejavu-project/services/artemis/pkg/models/position"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 )
 
 func TestPositionStatus_String(t *testing.T) {
 	tests := []struct {
 		name           string
-		positionStatus position.PositionStatus
+		positionStatus models.PositionStatus
 		expected       string
 	}{
 		{
 			name:           "open position",
-			positionStatus: position.PositionStatusOpen,
+			positionStatus: models.PositionStatusOpen,
 			expected:       "open",
 		},
 		{
 			name:           "closed position",
-			positionStatus: position.PositionStatusClosed,
+			positionStatus: models.PositionStatusClosed,
 			expected:       "closed",
 		},
 	}
@@ -37,17 +37,17 @@ func TestPositionStatus_String(t *testing.T) {
 func TestPositionStatus_IsOpen(t *testing.T) {
 	tests := []struct {
 		name           string
-		positionStatus position.PositionStatus
+		positionStatus models.PositionStatus
 		expected       bool
 	}{
 		{
 			name:           "open position",
-			positionStatus: position.PositionStatusOpen,
+			positionStatus: models.PositionStatusOpen,
 			expected:       true,
 		},
 		{
 			name:           "closed position",
-			positionStatus: position.PositionStatusClosed,
+			positionStatus: models.PositionStatusClosed,
 			expected:       false,
 		},
 	}
@@ -64,17 +64,17 @@ func TestPositionStatus_IsOpen(t *testing.T) {
 func TestPositionStatus_IsClosed(t *testing.T) {
 	tests := []struct {
 		name           string
-		positionStatus position.PositionStatus
+		positionStatus models.PositionStatus
 		expected       bool
 	}{
 		{
 			name:           "open position",
-			positionStatus: position.PositionStatusOpen,
+			positionStatus: models.PositionStatusOpen,
 			expected:       false,
 		},
 		{
 			name:           "closed position",
-			positionStatus: position.PositionStatusClosed,
+			positionStatus: models.PositionStatusClosed,
 			expected:       true,
 		},
 	}

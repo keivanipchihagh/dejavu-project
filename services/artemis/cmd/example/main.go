@@ -10,9 +10,6 @@ import (
 	"github.com/dejavu-project/pkg/configs"
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/models/order"
-	"github.com/dejavu-project/services/artemis/pkg/models/position"
-	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
@@ -48,9 +45,9 @@ func main() {
 }
 
 func generateRandomSignal(baseTime time.Time, offsetHours int) models.Signal {
-	signalSide := order.OrderSideBuy
+	signalSide := models.OrderSideBuy
 	if rand.Float64() > 0.5 {
-		signalSide = order.OrderSideSell
+		signalSide = models.OrderSideSell
 	}
 
 	createdAt := baseTime.Add(time.Duration(offsetHours) * time.Hour)
@@ -61,16 +58,16 @@ func generateRandomSignal(baseTime time.Time, offsetHours int) models.Signal {
 	}
 }
 
-func generateRandomOrder(baseTime time.Time, offsetHours int) *order.Order {
-	side := order.OrderSideBuy
+func generateRandomOrder(baseTime time.Time, offsetHours int) *models.Order {
+	side := models.OrderSideBuy
 	if rand.Float64() > 0.5 {
-		side = order.OrderSideSell
+		side = models.OrderSideSell
 	}
 
-	orderTypes := []order.OrderType{order.OrderTypeMarket}
+	orderTypes := []models.OrderType{models.OrderTypeMarket}
 	orderType := orderTypes[rand.IntN(len(orderTypes))]
 
-	statuses := []order.OrderStatus{order.OrderStatusFilled, order.OrderStatusPending, order.OrderStatusCancelled}
+	statuses := []models.OrderStatus{models.OrderStatusFilled, models.OrderStatusPending, models.OrderStatusCancelled}
 	status := statuses[rand.IntN(len(statuses))]
 
 	quantity := 50 + rand.Float64()*200 // 50-250 shares
@@ -79,7 +76,7 @@ func generateRandomOrder(baseTime time.Time, offsetHours int) *order.Order {
 	timestamp := baseTime.Add(time.Duration(offsetHours) * time.Hour)
 	filledAt := timestamp.Add(time.Minute * time.Duration(rand.IntN(10)))
 
-	order := &order.Order{
+	order := &models.Order{
 		Id:        uuid.New(),
 		Side:      side,
 		Type:      orderType,
@@ -93,14 +90,14 @@ func generateRandomOrder(baseTime time.Time, offsetHours int) *order.Order {
 	return order
 }
 
-func generateRandomTrade(baseTime time.Time, offsetHours int, orderId uuid.UUID) *trade.Trade {
+func generateRandomTrade(baseTime time.Time, offsetHours int, orderId uuid.UUID) *models.Trade {
 	quantity := 25 + rand.Float64()*150 // 25-175 shares
 	price := 140.0 + rand.Float64()*60.0
 	commission := price * quantity * 0.001 // 0.1% commission
 
 	createdAt := baseTime.Add(time.Duration(offsetHours) * time.Hour)
 
-	return &trade.Trade{
+	return &models.Trade{
 		Id:         uuid.New(),
 		Quantity:   quantity,
 		Price:      price,
@@ -141,21 +138,21 @@ func generateRandomCandlestick(baseTime time.Time, offsetHours int, prevClose fl
 	}
 }
 
-func generateRandomPosition(baseTime time.Time, offsetHours int) *position.Position {
-	positionSide := position.PositionSideLong
+func generateRandomPosition(baseTime time.Time, offsetHours int) *models.Position {
+	positionSide := models.PositionSideLong
 	if rand.Float64() > 0.5 {
-		positionSide = position.PositionSideShort
+		positionSide = models.PositionSideShort
 	}
 
 	price := 140.0 + rand.Float64()*60.0 // Price between 140-200
 	size := 0.01 + rand.Float64()*0.1    // Size between 0.01-0.1 BTC
 
-	return &position.Position{
+	return &models.Position{
 		Id:         uuid.New(),
 		Side:       positionSide,
 		Quantity:   size * 1e8,
 		EntryPrice: price,
-		Status:     position.PositionStatusOpen,
+		Status:     models.PositionStatusOpen,
 		CreatedAt:  baseTime.Add(time.Duration(offsetHours) * time.Hour),
 	}
 }
@@ -172,14 +169,14 @@ func CreateMockBacktest() *models.Backtest {
 	}
 
 	// Generate multiple orders (12 items)
-	var orders []*order.Order
+	var orders []*models.Order
 	for i := 0; i < 12; i++ {
 		order := generateRandomOrder(baseTime, i*15+rand.IntN(10))
 		orders = append(orders, order)
 	}
 
 	// Generate multiple trades (10 items)
-	var trades []*trade.Trade
+	var trades []*models.Trade
 	for i := 0; i < 10; i++ {
 		orderIdx := rand.IntN(len(orders))
 		trade := generateRandomTrade(baseTime, i*18+rand.IntN(8), orders[orderIdx].Id)
@@ -196,7 +193,7 @@ func CreateMockBacktest() *models.Backtest {
 	}
 
 	// Generate positions (10 items - daily data for a month)
-	var positions []*position.Position
+	var positions []*models.Position
 	for i := 0; i < 10; i++ {
 		position := generateRandomPosition(baseTime, i*24)
 		positions = append(positions, position)

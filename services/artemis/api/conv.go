@@ -3,9 +3,6 @@ package api
 import (
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/models/order"
-	"github.com/dejavu-project/services/artemis/pkg/models/position"
-	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 )
 
 // candlestickToProto converts a candlestick to a proto candlestick
@@ -27,7 +24,7 @@ func candlestickToProto(candlestick *models.CandleStick) *pb.Candlestick {
 }
 
 // tradeToProto converts a trade to a proto trade
-func tradeToProto(trade *trade.Trade) *pb.Trade {
+func tradeToProto(trade *models.Trade) *pb.Trade {
 	if trade == nil {
 		return nil
 	}
@@ -50,7 +47,7 @@ func signalToProto(signal models.Signal) *pb.Signal {
 }
 
 // orderToProto converts an order to a proto order
-func orderToProto(order *order.Order) *pb.Order {
+func orderToProto(order *models.Order) *pb.Order {
 	if order == nil {
 		return &pb.Order{}
 	}
@@ -73,7 +70,7 @@ func orderToProto(order *order.Order) *pb.Order {
 }
 
 // positionToProto converts a position to a proto position
-func positionToProto(position *position.Position) *pb.Position {
+func positionToProto(position *models.Position) *pb.Position {
 	if position == nil {
 		return &pb.Position{}
 	}

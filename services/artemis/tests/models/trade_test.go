@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dejavu-project/services/artemis/pkg/models/trade"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
 )
 
@@ -69,7 +69,7 @@ func TestNewTrade(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			trade, err := trade.NewTrade(tt.quantity, tt.price, tt.commission, tt.createdAt)
+			trade, err := models.NewTrade(tt.quantity, tt.price, tt.commission, tt.createdAt)
 
 			if tt.expectErr {
 				if err == nil {
@@ -103,7 +103,7 @@ func TestNewTrade(t *testing.T) {
 }
 
 func TestTrade_GetTotalValue(t *testing.T) {
-	trade := &trade.Trade{
+	trade := &models.Trade{
 		Id:         uuid.New(),
 		Quantity:   100.0,
 		Price:      50.25,
@@ -119,7 +119,7 @@ func TestTrade_GetTotalValue(t *testing.T) {
 }
 
 func TestTrade_GetNetValue(t *testing.T) {
-	trade := &trade.Trade{
+	trade := &models.Trade{
 		Id:         uuid.New(),
 		Quantity:   100.0,
 		Price:      50.25,
@@ -137,17 +137,17 @@ func TestTrade_GetNetValue(t *testing.T) {
 func TestTrade_IsBuy(t *testing.T) {
 	tests := []struct {
 		name     string
-		trade    *trade.Trade
+		trade    *models.Trade
 		expected bool
 	}{
 		{
 			name:     "Buy trade",
-			trade:    &trade.Trade{Quantity: 100.0},
+			trade:    &models.Trade{Quantity: 100.0},
 			expected: true,
 		},
 		{
 			name:     "Sell trade",
-			trade:    &trade.Trade{Quantity: -100.0},
+			trade:    &models.Trade{Quantity: -100.0},
 			expected: false,
 		},
 	}
@@ -165,17 +165,17 @@ func TestTrade_IsBuy(t *testing.T) {
 func TestTrade_IsSell(t *testing.T) {
 	tests := []struct {
 		name     string
-		trade    *trade.Trade
+		trade    *models.Trade
 		expected bool
 	}{
 		{
 			name:     "Buy trade",
-			trade:    &trade.Trade{Quantity: 100.0},
+			trade:    &models.Trade{Quantity: 100.0},
 			expected: false,
 		},
 		{
 			name:     "Sell trade",
-			trade:    &trade.Trade{Quantity: -100.0},
+			trade:    &models.Trade{Quantity: -100.0},
 			expected: true,
 		},
 	}
@@ -193,12 +193,12 @@ func TestTrade_IsSell(t *testing.T) {
 func TestTrade_String(t *testing.T) {
 	tests := []struct {
 		name     string
-		trade    *trade.Trade
+		trade    *models.Trade
 		expected string
 	}{
 		{
 			name: "Buy trade string representation",
-			trade: &trade.Trade{
+			trade: &models.Trade{
 				Id:         uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
 				Quantity:   100.0,
 				Price:      50.25,
@@ -208,7 +208,7 @@ func TestTrade_String(t *testing.T) {
 		},
 		{
 			name: "Sell trade string representation",
-			trade: &trade.Trade{
+			trade: &models.Trade{
 				Id:         uuid.MustParse("987fcdeb-51a2-43d7-8f9e-123456789abc"),
 				Quantity:   -50.0,
 				Price:      25.75,
@@ -218,7 +218,7 @@ func TestTrade_String(t *testing.T) {
 		},
 		{
 			name: "Trade with zero commission",
-			trade: &trade.Trade{
+			trade: &models.Trade{
 				Id:         uuid.MustParse("456e7890-e89b-12d3-a456-426614174000"),
 				Quantity:   10.0,
 				Price:      100.0,

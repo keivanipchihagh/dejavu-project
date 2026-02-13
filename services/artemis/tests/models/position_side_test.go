@@ -3,24 +3,23 @@ package tests
 import (
 	"testing"
 
-	"github.com/dejavu-project/services/artemis/pkg/models/order"
-	"github.com/dejavu-project/services/artemis/pkg/models/position"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 )
 
 func TestPositionSide_String(t *testing.T) {
 	tests := []struct {
 		name         string
-		positionSide position.PositionSide
+		positionSide models.PositionSide
 		expected     string
 	}{
 		{
 			name:         "long position",
-			positionSide: position.PositionSideLong,
+			positionSide: models.PositionSideLong,
 			expected:     "long",
 		},
 		{
 			name:         "short position",
-			positionSide: position.PositionSideShort,
+			positionSide: models.PositionSideShort,
 			expected:     "short",
 		},
 	}
@@ -38,18 +37,18 @@ func TestPositionSide_String(t *testing.T) {
 func TestPositionSide_Opposite(t *testing.T) {
 	tests := []struct {
 		name         string
-		positionSide position.PositionSide
-		expected     position.PositionSide
+		positionSide models.PositionSide
+		expected     models.PositionSide
 	}{
 		{
 			name:         "long position",
-			positionSide: position.PositionSideLong,
-			expected:     position.PositionSideShort,
+			positionSide: models.PositionSideLong,
+			expected:     models.PositionSideShort,
 		},
 		{
 			name:         "short position",
-			positionSide: position.PositionSideShort,
-			expected:     position.PositionSideLong,
+			positionSide: models.PositionSideShort,
+			expected:     models.PositionSideLong,
 		},
 	}
 
@@ -66,17 +65,17 @@ func TestPositionSide_Opposite(t *testing.T) {
 func TestPositionSide_IsLong(t *testing.T) {
 	tests := []struct {
 		name         string
-		positionSide position.PositionSide
+		positionSide models.PositionSide
 		expected     bool
 	}{
 		{
 			name:         "long position",
-			positionSide: position.PositionSideLong,
+			positionSide: models.PositionSideLong,
 			expected:     true,
 		},
 		{
 			name:         "short position",
-			positionSide: position.PositionSideShort,
+			positionSide: models.PositionSideShort,
 			expected:     false,
 		},
 	}
@@ -93,17 +92,17 @@ func TestPositionSide_IsLong(t *testing.T) {
 func TestPositionSide_IsShort(t *testing.T) {
 	tests := []struct {
 		name         string
-		positionSide position.PositionSide
+		positionSide models.PositionSide
 		expected     bool
 	}{
 		{
 			name:         "long position",
-			positionSide: position.PositionSideLong,
+			positionSide: models.PositionSideLong,
 			expected:     false,
 		},
 		{
 			name:         "short position",
-			positionSide: position.PositionSideShort,
+			positionSide: models.PositionSideShort,
 			expected:     true,
 		},
 	}
@@ -120,18 +119,18 @@ func TestPositionSide_IsShort(t *testing.T) {
 func TestPositionSide_OppositeOrderSide(t *testing.T) {
 	tests := []struct {
 		name         string
-		positionSide position.PositionSide
-		expected     order.OrderSide
+		positionSide models.PositionSide
+		expected     models.OrderSide
 	}{
 		{
 			name:         "long position",
-			positionSide: position.PositionSideLong,
-			expected:     order.OrderSideSell,
+			positionSide: models.PositionSideLong,
+			expected:     models.OrderSideSell,
 		},
 		{
 			name:         "short position",
-			positionSide: position.PositionSideShort,
-			expected:     order.OrderSideBuy,
+			positionSide: models.PositionSideShort,
+			expected:     models.OrderSideBuy,
 		},
 	}
 	for _, tt := range tests {

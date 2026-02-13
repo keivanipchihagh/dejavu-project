@@ -6,9 +6,6 @@ import (
 	"sort"
 	"time"
 
-	"github.com/dejavu-project/services/artemis/pkg/models/order"
-	"github.com/dejavu-project/services/artemis/pkg/models/position"
-	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 	"github.com/google/uuid"
 )
 
@@ -26,13 +23,13 @@ type BacktestConfigs struct {
 }
 
 type Backtest struct {
-	Id           uuid.UUID          `json:"id"`
-	Configs      *BacktestConfigs   `json:"configs"`
-	Position     *position.Position `json:"position"`
-	Trades       []*trade.Trade     `json:"trades"`
-	Orders       []*order.Order     `json:"orders"`
-	Signals      []Signal           `json:"signals"`
-	Candlesticks []*CandleStick     `json:"candlesticks"`
+	Id           uuid.UUID        `json:"id"`
+	Configs      *BacktestConfigs `json:"configs"`
+	Position     *Position        `json:"position"`
+	Trades       []*Trade         `json:"trades"`
+	Orders       []*Order         `json:"orders"`
+	Signals      []Signal         `json:"signals"`
+	Candlesticks []*CandleStick   `json:"candlesticks"`
 
 	Cash float64 `json:"cash"`
 
@@ -47,8 +44,8 @@ func NewBacktest(configs *BacktestConfigs) *Backtest {
 		Id:           uuid.New(),
 		Configs:      configs,
 		Position:     nil,
-		Trades:       make([]*trade.Trade, 0),
-		Orders:       make([]*order.Order, 0),
+		Trades:       make([]*Trade, 0),
+		Orders:       make([]*Order, 0),
 		Signals:      make([]Signal, 0),
 		Candlesticks: make([]*CandleStick, 0),
 		Cash:         configs.InitialCapital,
@@ -124,14 +121,14 @@ func (b *Backtest) MaxDrawdown() float64 {
 	}
 
 	// Build an equity curve by replaying trades with proper cash-flow accounting
-	trades := make([]*trade.Trade, len(b.Trades))
+	trades := make([]*Trade, len(b.Trades))
 	copy(trades, b.Trades)
 	sort.Slice(trades, func(i, j int) bool { return trades[i].CreatedAt.Before(trades[j].CreatedAt) })
 
 	cash := b.Configs.InitialCapital
 	cumulativeCommission := 0.0
 	hasPosition := false
-	positionSide := position.PositionSideLong
+	positionSide := PositionSideLong
 	positionQuantity := 0.0
 
 	peak := cash
@@ -144,7 +141,7 @@ func (b *Backtest) MaxDrawdown() float64 {
 			cash = cash - totalCost
 			cumulativeCommission = cumulativeCommission + trade.Commission
 
-			if hasPosition && positionSide == position.PositionSideShort {
+			if hasPosition && positionSide == PositionSideShort {
 				// Covering a short partially or fully
 				if trade.Quantity >= positionQuantity {
 					hasPosition = false
@@ -154,10 +151,10 @@ func (b *Backtest) MaxDrawdown() float64 {
 				}
 			} else {
 				// Opening or adding to a long
-				if hasPosition && positionSide == position.PositionSideLong {
+				if hasPosition && positionSide == PositionSideLong {
 					positionQuantity = positionQuantity + trade.Quantity
 				} else {
-					positionSide = position.PositionSideLong
+					positionSide = PositionSideLong
 					positionQuantity = trade.Quantity
 					hasPosition = true
 				}
@@ -168,7 +165,7 @@ func (b *Backtest) MaxDrawdown() float64 {
 			cash = cash + proceeds
 			cumulativeCommission = cumulativeCommission + trade.Commission
 
-			if hasPosition && positionSide == position.PositionSideLong {
+			if hasPosition && positionSide == PositionSideLong {
 				// Selling to close a long partially or fully
 				if trade.Quantity >= positionQuantity {
 					hasPosition = false
@@ -178,10 +175,10 @@ func (b *Backtest) MaxDrawdown() float64 {
 				}
 			} else {
 				// Opening or adding to a short
-				if hasPosition && positionSide == position.PositionSideShort {
+				if hasPosition && positionSide == PositionSideShort {
 					positionQuantity = positionQuantity + trade.Quantity
 				} else {
-					positionSide = position.PositionSideShort
+					positionSide = PositionSideShort
 					positionQuantity = trade.Quantity
 					hasPosition = true
 				}
@@ -192,7 +189,7 @@ func (b *Backtest) MaxDrawdown() float64 {
 		equity := cash
 		if hasPosition {
 			exposure := positionQuantity * trade.Price
-			if positionSide == position.PositionSideLong {
+			if positionSide == PositionSideLong {
 				equity = equity + exposure
 			} else {
 				equity = equity - exposure
@@ -212,7 +209,7 @@ func (b *Backtest) MaxDrawdown() float64 {
 	finalEquity := cash
 	if hasPosition {
 		exposure := positionQuantity * b.CurrentPrice
-		if positionSide == position.PositionSideLong {
+		if positionSide == PositionSideLong {
 			finalEquity = finalEquity + exposure
 		} else {
 			finalEquity = finalEquity - exposure
@@ -331,7 +328,7 @@ func (b *Backtest) calculateTradeReturns() []float64 {
 		return []float64{}
 	}
 
-	trades := make([]*trade.Trade, len(b.Trades))
+	trades := make([]*Trade, len(b.Trades))
 	copy(trades, b.Trades)
 
 	// Sort trades by creation time
@@ -340,7 +337,7 @@ func (b *Backtest) calculateTradeReturns() []float64 {
 	})
 
 	var tradeReturns []float64
-	var openTrades []*trade.Trade
+	var openTrades []*Trade
 
 	for _, trade := range trades {
 		if trade.IsBuy() {

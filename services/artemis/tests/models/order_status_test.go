@@ -3,33 +3,33 @@ package tests
 import (
 	"testing"
 
-	"github.com/dejavu-project/services/artemis/pkg/models/order"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 )
 
 func TestOrderStatus_String(t *testing.T) {
 	tests := []struct {
 		name        string
-		orderStatus order.OrderStatus
+		orderStatus models.OrderStatus
 		expected    string
 	}{
 		{
 			name:        "pending order",
-			orderStatus: order.OrderStatusPending,
+			orderStatus: models.OrderStatusPending,
 			expected:    "pending",
 		},
 		{
 			name:        "filled order",
-			orderStatus: order.OrderStatusFilled,
+			orderStatus: models.OrderStatusFilled,
 			expected:    "filled",
 		},
 		{
 			name:        "cancelled order",
-			orderStatus: order.OrderStatusCancelled,
+			orderStatus: models.OrderStatusCancelled,
 			expected:    "cancelled",
 		},
 		{
 			name:        "rejected order",
-			orderStatus: order.OrderStatusRejected,
+			orderStatus: models.OrderStatusRejected,
 			expected:    "rejected",
 		},
 	}
@@ -47,17 +47,17 @@ func TestOrderStatus_String(t *testing.T) {
 func TestOrderStatus_IsPending(t *testing.T) {
 	tests := []struct {
 		name        string
-		orderStatus order.OrderStatus
+		orderStatus models.OrderStatus
 		expected    bool
 	}{
 		{
 			name:        "pending order",
-			orderStatus: order.OrderStatusPending,
+			orderStatus: models.OrderStatusPending,
 			expected:    true,
 		},
 		{
 			name:        "filled order",
-			orderStatus: order.OrderStatusFilled,
+			orderStatus: models.OrderStatusFilled,
 			expected:    false,
 		},
 	}
@@ -75,17 +75,17 @@ func TestOrderStatus_IsPending(t *testing.T) {
 func TestOrderStatus_IsFilled(t *testing.T) {
 	tests := []struct {
 		name        string
-		orderStatus order.OrderStatus
+		orderStatus models.OrderStatus
 		expected    bool
 	}{
 		{
 			name:        "filled order",
-			orderStatus: order.OrderStatusFilled,
+			orderStatus: models.OrderStatusFilled,
 			expected:    true,
 		},
 		{
 			name:        "pending order",
-			orderStatus: order.OrderStatusPending,
+			orderStatus: models.OrderStatusPending,
 			expected:    false,
 		},
 	}
@@ -102,17 +102,17 @@ func TestOrderStatus_IsFilled(t *testing.T) {
 func TestOrderStatus_IsCancelled(t *testing.T) {
 	tests := []struct {
 		name        string
-		orderStatus order.OrderStatus
+		orderStatus models.OrderStatus
 		expected    bool
 	}{
 		{
 			name:        "cancelled order",
-			orderStatus: order.OrderStatusCancelled,
+			orderStatus: models.OrderStatusCancelled,
 			expected:    true,
 		},
 		{
 			name:        "pending order",
-			orderStatus: order.OrderStatusPending,
+			orderStatus: models.OrderStatusPending,
 			expected:    false,
 		},
 	}
@@ -129,17 +129,17 @@ func TestOrderStatus_IsCancelled(t *testing.T) {
 func TestOrderStatus_IsRejected(t *testing.T) {
 	tests := []struct {
 		name        string
-		orderStatus order.OrderStatus
+		orderStatus models.OrderStatus
 		expected    bool
 	}{
 		{
 			name:        "rejected order",
-			orderStatus: order.OrderStatusRejected,
+			orderStatus: models.OrderStatusRejected,
 			expected:    true,
 		},
 		{
 			name:        "pending order",
-			orderStatus: order.OrderStatusPending,
+			orderStatus: models.OrderStatusPending,
 			expected:    false,
 		},
 	}

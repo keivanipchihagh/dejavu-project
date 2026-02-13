@@ -1,11 +1,10 @@
-package order
+package models
 
 import (
 	"fmt"
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg"
-	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 )
@@ -52,7 +51,7 @@ func NewOrder(
 }
 
 // NewMarketOrder creates a market order.
-func NewMarketOrder(price float64, quantity float64, side OrderSide, commissionPtc float64, createdAt time.Time) (*Order, *trade.Trade, error) {
+func NewMarketOrder(price float64, quantity float64, side OrderSide, commissionPtc float64, createdAt time.Time) (*Order, *Trade, error) {
 	order, err := NewOrder(price, quantity, side, OrderTypeMarket, commissionPtc, createdAt)
 	if err != nil {
 		return nil, nil, err
@@ -68,14 +67,14 @@ func NewMarketOrder(price float64, quantity float64, side OrderSide, commissionP
 }
 
 // Fill updates the filled quantity and creates a trade.
-func (o *Order) Fill(price float64, filledAt time.Time) (*trade.Trade, error) {
+func (o *Order) Fill(price float64, filledAt time.Time) (*Trade, error) {
 	if !o.Status.IsPending() {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidOrderStatus, "can only fill pending orders")
 	}
 
 	// Create the trade
 	commission := (o.Quantity * price) * o.CommissionPtc
-	trade, err := trade.NewTrade(o.Quantity, price, commission, filledAt)
+	trade, err := NewTrade(o.Quantity, price, commission, filledAt)
 	if err != nil {
 		return nil, err
 	}

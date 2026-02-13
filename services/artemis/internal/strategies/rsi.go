@@ -5,7 +5,6 @@ import (
 
 	"github.com/dejavu-project/services/artemis/internal/indicators/rsi"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/models/order"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -56,16 +55,16 @@ func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []models.CandleStick
 	for i, candlestick := range candlesticks {
 		rsiValue := rsiOutput.Rsi[i]
 
-		var orderSide order.OrderSide
+		var orderSide models.OrderSide
 		var createSignal bool
 
 		// Sell signal (overbought)
 		if rsiValue > args.OverboughtThreshold {
-			orderSide = order.OrderSideSell
+			orderSide = models.OrderSideSell
 			createSignal = true
 		} else if rsiValue < args.OversoldThreshold {
 			// Buy signal (oversold)
-			orderSide = order.OrderSideBuy
+			orderSide = models.OrderSideBuy
 			createSignal = true
 		}
 

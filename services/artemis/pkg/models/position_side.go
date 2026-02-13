@@ -1,10 +1,9 @@
-package position
+package models
 
 import (
 	"fmt"
 
 	"github.com/dejavu-project/services/artemis/pkg"
-	"github.com/dejavu-project/services/artemis/pkg/models/order"
 )
 
 type PositionSide int
@@ -36,11 +35,11 @@ func (p PositionSide) IsShort() bool {
 }
 
 // OppositeOrderSide returns the opposite order side.
-func (p PositionSide) OppositeOrderSide() order.OrderSide {
+func (p PositionSide) OppositeOrderSide() OrderSide {
 	if p == PositionSideLong {
-		return order.OrderSideSell
+		return OrderSideSell
 	}
-	return order.OrderSideBuy
+	return OrderSideBuy
 }
 
 func (p PositionSide) String() string {

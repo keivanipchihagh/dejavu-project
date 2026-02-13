@@ -3,18 +3,18 @@ package tests
 import (
 	"testing"
 
-	"github.com/dejavu-project/services/artemis/pkg/models/order"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 )
 
 func TestOrderType_String(t *testing.T) {
 	tests := []struct {
 		name      string
-		orderType order.OrderType
+		orderType models.OrderType
 		expected  string
 	}{
 		{
 			name:      "market order",
-			orderType: order.OrderTypeMarket,
+			orderType: models.OrderTypeMarket,
 			expected:  "market",
 		},
 	}
@@ -32,12 +32,12 @@ func TestOrderType_String(t *testing.T) {
 func TestOrderType_IsMarketOrder(t *testing.T) {
 	tests := []struct {
 		name      string
-		orderType order.OrderType
+		orderType models.OrderType
 		expected  bool
 	}{
 		{
 			name:      "market order",
-			orderType: order.OrderTypeMarket,
+			orderType: models.OrderTypeMarket,
 			expected:  true,
 		},
 	}

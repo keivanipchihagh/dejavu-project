@@ -7,9 +7,6 @@ import (
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/models/order"
-	"github.com/dejavu-project/services/artemis/pkg/models/position"
-	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 	"github.com/sirupsen/logrus"
 )
 
@@ -24,8 +21,8 @@ func NewBacktestModule(configs *models.BacktestConfigs) (*BacktestModule, error)
 		&models.Backtest{
 			Configs:      configs,
 			Position:     nil,
-			Trades:       make([]*trade.Trade, 0),
-			Orders:       make([]*order.Order, 0),
+			Trades:       make([]*models.Trade, 0),
+			Orders:       make([]*models.Order, 0),
 			Signals:      make([]models.Signal, 0),
 			CurrentPrice: 0.0,
 			CurrentTime:  time.Now().UTC(),
@@ -48,30 +45,30 @@ func NewBacktestModule(configs *models.BacktestConfigs) (*BacktestModule, error)
 //   - If there is an open short position, do nothing (already short).
 func (b *BacktestModule) processSignal(signal models.Signal) error {
 
-	if signal.Side == order.OrderSideBuy {
+	if signal.Side == models.OrderSideBuy {
 		// Buy signal
 		if !b.hasPosition() {
 			// No position, open new long position
-			return b.openPosition(signal, position.PositionSideLong)
+			return b.openPosition(signal, models.PositionSideLong)
 		} else if b.Position.Side.IsShort() {
 			// Close existing short position and open long position
 			if err := b.closePosition(b.Position); err != nil {
 				return fmt.Errorf("failed to close short position: %w", err)
 			}
-			return b.openPosition(signal, position.PositionSideLong)
+			return b.openPosition(signal, models.PositionSideLong)
 		}
 		// Already long, do nothing
 	} else {
 		// Sell signal
 		if !b.hasPosition() {
 			// No position, open new short position
-			return b.openPosition(signal, position.PositionSideShort)
+			return b.openPosition(signal, models.PositionSideShort)
 		} else if b.Position.Side.IsLong() {
 			// Close existing long position and open short position
 			if err := b.closePosition(b.Position); err != nil {
 				return fmt.Errorf("failed to close long position: %w", err)
 			}
-			return b.openPosition(signal, position.PositionSideShort)
+			return b.openPosition(signal, models.PositionSideShort)
 		}
 		// Already short, do nothing
 	}
@@ -80,11 +77,11 @@ func (b *BacktestModule) processSignal(signal models.Signal) error {
 }
 
 // openPosition opens a new position based on the signal
-func (b *BacktestModule) openPosition(signal models.Signal, side position.PositionSide) error {
+func (b *BacktestModule) openPosition(signal models.Signal, side models.PositionSide) error {
 
 	// Calculate position quantity based on available cash (accounting for commission)
 	var quantity float64
-	if side == position.PositionSideLong {
+	if side == models.PositionSideLong {
 		// For long positions, we're limited by available cash
 		quantity = b.calculateQuantityWithCommission(b.CurrentPrice)
 		if quantity <= 0 {
@@ -100,14 +97,14 @@ func (b *BacktestModule) openPosition(signal models.Signal, side position.Positi
 	}
 
 	// Create new position
-	position, err := position.NewPosition(side, quantity, b.CurrentPrice, signal.CreatedAt)
+	position, err := models.NewPosition(side, quantity, b.CurrentPrice, signal.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("failed to create position: %w", err)
 	}
 
 	// Create order for the position
 	orderSide := position.Side.OppositeOrderSide()
-	order, _, err := order.NewMarketOrder(b.CurrentPrice, quantity, orderSide, b.Configs.CommissionPtc, signal.CreatedAt)
+	order, _, err := models.NewMarketOrder(b.CurrentPrice, quantity, orderSide, b.Configs.CommissionPtc, signal.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("failed to create order: %w", err)
 	}
@@ -147,7 +144,7 @@ func (b *BacktestModule) openPosition(signal models.Signal, side position.Positi
 }
 
 // closePosition closes an existing position
-func (b *BacktestModule) closePosition(position *position.Position) error {
+func (b *BacktestModule) closePosition(position *models.Position) error {
 	if position == nil || position.Status.IsClosed() {
 		return errors.New("no open position to close")
 	}
@@ -157,7 +154,7 @@ func (b *BacktestModule) closePosition(position *position.Position) error {
 
 	// Create closing order
 	orderSide := position.Side.OppositeOrderSide()
-	order, _, err := order.NewMarketOrder(b.CurrentPrice, quantity, orderSide, b.Configs.CommissionPtc, b.CurrentTime)
+	order, _, err := models.NewMarketOrder(b.CurrentPrice, quantity, orderSide, b.Configs.CommissionPtc, b.CurrentTime)
 	if err != nil {
 		return fmt.Errorf("failed to create closing order: %w", err)
 	}
@@ -234,9 +231,9 @@ func (b *BacktestModule) calculateQuantityWithCommission(price float64) float64 
 
 // GetQuantityAfterCommission determines the actual quantity of an asset that can be bought or sold after accounting for commission fees.
 // It takes the intended price and quantity, calculates the total trade value, subtracts the commission, and then divides the remaining value by the price.
-// This gives the effective quantity that can be transacted after deducting commission costs from the trade.
+// This gives the effective quantity that can be transacted after deducting commission costs from the models.
 func (b *BacktestModule) GetQuantityAfterCommission(price float64, quantity float64, commission float64) float64 {
-	// Deprecated: quantity handling now occurs within order.Fill without mutating quantity
+	// Deprecated: quantity handling now occurs within models.Fill without mutating quantity
 	return quantity
 }
 
