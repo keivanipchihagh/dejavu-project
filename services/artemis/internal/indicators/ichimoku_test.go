@@ -1,4 +1,4 @@
-package ichimoku
+package indicators
 
 import (
 	"testing"

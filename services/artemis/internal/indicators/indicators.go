@@ -1,15 +1,13 @@
 package indicators
 
 import (
-	"github.com/dejavu-project/services/artemis/internal/indicators/ichimoku"
-	"github.com/dejavu-project/services/artemis/internal/indicators/rsi"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
 var Registry = map[string]LegacyIndicator{
-	"rsi":      &LegacyAdapter[rsi.RsiArguments]{indicator: rsi.NewRsi()},
-	"ichimoku": &LegacyAdapter[ichimoku.IchimokuArguments]{indicator: ichimoku.NewIchimoku()},
+	"rsi":      &LegacyAdapter[RsiArguments]{indicator: NewRsi()},
+	"ichimoku": &LegacyAdapter[IchimokuArguments]{indicator: NewIchimoku()},
 }
 
 // Generic strategy interface that allows specific output types

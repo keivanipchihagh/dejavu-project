@@ -1,4 +1,4 @@
-package rsi
+package indicators
 
 import (
 	"testing"

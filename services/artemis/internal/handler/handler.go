@@ -54,31 +54,31 @@ func NewHandler(
 }
 
 // ListCandlesticks returns a list of candlesticks
-func (h *Handler) ListCandlesticks(ctx context.Context, candlestickFilter *pb.CandlestickFilter) ([]models.CandleStick, error) {
+func (h *Handler) ListCandlesticks(ctx context.Context, candlestickSelector *pb.CandlestickSelector) ([]models.CandleStick, error) {
 	// Get broker
-	brokerId := candlestickFilter.BrokerId
+	brokerId := candlestickSelector.BrokerId
 	broker, err := h.brokerRepo.Get(ctx, brokerId)
 	if err != nil {
 		h.logger.WithField("broker_id", brokerId).Warn("broker not found")
 		return nil, pkg.ErrBrokerNotFound
 	}
 	// Get symbol
-	symbolId := candlestickFilter.SymbolId
+	symbolId := candlestickSelector.SymbolId
 	symbol, err := h.symbolRepo.Get(ctx, symbolId)
 	if err != nil {
 		h.logger.WithField("symbol_id", symbolId).Warn("symbol not found")
 		return nil, pkg.ErrSymbolNotFound
 	}
 	// Get interval
-	intervalId := candlestickFilter.IntervalId
+	intervalId := candlestickSelector.IntervalId
 	interval, err := h.intervalRepo.Get(ctx, intervalId)
 	if err != nil {
 		h.logger.WithField("interval_id", intervalId).Warn("interval not found")
 		return nil, pkg.ErrIntervalNotFound
 	}
 	// Get candlesticks
-	from := candlestickFilter.From
-	to := candlestickFilter.To
+	from := candlestickSelector.From
+	to := candlestickSelector.To
 	candlesticks, err := h.candlestickRepo.List(ctx, broker.Name, symbol.Name, *interval, from, to)
 	if err != nil {
 		return nil, err
@@ -87,7 +87,7 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickFilter *pb.Ca
 }
 
 // RunIndicator runs an indicator
-func (h *Handler) RunIndicator(ctx context.Context, id string, arguments *structpb.Struct, candlestickFilter *pb.CandlestickFilter) (map[string][]float64, error) {
+func (h *Handler) RunIndicator(ctx context.Context, id string, arguments *structpb.Struct, candlestickSelector *pb.CandlestickSelector) (map[string][]float64, error) {
 	// Get indicator
 	indicator, ok := indicators.Registry[id]
 	if !ok {
@@ -99,7 +99,7 @@ func (h *Handler) RunIndicator(ctx context.Context, id string, arguments *struct
 		return nil, err
 	}
 	// Get candlesticks
-	candlesticks, err := h.ListCandlesticks(ctx, candlestickFilter)
+	candlesticks, err := h.ListCandlesticks(ctx, candlestickSelector)
 	if err != nil {
 		return nil, err
 	}
@@ -112,7 +112,7 @@ func (h *Handler) RunIndicator(ctx context.Context, id string, arguments *struct
 }
 
 // RunStrategy runs a strategy
-func (h *Handler) RunStrategy(ctx context.Context, id string, arguments *structpb.Struct, candlestickFilter *pb.CandlestickFilter) ([]models.Signal, error) {
+func (h *Handler) RunStrategy(ctx context.Context, id string, arguments *structpb.Struct, candlestickSelector *pb.CandlestickSelector) ([]models.Signal, error) {
 	// Get strategy
 	strategy, ok := strategies.Registry[id]
 	if !ok {
@@ -125,7 +125,7 @@ func (h *Handler) RunStrategy(ctx context.Context, id string, arguments *structp
 		return nil, err
 	}
 	// Get candlesticks
-	candlesticks, err := h.ListCandlesticks(ctx, candlestickFilter)
+	candlesticks, err := h.ListCandlesticks(ctx, candlestickSelector)
 	if err != nil {
 		return nil, err
 	}
@@ -147,9 +147,9 @@ func (h *Handler) ListBacktests(ctx context.Context) ([]models.Backtest, error) 
 	return h.backtestRepo.List(ctx)
 }
 
-func (h *Handler) RunBacktest(ctx context.Context, id string, parameters *structpb.Struct, BacktestConfigs *models.BacktestConfigs, candlestickFilter *pb.CandlestickFilter) (*models.Backtest, error) {
+func (h *Handler) RunBacktest(ctx context.Context, id string, parameters *structpb.Struct, BacktestConfigs *models.BacktestConfigs, candlestickSelector *pb.CandlestickSelector) (*models.Backtest, error) {
 	// Run strategy
-	signals, err := h.RunStrategy(ctx, id, parameters, candlestickFilter)
+	signals, err := h.RunStrategy(ctx, id, parameters, candlestickSelector)
 	if err != nil {
 		return nil, err
 	}
@@ -192,14 +192,14 @@ func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error)
 }
 
 // RunOptimization runs an optimization
-func (h *Handler) RunOptimization(ctx context.Context, id string, parameters map[string]*structpb.ListValue, backtestConfigs *models.BacktestConfigs, candlestickFilter *pb.CandlestickFilter) (*models.Optimization, error) {
+func (h *Handler) RunOptimization(ctx context.Context, id string, parameters map[string]*structpb.ListValue, backtestConfigs *models.BacktestConfigs, candlestickSelector *pb.CandlestickSelector) (*models.Optimization, error) {
 	// Get strategy
 	strategy, ok := strategies.Registry[id]
 	if !ok {
 		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
 	}
 	// Get candlesticks
-	candlesticks, err := h.ListCandlesticks(ctx, candlestickFilter)
+	candlesticks, err := h.ListCandlesticks(ctx, candlestickSelector)
 	if err != nil {
 		return nil, err
 	}

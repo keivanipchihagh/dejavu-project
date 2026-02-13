@@ -510,7 +510,7 @@
         }
       }
     },
-    "artemisCandlestickFilter": {
+    "artemisCandlestickSelector": {
       "type": "object",
       "properties": {
         "symbolId": {
@@ -621,8 +621,8 @@
     "artemisListCandlesticksRequest": {
       "type": "object",
       "properties": {
-        "candlestickFilter": {
-          "$ref": "#/definitions/artemisCandlestickFilter"
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
         }
       }
     },
@@ -917,8 +917,8 @@
           "$ref": "#/definitions/artemisBacktestConfigs",
           "title": "Backtest"
         },
-        "candlestickFilter": {
-          "$ref": "#/definitions/artemisCandlestickFilter",
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector",
           "title": "Candlesticks"
         }
       }
@@ -943,8 +943,8 @@
         "parameters": {
           "type": "object"
         },
-        "candlestickFilter": {
-          "$ref": "#/definitions/artemisCandlestickFilter"
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
         }
       }
     },
@@ -977,8 +977,8 @@
         "backtestConfigs": {
           "$ref": "#/definitions/artemisBacktestConfigs"
         },
-        "candlestickFilter": {
-          "$ref": "#/definitions/artemisCandlestickFilter"
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
         }
       }
     },
@@ -999,8 +999,8 @@
         "parameters": {
           "type": "object"
         },
-        "candlestickFilter": {
-          "$ref": "#/definitions/artemisCandlestickFilter"
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
         }
       }
     },

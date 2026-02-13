@@ -62,7 +62,7 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 // RunBacktest runs a backtest
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
 	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
-	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Parameters, backtestConfigs, req.CandlestickFilter)
+	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Parameters, backtestConfigs, req.CandlestickSelector)
 	if err != nil {
 		return nil, err
 	}
@@ -105,7 +105,7 @@ func (s *Server) ListBacktests(ctx context.Context, req *emptypb.Empty) (*pb.Lis
 
 // ListCandlesticks returns a list of candlesticks
 func (s *Server) ListCandlesticks(ctx context.Context, req *pb.ListCandlesticksRequest) (*pb.ListCandlesticksResponse, error) {
-	candlesticks, err := s.handler.ListCandlesticks(ctx, req.CandlestickFilter)
+	candlesticks, err := s.handler.ListCandlesticks(ctx, req.CandlestickSelector)
 	if err != nil {
 		s.logger.WithError(err).Error("Failed to get candlesticks")
 		return nil, err
@@ -151,7 +151,7 @@ func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationReq
 
 // RunIndicator runs an indicator
 func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) (*pb.RunIndicatorResponse, error) {
-	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, req.CandlestickFilter)
+	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, req.CandlestickSelector)
 	if err != nil {
 		return nil, err
 	}
@@ -169,7 +169,7 @@ func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) 
 
 // RunStrategy runs a strategy
 func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*pb.RunStrategyResponse, error) {
-	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, req.CandlestickFilter)
+	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, req.CandlestickSelector)
 	if err != nil {
 		return nil, err
 	}
@@ -186,7 +186,7 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 // RunOptimization runs an optimization
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
 	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
-	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Parameters, backtestConfigs, req.CandlestickFilter)
+	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Parameters, backtestConfigs, req.CandlestickSelector)
 	if err != nil {
 		return nil, err
 	}

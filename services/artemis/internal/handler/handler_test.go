@@ -148,9 +148,9 @@ func getMockCandlesticks() []models.CandleStick {
 	}
 }
 
-// getMockCandlestickFilter returns a mock candlestick filter for testing
-func getMockCandlestickFilter() *pb.CandlestickFilter {
-	return &pb.CandlestickFilter{
+// getMockCandlestickSelector returns a mock candlestick filter for testing
+func getMockCandlestickSelector() *pb.CandlestickSelector {
+	return &pb.CandlestickSelector{
 		SymbolId:   1,
 		BrokerId:   2,
 		IntervalId: "1h",
@@ -287,7 +287,7 @@ func TestListCandlesticks(t *testing.T) {
 		defer ts.teardown()
 
 		// Setup test data using helper functions
-		filter := getMockCandlestickFilter()
+		filter := getMockCandlestickSelector()
 		mockBroker := getMockBroker()
 		mockSymbol := getMockSymbol()
 		mockInterval := getMockInterval()
@@ -318,7 +318,7 @@ func TestListCandlesticks(t *testing.T) {
 		defer ts.teardown()
 
 		// Setup test data using helper functions
-		filter := getMockCandlestickFilter()
+		filter := getMockCandlestickSelector()
 
 		// Setup mock expectations
 		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(nil, assert.AnError).Times(1)

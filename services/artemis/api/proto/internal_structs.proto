@@ -165,7 +165,7 @@ message Series {
   repeated double values = 1;
 }
 
-message CandlestickFilter {
+message CandlestickSelector {
   int32 symbol_id    = 1;
   int32 broker_id    = 2;
   string interval_id = 3;

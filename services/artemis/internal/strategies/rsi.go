@@ -3,7 +3,7 @@ package strategies
 import (
 	"fmt"
 
-	"github.com/dejavu-project/services/artemis/internal/indicators/rsi"
+	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -11,18 +11,18 @@ import (
 
 type Rsi struct {
 	RsiArguments
-	indicator rsi.Rsi
+	indicator indicators.Rsi
 }
 
 type RsiArguments struct {
-	rsi.RsiArguments
+	indicators.RsiArguments
 	OverboughtThreshold float64 `json:"overbought_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"70"`
 	OversoldThreshold   float64 `json:"oversold_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"30"`
 }
 
 func NewRsi() *Rsi {
 	return &Rsi{
-		indicator: rsi.NewRsi(),
+		indicator: indicators.NewRsi(),
 	}
 }
 
