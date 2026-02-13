@@ -9,7 +9,7 @@ import (
 
 type Ichimoku struct{}
 
-type IchimokuConfig struct {
+type IchimokuArguments struct {
 	TenkanPeriod int             `json:"tenkan_period" validate:"gte=2,lte=50" min:"2" max:"50" step:"1" default:"9"`
 	KijunPeriod  int             `json:"kijun_period" validate:"gte=2,lte=100" min:"2" max:"100" step:"1" default:"26"`
 	SenkouSpanB  int             `json:"senkou_span_b" validate:"gte=2,lte=100" min:"2" max:"100" step:"1" default:"52"`
@@ -29,17 +29,17 @@ func NewIchimoku() *Ichimoku {
 	return &Ichimoku{}
 }
 
-func (i *Ichimoku) ParseConfig(s *structpb.Struct) (any, error) {
-	return utils.ParseConfig[IchimokuConfig](s)
+func (i *Ichimoku) ParseArguments(s *structpb.Struct) (any, error) {
+	return utils.ParseArguments[IchimokuArguments](s)
 }
 
 // Run calculates the Ichimoku values for the given parameters and candlesticks.
-func (i *Ichimoku) Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
-	parsedConfig, err := utils.ValidateConfig[IchimokuConfig](config)
+func (i *Ichimoku) Run(arguments any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
+	parsedArguments, err := utils.ValidateConfig[IchimokuArguments](arguments)
 	if err != nil {
 		return nil, err
 	}
-	out, err := i.RunTyped(parsedConfig, candlesticks)
+	out, err := i.RunTyped(parsedArguments, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -47,21 +47,21 @@ func (i *Ichimoku) Run(config any, candlesticks []hermesModels.CandleStick) (map
 }
 
 // RunTyped calculates the Ichimoku values for the given parameters and candlesticks.
-func (i *Ichimoku) RunTyped(params IchimokuConfig, candlesticks []hermesModels.CandleStick) (*IchimokuOutput, error) {
-	values := utils.ExtractFieldValues(candlesticks, params.Field)
+func (i *Ichimoku) RunTyped(args IchimokuArguments, candlesticks []hermesModels.CandleStick) (*IchimokuOutput, error) {
+	values := utils.ExtractFieldValues(candlesticks, args.Field)
 	n := len(values)
-	maxPeriod := max(params.TenkanPeriod, params.KijunPeriod, params.SenkouSpanB)
-	minRequired := maxPeriod + params.Displacement
+	maxPeriod := max(args.TenkanPeriod, args.KijunPeriod, args.SenkouSpanB)
+	minRequired := maxPeriod + args.Displacement
 
 	if n < minRequired {
 		return nil, pkg.ErrInsufficientCandles
 	}
 
-	tenkanSen := calculateMidpoint(values, params.TenkanPeriod)
-	kijunSen := calculateMidpoint(values, params.KijunPeriod)
+	tenkanSen := calculateMidpoint(values, args.TenkanPeriod)
+	kijunSen := calculateMidpoint(values, args.KijunPeriod)
 	senkouSpanA := calculateSenkouSpanA(tenkanSen, kijunSen)
-	senkouSpanB := calculateMidpoint(values, params.SenkouSpanB)
-	chikouSpan := calculateChikouSpan(values, params.Displacement)
+	senkouSpanB := calculateMidpoint(values, args.SenkouSpanB)
+	chikouSpan := calculateChikouSpan(values, args.Displacement)
 
 	return &IchimokuOutput{
 		TenkanSen:   tenkanSen,

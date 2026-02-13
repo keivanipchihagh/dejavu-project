@@ -9,7 +9,7 @@ import (
 
 type Rsi struct{}
 
-type RsiConfig struct {
+type RsiArguments struct {
 	Period int             `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"14"`
 	Field  utils.FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
@@ -22,17 +22,17 @@ func NewRsi() Rsi {
 	return Rsi{}
 }
 
-func (i Rsi) ParseConfig(s *structpb.Struct) (any, error) {
-	return utils.ParseConfig[RsiConfig](s)
+func (i Rsi) ParseArguments(s *structpb.Struct) (any, error) {
+	return utils.ParseArguments[RsiArguments](s)
 }
 
 // Run calculates the RSI values for the given parameters and candlesticks.
-func (i Rsi) Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
-	parsedConfig, err := utils.ValidateConfig[RsiConfig](config)
+func (i Rsi) Run(args any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
+	parsedArgs, err := utils.ValidateConfig[RsiArguments](args)
 	if err != nil {
 		return nil, err
 	}
-	out, err := i.RunTyped(parsedConfig, candlesticks)
+	out, err := i.RunTyped(parsedArgs, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -40,10 +40,10 @@ func (i Rsi) Run(config any, candlesticks []hermesModels.CandleStick) (map[strin
 }
 
 // RunTyped calculates the RSI values for the given parameters and candlesticks.
-func (i Rsi) RunTyped(params RsiConfig, candlesticks []hermesModels.CandleStick) (*RsiOutput, error) {
-	values := utils.ExtractFieldValues(candlesticks, params.Field)
+func (i Rsi) RunTyped(args RsiArguments, candlesticks []hermesModels.CandleStick) (*RsiOutput, error) {
+	values := utils.ExtractFieldValues(candlesticks, args.Field)
 	n := len(values)
-	if n < params.Period+1 {
+	if n < args.Period+1 {
 		return nil, pkg.ErrInsufficientCandles
 	}
 
@@ -52,23 +52,18 @@ func (i Rsi) RunTyped(params RsiConfig, candlesticks []hermesModels.CandleStick)
 	avgGain := utils.Average(gains)
 	avgLoss := utils.Average(losses)
 
-	// Initialize the RSI slice with nil values for the first period elements
-	// rsi[0, params.Period) are nil
-	rsi := make([]float64, n-params.Period)
+	// Initialize the RSI slice
+	rsi := make([]float64, n)
 
 	// Calculate the first RSI value
-	// rsi[params.Period] is calculated
-	firstRsi := calculateRSI(avgGain, avgLoss)
-	rsi[0] = firstRsi
+	rsi[args.Period] = calculateRSI(avgGain, avgLoss)
 
 	// Calculate the remaining RSI values
-	// rsi[params.Period + 1, n) are calculated
-	for j := 1; j < n-params.Period; j++ {
-		period := float64(params.Period)
+	for j := args.Period + 1; j < n; j++ {
+		period := float64(args.Period)
 		avgGain = (avgGain*(period-1) + gains[j-1]) / period
 		avgLoss = (avgLoss*(period-1) + losses[j-1]) / period
-		rsiValue := calculateRSI(avgGain, avgLoss)
-		rsi[j] = rsiValue
+		rsi[j] = calculateRSI(avgGain, avgLoss)
 	}
 	return &RsiOutput{Rsi: rsi}, nil
 }

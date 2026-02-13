@@ -90,14 +90,14 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickFilter *pb.Ca
 }
 
 // RunIndicator runs an indicator
-func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *structpb.Struct, candlestickFilter *pb.CandlestickFilter) (map[string][]float64, error) {
+func (h *Handler) RunIndicator(ctx context.Context, id string, arguments *structpb.Struct, candlestickFilter *pb.CandlestickFilter) (map[string][]float64, error) {
 	// Get indicator
 	indicator, ok := indicators.Registry[id]
 	if !ok {
 		return nil, status.Error(codes.NotFound, pkg.ErrIndicatorNotFound.Error())
 	}
-	// Parse the parameters
-	parsedParams, err := indicator.ParseConfig(parameters)
+	// Parse arguments
+	parsedArguments, err := indicator.ParseArguments(arguments)
 	if err != nil {
 		return nil, err
 	}
@@ -107,7 +107,7 @@ func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *struc
 		return nil, err
 	}
 	// Run indicator
-	values, err := indicator.Run(parsedParams, candlesticks)
+	values, err := indicator.Run(parsedArguments, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -115,15 +115,15 @@ func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *struc
 }
 
 // RunStrategy runs a strategy
-func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *structpb.Struct, candlestickFilter *pb.CandlestickFilter) ([]models.Signal, error) {
+func (h *Handler) RunStrategy(ctx context.Context, id string, arguments *structpb.Struct, candlestickFilter *pb.CandlestickFilter) ([]models.Signal, error) {
 	// Get strategy
 	strategy, ok := strategies.Registry[id]
 	if !ok {
 		h.logger.WithField("strategy_id", id).Warn("strategy not found")
 		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
 	}
-	// Parse the config
-	parsedConfig, err := strategy.ParseConfig(parameters)
+	// Parse arguments
+	parsedArguments, err := strategy.ParseArguments(arguments)
 	if err != nil {
 		return nil, err
 	}
@@ -133,7 +133,7 @@ func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *struct
 		return nil, err
 	}
 	// Run indicator
-	values, err := strategy.Run(parsedConfig, candlesticks)
+	values, err := strategy.Run(parsedArguments, candlesticks)
 	if err != nil {
 		return nil, err
 	}

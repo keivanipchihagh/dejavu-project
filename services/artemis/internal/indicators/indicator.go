@@ -8,19 +8,19 @@ import (
 )
 
 var Registry = map[string]LegacyIndicator{
-	"rsi":      &LegacyAdapter[rsi.RsiConfig]{indicator: rsi.NewRsi()},
-	"ichimoku": &LegacyAdapter[ichimoku.IchimokuConfig]{indicator: ichimoku.NewIchimoku()},
+	"rsi":      &LegacyAdapter[rsi.RsiArguments]{indicator: rsi.NewRsi()},
+	"ichimoku": &LegacyAdapter[ichimoku.IchimokuArguments]{indicator: ichimoku.NewIchimoku()},
 }
 
 // Generic strategy interface that allows specific output types
 type Indicator[T any] interface {
-	ParseConfig(*structpb.Struct) (any, error)
+	ParseArguments(*structpb.Struct) (any, error)
 	Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error)
 }
 
 // Generic strategy interface that allows specific output types
 type LegacyIndicator interface {
-	ParseConfig(*structpb.Struct) (any, error)
+	ParseArguments(*structpb.Struct) (any, error)
 	Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error)
 }
 
@@ -29,8 +29,8 @@ type LegacyAdapter[T any] struct {
 	indicator Indicator[T]
 }
 
-func (a *LegacyAdapter[T]) ParseConfig(s *structpb.Struct) (any, error) {
-	return a.indicator.ParseConfig(s)
+func (a *LegacyAdapter[T]) ParseArguments(s *structpb.Struct) (any, error) {
+	return a.indicator.ParseArguments(s)
 }
 
 func (a *LegacyAdapter[T]) Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {

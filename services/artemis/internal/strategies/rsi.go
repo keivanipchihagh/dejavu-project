@@ -12,12 +12,12 @@ import (
 )
 
 type Rsi struct {
-	RsiConfig
+	RsiArguments
 	indicator rsi.Rsi
 }
 
-type RsiConfig struct {
-	rsi.RsiConfig
+type RsiArguments struct {
+	rsi.RsiArguments
 	OverboughtThreshold float64 `json:"overbought_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"70"`
 	OversoldThreshold   float64 `json:"oversold_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"30"`
 }
@@ -28,54 +28,51 @@ func NewRsi() *Rsi {
 	}
 }
 
-func (s *Rsi) ParseConfig(config *structpb.Struct) (any, error) {
-	return utils.ParseConfig[RsiConfig](config)
+func (s *Rsi) ParseArguments(arguments *structpb.Struct) (any, error) {
+	return utils.ParseArguments[RsiArguments](arguments)
+}
+
+func (s *Rsi) Run(arguments any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {
+	parsedArguments, err := utils.ValidateConfig[RsiArguments](arguments)
+	if err != nil {
+		return nil, err
+	}
+	return s.RunTyped(parsedArguments, candlesticks)
 }
 
 // Run generates trading signals based on RSI overbought/oversold conditions
-func (s *Rsi) Run(config any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {
-	params, err := utils.ValidateConfig[RsiConfig](config)
+func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {
+	args, err := utils.ValidateConfig[RsiArguments](arguments)
 	if err != nil {
 		return nil, err
 	}
 
 	// Calculate the RSI values using the indicator
-	rsiOutput, err := s.indicator.RunTyped(params.RsiConfig, candlesticks)
+	rsiOutput, err := s.indicator.RunTyped(args.RsiArguments, candlesticks)
 	if err != nil {
 		return nil, fmt.Errorf("failed to calculate RSI: %w", err)
 	}
 
-	rsiValues := rsiOutput.Rsi
-	signals := make([]models.Signal, 0, len(rsiValues))
+	signals := make([]models.Signal, 0, len(rsiOutput.Rsi))
+	for i, candlestick := range candlesticks {
+		rsiValue := rsiOutput.Rsi[i]
 
-	// Generate signals based on RSI overbought/oversold conditions
-	// RSI calculation reduces the number of values, so we need to align with candlesticks
-	rsiPeriod := len(candlesticks) - len(rsiValues)
+		var orderSide order.OrderSide
+		var createSignal bool
 
-	for i, rsiValue := range rsiValues {
-		// Get the corresponding candlestick
-		candlestickIndex := rsiPeriod + i
-		if candlestickIndex >= len(candlesticks) {
-			continue
-		}
-		candlestick := candlesticks[candlestickIndex]
-
-		var signalSide order.OrderSide
-		var shouldCreateSignal bool
-
-		// Generate sell signal (overbought)
-		if rsiValue > params.OverboughtThreshold {
-			signalSide = order.OrderSideSell
-			shouldCreateSignal = true
-		} else if rsiValue < params.OversoldThreshold {
-			// Generate buy signal (oversold)
-			signalSide = order.OrderSideBuy
-			shouldCreateSignal = true
+		// Sell signal (overbought)
+		if rsiValue > args.OverboughtThreshold {
+			orderSide = order.OrderSideSell
+			createSignal = true
+		} else if rsiValue < args.OversoldThreshold {
+			// Buy signal (oversold)
+			orderSide = order.OrderSideBuy
+			createSignal = true
 		}
 
-		// Create a signal only if we have a valid signal condition
-		if shouldCreateSignal {
-			signal, err := models.NewSignal(signalSide, candlestick.Timestamp)
+		// Create a signal
+		if createSignal {
+			signal, err := models.NewSignal(orderSide, candlestick.Timestamp)
 			if err != nil {
 				return nil, fmt.Errorf("failed to create signal: %w", err)
 			}

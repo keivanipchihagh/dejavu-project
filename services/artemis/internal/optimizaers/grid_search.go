@@ -33,18 +33,18 @@ func NewGridSearchWithWorkers(backtestConfig *models.BacktestConfigs) (Optimizer
 	}, nil
 }
 
-func (o *GridSearch) Run(strategy strategies.LegacyStrategy, parametersGrid []*structpb.Struct, candlesticks []hermesModels.CandleStick) (*models.Optimization, error) {
+func (o *GridSearch) Run(strategy strategies.LegacyStrategy, argumentsGrid []*structpb.Struct, candlesticks []hermesModels.CandleStick) (*models.Optimization, error) {
 
-	backtests := make([]models.Backtest, len(parametersGrid))
+	backtests := make([]models.Backtest, len(argumentsGrid))
 
-	for i, params := range parametersGrid {
+	for i, arguments := range argumentsGrid {
 		// Parse strategy
-		config, err := strategy.ParseConfig(params)
+		parsedArguments, err := strategy.ParseArguments(arguments)
 		if err != nil {
 			return nil, err
 		}
 		// Get signals
-		signals, err := strategy.Run(config, candlesticks)
+		signals, err := strategy.Run(parsedArguments, candlesticks)
 		if err != nil {
 			return nil, err
 		}

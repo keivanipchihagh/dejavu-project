@@ -7,18 +7,18 @@ import (
 )
 
 var Registry = map[string]LegacyStrategy{
-	"rsi": &LegacyAdapter[RsiConfig]{strategy: NewRsi()},
+	"rsi": &LegacyAdapter[RsiArguments]{strategy: NewRsi()},
 }
 
 // Generic strategy interface that allows specific output types
 type Strategy[T any] interface {
-	ParseConfig(*structpb.Struct) (any, error)
+	ParseArguments(*structpb.Struct) (any, error)
 	Run(params any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error)
 }
 
 // Legacy interface for backward compatibility
 type LegacyStrategy interface {
-	ParseConfig(*structpb.Struct) (any, error)
+	ParseArguments(*structpb.Struct) (any, error)
 	Run(params any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error)
 }
 
@@ -27,8 +27,8 @@ type LegacyAdapter[T any] struct {
 	strategy Strategy[T]
 }
 
-func (a *LegacyAdapter[T]) ParseConfig(s *structpb.Struct) (any, error) {
-	return a.strategy.ParseConfig(s)
+func (a *LegacyAdapter[T]) ParseArguments(s *structpb.Struct) (any, error) {
+	return a.strategy.ParseArguments(s)
 }
 
 func (a *LegacyAdapter[T]) Run(params any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {

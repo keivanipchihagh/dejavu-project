@@ -14,7 +14,7 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-func ParseConfig[T any](reqParams *structpb.Struct) (T, error) {
+func ParseArguments[T any](reqParams *structpb.Struct) (T, error) {
 	var result T
 	data, err := protojson.Marshal(reqParams)
 	if err != nil {
