@@ -204,7 +204,7 @@ func TestTrade_String(t *testing.T) {
 				Price:      50.25,
 				Commission: 2.50,
 			},
-			expected: "Trade{Id: 123e4567-e89b-12d3-a456-426614174000, Side: buy, Quantity: 100, Price: 50.25, Commission: 2.5}",
+			expected: "Trade{Id: 123e4567-e89b-12d3-a456-426614174000, Quantity: 100, Price: 50.25, Commission: 2.5}",
 		},
 		{
 			name: "Sell trade string representation",
@@ -214,7 +214,7 @@ func TestTrade_String(t *testing.T) {
 				Price:      25.75,
 				Commission: 1.25,
 			},
-			expected: "Trade{Id: 987fcdeb-51a2-43d7-8f9e-123456789abc, Side: sell, Quantity: 50, Price: 25.75, Commission: 1.25}",
+			expected: "Trade{Id: 987fcdeb-51a2-43d7-8f9e-123456789abc, Quantity: -50, Price: 25.75, Commission: 1.25}",
 		},
 		{
 			name: "Trade with zero commission",
@@ -224,7 +224,7 @@ func TestTrade_String(t *testing.T) {
 				Price:      100.0,
 				Commission: 0.0,
 			},
-			expected: "Trade{Id: 456e7890-e89b-12d3-a456-426614174000, Side: buy, Quantity: 10, Price: 100, Commission: 0}",
+			expected: "Trade{Id: 456e7890-e89b-12d3-a456-426614174000, Quantity: 10, Price: 100, Commission: 0}",
 		},
 	}
 

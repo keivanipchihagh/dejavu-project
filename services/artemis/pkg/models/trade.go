@@ -11,7 +11,7 @@ import (
 
 type Trade struct {
 	Id         uuid.UUID `json:"id" validate:"required"`
-	Quantity   float64   `json:"quantity" validate:"required,gt=0"`
+	Quantity   float64   `json:"quantity" validate:"required,ne=0"`
 	Price      float64   `json:"price" validate:"required,gt=0"`
 	Commission float64   `json:"commission" validate:"required,gte=0"`
 	CreatedAt  time.Time `json:"created_at"`
@@ -25,7 +25,7 @@ func NewTrade(
 	createdAt time.Time,
 ) (*Trade, error) {
 
-	if quantity <= 0 {
+	if quantity == 0 {
 		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
 	}
 	if price <= 0 {
