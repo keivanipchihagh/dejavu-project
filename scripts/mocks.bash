@@ -15,3 +15,4 @@ find . -name "*_mock.go" -type f -delete
 
 # Generate mock files
 go generate ./...
+echo "Mock files generated."

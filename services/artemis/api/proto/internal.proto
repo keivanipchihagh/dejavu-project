@@ -90,7 +90,7 @@ service ArtemisService {
         };
     }
     // Intervals
-   rpc ListIntervals (google.protobuf.Empty) returns (ListIntervalsResponse) {
+    rpc ListIntervals (google.protobuf.Empty) returns (ListIntervalsResponse) {
         option (google.api.http) = {
             get: "/api/v1/intervals"
         };
@@ -201,12 +201,9 @@ message GetBacktestResponse {
 //-----------------------------------------------------------------------------
 
 message RunBacktestRequest {
-    // Strategy
     string id                            = 1;
     google.protobuf.Struct parameters    = 2;
-    // Backtest
     BacktestConfigs backtest_configs     = 3;
-    // Candlesticks
     repeated Candlestick candlesticks    = 4;
 }
 

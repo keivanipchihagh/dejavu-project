@@ -4,8 +4,6 @@ set -euo pipefail
 DOCKER_IMG="rvolosatovs/protoc:v5.0.0"
 SERVICES_DIR="./services"
 
-echo "=== Generating Go Protobufs ==="
-
 for svc_path in "$SERVICES_DIR"/*; do
   svc_name="$(basename "$svc_path")"
   proto_dir="$svc_path/api/proto"
@@ -13,8 +11,6 @@ for svc_path in "$SERVICES_DIR"/*; do
 
   # Skip if no proto directory
   [ -d "$proto_dir" ] || continue
-
-  echo "- Generating protos for \"$svc_name\": $proto_dir -> $out_dir"
 
   # Make sure output directory exists
   mkdir -p "$out_dir"
@@ -36,3 +32,4 @@ for svc_path in "$SERVICES_DIR"/*; do
             --openapiv2_out=/out \
     '
 done
+echo "Proto files generated."

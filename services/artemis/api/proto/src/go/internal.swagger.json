@@ -907,23 +907,20 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string",
-          "title": "Strategy"
+          "type": "string"
         },
         "parameters": {
           "type": "object"
         },
         "backtestConfigs": {
-          "$ref": "#/definitions/artemisBacktestConfigs",
-          "title": "Backtest"
+          "$ref": "#/definitions/artemisBacktestConfigs"
         },
         "candlesticks": {
           "type": "array",
           "items": {
             "type": "object",
             "$ref": "#/definitions/artemisCandlestick"
-          },
-          "title": "Candlesticks"
+          }
         }
       }
     },

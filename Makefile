@@ -11,4 +11,7 @@ docker:
 	docker compose up -d --build
 
 test:
-	go test ./...
+	bash ./scripts/test.sh
+
+lint:
+	bash ./scripts/lint.sh

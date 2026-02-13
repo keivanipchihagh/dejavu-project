@@ -744,13 +744,10 @@ type RunBacktestRequest struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	// Strategy
-	Id         string           `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Parameters *structpb.Struct `protobuf:"bytes,2,opt,name=parameters,proto3" json:"parameters,omitempty"`
-	// Backtest
+	Id              string           `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Parameters      *structpb.Struct `protobuf:"bytes,2,opt,name=parameters,proto3" json:"parameters,omitempty"`
 	BacktestConfigs *BacktestConfigs `protobuf:"bytes,3,opt,name=backtest_configs,json=backtestConfigs,proto3" json:"backtest_configs,omitempty"`
-	// Candlesticks
-	Candlesticks []*Candlestick `protobuf:"bytes,4,rep,name=candlesticks,proto3" json:"candlesticks,omitempty"`
+	Candlesticks    []*Candlestick   `protobuf:"bytes,4,rep,name=candlesticks,proto3" json:"candlesticks,omitempty"`
 }
 
 func (x *RunBacktestRequest) Reset() {
