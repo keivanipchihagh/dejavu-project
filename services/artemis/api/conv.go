@@ -1,8 +1,11 @@
 package api
 
 import (
+	"time"
+
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/samber/lo"
 )
 
 // candlestickToProto converts a candlestick to a proto candlestick
@@ -21,6 +24,44 @@ func candlestickToProto(candlestick *models.CandleStick) *pb.Candlestick {
 		Close:     candlestick.Close,
 		Volume:    candlestick.Volume,
 	}
+}
+
+// candlesticksToProtos converts a list of candlesticks to a list of proto candlesticks
+func candlesticksToProtos(candlesticks []models.CandleStick) []*pb.Candlestick {
+	if candlesticks == nil {
+		return []*pb.Candlestick{}
+	}
+	return lo.Map(candlesticks, func(candlestick models.CandleStick, _ int) *pb.Candlestick {
+		return candlestickToProto(&candlestick)
+	})
+}
+
+// candlestickToModel converts a proto candlestick to a candlestick model
+func candlestickToModel(candlestick *pb.Candlestick) models.CandleStick {
+	if candlestick == nil {
+		return models.CandleStick{}
+	}
+	return models.CandleStick{
+		Timestamp: time.Unix(candlestick.Timestamp, 0),
+		Broker:    candlestick.Broker,
+		Symbol:    candlestick.Symbol,
+		Interval:  candlestick.Interval,
+		Open:      candlestick.Open,
+		High:      candlestick.High,
+		Low:       candlestick.Low,
+		Close:     candlestick.Close,
+		Volume:    candlestick.Volume,
+	}
+}
+
+// candlesticksToModels converts a list of proto candlesticks to a list of candlestick models
+func candlesticksToModels(candlesticks []*pb.Candlestick) []models.CandleStick {
+	if candlesticks == nil {
+		return []models.CandleStick{}
+	}
+	return lo.Map(candlesticks, func(candlestick *pb.Candlestick, _ int) models.CandleStick {
+		return candlestickToModel(candlestick)
+	})
 }
 
 // tradeToProto converts a trade to a proto trade
@@ -44,6 +85,16 @@ func signalToProto(signal models.Signal) *pb.Signal {
 		Side:      pb.SignalSide(signal.Side),
 		CreatedAt: signal.CreatedAt.Unix(),
 	}
+}
+
+// signalsToProtos converts a list of signals to a list of proto signals
+func signalsToProtos(signals []models.Signal) []*pb.Signal {
+	if signals == nil {
+		return []*pb.Signal{}
+	}
+	return lo.Map(signals, func(signal models.Signal, _ int) *pb.Signal {
+		return signalToProto(signal)
+	})
 }
 
 // orderToProto converts an order to a proto order
@@ -130,6 +181,16 @@ func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 	}
 }
 
+// backtestsToProtos converts a list of backtests to a list of proto backtests
+func backtestsToProtos(backtests []models.Backtest) []*pb.Backtest {
+	if backtests == nil {
+		return []*pb.Backtest{}
+	}
+	return lo.Map(backtests, func(backtest models.Backtest, _ int) *pb.Backtest {
+		return backtestToProto(&backtest)
+	})
+}
+
 // strategyToProto converts a strategy to a proto strategy
 func strategyToProto(strategy *models.Strategy) *pb.Strategy {
 	return &pb.Strategy{
@@ -140,6 +201,16 @@ func strategyToProto(strategy *models.Strategy) *pb.Strategy {
 		Category:    strategy.Category,
 		Tags:        strategy.Tags,
 	}
+}
+
+// strategiesToProtos converts a list of strategies to a list of proto strategies
+func strategiesToProtos(strategies []models.Strategy) []*pb.Strategy {
+	if strategies == nil {
+		return []*pb.Strategy{}
+	}
+	return lo.Map(strategies, func(strategy models.Strategy, _ int) *pb.Strategy {
+		return strategyToProto(&strategy)
+	})
 }
 
 // optimizationToProto converts an optimization to a proto optimization
@@ -156,6 +227,16 @@ func optimizationToProto(optimization *models.Optimization) *pb.Optimization {
 	}
 }
 
+// optimizationsToProtos converts a list of optimizations to a list of proto optimizations
+func optimizationsToProtos(optimizations []models.Optimization) []*pb.Optimization {
+	if optimizations == nil {
+		return []*pb.Optimization{}
+	}
+	return lo.Map(optimizations, func(optimization models.Optimization, _ int) *pb.Optimization {
+		return optimizationToProto(&optimization)
+	})
+}
+
 // indicatorToProto converts an indicator to a proto indicator
 func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
 	return &pb.Indicator{
@@ -166,6 +247,16 @@ func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
 		Category:    indicator.Category,
 		Tags:        indicator.Tags,
 	}
+}
+
+// indicatorsToProtos converts a list of indicators to a list of proto indicators
+func indicatorsToProtos(indicators []models.Indicator) []*pb.Indicator {
+	if indicators == nil {
+		return []*pb.Indicator{}
+	}
+	return lo.Map(indicators, func(indicator models.Indicator, _ int) *pb.Indicator {
+		return indicatorToProto(&indicator)
+	})
 }
 
 // ValuesToProto converts a list of float64 to a proto series
@@ -194,6 +285,16 @@ func brokerToProto(broker *models.Broker) *pb.Broker {
 	}
 }
 
+// brokersToProtos converts a list of brokers to a list of proto brokers
+func brokersToProtos(brokers []models.Broker) []*pb.Broker {
+	if brokers == nil {
+		return []*pb.Broker{}
+	}
+	return lo.Map(brokers, func(broker models.Broker, _ int) *pb.Broker {
+		return brokerToProto(&broker)
+	})
+}
+
 // symbolToProto converts a symbol to a proto symbol
 func symbolToProto(symbol *models.Symbol) *pb.Symbol {
 	if symbol == nil {
@@ -205,6 +306,16 @@ func symbolToProto(symbol *models.Symbol) *pb.Symbol {
 	}
 }
 
+// symbolsToProtos converts a list of symbols to a list of proto symbols
+func symbolsToProtos(symbols []models.Symbol) []*pb.Symbol {
+	if symbols == nil {
+		return []*pb.Symbol{}
+	}
+	return lo.Map(symbols, func(symbol models.Symbol, _ int) *pb.Symbol {
+		return symbolToProto(&symbol)
+	})
+}
+
 // intervalToProto converts an interval to a proto interval
 func intervalToProto(interval *models.Interval) *pb.Interval {
 	if interval == nil {
@@ -214,4 +325,14 @@ func intervalToProto(interval *models.Interval) *pb.Interval {
 		Id:   interval.Id,
 		Name: interval.Name,
 	}
+}
+
+// intervalsToProtos converts a list of intervals to a list of proto intervals
+func intervalsToProtos(intervals []models.Interval) []*pb.Interval {
+	if intervals == nil {
+		return []*pb.Interval{}
+	}
+	return lo.Map(intervals, func(interval models.Interval, _ int) *pb.Interval {
+		return intervalToProto(&interval)
+	})
 }

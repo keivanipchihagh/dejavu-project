@@ -34,13 +34,8 @@ func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.Li
 	if err != nil {
 		return nil, err
 	}
-
-	indicatorStructs := lo.Map(indicators, func(indicator models.Indicator, _ int) *pb.Indicator {
-		return indicatorToProto(&indicator)
-	})
-
 	return &pb.ListIndicatorsResponse{
-		Indicators: indicatorStructs,
+		Indicators: indicatorsToProtos(indicators),
 	}, nil
 }
 
@@ -50,27 +45,23 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 	if err != nil {
 		return nil, err
 	}
-
-	strategyStructs := lo.Map(strategies, func(strategy models.Strategy, _ int) *pb.Strategy {
-		return strategyToProto(&strategy)
-	})
 	return &pb.ListStrategiesResponse{
-		Strategies: strategyStructs,
+		Strategies: strategiesToProtos(strategies),
 	}, nil
 }
 
 // RunBacktest runs a backtest
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
 	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
-	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Parameters, backtestConfigs, req.CandlestickSelector)
+	// Convert candlesticks to models
+	candlesticks := candlesticksToModels(req.Candlesticks)
+	// Run backtest
+	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Parameters, backtestConfigs, candlesticks)
 	if err != nil {
 		return nil, err
 	}
-
-	backtestStruct := backtestToProto(backtest)
-
 	return &pb.RunBacktestResponse{
-		Backtest: backtestStruct,
+		Backtest: backtestToProto(backtest),
 	}, nil
 }
 
@@ -81,7 +72,6 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 	if err != nil {
 		return nil, err
 	}
-
 	return &pb.GetBacktestResponse{
 		Backtest: backtestToProto(backtest),
 	}, nil
@@ -93,13 +83,8 @@ func (s *Server) ListBacktests(ctx context.Context, req *emptypb.Empty) (*pb.Lis
 	if err != nil {
 		return nil, err
 	}
-
-	backtestStructs := lo.Map(backtests, func(backtest models.Backtest, _ int) *pb.Backtest {
-		return backtestToProto(&backtest)
-	})
-
 	return &pb.ListBacktestsResponse{
-		Backtests: backtestStructs,
+		Backtests: backtestsToProtos(backtests),
 	}, nil
 }
 
@@ -110,13 +95,8 @@ func (s *Server) ListCandlesticks(ctx context.Context, req *pb.ListCandlesticksR
 		s.logger.WithError(err).Error("Failed to get candlesticks")
 		return nil, err
 	}
-
-	candlestickStructs := lo.Map(candlesticks, func(candlestick models.CandleStick, _ int) *pb.Candlestick {
-		return candlestickToProto(&candlestick)
-	})
-
 	return &pb.ListCandlesticksResponse{
-		Candlesticks: candlestickStructs,
+		Candlesticks: candlesticksToProtos(candlesticks),
 	}, nil
 }
 
@@ -126,13 +106,8 @@ func (s *Server) ListOptimizations(ctx context.Context, req *emptypb.Empty) (*pb
 	if err != nil {
 		return nil, err
 	}
-
-	optimizationStructs := lo.Map(optimizations, func(optimization models.Optimization, _ int) *pb.Optimization {
-		return optimizationToProto(&optimization)
-	})
-
 	return &pb.ListOptimizationsResponse{
-		Optimizations: optimizationStructs,
+		Optimizations: optimizationsToProtos(optimizations),
 	}, nil
 }
 
@@ -143,7 +118,6 @@ func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationReq
 	if err != nil {
 		return nil, err
 	}
-
 	return &pb.GetOptimizationResponse{
 		Optimization: optimizationToProto(optimization),
 	}, nil
@@ -151,7 +125,10 @@ func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationReq
 
 // RunIndicator runs an indicator
 func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) (*pb.RunIndicatorResponse, error) {
-	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, req.CandlestickSelector)
+	// Convert candlesticks to models
+	candlesticks := candlesticksToModels(req.Candlesticks)
+	// Run indicator
+	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -169,32 +146,32 @@ func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) 
 
 // RunStrategy runs a strategy
 func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*pb.RunStrategyResponse, error) {
-	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, req.CandlestickSelector)
+	// Convert candlesticks to models
+	candlesticks := candlesticksToModels(req.Candlesticks)
+	// Run strategy
+	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
-
-	signalStructs := lo.Map(signals, func(signal models.Signal, _ int) *pb.Signal {
-		return signalToProto(signal)
-	})
-
 	return &pb.RunStrategyResponse{
-		Signals: signalStructs,
+		Signals: signalsToProtos(signals),
 	}, nil
 }
 
 // RunOptimization runs an optimization
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
 	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
-	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Parameters, backtestConfigs, req.CandlestickSelector)
+	// Convert candlesticks to models
+	candlesticks := lo.Map(req.Candlesticks, func(candlestick *pb.Candlestick, _ int) models.CandleStick {
+		return candlestickToModel(candlestick)
+	})
+	// Run optimization
+	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Parameters, backtestConfigs, candlesticks)
 	if err != nil {
 		return nil, err
 	}
-
-	optimizationStruct := optimizationToProto(optimization)
-
 	return &pb.RunOptimizationResponse{
-		Optimization: optimizationStruct,
+		Optimization: optimizationToProto(optimization),
 	}, nil
 }
 
@@ -204,13 +181,8 @@ func (s *Server) ListBrokers(ctx context.Context, req *emptypb.Empty) (*pb.ListB
 	if err != nil {
 		return nil, err
 	}
-
-	brokerStructs := lo.Map(brokers, func(broker models.Broker, _ int) *pb.Broker {
-		return brokerToProto(&broker)
-	})
-
 	return &pb.ListBrokersResponse{
-		Brokers: brokerStructs,
+		Brokers: brokersToProtos(brokers),
 	}, nil
 }
 
@@ -220,13 +192,8 @@ func (s *Server) ListSymbols(ctx context.Context, req *emptypb.Empty) (*pb.ListS
 	if err != nil {
 		return nil, err
 	}
-
-	symbolStructs := lo.Map(symbols, func(symbol models.Symbol, _ int) *pb.Symbol {
-		return symbolToProto(&symbol)
-	})
-
 	return &pb.ListSymbolsResponse{
-		Symbols: symbolStructs,
+		Symbols: symbolsToProtos(symbols),
 	}, nil
 }
 
@@ -236,12 +203,7 @@ func (s *Server) ListIntervals(ctx context.Context, req *emptypb.Empty) (*pb.Lis
 	if err != nil {
 		return nil, err
 	}
-
-	intervalStructs := lo.Map(intervals, func(interval models.Interval, _ int) *pb.Interval {
-		return intervalToProto(&interval)
-	})
-
 	return &pb.ListIntervalsResponse{
-		Intervals: intervalStructs,
+		Intervals: intervalsToProtos(intervals),
 	}, nil
 }

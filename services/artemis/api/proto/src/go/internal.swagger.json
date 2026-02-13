@@ -917,8 +917,12 @@
           "$ref": "#/definitions/artemisBacktestConfigs",
           "title": "Backtest"
         },
-        "candlestickSelector": {
-          "$ref": "#/definitions/artemisCandlestickSelector",
+        "candlesticks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisCandlestick"
+          },
           "title": "Candlesticks"
         }
       }
@@ -943,8 +947,12 @@
         "parameters": {
           "type": "object"
         },
-        "candlestickSelector": {
-          "$ref": "#/definitions/artemisCandlestickSelector"
+        "candlesticks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisCandlestick"
+          }
         }
       }
     },
@@ -977,8 +985,12 @@
         "backtestConfigs": {
           "$ref": "#/definitions/artemisBacktestConfigs"
         },
-        "candlestickSelector": {
-          "$ref": "#/definitions/artemisCandlestickSelector"
+        "candlesticks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisCandlestick"
+          }
         }
       }
     },
@@ -999,8 +1011,12 @@
         "parameters": {
           "type": "object"
         },
-        "candlestickSelector": {
-          "$ref": "#/definitions/artemisCandlestickSelector"
+        "candlesticks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisCandlestick"
+          }
         }
       }
     },
