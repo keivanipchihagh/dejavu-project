@@ -58,14 +58,11 @@ func (s *Service) Start(service *service.Service) {
 	// Initialize repositories
 	userRepo := repositories.NewUserRepository(service.Name, postgresClient)
 	backtestRepo := artemisRepo.NewBacktestRepository(service.Name, postgresClient)
-	symbolRepo := repositories.NewSymbolRepository(service.Name, postgresClient)
-	brokerRepo := repositories.NewBrokerRepository(service.Name, postgresClient)
-	intervalRepo := repositories.NewIntervalRepository(service.Name, postgresClient)
 
 	s.ctx = service.Ctx
 
 	// Initialize modules
-	handler := handlers.NewHandler(service.Name, userRepo, backtestRepo, symbolRepo, brokerRepo, intervalRepo, jwtService)
+	handler := handlers.NewHandler(service.Name, userRepo, backtestRepo, jwtService)
 
 	// Initialie Handlers
 	server := api.NewServer(handler)

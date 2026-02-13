@@ -7,7 +7,7 @@ import (
 	"errors"
 
 	"github.com/dejavu-project/pkg/postgres"
-	"github.com/dejavu-project/services/apollo/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/jackc/pgx/v4"
 	"github.com/sirupsen/logrus"
 )

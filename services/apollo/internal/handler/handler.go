@@ -18,9 +18,6 @@ type Handler struct {
 	Mux          *http.ServeMux
 	userRepo     repositories.UserRepository
 	backtestRepo artemisRepositories.BacktestRepository
-	symbolRepo   repositories.SymbolRepository
-	brokerRepo   repositories.BrokerRepository
-	intervalRepo repositories.IntervalRepository
 	jwtService   jwt.JwtService
 }
 
@@ -28,18 +25,11 @@ func NewHandler(
 	serviceName string,
 	userRepo repositories.UserRepository,
 	backtestRepo artemisRepositories.BacktestRepository,
-	symbolRepo repositories.SymbolRepository,
-	brokerRepo repositories.BrokerRepository,
-	intervalRepo repositories.IntervalRepository,
-
 	jwtService jwt.JwtService,
 ) *Handler {
 	return &Handler{
 		serviceName:  serviceName,
 		userRepo:     userRepo,
-		symbolRepo:   symbolRepo,
-		brokerRepo:   brokerRepo,
-		intervalRepo: intervalRepo,
 		backtestRepo: backtestRepo,
 		jwtService:   jwtService,
 	}
@@ -100,25 +90,3 @@ func (h *Handler) SignIn(ctx context.Context, email, password string) (string, e
 	return accessToken, nil
 }
 
-// ListBrokers returns a list of brokers
-func (h *Handler) ListBrokers(ctx context.Context) ([]models.Broker, error) {
-	return h.brokerRepo.List(ctx)
-}
-
-// ListSymbols returns a list of symbols
-func (h *Handler) ListSymbols(ctx context.Context) ([]models.Symbol, error) {
-	symbols, err := h.symbolRepo.List(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return symbols, nil
-}
-
-// ListIntervals returns a list of intervals
-func (h *Handler) ListIntervals(ctx context.Context) ([]models.Interval, error) {
-	intervals, err := h.intervalRepo.List(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return intervals, nil
-}

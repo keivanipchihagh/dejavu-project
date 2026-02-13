@@ -11,7 +11,6 @@ import (
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/pkg/service"
-	apolloRepositories "github.com/dejavu-project/services/apollo/pkg/repositories"
 	"github.com/dejavu-project/services/artemis/api"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/config"
@@ -58,9 +57,9 @@ func (s *Service) Start(service *service.Service) {
 	// Initialize repositories
 	backtestRepo := repositories.NewBacktestRepository(service.Name, postgresClient)
 	candlestickRepo := hermesRepositories.NewCandleStickRepository(service.Name, postgresClient)
-	symbolRepo := apolloRepositories.NewSymbolRepository(service.Name, postgresClient)
-	brokerRepo := apolloRepositories.NewBrokerRepository(service.Name, postgresClient)
-	intervalRepo := apolloRepositories.NewIntervalRepository(service.Name, postgresClient)
+	symbolRepo := repositories.NewSymbolRepository(service.Name, postgresClient)
+	brokerRepo := repositories.NewBrokerRepository(service.Name, postgresClient)
+	intervalRepo := repositories.NewIntervalRepository(service.Name, postgresClient)
 	optimizationRepo := repositories.NewOptimizationRepository(service.Name, postgresClient)
 	indicatorRepo := repositories.NewIndicatorRepository(service.Name, postgresClient)
 	strategyRepo := repositories.NewStrategyRepository(service.Name, postgresClient)

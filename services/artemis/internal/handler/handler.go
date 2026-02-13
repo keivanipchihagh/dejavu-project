@@ -3,7 +3,6 @@ package handler
 import (
 	"context"
 
-	apolloRepositories "github.com/dejavu-project/services/apollo/pkg/repositories"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/backtest"
 	"github.com/dejavu-project/services/artemis/internal/indicators"
@@ -23,9 +22,9 @@ import (
 
 type Handler struct {
 	candlestickRepo  hermesRepositories.CandleStickRepository
-	symbolRepo       apolloRepositories.SymbolRepository
-	brokerRepo       apolloRepositories.BrokerRepository
-	intervalRepo     apolloRepositories.IntervalRepository
+	symbolRepo       repositories.SymbolRepository
+	brokerRepo       repositories.BrokerRepository
+	intervalRepo     repositories.IntervalRepository
 	backtestRepo     repositories.BacktestRepository
 	optimizationRepo repositories.OptimizationRepository
 	indicatorRepo    repositories.IndicatorRepository
@@ -35,9 +34,9 @@ type Handler struct {
 
 func NewHandler(
 	candlestickRepo hermesRepositories.CandleStickRepository,
-	symbolRepo apolloRepositories.SymbolRepository,
-	brokerRepo apolloRepositories.BrokerRepository,
-	intervalRepo apolloRepositories.IntervalRepository,
+	symbolRepo repositories.SymbolRepository,
+	brokerRepo repositories.BrokerRepository,
+	intervalRepo repositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
 	indicatorRepo repositories.IndicatorRepository,
@@ -222,4 +221,27 @@ func (h *Handler) RunOptimization(ctx context.Context, id string, parameters map
 		return nil, err
 	}
 	return optimization, nil
+}
+
+// ListBrokers returns a list of brokers
+func (h *Handler) ListBrokers(ctx context.Context) ([]models.Broker, error) {
+	return h.brokerRepo.List(ctx)
+}
+
+// ListSymbols returns a list of symbols
+func (h *Handler) ListSymbols(ctx context.Context) ([]models.Symbol, error) {
+	symbols, err := h.symbolRepo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return symbols, nil
+}
+
+// ListIntervals returns a list of intervals
+func (h *Handler) ListIntervals(ctx context.Context) ([]models.Interval, error) {
+	intervals, err := h.intervalRepo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return intervals, nil
 }

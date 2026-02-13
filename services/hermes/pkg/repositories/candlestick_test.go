@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	apolloModels "github.com/dejavu-project/services/apollo/pkg/models"
+	artemisModels "github.com/dejavu-project/services/artemis/pkg/models"
 	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/assert"
@@ -132,7 +132,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 		name      string
 		broker    string
 		symbol    string
-		interval  apolloModels.Interval
+		interval  artemisModels.Interval
 		from      int64
 		to        int64
 		setupMock func()
@@ -143,7 +143,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			name:   "successful list with candlesticks",
 			broker: "bybit",
 			symbol: "BTCUSDT",
-			interval: apolloModels.Interval{
+			interval: artemisModels.Interval{
 				Id:       "1m",
 				Name:     "1 Minute",
 				ParentId: "1m",
@@ -180,7 +180,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 					},
 				}
 				mockRepo.EXPECT().
-					List(ctx, "bybit", "BTCUSDT", apolloModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}, int64(1672574400), int64(1672578000)).
+					List(ctx, "bybit", "BTCUSDT", artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}, int64(1672574400), int64(1672578000)).
 					Return(expectedCandlesticks, nil).
 					Times(1)
 			},
@@ -218,7 +218,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			name:   "successful list with empty result",
 			broker: "kucoin",
 			symbol: "ETHUSDT",
-			interval: apolloModels.Interval{
+			interval: artemisModels.Interval{
 				Id:       "5m",
 				Name:     "5 Minutes",
 				ParentId: "5m",
@@ -227,7 +227,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			to:   1672578000,
 			setupMock: func() {
 				mockRepo.EXPECT().
-					List(ctx, "kucoin", "ETHUSDT", apolloModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"}, int64(1672574400), int64(1672578000)).
+					List(ctx, "kucoin", "ETHUSDT", artemisModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"}, int64(1672574400), int64(1672578000)).
 					Return([]hermesModels.CandleStick{}, nil).
 					Times(1)
 			},
@@ -238,7 +238,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			name:   "database error",
 			broker: "binance",
 			symbol: "ADAUSDT",
-			interval: apolloModels.Interval{
+			interval: artemisModels.Interval{
 				Id:       "15m",
 				Name:     "15 Minutes",
 				ParentId: "15m",
@@ -247,7 +247,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			to:   1672578000,
 			setupMock: func() {
 				mockRepo.EXPECT().
-					List(ctx, "binance", "ADAUSDT", apolloModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"}, int64(1672574400), int64(1672578000)).
+					List(ctx, "binance", "ADAUSDT", artemisModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"}, int64(1672574400), int64(1672578000)).
 					Return(nil, errors.New("database query error")).
 					Times(1)
 			},
@@ -299,7 +299,7 @@ func TestCandleStickRepositoryImpl_Integration(t *testing.T) {
 			},
 		}
 
-		interval := apolloModels.Interval{
+		interval := artemisModels.Interval{
 			Id:       "1h",
 			Name:     "1 Hour",
 			ParentId: "1h",
@@ -368,7 +368,7 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 	})
 
 	t.Run("different intervals", func(t *testing.T) {
-		intervals := []apolloModels.Interval{
+		intervals := []artemisModels.Interval{
 			{Id: "1s", Name: "1 Second", ParentId: "1s"},
 			{Id: "1m", Name: "1 Minute", ParentId: "1m"},
 			{Id: "5m", Name: "5 Minutes", ParentId: "5m"},
@@ -396,7 +396,7 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 		for _, broker := range brokers {
 			for _, symbol := range symbols {
 				t.Run(broker+"_"+symbol, func(t *testing.T) {
-					interval := apolloModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}
+					interval := artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}
 					mockRepo.EXPECT().
 						List(ctx, broker, symbol, interval, int64(1672574400), int64(1672578000)).
 						Return([]hermesModels.CandleStick{}, nil).

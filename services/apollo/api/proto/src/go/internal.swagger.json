@@ -16,52 +16,6 @@
     "application/json"
   ],
   "paths": {
-    "/api/v1/brokers": {
-      "get": {
-        "summary": "Brokers",
-        "operationId": "ApolloService_ListBrokers",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/apolloListBrokersResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ApolloService"
-        ]
-      }
-    },
-    "/api/v1/intervals": {
-      "get": {
-        "summary": "Intervals",
-        "operationId": "ApolloService_ListIntervals",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/apolloListIntervalsResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ApolloService"
-        ]
-      }
-    },
     "/api/v1/signin": {
       "post": {
         "summary": "Signing",
@@ -126,91 +80,9 @@
           "ApolloService"
         ]
       }
-    },
-    "/api/v1/symbols": {
-      "get": {
-        "summary": "Symbols",
-        "operationId": "ApolloService_ListSymbols",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/apolloListSymbolsResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "tags": [
-          "ApolloService"
-        ]
-      }
     }
   },
   "definitions": {
-    "apolloBroker": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "format": "int64"
-        },
-        "name": {
-          "type": "string"
-        }
-      }
-    },
-    "apolloInterval": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        }
-      }
-    },
-    "apolloListBrokersResponse": {
-      "type": "object",
-      "properties": {
-        "brokers": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/apolloBroker"
-          }
-        }
-      }
-    },
-    "apolloListIntervalsResponse": {
-      "type": "object",
-      "properties": {
-        "intervals": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/apolloInterval"
-          }
-        }
-      }
-    },
-    "apolloListSymbolsResponse": {
-      "type": "object",
-      "properties": {
-        "symbols": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/apolloSymbol"
-          }
-        }
-      }
-    },
     "apolloSignInRequest": {
       "type": "object",
       "properties": {
@@ -251,18 +123,6 @@
       "type": "object",
       "properties": {
         "accessToken": {
-          "type": "string"
-        }
-      }
-    },
-    "apolloSymbol": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "format": "int64"
-        },
-        "name": {
           "type": "string"
         }
       }

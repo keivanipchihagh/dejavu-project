@@ -8,7 +8,7 @@ import (
 	context "context"
 	reflect "reflect"
 
-	models "github.com/dejavu-project/services/apollo/pkg/models"
+	models "github.com/dejavu-project/services/artemis/pkg/models"
 	models0 "github.com/dejavu-project/services/hermes/pkg/models"
 	gomock "github.com/golang/mock/gomock"
 )

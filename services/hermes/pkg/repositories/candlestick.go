@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/dejavu-project/pkg/postgres"
-	apolloModels "github.com/dejavu-project/services/apollo/pkg/models"
+	artemisModels "github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/sirupsen/logrus"
 )
@@ -19,7 +19,7 @@ type CandleStickRepositoryImpl struct {
 
 type CandleStickRepository interface {
 	CreateBatch(ctx context.Context, candles []models.CandleStick) error
-	List(ctx context.Context, broker, symbol string, interval apolloModels.Interval, from, to int64) ([]models.CandleStick, error)
+	List(ctx context.Context, broker, symbol string, interval artemisModels.Interval, from, to int64) ([]models.CandleStick, error)
 }
 
 var (
@@ -145,7 +145,7 @@ func NewCandleStickRepository(serviceName string, client *postgres.PostgresClien
 	return &repo
 }
 
-func (r *CandleStickRepositoryImpl) List(ctx context.Context, broker, symbol string, interval apolloModels.Interval, from, to int64) ([]models.CandleStick, error) {
+func (r *CandleStickRepositoryImpl) List(ctx context.Context, broker, symbol string, interval artemisModels.Interval, from, to int64) ([]models.CandleStick, error) {
 	var candlesticks []models.CandleStick
 
 	query := `

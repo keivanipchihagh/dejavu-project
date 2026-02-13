@@ -74,7 +74,7 @@ func TestNewPosition(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			position, err := position.NewPosition(tt.side, tt.quantity, tt.entryPrice, tt.signal.CreatedAt)
+			pos, err := position.NewPosition(tt.side, tt.quantity, tt.entryPrice, tt.signal.CreatedAt)
 
 			if tt.expectErr {
 				if err == nil {
@@ -88,20 +88,20 @@ func TestNewPosition(t *testing.T) {
 				return
 			}
 
-			if position.Id == uuid.Nil {
+			if pos.Id == uuid.Nil {
 				t.Error("Expected position ID to be set")
 			}
-			if position.Side != tt.side {
-				t.Errorf("Expected side to be %v, got %v", tt.side, position.Side)
+			if pos.Side != tt.side {
+				t.Errorf("Expected side to be %v, got %v", tt.side, pos.Side)
 			}
-			if position.Quantity != tt.quantity {
-				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, position.Quantity)
+			if pos.Quantity != tt.quantity {
+				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, pos.Quantity)
 			}
-			if position.EntryPrice != tt.entryPrice {
-				t.Errorf("Expected entry price to be %v, got %v", tt.entryPrice, position.EntryPrice)
+			if pos.EntryPrice != tt.entryPrice {
+				t.Errorf("Expected entry price to be %v, got %v", tt.entryPrice, pos.EntryPrice)
 			}
-			if position.Status != position.Status {
-				t.Errorf("Expected status to be PositionStatusOpen, got %v", position.Status)
+			if pos.Status != position.PositionStatusOpen {
+				t.Errorf("Expected status to be %v, got %v", position.PositionStatusOpen, pos.Status)
 			}
 		})
 	}

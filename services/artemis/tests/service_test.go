@@ -1,7 +1,6 @@
 package tests
 
 import (
-	apolloRepositories "github.com/dejavu-project/services/apollo/pkg/repositories"
 	"github.com/dejavu-project/services/artemis/internal/handler"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
@@ -14,9 +13,9 @@ import (
 type TestService struct {
 	Controller       *gomock.Controller
 	Handler          *handler.Handler
-	BrokerRepo       *apolloRepositories.MockBrokerRepository
-	SymbolRepo       *apolloRepositories.MockSymbolRepository
-	IntervalRepo     *apolloRepositories.MockIntervalRepository
+	BrokerRepo       *repositories.MockBrokerRepository
+	SymbolRepo       *repositories.MockSymbolRepository
+	IntervalRepo     *repositories.MockIntervalRepository
 	CandlestickRepo  *hermesRepositories.MockCandleStickRepository
 	BacktestRepo     *repositories.MockBacktestRepository
 	OptimizationRepo *repositories.MockOptimizationRepository
@@ -30,9 +29,9 @@ func (ts *TestService) Start() *TestService {
 	// Create mock repositories
 	backtestRepo := repositories.NewMockBacktestRepository(ctrl)
 	optimizationRepo := repositories.NewMockOptimizationRepository(ctrl)
-	symbolRepo := apolloRepositories.NewMockSymbolRepository(ctrl)
-	brokerRepo := apolloRepositories.NewMockBrokerRepository(ctrl)
-	intervalRepo := apolloRepositories.NewMockIntervalRepository(ctrl)
+	symbolRepo := repositories.NewMockSymbolRepository(ctrl)
+	brokerRepo := repositories.NewMockBrokerRepository(ctrl)
+	intervalRepo := repositories.NewMockIntervalRepository(ctrl)
 	candlestickRepo := hermesRepositories.NewMockCandleStickRepository(ctrl)
 	indicatorRepo := repositories.NewMockIndicatorRepository(ctrl)
 	strategyRepo := repositories.NewMockStrategyRepository(ctrl)

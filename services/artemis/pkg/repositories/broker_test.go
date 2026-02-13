@@ -5,35 +5,34 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dejavu-project/services/apollo/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func TestIntervalRepositoryImpl_CreateOrUpdate(t *testing.T) {
+func TestBrokerRepositoryImpl_CreateOrUpdate(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
 
-	mockRepo := NewMockIntervalRepository(ctrl)
+	mockRepo := NewMockBrokerRepository(ctrl)
 	ctx := context.Background()
 
 	tests := []struct {
 		name      string
-		interval  models.Interval
+		broker    models.Broker
 		setupMock func()
 		wantErr   bool
 	}{
 		{
 			name: "successful create or update",
-			interval: models.Interval{
-				Id:       "1m",
-				Name:     "1 Minute",
-				ParentId: "timeframe",
+			broker: models.Broker{
+				Id:   1,
+				Name: "Test Broker",
 			},
 			setupMock: func() {
 				mockRepo.EXPECT().
-					CreateOrUpdate(ctx, models.Interval{Id: "1m", Name: "1 Minute", ParentId: "timeframe"}).
+					CreateOrUpdate(ctx, models.Broker{Id: 1, Name: "Test Broker"}).
 					Return(nil).
 					Times(1)
 			},
@@ -41,14 +40,13 @@ func TestIntervalRepositoryImpl_CreateOrUpdate(t *testing.T) {
 		},
 		{
 			name: "create or update with error",
-			interval: models.Interval{
-				Id:       "5m",
-				Name:     "5 Minutes",
-				ParentId: "timeframe",
+			broker: models.Broker{
+				Id:   2,
+				Name: "Error Broker",
 			},
 			setupMock: func() {
 				mockRepo.EXPECT().
-					CreateOrUpdate(ctx, models.Interval{Id: "5m", Name: "5 Minutes", ParentId: "timeframe"}).
+					CreateOrUpdate(ctx, models.Broker{Id: 2, Name: "Error Broker"}).
 					Return(errors.New("database error")).
 					Times(1)
 			},
@@ -60,7 +58,7 @@ func TestIntervalRepositoryImpl_CreateOrUpdate(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
 
-			err := mockRepo.CreateOrUpdate(ctx, tt.interval)
+			err := mockRepo.CreateOrUpdate(ctx, tt.broker)
 
 			if tt.wantErr {
 				assert.Error(t, err)
@@ -71,51 +69,49 @@ func TestIntervalRepositoryImpl_CreateOrUpdate(t *testing.T) {
 	}
 }
 
-// TestIntervalRepositoryImpl_Get tests 3 scenarios:
-// 1. Successful get with interval
-// 2. Interval not found
+// TestBrokerRepositoryImpl_Get tests 3 scenarios:
+// 1. Successful get with broker
+// 2. Broker not found
 // 3. Database error
-func TestIntervalRepositoryImpl_Get(t *testing.T) {
+func TestBrokerRepositoryImpl_Get(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
 
-	mockRepo := NewMockIntervalRepository(ctrl)
+	mockRepo := NewMockBrokerRepository(ctrl)
 	ctx := context.Background()
 
 	tests := []struct {
 		name      string
-		id        string
+		id        int32
 		setupMock func()
-		want      *models.Interval
+		want      *models.Broker
 		wantErr   bool
 	}{
 		{
 			name: "successful get",
-			id:   "1m",
+			id:   1,
 			setupMock: func() {
-				expectedInterval := &models.Interval{
-					Id:       "1m",
-					Name:     "1 Minute",
-					ParentId: "timeframe",
+				expectedBroker := &models.Broker{
+					Id:   1,
+					Name: "Test Broker",
 				}
 				mockRepo.EXPECT().
-					Get(ctx, "1m").
-					Return(expectedInterval, nil).
+					Get(ctx, int32(1)).
+					Return(expectedBroker, nil).
 					Times(1)
 			},
-			want: &models.Interval{
-				Id:       "1m",
-				Name:     "1 Minute",
-				ParentId: "timeframe",
+			want: &models.Broker{
+				Id:   1,
+				Name: "Test Broker",
 			},
 			wantErr: false,
 		},
 		{
-			name: "interval not found",
-			id:   "nonexistent",
+			name: "broker not found",
+			id:   999,
 			setupMock: func() {
 				mockRepo.EXPECT().
-					Get(ctx, "nonexistent").
+					Get(ctx, int32(999)).
 					Return(nil, nil).
 					Times(1)
 			},
@@ -124,10 +120,10 @@ func TestIntervalRepositoryImpl_Get(t *testing.T) {
 		},
 		{
 			name: "database error",
-			id:   "error",
+			id:   2,
 			setupMock: func() {
 				mockRepo.EXPECT().
-					Get(ctx, "error").
+					Get(ctx, int32(2)).
 					Return(nil, errors.New("database connection error")).
 					Times(1)
 			},
@@ -153,40 +149,40 @@ func TestIntervalRepositoryImpl_Get(t *testing.T) {
 	}
 }
 
-// TestIntervalRepositoryImpl_List tests 3 scenarios:
-// 1. Successful list with intervals
+// TestBrokerRepositoryImpl_List tests 3 scenarios:
+// 1. Successful list with brokers
 // 2. Successful list with empty result
 // 3. Database error
-func TestIntervalRepositoryImpl_List(t *testing.T) {
+func TestBrokerRepositoryImpl_List(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
 
-	mockRepo := NewMockIntervalRepository(ctrl)
+	mockRepo := NewMockBrokerRepository(ctrl)
 	ctx := context.Background()
 
 	tests := []struct {
 		name      string
 		setupMock func()
-		want      []models.Interval
+		want      []models.Broker
 		wantErr   bool
 	}{
 		{
-			name: "successful list with intervals",
+			name: "successful list with brokers",
 			setupMock: func() {
-				expectedIntervals := []models.Interval{
-					{Id: "1m", Name: "1 Minute", ParentId: "timeframe"},
-					{Id: "5m", Name: "5 Minutes", ParentId: "timeframe"},
-					{Id: "15m", Name: "15 Minutes", ParentId: "timeframe"},
+				expectedBrokers := []models.Broker{
+					{Id: 1, Name: "Broker 1"},
+					{Id: 2, Name: "Broker 2"},
+					{Id: 3, Name: "Broker 3"},
 				}
 				mockRepo.EXPECT().
 					List(ctx).
-					Return(expectedIntervals, nil).
+					Return(expectedBrokers, nil).
 					Times(1)
 			},
-			want: []models.Interval{
-				{Id: "1m", Name: "1 Minute", ParentId: "timeframe"},
-				{Id: "5m", Name: "5 Minutes", ParentId: "timeframe"},
-				{Id: "15m", Name: "15 Minutes", ParentId: "timeframe"},
+			want: []models.Broker{
+				{Id: 1, Name: "Broker 1"},
+				{Id: 2, Name: "Broker 2"},
+				{Id: 3, Name: "Broker 3"},
 			},
 			wantErr: false,
 		},
@@ -195,10 +191,10 @@ func TestIntervalRepositoryImpl_List(t *testing.T) {
 			setupMock: func() {
 				mockRepo.EXPECT().
 					List(ctx).
-					Return([]models.Interval{}, nil).
+					Return([]models.Broker{}, nil).
 					Times(1)
 			},
-			want:    []models.Interval{},
+			want:    []models.Broker{},
 			wantErr: false,
 		},
 		{
@@ -231,53 +227,52 @@ func TestIntervalRepositoryImpl_List(t *testing.T) {
 	}
 }
 
-// TestIntervalRepositoryImpl_Integration tests the complete workflow of creating, getting, and listing intervals
-func TestIntervalRepositoryImpl_Integration(t *testing.T) {
+// TestBrokerRepositoryImpl_Integration tests the complete workflow of creating, getting, and listing brokers
+func TestBrokerRepositoryImpl_Integration(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
 
-	mockRepo := NewMockIntervalRepository(ctrl)
+	mockRepo := NewMockBrokerRepository(ctrl)
 	ctx := context.Background()
 
 	t.Run("complete workflow", func(t *testing.T) {
 		// Test data
-		interval := models.Interval{
-			Id:       "1h",
-			Name:     "1 Hour",
-			ParentId: "timeframe",
+		broker := models.Broker{
+			Id:   1,
+			Name: "Integration Test Broker",
 		}
 
 		// Setup expectations for complete workflow
 		gomock.InOrder(
-			// Create interval
+			// Create broker
 			mockRepo.EXPECT().
-				CreateOrUpdate(ctx, interval).
+				CreateOrUpdate(ctx, broker).
 				Return(nil).
 				Times(1),
-			// Get interval
+			// Get broker
 			mockRepo.EXPECT().
-				Get(ctx, "1h").
-				Return(&interval, nil).
+				Get(ctx, int32(1)).
+				Return(&broker, nil).
 				Times(1),
-			// List intervals
+			// List brokers
 			mockRepo.EXPECT().
 				List(ctx).
-				Return([]models.Interval{interval}, nil).
+				Return([]models.Broker{broker}, nil).
 				Times(1),
 		)
 
 		// Execute workflow
-		err := mockRepo.CreateOrUpdate(ctx, interval)
+		err := mockRepo.CreateOrUpdate(ctx, broker)
 		require.NoError(t, err)
 
-		retrievedInterval, err := mockRepo.Get(ctx, "1h")
+		retrievedBroker, err := mockRepo.Get(ctx, 1)
 		require.NoError(t, err)
-		require.NotNil(t, retrievedInterval)
-		assert.Equal(t, interval, *retrievedInterval)
+		require.NotNil(t, retrievedBroker)
+		assert.Equal(t, broker, *retrievedBroker)
 
-		intervals, err := mockRepo.List(ctx)
+		brokers, err := mockRepo.List(ctx)
 		require.NoError(t, err)
-		assert.Len(t, intervals, 1)
-		assert.Equal(t, interval, intervals[0])
+		assert.Len(t, brokers, 1)
+		assert.Equal(t, broker, brokers[0])
 	})
 }

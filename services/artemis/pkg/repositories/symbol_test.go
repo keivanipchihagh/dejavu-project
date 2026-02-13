@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dejavu-project/services/apollo/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

@@ -4,8 +4,8 @@ import (
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/pkg/service"
-	apolloModels "github.com/dejavu-project/services/apollo/pkg/models"
-	apolloRepositories "github.com/dejavu-project/services/apollo/pkg/repositories"
+	artemisModels "github.com/dejavu-project/services/artemis/pkg/models"
+	artemisRepositories "github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/dejavu-project/services/hermes/internal/config"
 	"github.com/dejavu-project/services/hermes/internal/kline"
 	"github.com/dejavu-project/services/hermes/internal/websocket"
@@ -37,38 +37,38 @@ func (s *Service) Start(service *service.Service) {
 
 	// Initialize repositories
 	candleStickRepo := repositories.NewCandleStickRepository(service.Name, postgresClient)
-	symbolRepo := apolloRepositories.NewSymbolRepository(service.Name, postgresClient)
-	brokerRepo := apolloRepositories.NewBrokerRepository(service.Name, postgresClient)
-	intervalRepo := apolloRepositories.NewIntervalRepository(service.Name, postgresClient)
+	symbolRepo := artemisRepositories.NewSymbolRepository(service.Name, postgresClient)
+	brokerRepo := artemisRepositories.NewBrokerRepository(service.Name, postgresClient)
+	intervalRepo := artemisRepositories.NewIntervalRepository(service.Name, postgresClient)
 
 	// Create symbols
-	_ = symbolRepo.CreateOrUpdate(service.Ctx, apolloModels.Symbol{Id: 0, Name: "BTCUSDT"})
-	_ = symbolRepo.CreateOrUpdate(service.Ctx, apolloModels.Symbol{Id: 1, Name: "ETHUSDT"})
+	_ = symbolRepo.CreateOrUpdate(service.Ctx, artemisModels.Symbol{Id: 0, Name: "BTCUSDT"})
+	_ = symbolRepo.CreateOrUpdate(service.Ctx, artemisModels.Symbol{Id: 1, Name: "ETHUSDT"})
 
 	// Create brokers
-	_ = brokerRepo.CreateOrUpdate(service.Ctx, apolloModels.Broker{Id: 0, Name: "bybit"})
-	_ = brokerRepo.CreateOrUpdate(service.Ctx, apolloModels.Broker{Id: 1, Name: "kucoin"})
+	_ = brokerRepo.CreateOrUpdate(service.Ctx, artemisModels.Broker{Id: 0, Name: "bybit"})
+	_ = brokerRepo.CreateOrUpdate(service.Ctx, artemisModels.Broker{Id: 1, Name: "kucoin"})
 
 	// Create intervals
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1s", Name: "1 Second", ParentId: "1s"})     // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "5s", Name: "5 Seconds", ParentId: "1s"})    // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "15s", Name: "15 Seconds", ParentId: "1s"})  // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "30s", Name: "30 Seconds", ParentId: "1s"})  // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"})     // core
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "3m", Name: "3 Minutes", ParentId: "1m"})    // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"})    // core
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"}) // core
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "30m", Name: "30 Minutes", ParentId: "15m"}) // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1h", Name: "1 Hour", ParentId: "1h"})       // core
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "2h", Name: "2 Hours", ParentId: "1h"})      // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "4h", Name: "4 Hours", ParentId: "4h"})      // core
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "6h", Name: "6 Hours", ParentId: "4h"})      // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "8h", Name: "8 Hours", ParentId: "4h"})      // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "12h", Name: "12 Hours", ParentId: "4h"})    // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1d", Name: "1 Day", ParentId: "1d"})        // core
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "3d", Name: "3 Days", ParentId: "1d"})       // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1w", Name: "1 Week", ParentId: "1d"})       // derived
-	_ = intervalRepo.CreateOrUpdate(service.Ctx, apolloModels.Interval{Id: "1M", Name: "1 Month", ParentId: "1d"})      // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "1s", Name: "1 Second", ParentId: "1s"})     // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "5s", Name: "5 Seconds", ParentId: "1s"})    // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "15s", Name: "15 Seconds", ParentId: "1s"})  // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "30s", Name: "30 Seconds", ParentId: "1s"})  // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"})     // core
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "3m", Name: "3 Minutes", ParentId: "1m"})    // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"})    // core
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"}) // core
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "30m", Name: "30 Minutes", ParentId: "15m"}) // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "1h", Name: "1 Hour", ParentId: "1h"})       // core
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "2h", Name: "2 Hours", ParentId: "1h"})      // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "4h", Name: "4 Hours", ParentId: "4h"})      // core
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "6h", Name: "6 Hours", ParentId: "4h"})      // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "8h", Name: "8 Hours", ParentId: "4h"})      // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "12h", Name: "12 Hours", ParentId: "4h"})    // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "1d", Name: "1 Day", ParentId: "1d"})        // core
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "3d", Name: "3 Days", ParentId: "1d"})       // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "1w", Name: "1 Week", ParentId: "1d"})       // derived
+	_ = intervalRepo.CreateOrUpdate(service.Ctx, artemisModels.Interval{Id: "1M", Name: "1 Month", ParentId: "1d"})      // derived
 
 	// Run Kline Websocket for Bybit
 	bybitKline := kline.NewBybitKline(cfg.Symbols)

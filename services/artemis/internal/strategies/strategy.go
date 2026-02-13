@@ -13,13 +13,13 @@ var Registry = map[string]LegacyStrategy{
 // Generic strategy interface that allows specific output types
 type Strategy[T any] interface {
 	ParseArguments(*structpb.Struct) (any, error)
-	Run(params any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error)
+	Run(arguments any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error)
 }
 
 // Legacy interface for backward compatibility
 type LegacyStrategy interface {
 	ParseArguments(*structpb.Struct) (any, error)
-	Run(params any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error)
+	Run(arguments any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error)
 }
 
 // Adapter to convert generic strategies to legacy interface
@@ -31,6 +31,6 @@ func (a *LegacyAdapter[T]) ParseArguments(s *structpb.Struct) (any, error) {
 	return a.strategy.ParseArguments(s)
 }
 
-func (a *LegacyAdapter[T]) Run(params any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {
-	return a.strategy.Run(params, candlesticks)
+func (a *LegacyAdapter[T]) Run(arguments any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {
+	return a.strategy.Run(arguments, candlesticks)
 }

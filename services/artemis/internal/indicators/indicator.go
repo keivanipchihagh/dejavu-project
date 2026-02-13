@@ -15,13 +15,13 @@ var Registry = map[string]LegacyIndicator{
 // Generic strategy interface that allows specific output types
 type Indicator[T any] interface {
 	ParseArguments(*structpb.Struct) (any, error)
-	Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error)
+	Run(arguments any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error)
 }
 
 // Generic strategy interface that allows specific output types
 type LegacyIndicator interface {
 	ParseArguments(*structpb.Struct) (any, error)
-	Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error)
+	Run(arguments any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error)
 }
 
 // Adapter to convert generic strategies to legacy interface
@@ -33,6 +33,6 @@ func (a *LegacyAdapter[T]) ParseArguments(s *structpb.Struct) (any, error) {
 	return a.indicator.ParseArguments(s)
 }
 
-func (a *LegacyAdapter[T]) Run(config any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
-	return a.indicator.Run(config, candlesticks)
+func (a *LegacyAdapter[T]) Run(arguments any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
+	return a.indicator.Run(arguments, candlesticks)
 }

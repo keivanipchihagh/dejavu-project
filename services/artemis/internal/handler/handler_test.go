@@ -4,8 +4,6 @@ import (
 	"context"
 	"testing"
 
-	apolloModels "github.com/dejavu-project/services/apollo/pkg/models"
-	apolloRepositories "github.com/dejavu-project/services/apollo/pkg/repositories"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
@@ -23,9 +21,9 @@ type HandlerTestSuite struct {
 	ctrl             *gomock.Controller
 	handler          *Handler
 	candlestickRepo  *hermesRepositories.MockCandleStickRepository
-	symbolRepo       *apolloRepositories.MockSymbolRepository
-	brokerRepo       *apolloRepositories.MockBrokerRepository
-	intervalRepo     *apolloRepositories.MockIntervalRepository
+	symbolRepo       *repositories.MockSymbolRepository
+	brokerRepo       *repositories.MockBrokerRepository
+	intervalRepo     *repositories.MockIntervalRepository
 	backtestRepo     *repositories.MockBacktestRepository
 	optimizationRepo *repositories.MockOptimizationRepository
 }
@@ -36,9 +34,9 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 
 	// Create mock repositories
 	candlestickRepo := hermesRepositories.NewMockCandleStickRepository(ctrl)
-	symbolRepo := apolloRepositories.NewMockSymbolRepository(ctrl)
-	brokerRepo := apolloRepositories.NewMockBrokerRepository(ctrl)
-	intervalRepo := apolloRepositories.NewMockIntervalRepository(ctrl)
+	symbolRepo := repositories.NewMockSymbolRepository(ctrl)
+	brokerRepo := repositories.NewMockBrokerRepository(ctrl)
+	intervalRepo := repositories.NewMockIntervalRepository(ctrl)
 	backtestRepo := repositories.NewMockBacktestRepository(ctrl)
 	optimizationRepo := repositories.NewMockOptimizationRepository(ctrl)
 
@@ -71,9 +69,9 @@ func (ts *HandlerTestSuite) teardown() {
 
 func NewTestHandler(
 	candlestickRepo hermesRepositories.CandleStickRepository,
-	symbolRepo apolloRepositories.SymbolRepository,
-	brokerRepo apolloRepositories.BrokerRepository,
-	intervalRepo apolloRepositories.IntervalRepository,
+	symbolRepo repositories.SymbolRepository,
+	brokerRepo repositories.BrokerRepository,
+	intervalRepo repositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
 ) *Handler {
@@ -108,18 +106,18 @@ func getMockOptimizations() []models.Optimization {
 }
 
 // getMockBroker returns a mock broker for testing
-func getMockBroker() apolloModels.Broker {
-	return apolloModels.Broker{Id: 2, Name: "test-broker"}
+func getMockBroker() models.Broker {
+	return models.Broker{Id: 2, Name: "test-broker"}
 }
 
 // getMockSymbol returns a mock symbol for testing
-func getMockSymbol() apolloModels.Symbol {
-	return apolloModels.Symbol{Id: 1, Name: "BTCUSD"}
+func getMockSymbol() models.Symbol {
+	return models.Symbol{Id: 1, Name: "BTCUSD"}
 }
 
 // getMockInterval returns a mock interval for testing
-func getMockInterval() apolloModels.Interval {
-	return apolloModels.Interval{Id: "1h", Name: "1 Hour"}
+func getMockInterval() models.Interval {
+	return models.Interval{Id: "1h", Name: "1 Hour"}
 }
 
 // getMockCandlesticks returns mock candlestick data for testing

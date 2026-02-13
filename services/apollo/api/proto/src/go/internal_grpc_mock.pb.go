@@ -10,7 +10,6 @@ import (
 
 	gomock "github.com/golang/mock/gomock"
 	grpc "google.golang.org/grpc"
-	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // MockApolloServiceClient is a mock of ApolloServiceClient interface.
@@ -34,66 +33,6 @@ func NewMockApolloServiceClient(ctrl *gomock.Controller) *MockApolloServiceClien
 // EXPECT returns an object that allows the caller to indicate expected use.
 func (m *MockApolloServiceClient) EXPECT() *MockApolloServiceClientMockRecorder {
 	return m.recorder
-}
-
-// ListBrokers mocks base method.
-func (m *MockApolloServiceClient) ListBrokers(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListBrokersResponse, error) {
-	m.ctrl.T.Helper()
-	varargs := []interface{}{ctx, in}
-	for _, a := range opts {
-		varargs = append(varargs, a)
-	}
-	ret := m.ctrl.Call(m, "ListBrokers", varargs...)
-	ret0, _ := ret[0].(*ListBrokersResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListBrokers indicates an expected call of ListBrokers.
-func (mr *MockApolloServiceClientMockRecorder) ListBrokers(ctx, in interface{}, opts ...interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	varargs := append([]interface{}{ctx, in}, opts...)
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListBrokers", reflect.TypeOf((*MockApolloServiceClient)(nil).ListBrokers), varargs...)
-}
-
-// ListIntervals mocks base method.
-func (m *MockApolloServiceClient) ListIntervals(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIntervalsResponse, error) {
-	m.ctrl.T.Helper()
-	varargs := []interface{}{ctx, in}
-	for _, a := range opts {
-		varargs = append(varargs, a)
-	}
-	ret := m.ctrl.Call(m, "ListIntervals", varargs...)
-	ret0, _ := ret[0].(*ListIntervalsResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListIntervals indicates an expected call of ListIntervals.
-func (mr *MockApolloServiceClientMockRecorder) ListIntervals(ctx, in interface{}, opts ...interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	varargs := append([]interface{}{ctx, in}, opts...)
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListIntervals", reflect.TypeOf((*MockApolloServiceClient)(nil).ListIntervals), varargs...)
-}
-
-// ListSymbols mocks base method.
-func (m *MockApolloServiceClient) ListSymbols(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListSymbolsResponse, error) {
-	m.ctrl.T.Helper()
-	varargs := []interface{}{ctx, in}
-	for _, a := range opts {
-		varargs = append(varargs, a)
-	}
-	ret := m.ctrl.Call(m, "ListSymbols", varargs...)
-	ret0, _ := ret[0].(*ListSymbolsResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListSymbols indicates an expected call of ListSymbols.
-func (mr *MockApolloServiceClientMockRecorder) ListSymbols(ctx, in interface{}, opts ...interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	varargs := append([]interface{}{ctx, in}, opts...)
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSymbols", reflect.TypeOf((*MockApolloServiceClient)(nil).ListSymbols), varargs...)
 }
 
 // SignIn mocks base method.
@@ -157,51 +96,6 @@ func NewMockApolloServiceServer(ctrl *gomock.Controller) *MockApolloServiceServe
 // EXPECT returns an object that allows the caller to indicate expected use.
 func (m *MockApolloServiceServer) EXPECT() *MockApolloServiceServerMockRecorder {
 	return m.recorder
-}
-
-// ListBrokers mocks base method.
-func (m *MockApolloServiceServer) ListBrokers(arg0 context.Context, arg1 *emptypb.Empty) (*ListBrokersResponse, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListBrokers", arg0, arg1)
-	ret0, _ := ret[0].(*ListBrokersResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListBrokers indicates an expected call of ListBrokers.
-func (mr *MockApolloServiceServerMockRecorder) ListBrokers(arg0, arg1 interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListBrokers", reflect.TypeOf((*MockApolloServiceServer)(nil).ListBrokers), arg0, arg1)
-}
-
-// ListIntervals mocks base method.
-func (m *MockApolloServiceServer) ListIntervals(arg0 context.Context, arg1 *emptypb.Empty) (*ListIntervalsResponse, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListIntervals", arg0, arg1)
-	ret0, _ := ret[0].(*ListIntervalsResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListIntervals indicates an expected call of ListIntervals.
-func (mr *MockApolloServiceServerMockRecorder) ListIntervals(arg0, arg1 interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListIntervals", reflect.TypeOf((*MockApolloServiceServer)(nil).ListIntervals), arg0, arg1)
-}
-
-// ListSymbols mocks base method.
-func (m *MockApolloServiceServer) ListSymbols(arg0 context.Context, arg1 *emptypb.Empty) (*ListSymbolsResponse, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListSymbols", arg0, arg1)
-	ret0, _ := ret[0].(*ListSymbolsResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListSymbols indicates an expected call of ListSymbols.
-func (mr *MockApolloServiceServerMockRecorder) ListSymbols(arg0, arg1 interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSymbols", reflect.TypeOf((*MockApolloServiceServer)(nil).ListSymbols), arg0, arg1)
 }
 
 // SignIn mocks base method.
