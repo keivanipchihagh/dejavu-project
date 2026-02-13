@@ -137,9 +137,9 @@ func (h *Handler) ListBacktests(ctx context.Context) ([]models.Backtest, error) 
 	return h.backtestRepo.List(ctx)
 }
 
-func (h *Handler) RunBacktest(ctx context.Context, id string, parameters *structpb.Struct, BacktestConfigs *models.BacktestConfigs, candlesticks []models.CandleStick) (*models.Backtest, error) {
+func (h *Handler) RunBacktest(ctx context.Context, id string, arguments *structpb.Struct, BacktestConfigs *models.BacktestConfigs, candlesticks []models.CandleStick) (*models.Backtest, error) {
 	// Run strategy
-	signals, err := h.RunStrategy(ctx, id, parameters, candlesticks)
+	signals, err := h.RunStrategy(ctx, id, arguments, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -186,7 +186,7 @@ func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error)
 }
 
 // RunOptimization runs an optimization
-func (h *Handler) RunOptimization(ctx context.Context, id string, parameters map[string]*structpb.ListValue, backtestConfigs *models.BacktestConfigs, candlesticks []models.CandleStick) (*models.Optimization, error) {
+func (h *Handler) RunOptimization(ctx context.Context, id string, arguments map[string]*structpb.ListValue, backtestConfigs *models.BacktestConfigs, candlesticks []models.CandleStick) (*models.Optimization, error) {
 	// Get strategy
 	strategy, ok := strategies.Registry[id]
 	if !ok {
@@ -197,8 +197,8 @@ func (h *Handler) RunOptimization(ctx context.Context, id string, parameters map
 	if err != nil {
 		return nil, err
 	}
-	parametersGrid := optimizaers.GetParameterGrid(parameters)
-	optimization, err := optimizer.Run(strategy, parametersGrid, candlesticks)
+	argumentsGrid := optimizaers.GetArgumentsGrid(arguments)
+	optimization, err := optimizer.Run(strategy, argumentsGrid, candlesticks)
 	if err != nil {
 		return nil, err
 	}

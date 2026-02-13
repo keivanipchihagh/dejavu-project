@@ -12,7 +12,7 @@ type RetryStrategy struct {
 	attempts          int           // The number of attempts.
 }
 
-// NewRetryStrategy creates a new RetryStrategy with the given parameters.
+// NewRetryStrategy creates a new RetryStrategy with the given arguments.
 func NewRetryStrategy(maxDelay time.Duration, backoffMultiplier float64) *RetryStrategy {
 	return &RetryStrategy{
 		initialDelay:      time.Second,

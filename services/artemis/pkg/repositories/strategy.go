@@ -32,7 +32,7 @@ var (
 		"description",
 		"category",
 		"tags",
-		"parameters",
+		"arguments",
 	}
 	strategyPrimaryKeys = []string{"id"}
 	strategyTableName   = "strategies"
@@ -44,7 +44,7 @@ var (
 			description TEXT NOT NULL,
 			category VARCHAR(255) NOT NULL,
 			tags JSONB NOT NULL,
-			parameters JSONB NOT NULL,
+			arguments JSONB NOT NULL,
 		);
 	`
 )

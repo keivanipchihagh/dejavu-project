@@ -26,9 +26,9 @@ func (i Rsi) ParseArguments(s *structpb.Struct) (any, error) {
 	return utils.ParseArguments[RsiArguments](s)
 }
 
-// Run calculates the RSI values for the given parameters and candlesticks.
+// Run calculates the RSI values for the given arguments and candlesticks.
 func (i Rsi) Run(args any, candlesticks []models.CandleStick) (map[string][]float64, error) {
-	parsedArgs, err := utils.ValidateConfig[RsiArguments](args)
+	parsedArgs, err := utils.ValidateArguments[RsiArguments](args)
 	if err != nil {
 		return nil, err
 	}
@@ -39,7 +39,7 @@ func (i Rsi) Run(args any, candlesticks []models.CandleStick) (map[string][]floa
 	return utils.StructToMapSlices(out), nil
 }
 
-// RunTyped calculates the RSI values for the given parameters and candlesticks.
+// RunTyped calculates the RSI values for the given arguments and candlesticks.
 func (i Rsi) RunTyped(args RsiArguments, candlesticks []models.CandleStick) (*RsiOutput, error) {
 	values := utils.ExtractFieldValues(candlesticks, args.Field)
 	n := len(values)

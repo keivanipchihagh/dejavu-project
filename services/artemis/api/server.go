@@ -56,7 +56,7 @@ func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*
 	// Convert candlesticks to models
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run backtest
-	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Parameters, backtestConfigs, candlesticks)
+	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Arguments, backtestConfigs, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -128,7 +128,7 @@ func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) 
 	// Convert candlesticks to models
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run indicator
-	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, candlesticks)
+	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Arguments, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -149,7 +149,7 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 	// Convert candlesticks to models
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run strategy
-	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, candlesticks)
+	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Arguments, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -166,7 +166,7 @@ func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationReq
 		return candlestickToModel(candlestick)
 	})
 	// Run optimization
-	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Parameters, backtestConfigs, candlesticks)
+	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Arguments, backtestConfigs, candlesticks)
 	if err != nil {
 		return nil, err
 	}

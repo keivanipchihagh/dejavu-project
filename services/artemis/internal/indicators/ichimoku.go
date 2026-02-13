@@ -33,9 +33,9 @@ func (i *Ichimoku) ParseArguments(s *structpb.Struct) (any, error) {
 	return utils.ParseArguments[IchimokuArguments](s)
 }
 
-// Run calculates the Ichimoku values for the given parameters and candlesticks.
+// Run calculates the Ichimoku values for the given arguments and candlesticks.
 func (i *Ichimoku) Run(arguments any, candlesticks []models.CandleStick) (map[string][]float64, error) {
-	parsedArguments, err := utils.ValidateConfig[IchimokuArguments](arguments)
+	parsedArguments, err := utils.ValidateArguments[IchimokuArguments](arguments)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func (i *Ichimoku) Run(arguments any, candlesticks []models.CandleStick) (map[st
 	return utils.StructToMapSlices(out), nil
 }
 
-// RunTyped calculates the Ichimoku values for the given parameters and candlesticks.
+// RunTyped calculates the Ichimoku values for the given arguments and candlesticks.
 func (i *Ichimoku) RunTyped(args IchimokuArguments, candlesticks []models.CandleStick) (*IchimokuOutput, error) {
 	values := utils.ExtractFieldValues(candlesticks, args.Field)
 	n := len(values)

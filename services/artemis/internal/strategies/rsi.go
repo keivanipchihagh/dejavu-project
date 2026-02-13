@@ -31,7 +31,7 @@ func (s *Rsi) ParseArguments(arguments *structpb.Struct) (any, error) {
 }
 
 func (s *Rsi) Run(arguments any, candlesticks []models.CandleStick) ([]models.Signal, error) {
-	parsedArguments, err := utils.ValidateConfig[RsiArguments](arguments)
+	parsedArguments, err := utils.ValidateArguments[RsiArguments](arguments)
 	if err != nil {
 		return nil, err
 	}
@@ -40,13 +40,8 @@ func (s *Rsi) Run(arguments any, candlesticks []models.CandleStick) ([]models.Si
 
 // Run generates trading signals based on RSI overbought/oversold conditions
 func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []models.CandleStick) ([]models.Signal, error) {
-	args, err := utils.ValidateConfig[RsiArguments](arguments)
-	if err != nil {
-		return nil, err
-	}
-
 	// Calculate the RSI values using the indicator
-	rsiOutput, err := s.indicator.RunTyped(args.RsiArguments, candlesticks)
+	rsiOutput, err := s.indicator.RunTyped(arguments.RsiArguments, candlesticks)
 	if err != nil {
 		return nil, fmt.Errorf("failed to calculate RSI: %w", err)
 	}
@@ -59,10 +54,10 @@ func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []models.CandleStick
 		var createSignal bool
 
 		// Sell signal (overbought)
-		if rsiValue > args.OverboughtThreshold {
+		if rsiValue > arguments.OverboughtThreshold {
 			orderSide = models.OrderSideSell
 			createSignal = true
-		} else if rsiValue < args.OversoldThreshold {
+		} else if rsiValue < arguments.OversoldThreshold {
 			// Buy signal (oversold)
 			orderSide = models.OrderSideBuy
 			createSignal = true

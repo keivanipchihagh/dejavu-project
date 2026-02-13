@@ -11,5 +11,5 @@ type OptimizerImpl struct {
 }
 
 type Optimizer interface {
-	Run(strategy strategies.LegacyStrategy, parametersGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error)
+	Run(strategy strategies.LegacyStrategy, argumentsGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error)
 }

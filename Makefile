@@ -5,10 +5,7 @@ mocks:
 	bash ./scripts/mocks.bash
 
 docker:
-	export DOCKER_BUILDKIT=1
-	export COMPOSE_DOCKER_CLI_BUILD=1
-	export COMPOSE_BAKE=1
-	docker compose up -d --build
+	bash ./scripts/docker.sh
 
 test:
 	bash ./scripts/test.sh

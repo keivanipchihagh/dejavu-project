@@ -574,7 +574,7 @@
             "type": "string"
           }
         },
-        "parameters": {
+        "arguments": {
           "type": "array",
           "items": {
             "type": "object",
@@ -909,7 +909,7 @@
         "id": {
           "type": "string"
         },
-        "parameters": {
+        "arguments": {
           "type": "object"
         },
         "backtestConfigs": {
@@ -941,7 +941,7 @@
         "id": {
           "type": "string"
         },
-        "parameters": {
+        "arguments": {
           "type": "object"
         },
         "candlesticks": {
@@ -970,7 +970,7 @@
         "id": {
           "type": "string"
         },
-        "parameters": {
+        "arguments": {
           "type": "object",
           "additionalProperties": {
             "type": "array",
@@ -1005,7 +1005,7 @@
         "id": {
           "type": "string"
         },
-        "parameters": {
+        "arguments": {
           "type": "object"
         },
         "candlesticks": {
@@ -1089,7 +1089,7 @@
             "type": "string"
           }
         },
-        "parameters": {
+        "arguments": {
           "type": "array",
           "items": {
             "type": "object",

@@ -121,7 +121,7 @@ message Indicator {
   string description            = 4;
   string category               = 5;
   repeated string tags          = 6;
-  repeated Parameter parameters = 7;
+  repeated Parameter arguments = 7;
 }
 
 message Strategy {
@@ -131,7 +131,7 @@ message Strategy {
   string description            = 4;
   string category               = 5;
   repeated string tags          = 6;
-  repeated Parameter parameters = 7;
+  repeated Parameter arguments  = 7;
   repeated Indicator indicators = 8;
 }
 

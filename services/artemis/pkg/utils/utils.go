@@ -57,7 +57,7 @@ func ExtractFieldValues(candlesticks []models.CandleStick, field FieldType) []fl
 	return values
 }
 
-func BuildParameters(params any) ([]*pb.Parameter, error) {
+func BuildArguments(params any) ([]*pb.Parameter, error) {
 	t := reflect.TypeOf(params)
 	if t.Kind() == reflect.Pointer {
 		t = t.Elem()
@@ -134,22 +134,22 @@ func BuildParameters(params any) ([]*pb.Parameter, error) {
 	return defs, nil
 }
 
-// ValidateIndicatorParams performs common validation for indicator parameters
+// ValidateIndicatorArguments performs common validation for indicator arguments
 // It validates the struct and casts to the expected type
-func ValidateConfig[T any](config any) (T, error) {
+func ValidateArguments[T any](arguments any) (T, error) {
 	var result T
 
 	// Validate struct
 	validate := validator.New()
-	if err := validate.Struct(config); err != nil {
+	if err := validate.Struct(arguments); err != nil {
 		return result, err
 	}
 
 	// Cast to expected type
-	parsedConfig, ok := config.(T)
+	parsedArguments, ok := arguments.(T)
 	if !ok {
-		return result, pkg.ErrInvalidConfig
+		return result, pkg.ErrInvalidArguments
 	}
 
-	return parsedConfig, nil
+	return parsedArguments, nil
 }
