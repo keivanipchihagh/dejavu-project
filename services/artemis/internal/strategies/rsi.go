@@ -7,7 +7,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/models/order"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -32,7 +31,7 @@ func (s *Rsi) ParseArguments(arguments *structpb.Struct) (any, error) {
 	return utils.ParseArguments[RsiArguments](arguments)
 }
 
-func (s *Rsi) Run(arguments any, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {
+func (s *Rsi) Run(arguments any, candlesticks []models.CandleStick) ([]models.Signal, error) {
 	parsedArguments, err := utils.ValidateConfig[RsiArguments](arguments)
 	if err != nil {
 		return nil, err
@@ -41,7 +40,7 @@ func (s *Rsi) Run(arguments any, candlesticks []hermesModels.CandleStick) ([]mod
 }
 
 // Run generates trading signals based on RSI overbought/oversold conditions
-func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []hermesModels.CandleStick) ([]models.Signal, error) {
+func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []models.CandleStick) ([]models.Signal, error) {
 	args, err := utils.ValidateConfig[RsiArguments](arguments)
 	if err != nil {
 		return nil, err

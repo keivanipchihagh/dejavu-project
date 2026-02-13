@@ -11,7 +11,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models/order"
 	"github.com/dejavu-project/services/artemis/pkg/models/position"
 	"github.com/dejavu-project/services/artemis/pkg/models/trade"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -74,7 +73,7 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 				},
-				Candlesticks: []*hermesModels.CandleStick{
+				Candlesticks: []*models.CandleStick{
 					{
 						EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						Broker:         "bybit",
@@ -114,7 +113,7 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 				Trades:       []*trade.Trade{},
 				Orders:       []*order.Order{},
 				Signals:      []models.Signal{},
-				Candlesticks: []*hermesModels.CandleStick{},
+				Candlesticks: []*models.CandleStick{},
 				Cash:         5000.0,
 				CurrentPrice: 3000.0,
 				CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -177,7 +176,7 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 					Trades:       []*trade.Trade{},
 					Orders:       []*order.Order{},
 					Signals:      []models.Signal{},
-					Candlesticks: []*hermesModels.CandleStick{},
+					Candlesticks: []*models.CandleStick{},
 					Cash:         10000.0,
 					CurrentPrice: 50000.0,
 					CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -198,7 +197,7 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 				Trades:       []*trade.Trade{},
 				Orders:       []*order.Order{},
 				Signals:      []models.Signal{},
-				Candlesticks: []*hermesModels.CandleStick{},
+				Candlesticks: []*models.CandleStick{},
 				Cash:         10000.0,
 				CurrentPrice: 50000.0,
 				CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -280,7 +279,7 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 						Trades:       []*trade.Trade{},
 						Orders:       []*order.Order{},
 						Signals:      []models.Signal{},
-						Candlesticks: []*hermesModels.CandleStick{},
+						Candlesticks: []*models.CandleStick{},
 						Cash:         10000.0,
 						CurrentPrice: 50000.0,
 						CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -296,7 +295,7 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 						Trades:       []*trade.Trade{},
 						Orders:       []*order.Order{},
 						Signals:      []models.Signal{},
-						Candlesticks: []*hermesModels.CandleStick{},
+						Candlesticks: []*models.CandleStick{},
 						Cash:         20000.0,
 						CurrentPrice: 3000.0,
 						CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -319,7 +318,7 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 					Trades:       []*trade.Trade{},
 					Orders:       []*order.Order{},
 					Signals:      []models.Signal{},
-					Candlesticks: []*hermesModels.CandleStick{},
+					Candlesticks: []*models.CandleStick{},
 					Cash:         10000.0,
 					CurrentPrice: 50000.0,
 					CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -335,7 +334,7 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 					Trades:       []*trade.Trade{},
 					Orders:       []*order.Order{},
 					Signals:      []models.Signal{},
-					Candlesticks: []*hermesModels.CandleStick{},
+					Candlesticks: []*models.CandleStick{},
 					Cash:         20000.0,
 					CurrentPrice: 3000.0,
 					CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -436,7 +435,7 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
 			},
-			Candlesticks: []*hermesModels.CandleStick{
+			Candlesticks: []*models.CandleStick{
 				{
 					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					Broker:         "bybit",

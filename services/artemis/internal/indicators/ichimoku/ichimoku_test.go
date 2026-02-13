@@ -3,14 +3,14 @@ package ichimoku
 import (
 	"testing"
 
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestIchimoku(t *testing.T) {
 	ichimoku := NewIchimoku()
-	ichimoku.Run(utils.FieldType("close"), []hermesModels.CandleStick{
+	ichimoku.Run(utils.FieldType("close"), []models.CandleStick{
 		{Close: 100},
 	})
 }

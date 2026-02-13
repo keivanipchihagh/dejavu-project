@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	artemisModels "github.com/dejavu-project/services/artemis/pkg/models"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,13 +22,13 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 
 	tests := []struct {
 		name      string
-		candles   []hermesModels.CandleStick
+		candles   []models.CandleStick
 		setupMock func()
 		wantErr   bool
 	}{
 		{
 			name: "successful create batch",
-			candles: []hermesModels.CandleStick{
+			candles: []models.CandleStick{
 				{
 					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					Broker:         "bybit",
@@ -66,7 +66,7 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 		},
 		{
 			name: "create batch with error",
-			candles: []hermesModels.CandleStick{
+			candles: []models.CandleStick{
 				{
 					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					Broker:         "kucoin",
@@ -91,10 +91,10 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 		},
 		{
 			name:    "create batch with empty slice",
-			candles: []hermesModels.CandleStick{},
+			candles: []models.CandleStick{},
 			setupMock: func() {
 				mockRepo.EXPECT().
-					CreateBatch(ctx, []hermesModels.CandleStick{}).
+					CreateBatch(ctx, []models.CandleStick{}).
 					Return(nil).
 					Times(1)
 			},
@@ -136,7 +136,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 		from      int64
 		to        int64
 		setupMock func()
-		want      []hermesModels.CandleStick
+		want      []models.CandleStick
 		wantErr   bool
 	}{
 		{
@@ -151,7 +151,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			from: 1672574400, // 2023-01-01 12:00:00 UTC
 			to:   1672578000, // 2023-01-01 13:00:00 UTC
 			setupMock: func() {
-				expectedCandlesticks := []hermesModels.CandleStick{
+				expectedCandlesticks := []models.CandleStick{
 					{
 						EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						Broker:         "bybit",
@@ -184,7 +184,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 					Return(expectedCandlesticks, nil).
 					Times(1)
 			},
-			want: []hermesModels.CandleStick{
+			want: []models.CandleStick{
 				{
 					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					Broker:         "bybit",
@@ -228,10 +228,10 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			setupMock: func() {
 				mockRepo.EXPECT().
 					List(ctx, "kucoin", "ETHUSDT", artemisModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"}, int64(1672574400), int64(1672578000)).
-					Return([]hermesModels.CandleStick{}, nil).
+					Return([]models.CandleStick{}, nil).
 					Times(1)
 			},
-			want:    []hermesModels.CandleStick{},
+			want:    []models.CandleStick{},
 			wantErr: false,
 		},
 		{
@@ -283,7 +283,7 @@ func TestCandleStickRepositoryImpl_Integration(t *testing.T) {
 
 	t.Run("complete workflow", func(t *testing.T) {
 		// Test data
-		candlesticks := []hermesModels.CandleStick{
+		candlesticks := []models.CandleStick{
 			{
 				EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				Broker:         "bybit",
@@ -340,9 +340,9 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 
 	t.Run("large batch creation", func(t *testing.T) {
 		// Create a large batch of candlesticks
-		var largeBatch []hermesModels.CandleStick
+		var largeBatch []models.CandleStick
 		for i := 0; i < 1000; i++ {
-			candlestick := hermesModels.CandleStick{
+			candlestick := models.CandleStick{
 				EventTime:      time.Date(2023, 1, 1, 12, i/60, i%60, 0, time.UTC),
 				Broker:         "bybit",
 				Symbol:         "BTCUSDT",
@@ -380,7 +380,7 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 			t.Run("interval_"+interval.Id, func(t *testing.T) {
 				mockRepo.EXPECT().
 					List(ctx, "bybit", "BTCUSDT", interval, int64(1672574400), int64(1672578000)).
-					Return([]hermesModels.CandleStick{}, nil).
+					Return([]models.CandleStick{}, nil).
 					Times(1)
 
 				_, err := mockRepo.List(ctx, "bybit", "BTCUSDT", interval, 1672574400, 1672578000)
@@ -399,7 +399,7 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 					interval := artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}
 					mockRepo.EXPECT().
 						List(ctx, broker, symbol, interval, int64(1672574400), int64(1672578000)).
-						Return([]hermesModels.CandleStick{}, nil).
+						Return([]models.CandleStick{}, nil).
 						Times(1)
 
 					_, err := mockRepo.List(ctx, broker, symbol, interval, 1672574400, 1672578000)

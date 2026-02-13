@@ -6,7 +6,6 @@ import (
 	"github.com/dejavu-project/services/artemis/internal/backtest"
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -33,7 +32,7 @@ func NewGridSearchWithWorkers(backtestConfig *models.BacktestConfigs) (Optimizer
 	}, nil
 }
 
-func (o *GridSearch) Run(strategy strategies.LegacyStrategy, argumentsGrid []*structpb.Struct, candlesticks []hermesModels.CandleStick) (*models.Optimization, error) {
+func (o *GridSearch) Run(strategy strategies.LegacyStrategy, argumentsGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error) {
 
 	backtests := make([]models.Backtest, len(argumentsGrid))
 

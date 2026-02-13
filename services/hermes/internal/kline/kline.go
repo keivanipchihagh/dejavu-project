@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/gorilla/websocket"
 	"github.com/sirupsen/logrus"
 )

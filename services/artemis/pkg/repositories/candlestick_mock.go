@@ -9,7 +9,6 @@ import (
 	reflect "reflect"
 
 	models "github.com/dejavu-project/services/artemis/pkg/models"
-	models0 "github.com/dejavu-project/services/hermes/pkg/models"
 	gomock "github.com/golang/mock/gomock"
 )
 
@@ -37,7 +36,7 @@ func (m *MockCandleStickRepository) EXPECT() *MockCandleStickRepositoryMockRecor
 }
 
 // CreateBatch mocks base method.
-func (m *MockCandleStickRepository) CreateBatch(ctx context.Context, candles []models0.CandleStick) error {
+func (m *MockCandleStickRepository) CreateBatch(ctx context.Context, candles []models.CandleStick) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CreateBatch", ctx, candles)
 	ret0, _ := ret[0].(error)
@@ -51,10 +50,10 @@ func (mr *MockCandleStickRepositoryMockRecorder) CreateBatch(ctx, candles interf
 }
 
 // List mocks base method.
-func (m *MockCandleStickRepository) List(ctx context.Context, broker, symbol string, interval models.Interval, from, to int64) ([]models0.CandleStick, error) {
+func (m *MockCandleStickRepository) List(ctx context.Context, broker, symbol string, interval models.Interval, from, to int64) ([]models.CandleStick, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "List", ctx, broker, symbol, interval, from, to)
-	ret0, _ := ret[0].([]models0.CandleStick)
+	ret0, _ := ret[0].([]models.CandleStick)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

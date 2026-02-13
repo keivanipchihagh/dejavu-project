@@ -6,7 +6,6 @@ import (
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	handlers "github.com/dejavu-project/services/artemis/internal/handler"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
 	"github.com/samber/lo"
 	"github.com/sirupsen/logrus"
@@ -112,7 +111,7 @@ func (s *Server) ListCandlesticks(ctx context.Context, req *pb.ListCandlesticksR
 		return nil, err
 	}
 
-	candlestickStructs := lo.Map(candlesticks, func(candlestick hermesModels.CandleStick, _ int) *pb.Candlestick {
+	candlestickStructs := lo.Map(candlesticks, func(candlestick models.CandleStick, _ int) *pb.Candlestick {
 		return candlestickToProto(&candlestick)
 	})
 

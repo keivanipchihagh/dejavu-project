@@ -7,7 +7,7 @@ import (
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -36,7 +36,7 @@ const (
 )
 
 // ExtractFieldValues extracts values from candlesticks based on the specified field
-func ExtractFieldValues(candlesticks []hermesModels.CandleStick, field FieldType) []float64 {
+func ExtractFieldValues(candlesticks []models.CandleStick, field FieldType) []float64 {
 	values := make([]float64, len(candlesticks))
 	for i, candle := range candlesticks {
 		switch field {

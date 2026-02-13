@@ -11,8 +11,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc/codes"
@@ -21,7 +19,7 @@ import (
 )
 
 type Handler struct {
-	candlestickRepo  hermesRepositories.CandleStickRepository
+	candlestickRepo  repositories.CandleStickRepository
 	symbolRepo       repositories.SymbolRepository
 	brokerRepo       repositories.BrokerRepository
 	intervalRepo     repositories.IntervalRepository
@@ -33,7 +31,7 @@ type Handler struct {
 }
 
 func NewHandler(
-	candlestickRepo hermesRepositories.CandleStickRepository,
+	candlestickRepo repositories.CandleStickRepository,
 	symbolRepo repositories.SymbolRepository,
 	brokerRepo repositories.BrokerRepository,
 	intervalRepo repositories.IntervalRepository,
@@ -56,7 +54,7 @@ func NewHandler(
 }
 
 // ListCandlesticks returns a list of candlesticks
-func (h *Handler) ListCandlesticks(ctx context.Context, candlestickFilter *pb.CandlestickFilter) ([]hermesModels.CandleStick, error) {
+func (h *Handler) ListCandlesticks(ctx context.Context, candlestickFilter *pb.CandlestickFilter) ([]models.CandleStick, error) {
 	// Get broker
 	brokerId := candlestickFilter.BrokerId
 	broker, err := h.brokerRepo.Get(ctx, brokerId)

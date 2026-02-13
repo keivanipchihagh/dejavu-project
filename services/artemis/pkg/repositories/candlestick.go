@@ -7,8 +7,8 @@ import (
 	"fmt"
 
 	"github.com/dejavu-project/pkg/postgres"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	artemisModels "github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/sirupsen/logrus"
 )
 

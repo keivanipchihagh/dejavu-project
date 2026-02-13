@@ -9,7 +9,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models/order"
 	"github.com/dejavu-project/services/artemis/pkg/models/position"
 	"github.com/dejavu-project/services/artemis/pkg/models/trade"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
 )
 
@@ -27,13 +26,13 @@ type BacktestConfigs struct {
 }
 
 type Backtest struct {
-	Id           uuid.UUID                   `json:"id"`
-	Configs      *BacktestConfigs            `json:"configs"`
-	Position     *position.Position          `json:"position"`
-	Trades       []*trade.Trade              `json:"trades"`
-	Orders       []*order.Order              `json:"orders"`
-	Signals      []Signal                    `json:"signals"`
-	Candlesticks []*hermesModels.CandleStick `json:"candlesticks"`
+	Id           uuid.UUID          `json:"id"`
+	Configs      *BacktestConfigs   `json:"configs"`
+	Position     *position.Position `json:"position"`
+	Trades       []*trade.Trade     `json:"trades"`
+	Orders       []*order.Order     `json:"orders"`
+	Signals      []Signal           `json:"signals"`
+	Candlesticks []*CandleStick     `json:"candlesticks"`
 
 	Cash float64 `json:"cash"`
 
@@ -51,7 +50,7 @@ func NewBacktest(configs *BacktestConfigs) *Backtest {
 		Trades:       make([]*trade.Trade, 0),
 		Orders:       make([]*order.Order, 0),
 		Signals:      make([]Signal, 0),
-		Candlesticks: make([]*hermesModels.CandleStick, 0),
+		Candlesticks: make([]*CandleStick, 0),
 		Cash:         configs.InitialCapital,
 		CurrentPrice: 0.0,
 		CurrentTime:  time.Now().UTC(),

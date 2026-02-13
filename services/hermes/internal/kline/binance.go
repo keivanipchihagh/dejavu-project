@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	kline "github.com/dejavu-project/services/hermes/internal/kline/models"
-	"github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/gorilla/websocket"
 	"github.com/sirupsen/logrus"
 )

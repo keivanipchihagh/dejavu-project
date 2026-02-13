@@ -7,8 +7,6 @@ import (
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
-	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
@@ -20,7 +18,7 @@ import (
 type HandlerTestSuite struct {
 	ctrl             *gomock.Controller
 	handler          *Handler
-	candlestickRepo  *hermesRepositories.MockCandleStickRepository
+	candlestickRepo  *repositories.MockCandleStickRepository
 	symbolRepo       *repositories.MockSymbolRepository
 	brokerRepo       *repositories.MockBrokerRepository
 	intervalRepo     *repositories.MockIntervalRepository
@@ -33,7 +31,7 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 	ctrl := gomock.NewController(t)
 
 	// Create mock repositories
-	candlestickRepo := hermesRepositories.NewMockCandleStickRepository(ctrl)
+	candlestickRepo := repositories.NewMockCandleStickRepository(ctrl)
 	symbolRepo := repositories.NewMockSymbolRepository(ctrl)
 	brokerRepo := repositories.NewMockBrokerRepository(ctrl)
 	intervalRepo := repositories.NewMockIntervalRepository(ctrl)
@@ -68,7 +66,7 @@ func (ts *HandlerTestSuite) teardown() {
 }
 
 func NewTestHandler(
-	candlestickRepo hermesRepositories.CandleStickRepository,
+	candlestickRepo repositories.CandleStickRepository,
 	symbolRepo repositories.SymbolRepository,
 	brokerRepo repositories.BrokerRepository,
 	intervalRepo repositories.IntervalRepository,
@@ -121,8 +119,8 @@ func getMockInterval() models.Interval {
 }
 
 // getMockCandlesticks returns mock candlestick data for testing
-func getMockCandlesticks() []hermesModels.CandleStick {
-	return []hermesModels.CandleStick{
+func getMockCandlesticks() []models.CandleStick {
+	return []models.CandleStick{
 		{
 			Open:  100,
 			High:  110,

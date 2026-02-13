@@ -16,7 +16,6 @@ import (
 	"github.com/dejavu-project/services/artemis/internal/config"
 	handlers "github.com/dejavu-project/services/artemis/internal/handler"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
-	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
@@ -56,7 +55,7 @@ func (s *Service) Start(service *service.Service) {
 
 	// Initialize repositories
 	backtestRepo := repositories.NewBacktestRepository(service.Name, postgresClient)
-	candlestickRepo := hermesRepositories.NewCandleStickRepository(service.Name, postgresClient)
+	candlestickRepo := repositories.NewCandleStickRepository(service.Name, postgresClient)
 	symbolRepo := repositories.NewSymbolRepository(service.Name, postgresClient)
 	brokerRepo := repositories.NewBrokerRepository(service.Name, postgresClient)
 	intervalRepo := repositories.NewIntervalRepository(service.Name, postgresClient)

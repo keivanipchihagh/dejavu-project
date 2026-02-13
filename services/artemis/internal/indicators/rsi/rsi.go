@@ -2,8 +2,8 @@ package rsi
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -27,7 +27,7 @@ func (i Rsi) ParseArguments(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the RSI values for the given parameters and candlesticks.
-func (i Rsi) Run(args any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
+func (i Rsi) Run(args any, candlesticks []models.CandleStick) (map[string][]float64, error) {
 	parsedArgs, err := utils.ValidateConfig[RsiArguments](args)
 	if err != nil {
 		return nil, err
@@ -40,7 +40,7 @@ func (i Rsi) Run(args any, candlesticks []hermesModels.CandleStick) (map[string]
 }
 
 // RunTyped calculates the RSI values for the given parameters and candlesticks.
-func (i Rsi) RunTyped(args RsiArguments, candlesticks []hermesModels.CandleStick) (*RsiOutput, error) {
+func (i Rsi) RunTyped(args RsiArguments, candlesticks []models.CandleStick) (*RsiOutput, error) {
 	values := utils.ExtractFieldValues(candlesticks, args.Field)
 	n := len(values)
 	if n < args.Period+1 {

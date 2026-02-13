@@ -6,11 +6,10 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models/order"
 	"github.com/dejavu-project/services/artemis/pkg/models/position"
 	"github.com/dejavu-project/services/artemis/pkg/models/trade"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 )
 
 // candlestickToProto converts a candlestick to a proto candlestick
-func candlestickToProto(candlestick *hermesModels.CandleStick) *pb.Candlestick {
+func candlestickToProto(candlestick *models.CandleStick) *pb.Candlestick {
 	if candlestick == nil {
 		return &pb.Candlestick{}
 	}

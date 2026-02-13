@@ -9,7 +9,6 @@ import (
 	"github.com/dejavu-project/services/hermes/internal/config"
 	"github.com/dejavu-project/services/hermes/internal/kline"
 	"github.com/dejavu-project/services/hermes/internal/websocket"
-	"github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/sirupsen/logrus"
 )
 
@@ -36,7 +35,7 @@ func (s *Service) Start(service *service.Service) {
 	}
 
 	// Initialize repositories
-	candleStickRepo := repositories.NewCandleStickRepository(service.Name, postgresClient)
+	candleStickRepo := artemisRepositories.NewCandleStickRepository(service.Name, postgresClient)
 	symbolRepo := artemisRepositories.NewSymbolRepository(service.Name, postgresClient)
 	brokerRepo := artemisRepositories.NewBrokerRepository(service.Name, postgresClient)
 	intervalRepo := artemisRepositories.NewIntervalRepository(service.Name, postgresClient)

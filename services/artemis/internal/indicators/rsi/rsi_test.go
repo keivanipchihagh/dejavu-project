@@ -3,14 +3,14 @@ package rsi
 import (
 	"testing"
 
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestRsi(t *testing.T) {
 	rsi := NewRsi()
-	rsi.Run(utils.FieldType("close"), []hermesModels.CandleStick{
+	rsi.Run(utils.FieldType("close"), []models.CandleStick{
 		{Close: 100},
 	})
 }

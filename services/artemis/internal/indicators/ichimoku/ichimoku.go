@@ -2,8 +2,8 @@ package ichimoku
 
 import (
 	"github.com/dejavu-project/services/artemis/pkg"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -34,7 +34,7 @@ func (i *Ichimoku) ParseArguments(s *structpb.Struct) (any, error) {
 }
 
 // Run calculates the Ichimoku values for the given parameters and candlesticks.
-func (i *Ichimoku) Run(arguments any, candlesticks []hermesModels.CandleStick) (map[string][]float64, error) {
+func (i *Ichimoku) Run(arguments any, candlesticks []models.CandleStick) (map[string][]float64, error) {
 	parsedArguments, err := utils.ValidateConfig[IchimokuArguments](arguments)
 	if err != nil {
 		return nil, err
@@ -47,7 +47,7 @@ func (i *Ichimoku) Run(arguments any, candlesticks []hermesModels.CandleStick) (
 }
 
 // RunTyped calculates the Ichimoku values for the given parameters and candlesticks.
-func (i *Ichimoku) RunTyped(args IchimokuArguments, candlesticks []hermesModels.CandleStick) (*IchimokuOutput, error) {
+func (i *Ichimoku) RunTyped(args IchimokuArguments, candlesticks []models.CandleStick) (*IchimokuOutput, error) {
 	values := utils.ExtractFieldValues(candlesticks, args.Field)
 	n := len(values)
 	maxPeriod := max(args.TenkanPeriod, args.KijunPeriod, args.SenkouSpanB)

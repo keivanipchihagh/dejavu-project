@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/dejavu-project/pkg/utils"
-	"github.com/dejavu-project/services/hermes/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 )
 
 // ===========================================================================

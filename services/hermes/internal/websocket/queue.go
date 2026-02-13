@@ -5,9 +5,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/dejavu-project/services/hermes/internal/config"
-	"github.com/dejavu-project/services/hermes/pkg/models"
-	"github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/sirupsen/logrus"
 )
 

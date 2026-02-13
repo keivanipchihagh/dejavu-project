@@ -4,7 +4,6 @@ import (
 	"github.com/dejavu-project/services/artemis/internal/handler"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
-	hermesRepositories "github.com/dejavu-project/services/hermes/pkg/repositories"
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"
 )
@@ -16,7 +15,7 @@ type TestService struct {
 	BrokerRepo       *repositories.MockBrokerRepository
 	SymbolRepo       *repositories.MockSymbolRepository
 	IntervalRepo     *repositories.MockIntervalRepository
-	CandlestickRepo  *hermesRepositories.MockCandleStickRepository
+	CandlestickRepo  *repositories.MockCandleStickRepository
 	BacktestRepo     *repositories.MockBacktestRepository
 	OptimizationRepo *repositories.MockOptimizationRepository
 	IndicatorRepo    *repositories.MockIndicatorRepository
@@ -32,7 +31,7 @@ func (ts *TestService) Start() *TestService {
 	symbolRepo := repositories.NewMockSymbolRepository(ctrl)
 	brokerRepo := repositories.NewMockBrokerRepository(ctrl)
 	intervalRepo := repositories.NewMockIntervalRepository(ctrl)
-	candlestickRepo := hermesRepositories.NewMockCandleStickRepository(ctrl)
+	candlestickRepo := repositories.NewMockCandleStickRepository(ctrl)
 	indicatorRepo := repositories.NewMockIndicatorRepository(ctrl)
 	strategyRepo := repositories.NewMockStrategyRepository(ctrl)
 

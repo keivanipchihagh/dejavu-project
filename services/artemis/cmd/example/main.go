@@ -14,7 +14,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models/position"
 	"github.com/dejavu-project/services/artemis/pkg/models/trade"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
-	hermesModels "github.com/dejavu-project/services/hermes/pkg/models"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 )
@@ -110,7 +109,7 @@ func generateRandomTrade(baseTime time.Time, offsetHours int, orderId uuid.UUID)
 	}
 }
 
-func generateRandomCandlestick(baseTime time.Time, offsetHours int, prevClose float64) hermesModels.CandleStick {
+func generateRandomCandlestick(baseTime time.Time, offsetHours int, prevClose float64) models.CandleStick {
 	// Generate realistic OHLC data
 	openPrice := prevClose + (rand.Float64()-0.5)*2 // +/- $2 from prev close
 
@@ -127,7 +126,7 @@ func generateRandomCandlestick(baseTime time.Time, offsetHours int, prevClose fl
 
 	volume := 500000 + rand.Float64()*2000000 // 500k-2.5M volume
 
-	return hermesModels.CandleStick{
+	return models.CandleStick{
 		Timestamp:      baseTime.Add(time.Duration(offsetHours) * time.Hour),
 		EventTime:      baseTime.Add(time.Duration(offsetHours) * time.Hour),
 		Interval:       "1m",
@@ -188,7 +187,7 @@ func CreateMockBacktest() *models.Backtest {
 	}
 
 	// Generate candlesticks (30 items - daily data for a month)
-	var candlesticks []*hermesModels.CandleStick
+	var candlesticks []*models.CandleStick
 	currentClose := 150.0
 	for i := 0; i < 30; i++ {
 		candle := generateRandomCandlestick(baseTime, i*24, currentClose) // Daily candles
