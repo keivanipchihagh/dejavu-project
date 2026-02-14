@@ -10,12 +10,12 @@ import (
 )
 
 type Rsi struct {
-	RsiArguments
+	RsiParameters
 	indicator indicators.Rsi
 }
 
-type RsiArguments struct {
-	indicators.RsiArguments
+type RsiParameters struct {
+	indicators.RsiParameters
 	OverboughtThreshold float64 `json:"overbought_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"70"`
 	OversoldThreshold   float64 `json:"oversold_threshold" validate:"gt=0" min:"0" max:"100" step:"0.1" default:"30"`
 }
@@ -26,22 +26,22 @@ func NewRsi() *Rsi {
 	}
 }
 
-func (s *Rsi) ParseArguments(arguments *structpb.Struct) (any, error) {
-	return utils.ParseArguments[RsiArguments](arguments)
+func (s *Rsi) ParseParameters(parameters *structpb.Struct) (any, error) {
+	return utils.ParseParameters[RsiParameters](parameters)
 }
 
-func (s *Rsi) Run(arguments any, candlesticks []models.CandleStick) ([]models.Signal, error) {
-	parsedArguments, err := utils.ValidateArguments[RsiArguments](arguments)
+func (s *Rsi) Run(parameters any, candlesticks []models.CandleStick) ([]models.Signal, error) {
+	parsedParameters, err := utils.ValidateParameters[RsiParameters](parameters)
 	if err != nil {
 		return nil, err
 	}
-	return s.RunTyped(parsedArguments, candlesticks)
+	return s.RunTyped(parsedParameters, candlesticks)
 }
 
 // Fixed strategy - skip indices before we have valid RSI
-func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []models.CandleStick) ([]models.Signal, error) {
+func (s *Rsi) RunTyped(parameters RsiParameters, candlesticks []models.CandleStick) ([]models.Signal, error) {
 	// Calculate the RSI values using the indicator
-	rsiOutput, err := s.indicator.RunTyped(arguments.RsiArguments, candlesticks)
+	rsiOutput, err := s.indicator.RunTyped(parameters.RsiParameters, candlesticks)
 	if err != nil {
 		return nil, fmt.Errorf("failed to calculate RSI: %w", err)
 	}
@@ -49,7 +49,7 @@ func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []models.CandleStick
 	signals := make([]models.Signal, 0, len(rsiOutput.Rsi))
 
 	// Start from the period index since RSI is only valid from there
-	for i := arguments.Period; i < len(candlesticks); i++ {
+	for i := parameters.Period; i < len(candlesticks); i++ {
 		candlestick := candlesticks[i]
 		rsiValue := rsiOutput.Rsi[i]
 
@@ -57,10 +57,10 @@ func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []models.CandleStick
 		var createSignal bool
 
 		// Sell signal (overbought)
-		if rsiValue > arguments.OverboughtThreshold {
+		if rsiValue > parameters.OverboughtThreshold {
 			orderSide = models.OrderSideSell
 			createSignal = true
-		} else if rsiValue < arguments.OversoldThreshold {
+		} else if rsiValue < parameters.OversoldThreshold {
 			// Buy signal (oversold)
 			orderSide = models.OrderSideBuy
 			createSignal = true

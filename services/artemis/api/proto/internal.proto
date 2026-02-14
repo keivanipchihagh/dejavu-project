@@ -111,7 +111,7 @@ message ListBacktestsResponse {
 
 message RunIndicatorRequest {
     string id                         = 1;
-    google.protobuf.Struct arguments  = 2;
+    google.protobuf.Struct parameters = 2;
     repeated Candlestick candlesticks = 3;
 }
 
@@ -133,7 +133,7 @@ message ListStrategiesResponse {
 
 message RunStrategyRequest {
     string id                         = 1;
-    google.protobuf.Struct arguments  = 2;
+    google.protobuf.Struct parameters = 2;
     repeated Candlestick candlesticks = 3;
 }
 
@@ -175,9 +175,10 @@ message GetOptimizationResponse {
 
 message RunOptimizationRequest {
     string id                                         = 1;
-    map<string, google.protobuf.ListValue> arguments  = 2;
-    BacktestConfigs backtest_configs                  = 3;
-    repeated Candlestick candlesticks                 = 4;
+    map<string, google.protobuf.ListValue> parameters = 2;
+    double capital                                    = 3;
+    double commission_ptc                             = 4;
+    repeated Candlestick candlesticks                 = 5;
 }
 
 message RunOptimizationResponse {
@@ -202,9 +203,10 @@ message GetBacktestResponse {
 
 message RunBacktestRequest {
     string id                            = 1;
-    google.protobuf.Struct arguments     = 2;
-    BacktestConfigs backtest_configs     = 3;
-    repeated Candlestick candlesticks    = 4;
+    google.protobuf.Struct parameters    = 2;
+    double capital                       = 3;
+    double commission_ptc                = 4;
+    repeated Candlestick candlesticks    = 5;
 }
 
 message RunBacktestResponse {

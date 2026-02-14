@@ -11,16 +11,13 @@ type BacktestModule struct {
 }
 
 // BacktestModule creates a new backtest instance
-func NewBacktestModule(configs *models.BacktestConfigs) (*BacktestModule, error) {
+func NewBacktestModule(capital float64, commissionPtc float64) (*BacktestModule, error) {
 
 	return &BacktestModule{
 		&models.Backtest{
-			Configs:      configs,
-			Signals:      make([]models.Signal, 0),
-			CurrentPrice: 0.0,
-			CurrentTime:  time.Now().UTC(),
-			CreatedAt:    time.Now().UTC(),
-			Cash:         configs.InitialCapital,
+			Capital:       capital,
+			CommissionPtc: commissionPtc,
+			CreatedAt:     time.Now().UTC(),
 		},
 	}, nil
 }

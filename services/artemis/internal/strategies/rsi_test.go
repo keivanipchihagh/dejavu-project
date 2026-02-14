@@ -194,8 +194,8 @@ func TestRsi_RunTyped(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			strategy := NewRsi()
-			args := RsiArguments{
-				RsiArguments: indicators.RsiArguments{
+			args := RsiParameters{
+				RsiParameters: indicators.RsiParameters{
 					Period: test.period,
 					Field:  test.field,
 				},
@@ -274,8 +274,8 @@ func TestRsi_RunTyped_ErrorCases(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			strategy := NewRsi()
-			args := RsiArguments{
-				RsiArguments: indicators.RsiArguments{
+			args := RsiParameters{
+				RsiParameters: indicators.RsiParameters{
 					Period: test.period,
 					Field:  test.field,
 				},

@@ -8,10 +8,10 @@ import (
 )
 
 var (
-	ErrInvalidQuantity  = errors.New("invalid quantity")
-	ErrInvalidPrice     = errors.New("invalid price")
-	ErrNotFound         = errors.New("not found")
-	ErrInvalidArguments = status.Error(codes.InvalidArgument, "invalid arguments")
+	ErrInvalidQuantity   = errors.New("invalid quantity")
+	ErrInvalidPrice      = errors.New("invalid price")
+	ErrNotFound          = errors.New("not found")
+	ErrInvalidParameters = status.Error(codes.InvalidArgument, "invalid parameters")
 	// Trade
 	ErrInvalidTradeCommission = errors.New("invalid trade commission")
 	// Order Status

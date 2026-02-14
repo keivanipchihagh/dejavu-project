@@ -11,7 +11,7 @@ import (
 
 type Rsi struct{}
 
-type RsiArguments struct {
+type RsiParameters struct {
 	Period int             `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"14"`
 	Field  utils.FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
@@ -24,28 +24,28 @@ func NewRsi() Rsi {
 	return Rsi{}
 }
 
-func (i Rsi) ParseArguments(s *structpb.Struct) (any, error) {
-	return utils.ParseArguments[RsiArguments](s)
+func (i Rsi) ParseParameters(s *structpb.Struct) (any, error) {
+	return utils.ParseParameters[RsiParameters](s)
 }
 
-// Run calculates the RSI values for the given arguments and candlesticks.
-func (i Rsi) Run(args any, candlesticks []models.CandleStick) (map[string][]float64, error) {
-	parsedArgs, err := utils.ValidateArguments[RsiArguments](args)
+// Run calculates the RSI values for the given parameters and candlesticks.
+func (i Rsi) Run(parameters any, candlesticks []models.CandleStick) (map[string][]float64, error) {
+	parsedParameters, err := utils.ValidateParameters[RsiParameters](parameters)
 	if err != nil {
 		return nil, err
 	}
-	out, err := i.RunTyped(parsedArgs, candlesticks)
+	out, err := i.RunTyped(parsedParameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
 	return utils.StructToMapSlices(out), nil
 }
 
-// RunTyped calculates the RSI values for the given arguments and candlesticks.
-func (i Rsi) RunTyped(args RsiArguments, candlesticks []models.CandleStick) (*RsiOutput, error) {
-	values := utils.ExtractFieldValues(candlesticks, args.Field)
+// RunTyped calculates the RSI values for the given parameters and candlesticks.
+func (i Rsi) RunTyped(parameters RsiParameters, candlesticks []models.CandleStick) (*RsiOutput, error) {
+	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
 	n := len(values)
-	if n < args.Period+1 {
+	if n < parameters.Period+1 {
 		return nil, pkg.ErrInsufficientCandles
 	}
 
@@ -56,13 +56,13 @@ func (i Rsi) RunTyped(args RsiArguments, candlesticks []models.CandleStick) (*Rs
 	rsi := make([]float64, n)
 
 	// Calculate the first RSI value
-	avgGain := utils.Average(gains[:args.Period])
-	avgLoss := utils.Average(losses[:args.Period])
-	rsi[args.Period] = calculateRSI(avgGain, avgLoss)
+	avgGain := utils.Average(gains[:parameters.Period])
+	avgLoss := utils.Average(losses[:parameters.Period])
+	rsi[parameters.Period] = calculateRSI(avgGain, avgLoss)
 
 	// Calculate the remaining RSI values
-	for j := args.Period + 1; j < n; j++ {
-		period := float64(args.Period)
+	for j := parameters.Period + 1; j < n; j++ {
+		period := float64(parameters.Period)
 		avgGain = (avgGain*(period-1) + gains[j-1]) / period
 		avgLoss = (avgLoss*(period-1) + losses[j-1]) / period
 		rsi[j] = calculateRSI(avgGain, avgLoss)

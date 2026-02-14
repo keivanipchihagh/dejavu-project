@@ -28,7 +28,7 @@ type BacktestRepository interface {
 var (
 	backtestColumns = []string{
 		"id",
-		"config",
+		"parameters",
 		"orders",
 		"signals",
 		"candlesticks",
@@ -40,7 +40,7 @@ var (
 	backtestTableSchema = `
 		CREATE TABLE IF NOT EXISTS backtests (
 			id UUID PRIMARY KEY,
-			config JSONB NOT NULL,
+			parameters JSONB NOT NULL,
 			orders JSONB NOT NULL,
 			signals JSONB NOT NULL,
 			candlesticks JSONB NOT NULL,

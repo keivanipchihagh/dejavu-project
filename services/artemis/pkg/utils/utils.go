@@ -14,7 +14,7 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-func ParseArguments[T any](reqParams *structpb.Struct) (T, error) {
+func ParseParameters[T any](reqParams *structpb.Struct) (T, error) {
 	var result T
 	data, err := protojson.Marshal(reqParams)
 	if err != nil {
@@ -57,7 +57,7 @@ func ExtractFieldValues(candlesticks []models.CandleStick, field FieldType) []fl
 	return values
 }
 
-func BuildArguments(params any) ([]*pb.Parameter, error) {
+func BuildParameters(params any) ([]*pb.Parameter, error) {
 	t := reflect.TypeOf(params)
 	if t.Kind() == reflect.Pointer {
 		t = t.Elem()
@@ -134,22 +134,22 @@ func BuildArguments(params any) ([]*pb.Parameter, error) {
 	return defs, nil
 }
 
-// ValidateIndicatorArguments performs common validation for indicator arguments
+// ValidateParameters performs common validation for indicator parameters
 // It validates the struct and casts to the expected type
-func ValidateArguments[T any](arguments any) (T, error) {
+func ValidateParameters[T any](parameters any) (T, error) {
 	var result T
 
 	// Validate struct
 	validate := validator.New()
-	if err := validate.Struct(arguments); err != nil {
+	if err := validate.Struct(parameters); err != nil {
 		return result, err
 	}
 
 	// Cast to expected type
-	parsedArguments, ok := arguments.(T)
+	parsedParameters, ok := parameters.(T)
 	if !ok {
-		return result, pkg.ErrInvalidArguments
+		return result, pkg.ErrInvalidParameters
 	}
 
-	return parsedArguments, nil
+	return parsedParameters, nil
 }

@@ -9,10 +9,7 @@ import (
 )
 
 // candlestickToProto converts a candlestick to a proto candlestick
-func candlestickToProto(candlestick *models.CandleStick) *pb.Candlestick {
-	if candlestick == nil {
-		return &pb.Candlestick{}
-	}
+func candlestickToProto(candlestick models.CandleStick) *pb.Candlestick {
 	return &pb.Candlestick{
 		Timestamp: candlestick.Timestamp.Unix(),
 		Broker:    candlestick.Broker,
@@ -32,15 +29,12 @@ func candlesticksToProtos(candlesticks []models.CandleStick) []*pb.Candlestick {
 		return []*pb.Candlestick{}
 	}
 	return lo.Map(candlesticks, func(candlestick models.CandleStick, _ int) *pb.Candlestick {
-		return candlestickToProto(&candlestick)
+		return candlestickToProto(candlestick)
 	})
 }
 
 // candlestickToModel converts a proto candlestick to a candlestick model
-func candlestickToModel(candlestick *pb.Candlestick) models.CandleStick {
-	if candlestick == nil {
-		return models.CandleStick{}
-	}
+func candlestickToModel(candlestick pb.Candlestick) models.CandleStick {
 	return models.CandleStick{
 		Timestamp: time.Unix(candlestick.Timestamp, 0),
 		Broker:    candlestick.Broker,
@@ -60,7 +54,7 @@ func candlesticksToModels(candlesticks []*pb.Candlestick) []models.CandleStick {
 		return []models.CandleStick{}
 	}
 	return lo.Map(candlesticks, func(candlestick *pb.Candlestick, _ int) models.CandleStick {
-		return candlestickToModel(candlestick)
+		return candlestickToModel(*candlestick)
 	})
 }
 
@@ -126,11 +120,6 @@ func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 		return &pb.Backtest{}
 	}
 
-	var signals []*pb.Signal
-	for _, signal := range backtest.Signals {
-		signals = append(signals, signalToProto(signal))
-	}
-
 	var candlesticks []*pb.Candlestick
 	for _, candlestick := range backtest.Candlesticks {
 		candlesticks = append(candlesticks, candlestickToProto(candlestick))
@@ -138,9 +127,8 @@ func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 
 	return &pb.Backtest{
 		Id:           backtest.Id.String(),
-		Signals:      signals,
 		Candlesticks: candlesticks,
-		Cash:         backtest.Cash,
+		Capital:      backtest.Capital,
 		CreatedAt:    backtest.CreatedAt.Unix(),
 	}
 }
@@ -227,14 +215,6 @@ func indicatorsToProtos(indicators []models.Indicator) []*pb.Indicator {
 func ValuesToProto(values []float64) *pb.Series {
 	return &pb.Series{
 		Values: values,
-	}
-}
-
-// backtestConfigsFromProto converts a proto backtest config to a backtest config
-func backtestConfigsFromProto(configs *pb.BacktestConfigs) *models.BacktestConfigs {
-	return &models.BacktestConfigs{
-		InitialCapital: configs.InitialCapital,
-		CommissionPtc:  configs.CommissionPtc,
 	}
 }
 

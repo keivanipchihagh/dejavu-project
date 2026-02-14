@@ -83,10 +83,10 @@ message Order {
 
 message Backtest {
   string id                         = 1;
-  repeated Signal signals           = 5;
-  repeated Candlestick candlesticks = 6;
-  double cash                       = 7;
-  int64 created_at                  = 8;
+  repeated Signal signals           = 2;
+  repeated Candlestick candlesticks = 3;
+  double capital                    = 4;
+  int64 created_at                  = 5;
 }
 
 message Indicator {
@@ -96,7 +96,7 @@ message Indicator {
   string description            = 4;
   string category               = 5;
   repeated string tags          = 6;
-  repeated Parameter arguments = 7;
+  repeated Parameter parameters = 7;
 }
 
 message Strategy {
@@ -106,8 +106,8 @@ message Strategy {
   string description            = 4;
   string category               = 5;
   repeated string tags          = 6;
-  repeated Parameter arguments  = 7;
-  repeated Indicator indicators = 8;
+  repeated Parameter parameters = 7;
+  Indicator indicator           = 8;
 }
 
 message Optimization {
@@ -146,11 +146,6 @@ message CandlestickSelector {
   string interval_id = 3;
   int64 from         = 4;
   int64 to           = 5;
-}
-
-message BacktestConfigs {
-  double initial_capital = 1;
-  double commission_ptc  = 2;
 }
 
 message Symbol {

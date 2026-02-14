@@ -50,10 +50,9 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 
 // RunBacktest runs a backtest
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
-	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run backtest
-	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Arguments, backtestConfigs, candlesticks)
+	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Parameters, req.Capital, req.CommissionPtc, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +124,7 @@ func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) 
 	// Convert candlesticks to models
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run indicator
-	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Arguments, candlesticks)
+	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -146,7 +145,7 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 	// Convert candlesticks to models
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run strategy
-	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Arguments, candlesticks)
+	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -157,10 +156,9 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 
 // RunOptimization runs an optimization
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
-	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run optimization
-	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Arguments, backtestConfigs, candlesticks)
+	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Parameters, req.Capital, req.CommissionPtc, candlesticks)
 	if err != nil {
 		return nil, err
 	}

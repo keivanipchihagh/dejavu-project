@@ -1,4 +1,4 @@
-package optimizaers
+package optimizers
 
 import (
 	"github.com/dejavu-project/services/artemis/internal/strategies"
@@ -7,9 +7,10 @@ import (
 )
 
 type OptimizerImpl struct {
-	BacktestConfigs *models.BacktestConfigs
+	Capital       float64
+	CommissionPtc float64
 }
 
 type Optimizer interface {
-	Run(strategy strategies.LegacyStrategy, argumentsGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error)
+	Run(strategy strategies.LegacyStrategy, parametersGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error)
 }

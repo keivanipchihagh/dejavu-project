@@ -41,16 +41,9 @@ func TestOptimizationRepositoryImpl_Create(t *testing.T) {
 				},
 				Backtests: []models.Backtest{
 					{
-						Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-						Configs: &models.BacktestConfigs{
-							InitialCapital: 10000.0,
-							CommissionPtc:  0.001,
-						},
-						Signals:      []models.Signal{},
-						Candlesticks: []*models.CandleStick{},
-						Cash:         10000.0,
-						CurrentPrice: 50000.0,
-						CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+						Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+						Candlesticks: []models.CandleStick{},
+						Capital:      10000.0,
 						CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 				},
@@ -138,16 +131,9 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 					},
 					Backtests: []models.Backtest{
 						{
-							Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-							Configs: &models.BacktestConfigs{
-								InitialCapital: 20000.0,
-								CommissionPtc:  0.002,
-							},
-							Signals:      []models.Signal{},
-							Candlesticks: []*models.CandleStick{},
-							Cash:         20000.0,
-							CurrentPrice: 3000.0,
-							CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+							Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+							Candlesticks: []models.CandleStick{},
+							Capital:      20000.0,
 							CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						},
 					},
@@ -170,16 +156,9 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 				},
 				Backtests: []models.Backtest{
 					{
-						Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-						Configs: &models.BacktestConfigs{
-							InitialCapital: 20000.0,
-							CommissionPtc:  0.002,
-						},
-						Signals:      []models.Signal{},
-						Candlesticks: []*models.CandleStick{},
-						Cash:         20000.0,
-						CurrentPrice: 3000.0,
-						CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+						Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+						Candlesticks: []models.CandleStick{},
+						Capital:      20000.0,
 						CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 				},
@@ -263,16 +242,9 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 						},
 						Backtests: []models.Backtest{
 							{
-								Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-								Configs: &models.BacktestConfigs{
-									InitialCapital: 15000.0,
-									CommissionPtc:  0.0015,
-								},
-								Signals:      []models.Signal{},
-								Candlesticks: []*models.CandleStick{},
-								Cash:         15000.0,
-								CurrentPrice: 50000.0,
-								CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+								Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+								Candlesticks: []models.CandleStick{},
+								Capital:      15000.0,
 								CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 							},
 						},
@@ -290,16 +262,9 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 						},
 						Backtests: []models.Backtest{
 							{
-								Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-								Configs: &models.BacktestConfigs{
-									InitialCapital: 25000.0,
-									CommissionPtc:  0.0025,
-								},
-								Signals:      []models.Signal{},
-								Candlesticks: []*models.CandleStick{},
-								Cash:         25000.0,
-								CurrentPrice: 3000.0,
-								CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+								Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+								Candlesticks: []models.CandleStick{},
+								Capital:      25000.0,
 								CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 							},
 						},
@@ -324,16 +289,9 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 					},
 					Backtests: []models.Backtest{
 						{
-							Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-							Configs: &models.BacktestConfigs{
-								InitialCapital: 15000.0,
-								CommissionPtc:  0.0015,
-							},
-							Signals:      []models.Signal{},
-							Candlesticks: []*models.CandleStick{},
-							Cash:         15000.0,
-							CurrentPrice: 50000.0,
-							CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+							Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+							Candlesticks: []models.CandleStick{},
+							Capital:      15000.0,
 							CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						},
 					},
@@ -351,16 +309,9 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 					},
 					Backtests: []models.Backtest{
 						{
-							Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-							Configs: &models.BacktestConfigs{
-								InitialCapital: 25000.0,
-								CommissionPtc:  0.0025,
-							},
-							Signals:      []models.Signal{},
-							Candlesticks: []*models.CandleStick{},
-							Cash:         25000.0,
-							CurrentPrice: 3000.0,
-							CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+							Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+							Candlesticks: []models.CandleStick{},
+							Capital:      25000.0,
 							CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						},
 					},
@@ -433,18 +384,7 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 			Backtests: []models.Backtest{
 				{
 					Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-					Configs: &models.BacktestConfigs{
-						InitialCapital: 50000.0,
-						CommissionPtc:  0.0005,
-					},
-					Signals: []models.Signal{
-						{
-							Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-							Side:      models.OrderSideBuy,
-							Timestamp: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-						},
-					},
-					Candlesticks: []*models.CandleStick{
+					Candlesticks: []models.CandleStick{
 						{
 							EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 							Broker:         "binance",
@@ -459,10 +399,8 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 							NumberOfTrades: 10000,
 						},
 					},
-					Cash:         49875.0,
-					CurrentPrice: 51000.0,
-					CurrentTime:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+					Capital:   49875.0,
+					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
 			},
 			CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),

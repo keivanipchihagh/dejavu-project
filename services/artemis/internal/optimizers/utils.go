@@ -1,4 +1,4 @@
-package optimizaers
+package optimizers
 
 import (
 	"maps"
@@ -6,8 +6,8 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// GetArgumentsGrid produces all cartesian products of the given parameter grid.
-func GetArgumentsGrid(grid map[string]*structpb.ListValue) []*structpb.Struct {
+// GetParametersGrid produces all cartesian products of the given parameter grid.
+func GetParametersGrid(grid map[string]*structpb.ListValue) []*structpb.Struct {
 	keys := make([]string, 0, len(grid))
 	for k := range grid {
 		keys = append(keys, k)

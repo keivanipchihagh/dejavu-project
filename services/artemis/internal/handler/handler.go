@@ -6,7 +6,7 @@ import (
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/backtest"
 	"github.com/dejavu-project/services/artemis/internal/indicators"
-	"github.com/dejavu-project/services/artemis/internal/optimizaers"
+	"github.com/dejavu-project/services/artemis/internal/optimizers"
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
@@ -84,19 +84,19 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickSelector *pb.
 }
 
 // RunIndicator runs an indicator
-func (h *Handler) RunIndicator(ctx context.Context, id string, arguments *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
+func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
 	// Get indicator
 	indicator, ok := indicators.Registry[id]
 	if !ok {
 		return nil, status.Error(codes.NotFound, pkg.ErrIndicatorNotFound.Error())
 	}
-	// Parse arguments
-	parsedArguments, err := indicator.ParseArguments(arguments)
+	// Parse parameters
+	parsedParameters, err := indicator.ParseParameters(parameters)
 	if err != nil {
 		return nil, err
 	}
 	// Run indicator
-	values, err := indicator.Run(parsedArguments, candlesticks)
+	values, err := indicator.Run(parsedParameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -104,19 +104,19 @@ func (h *Handler) RunIndicator(ctx context.Context, id string, arguments *struct
 }
 
 // RunStrategy runs a strategy
-func (h *Handler) RunStrategy(ctx context.Context, id string, arguments *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
+func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
 	// Get strategy
 	strategy, ok := strategies.Registry[id]
 	if !ok {
 		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
 	}
-	// Parse arguments
-	parsedArguments, err := strategy.ParseArguments(arguments)
+	// Parse parameters
+	parsedParameters, err := strategy.ParseParameters(parameters)
 	if err != nil {
 		return nil, err
 	}
 	// Run indicator
-	values, err := strategy.Run(parsedArguments, candlesticks)
+	values, err := strategy.Run(parsedParameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -137,14 +137,14 @@ func (h *Handler) ListBacktests(ctx context.Context) ([]models.Backtest, error) 
 	return h.backtestRepo.List(ctx)
 }
 
-func (h *Handler) RunBacktest(ctx context.Context, id string, arguments *structpb.Struct, BacktestConfigs *models.BacktestConfigs, candlesticks []models.CandleStick) (*models.Backtest, error) {
+func (h *Handler) RunBacktest(ctx context.Context, id string, parameters *structpb.Struct, capital float64, commissionPtc float64, candlesticks []models.CandleStick) (*models.Backtest, error) {
 	// Run strategy
-	signals, err := h.RunStrategy(ctx, id, arguments, candlesticks)
+	signals, err := h.RunStrategy(ctx, id, parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
 	// Create backtest module
-	backtestModule, err := backtest.NewBacktestModule(BacktestConfigs)
+	backtestModule, err := backtest.NewBacktestModule(capital, commissionPtc)
 	if err != nil {
 		return nil, err
 	}
@@ -186,19 +186,19 @@ func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error)
 }
 
 // RunOptimization runs an optimization
-func (h *Handler) RunOptimization(ctx context.Context, id string, arguments map[string]*structpb.ListValue, backtestConfigs *models.BacktestConfigs, candlesticks []models.CandleStick) (*models.Optimization, error) {
+func (h *Handler) RunOptimization(ctx context.Context, id string, parameters map[string]*structpb.ListValue, capital float64, commissionPtc float64, candlesticks []models.CandleStick) (*models.Optimization, error) {
 	// Get strategy
 	strategy, ok := strategies.Registry[id]
 	if !ok {
 		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
 	}
 	// Run optimization
-	optimizer, err := optimizaers.NewGridSearch(backtestConfigs)
+	optimizer, err := optimizers.NewGridSearch(capital, commissionPtc)
 	if err != nil {
 		return nil, err
 	}
-	argumentsGrid := optimizaers.GetArgumentsGrid(arguments)
-	optimization, err := optimizer.Run(strategy, argumentsGrid, candlesticks)
+	parametersGrid := optimizers.GetParametersGrid(parameters)
+	optimization, err := optimizer.Run(strategy, parametersGrid, candlesticks)
 	if err != nil {
 		return nil, err
 	}

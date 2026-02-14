@@ -120,11 +120,11 @@ func TestRsi_RunTyped(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			rsi := NewRsi()
-			args := RsiArguments{
+			parameters := RsiParameters{
 				Period: test.period,
 				Field:  test.field,
 			}
-			output, err := rsi.RunTyped(args, test.candlesticks)
+			output, err := rsi.RunTyped(parameters, test.candlesticks)
 			assert.NoError(t, err)
 			assert.NotNil(t, output)
 

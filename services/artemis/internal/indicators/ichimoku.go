@@ -9,7 +9,7 @@ import (
 
 type Ichimoku struct{}
 
-type IchimokuArguments struct {
+type IchimokuParameters struct {
 	TenkanPeriod int             `json:"tenkan_period" validate:"gte=2,lte=50" min:"2" max:"50" step:"1" default:"9"`
 	KijunPeriod  int             `json:"kijun_period" validate:"gte=2,lte=100" min:"2" max:"100" step:"1" default:"26"`
 	SenkouSpanB  int             `json:"senkou_span_b" validate:"gte=2,lte=100" min:"2" max:"100" step:"1" default:"52"`
@@ -29,39 +29,39 @@ func NewIchimoku() *Ichimoku {
 	return &Ichimoku{}
 }
 
-func (i *Ichimoku) ParseArguments(s *structpb.Struct) (any, error) {
-	return utils.ParseArguments[IchimokuArguments](s)
+func (i *Ichimoku) ParseParameters(s *structpb.Struct) (any, error) {
+	return utils.ParseParameters[IchimokuParameters](s)
 }
 
-// Run calculates the Ichimoku values for the given arguments and candlesticks.
-func (i *Ichimoku) Run(arguments any, candlesticks []models.CandleStick) (map[string][]float64, error) {
-	parsedArguments, err := utils.ValidateArguments[IchimokuArguments](arguments)
+// Run calculates the Ichimoku values for the given parameters and candlesticks.
+func (i *Ichimoku) Run(parameters any, candlesticks []models.CandleStick) (map[string][]float64, error) {
+	parsedParameters, err := utils.ValidateParameters[IchimokuParameters](parameters)
 	if err != nil {
 		return nil, err
 	}
-	out, err := i.RunTyped(parsedArguments, candlesticks)
+	out, err := i.RunTyped(parsedParameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
 	return utils.StructToMapSlices(out), nil
 }
 
-// RunTyped calculates the Ichimoku values for the given arguments and candlesticks.
-func (i *Ichimoku) RunTyped(args IchimokuArguments, candlesticks []models.CandleStick) (*IchimokuOutput, error) {
-	values := utils.ExtractFieldValues(candlesticks, args.Field)
+// RunTyped calculates the Ichimoku values for the given parameters and candlesticks.
+func (i *Ichimoku) RunTyped(parameters IchimokuParameters, candlesticks []models.CandleStick) (*IchimokuOutput, error) {
+	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
 	n := len(values)
-	maxPeriod := max(args.TenkanPeriod, args.KijunPeriod, args.SenkouSpanB)
-	minRequired := maxPeriod + args.Displacement
+	maxPeriod := max(parameters.TenkanPeriod, parameters.KijunPeriod, parameters.SenkouSpanB)
+	minRequired := maxPeriod + parameters.Displacement
 
 	if n < minRequired {
 		return nil, pkg.ErrInsufficientCandles
 	}
 
-	tenkanSen := calculateMidpoint(values, args.TenkanPeriod)
-	kijunSen := calculateMidpoint(values, args.KijunPeriod)
+	tenkanSen := calculateMidpoint(values, parameters.TenkanPeriod)
+	kijunSen := calculateMidpoint(values, parameters.KijunPeriod)
 	senkouSpanA := calculateSenkouSpanA(tenkanSen, kijunSen)
-	senkouSpanB := calculateMidpoint(values, args.SenkouSpanB)
-	chikouSpan := calculateChikouSpan(values, args.Displacement)
+	senkouSpanB := calculateMidpoint(values, parameters.SenkouSpanB)
+	chikouSpan := calculateChikouSpan(values, parameters.Displacement)
 
 	return &IchimokuOutput{
 		TenkanSen:   tenkanSen,
