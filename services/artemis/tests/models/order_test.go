@@ -53,7 +53,7 @@ func TestNewMarketOrder(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			order, trade, err := models.NewMarketOrder(tt.price, tt.quantity, tt.side, tt.commissionPtc, time.Now())
+			order, err := models.NewMarketOrder(tt.price, tt.quantity, tt.side, tt.commissionPtc, time.Now())
 			if tt.expectErr {
 				if err == nil {
 					t.Error("Expected error, got none")
@@ -63,9 +63,6 @@ func TestNewMarketOrder(t *testing.T) {
 			if err != nil {
 				t.Errorf("Expected no error, got %v", err)
 				return
-			}
-			if trade == nil {
-				t.Error("Expected trade to be set")
 			}
 			if order.Id == uuid.Nil {
 				t.Error("Expected order ID to be set")

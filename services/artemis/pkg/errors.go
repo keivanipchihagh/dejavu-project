@@ -23,15 +23,6 @@ var (
 	// Order Type
 	ErrInvalidOrderType = errors.New("invalid order type")
 	ErrUnknownOrderType = errors.New("unknown order type value")
-	// Position Side
-	ErrInvalidPositionSide = errors.New("invalid position side")
-	ErrUnknownPositionSide = errors.New("unknown position side value")
-	// Position Status
-	ErrInvalidPositionStatus = errors.New("invalid position status")
-	ErrUnknownPositionStatus = errors.New("unknown position status value")
-	// Position
-	ErrInvalidPosition = errors.New("invalid position")
-	ErrClosedPosition  = errors.New("position is closed")
 	// Stop-loss
 	ErrInvalidStopLoss      = errors.New("invalid stop-loss")
 	ErrInvalidStopLossPrice = errors.New("invalid stop-loss price")

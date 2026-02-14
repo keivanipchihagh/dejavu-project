@@ -29,8 +29,6 @@ var (
 	backtestColumns = []string{
 		"id",
 		"config",
-		"position",
-		"trades",
 		"orders",
 		"signals",
 		"candlesticks",
@@ -43,8 +41,6 @@ var (
 		CREATE TABLE IF NOT EXISTS backtests (
 			id UUID PRIMARY KEY,
 			config JSONB NOT NULL,
-			position JSONB,
-			trades JSONB NOT NULL,
 			orders JSONB NOT NULL,
 			signals JSONB NOT NULL,
 			candlesticks JSONB NOT NULL,

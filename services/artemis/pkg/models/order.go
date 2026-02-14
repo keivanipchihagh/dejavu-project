@@ -21,6 +21,7 @@ type Order struct {
 	FilledAt      *time.Time  `json:"filled_at"`
 	CancelledAt   *time.Time  `json:"cancelled_at,omitempty"`
 	RejectedAt    *time.Time  `json:"rejected_at,omitempty"`
+	Trades        []*Trade    `json:"trades,omitempty"`
 }
 
 // NewOrder creates a new order.
@@ -45,44 +46,44 @@ func NewOrder(
 		Price:         price,
 		CommissionPtc: commissionPtc,
 		CreatedAt:     createdAt,
+		Trades:        make([]*Trade, 0),
 	}
 	logrus.Debugf("Order created: %v", order)
 	return order, nil
 }
 
 // NewMarketOrder creates a market order.
-func NewMarketOrder(price float64, quantity float64, side OrderSide, commissionPtc float64, createdAt time.Time) (*Order, *Trade, error) {
+func NewMarketOrder(price float64, quantity float64, side OrderSide, commissionPtc float64, createdAt time.Time) (*Order, error) {
 	order, err := NewOrder(price, quantity, side, OrderTypeMarket, commissionPtc, createdAt)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
 	// Execute the market order immediately
-	trade, err := order.Fill(price, createdAt)
-	if err != nil {
-		return nil, nil, err
+	if err := order.Fill(price, createdAt); err != nil {
+		return nil, err
 	}
-
-	return order, trade, nil
+	return order, nil
 }
 
 // Fill updates the filled quantity and creates a trade.
-func (o *Order) Fill(price float64, filledAt time.Time) (*Trade, error) {
+func (o *Order) Fill(price float64, filledAt time.Time) error {
 	if !o.Status.IsPending() {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidOrderStatus, "can only fill pending orders")
+		return fmt.Errorf("%w: %v", pkg.ErrInvalidOrderStatus, "can only fill pending orders")
 	}
 
 	// Create the trade
 	commission := (o.Quantity * price) * o.CommissionPtc
 	trade, err := NewTrade(o.Quantity, price, commission, filledAt)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	o.Price = price
 	o.Status = OrderStatusFilled
 	o.FilledAt = &filledAt
-	return trade, nil
+	o.Trades = append(o.Trades, trade)
+	return nil
 }
 
 // Cancel sets the order status to cancelled.

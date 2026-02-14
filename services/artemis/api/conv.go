@@ -120,43 +120,10 @@ func orderToProto(order *models.Order) *pb.Order {
 	}
 }
 
-// positionToProto converts a position to a proto position
-func positionToProto(position *models.Position) *pb.Position {
-	if position == nil {
-		return &pb.Position{}
-	}
-
-	var closedAt int64
-	if position.ClosedAt != nil {
-		closedAt = position.ClosedAt.Unix()
-	}
-
-	return &pb.Position{
-		Id:         position.Id.String(),
-		Side:       pb.PositionSide(position.Side),
-		Quantity:   position.Quantity,
-		EntryPrice: position.EntryPrice,
-		Status:     pb.PositionStatus(position.Status),
-		CreatedAt:  position.CreatedAt.Unix(),
-		ClosedAt:   closedAt,
-		ExitPrice:  *position.ExitPrice,
-	}
-}
-
 // backtestToProto converts a backtest to a proto backtest
 func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 	if backtest == nil {
 		return &pb.Backtest{}
-	}
-
-	var orders []*pb.Order
-	for _, order := range backtest.Orders {
-		orders = append(orders, orderToProto(order))
-	}
-
-	var trades []*pb.Trade
-	for _, trade := range backtest.Trades {
-		trades = append(trades, tradeToProto(trade))
 	}
 
 	var signals []*pb.Signal
@@ -171,9 +138,6 @@ func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 
 	return &pb.Backtest{
 		Id:           backtest.Id.String(),
-		Position:     positionToProto(backtest.Position),
-		Trades:       trades,
-		Orders:       orders,
 		Signals:      signals,
 		Candlesticks: candlesticks,
 		Cash:         backtest.Cash,
