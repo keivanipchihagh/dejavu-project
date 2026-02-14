@@ -1050,7 +1050,7 @@
         "side": {
           "$ref": "#/definitions/artemisSignalSide"
         },
-        "createdAt": {
+        "timestamp": {
           "type": "string",
           "format": "int64"
         }

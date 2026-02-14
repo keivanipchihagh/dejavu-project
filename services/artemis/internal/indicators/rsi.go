@@ -1,6 +1,8 @@
 package indicators
 
 import (
+	"math"
+
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
@@ -47,15 +49,15 @@ func (i Rsi) RunTyped(args RsiArguments, candlesticks []models.CandleStick) (*Rs
 		return nil, pkg.ErrInsufficientCandles
 	}
 
-	gains := utils.CalculateGains(values)
-	losses := utils.CalculateLosses(values)
-	avgGain := utils.Average(gains)
-	avgLoss := utils.Average(losses)
+	gains := CalculateGains(values)
+	losses := CalculateLosses(values)
 
 	// Initialize the RSI slice
 	rsi := make([]float64, n)
 
 	// Calculate the first RSI value
+	avgGain := utils.Average(gains[:args.Period])
+	avgLoss := utils.Average(losses[:args.Period])
 	rsi[args.Period] = calculateRSI(avgGain, avgLoss)
 
 	// Calculate the remaining RSI values
@@ -66,6 +68,42 @@ func (i Rsi) RunTyped(args RsiArguments, candlesticks []models.CandleStick) (*Rs
 		rsi[j] = calculateRSI(avgGain, avgLoss)
 	}
 	return &RsiOutput{Rsi: rsi}, nil
+}
+
+// CalculateGains returns the absolute values of positive changes
+func CalculateGains(values []float64) []float64 {
+	if len(values) < 2 {
+		return []float64{}
+	}
+	changes := make([]float64, len(values)-1)
+	for j := 1; j < len(values); j++ {
+		changes[j-1] = values[j] - values[j-1]
+		if changes[j-1] < 0.0 {
+			changes[j-1] = 0.0
+		} else if changes[j-1] > 0.0 {
+			// Convert positive changes to positive values for gain calculation
+			changes[j-1] = math.Abs(changes[j-1])
+		}
+	}
+	return changes
+}
+
+// CalculateLosses returns the absolute values of negative changes
+func CalculateLosses(values []float64) []float64 {
+	if len(values) < 2 {
+		return []float64{}
+	}
+	changes := make([]float64, len(values)-1)
+	for j := 1; j < len(values); j++ {
+		changes[j-1] = values[j] - values[j-1]
+		if changes[j-1] > 0.0 {
+			changes[j-1] = 0.0
+		} else if changes[j-1] < 0.0 {
+			// Convert negative changes to positive values for loss calculation
+			changes[j-1] = math.Abs(changes[j-1])
+		}
+	}
+	return changes
 }
 
 // calculateRSI calculates the RSI value from average gain and average loss.

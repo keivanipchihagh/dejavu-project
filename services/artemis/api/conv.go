@@ -83,7 +83,7 @@ func signalToProto(signal models.Signal) *pb.Signal {
 	return &pb.Signal{
 		Id:        signal.Id.String(),
 		Side:      pb.SignalSide(signal.Side),
-		CreatedAt: signal.CreatedAt.Unix(),
+		Timestamp: signal.Timestamp.Unix(),
 	}
 }
 

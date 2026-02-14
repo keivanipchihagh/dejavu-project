@@ -9,9 +9,9 @@ import (
 )
 
 func TestNewSignal(t *testing.T) {
-	createdAt := time.Now()
+	timestamp := time.Now()
 
-	signal, err := models.NewSignal(models.OrderSideBuy, createdAt)
+	signal, err := models.NewSignal(models.OrderSideBuy, timestamp)
 	if err != nil {
 		t.Errorf("Expected no error, got %v", err)
 	}
@@ -21,7 +21,7 @@ func TestNewSignal(t *testing.T) {
 	if signal.Side != models.OrderSideBuy {
 		t.Errorf("Expected signal type to be OrderSideBuy, got %v", signal.Side)
 	}
-	if signal.CreatedAt != createdAt {
-		t.Errorf("Expected timestamp to be %v, got %v", createdAt, signal.CreatedAt)
+	if signal.Timestamp != timestamp {
+		t.Errorf("Expected timestamp to be %v, got %v", timestamp, signal.Timestamp)
 	}
 }

@@ -77,7 +77,7 @@ message Trade {
 message Signal {
   string id        = 1;
   SignalSide side  = 2;
-  int64 created_at = 4;
+  int64 timestamp  = 3;
 }
 
 message Order {

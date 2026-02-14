@@ -72,7 +72,7 @@ func TestNewPosition(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			pos, err := models.NewPosition(tt.side, tt.quantity, tt.entryPrice, tt.signal.CreatedAt)
+			pos, err := models.NewPosition(tt.side, tt.quantity, tt.entryPrice, tt.signal.Timestamp)
 
 			if tt.expectErr {
 				if err == nil {

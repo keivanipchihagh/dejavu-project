@@ -97,19 +97,19 @@ func (b *BacktestModule) openPosition(signal models.Signal, side models.Position
 	}
 
 	// Create new position
-	position, err := models.NewPosition(side, quantity, b.CurrentPrice, signal.CreatedAt)
+	position, err := models.NewPosition(side, quantity, b.CurrentPrice, signal.Timestamp)
 	if err != nil {
 		return fmt.Errorf("failed to create position: %w", err)
 	}
 
 	// Create order for the position
 	orderSide := position.Side.OppositeOrderSide()
-	order, _, err := models.NewMarketOrder(b.CurrentPrice, quantity, orderSide, b.Configs.CommissionPtc, signal.CreatedAt)
+	order, _, err := models.NewMarketOrder(b.CurrentPrice, quantity, orderSide, b.Configs.CommissionPtc, signal.Timestamp)
 	if err != nil {
 		return fmt.Errorf("failed to create order: %w", err)
 	}
 	// Execute the market order immediately at signal price to obtain the trade
-	trade, err := order.Fill(b.CurrentPrice, signal.CreatedAt)
+	trade, err := order.Fill(b.CurrentPrice, signal.Timestamp)
 	if err != nil {
 		return fmt.Errorf("failed to fill order: %w", err)
 	}
@@ -245,7 +245,7 @@ func (b *BacktestModule) Run(signals []models.Signal) (*models.Backtest, error) 
 
 	// Sort signals by timestamp ascending
 	sort.Slice(signals, func(i, j int) bool {
-		return signals[i].CreatedAt.Before(signals[j].CreatedAt)
+		return signals[i].Timestamp.Before(signals[j].Timestamp)
 	})
 
 	// Process each signal
@@ -254,12 +254,12 @@ func (b *BacktestModule) Run(signals []models.Signal) (*models.Backtest, error) 
 
 		// Update current price and time from signal
 		b.CurrentPrice = b.Candlesticks[i].Close
-		b.CurrentTime = signal.CreatedAt
+		b.CurrentTime = signal.Timestamp
 
 		// Process the signal
 		if err := b.processSignal(signal); err != nil {
-			logrus.Errorf("Failed to process signal at %v: %v", signal.CreatedAt, err)
-			return nil, fmt.Errorf("failed to process signal at %v: %w", signal.CreatedAt, err)
+			logrus.Errorf("Failed to process signal at %v: %v", signal.Timestamp, err)
+			return nil, fmt.Errorf("failed to process signal at %v: %w", signal.Timestamp, err)
 		}
 	}
 

@@ -38,7 +38,7 @@ func (s *Rsi) Run(arguments any, candlesticks []models.CandleStick) ([]models.Si
 	return s.RunTyped(parsedArguments, candlesticks)
 }
 
-// Run generates trading signals based on RSI overbought/oversold conditions
+// Fixed strategy - skip indices before we have valid RSI
 func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []models.CandleStick) ([]models.Signal, error) {
 	// Calculate the RSI values using the indicator
 	rsiOutput, err := s.indicator.RunTyped(arguments.RsiArguments, candlesticks)
@@ -47,7 +47,10 @@ func (s *Rsi) RunTyped(arguments RsiArguments, candlesticks []models.CandleStick
 	}
 
 	signals := make([]models.Signal, 0, len(rsiOutput.Rsi))
-	for i, candlestick := range candlesticks {
+
+	// Start from the period index since RSI is only valid from there
+	for i := arguments.Period; i < len(candlesticks); i++ {
+		candlestick := candlesticks[i]
 		rsiValue := rsiOutput.Rsi[i]
 
 		var orderSide models.OrderSide

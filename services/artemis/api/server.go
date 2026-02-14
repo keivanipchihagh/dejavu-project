@@ -5,9 +5,7 @@ import (
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	handlers "github.com/dejavu-project/services/artemis/internal/handler"
-	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
-	"github.com/samber/lo"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -53,7 +51,6 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 // RunBacktest runs a backtest
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
 	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
-	// Convert candlesticks to models
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run backtest
 	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Arguments, backtestConfigs, candlesticks)
@@ -161,10 +158,7 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 // RunOptimization runs an optimization
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
 	backtestConfigs := backtestConfigsFromProto(req.BacktestConfigs)
-	// Convert candlesticks to models
-	candlesticks := lo.Map(req.Candlesticks, func(candlestick *pb.Candlestick, _ int) models.CandleStick {
-		return candlestickToModel(candlestick)
-	})
+	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run optimization
 	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Arguments, backtestConfigs, candlesticks)
 	if err != nil {
