@@ -6,7 +6,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
-	"google.golang.org/protobuf/types/known/structpb"
 )
 
 type Rsi struct{}
@@ -24,33 +23,17 @@ func NewRsi() Rsi {
 	return Rsi{}
 }
 
-func (i Rsi) ParseParameters(s *structpb.Struct) (any, error) {
-	return utils.ParseParameters[RsiParameters](s)
-}
-
 // Run calculates the RSI values for the given parameters and candlesticks.
-func (i Rsi) Run(parameters any, candlesticks []models.CandleStick) (map[string][]float64, error) {
-	parsedParameters, err := utils.ValidateParameters[RsiParameters](parameters)
-	if err != nil {
-		return nil, err
-	}
-	out, err := i.RunTyped(parsedParameters, candlesticks)
-	if err != nil {
-		return nil, err
-	}
-	return utils.StructToMapSlices(out), nil
-}
+func (i Rsi) Run(parameters RsiParameters, candlesticks []models.CandleStick) (*RsiOutput, error) {
 
-// RunTyped calculates the RSI values for the given parameters and candlesticks.
-func (i Rsi) RunTyped(parameters RsiParameters, candlesticks []models.CandleStick) (*RsiOutput, error) {
 	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
 	n := len(values)
 	if n < parameters.Period+1 {
 		return nil, pkg.ErrInsufficientCandles
 	}
 
-	gains := CalculateGains(values)
-	losses := CalculateLosses(values)
+	gains := calculateGains(values)
+	losses := calculateLosses(values)
 
 	// Initialize the RSI slice
 	rsi := make([]float64, n)
@@ -70,8 +53,8 @@ func (i Rsi) RunTyped(parameters RsiParameters, candlesticks []models.CandleStic
 	return &RsiOutput{Rsi: rsi}, nil
 }
 
-// CalculateGains returns the absolute values of positive changes
-func CalculateGains(values []float64) []float64 {
+// calculateGains returns the absolute values of positive changes
+func calculateGains(values []float64) []float64 {
 	if len(values) < 2 {
 		return []float64{}
 	}
@@ -88,8 +71,8 @@ func CalculateGains(values []float64) []float64 {
 	return changes
 }
 
-// CalculateLosses returns the absolute values of negative changes
-func CalculateLosses(values []float64) []float64 {
+// calculateLosses returns the absolute values of negative changes
+func calculateLosses(values []float64) []float64 {
 	if len(values) < 2 {
 		return []float64{}
 	}

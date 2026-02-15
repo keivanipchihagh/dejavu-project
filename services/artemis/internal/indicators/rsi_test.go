@@ -8,13 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestRsi(t *testing.T) {
-	rsi := NewRsi()
-	rsi.Run(utils.FieldType("close"), []models.CandleStick{
-		{Close: 100},
-	})
-}
-
 func TestRsi_CalculateRSI(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -48,7 +41,7 @@ func TestRsi_CalculateGains(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			result := CalculateGains(test.values)
+			result := calculateGains(test.values)
 			assert.Equal(t, test.expected, result)
 		})
 	}
@@ -68,7 +61,7 @@ func TestRsi_CalculateLosses(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			result := CalculateLosses(test.values)
+			result := calculateLosses(test.values)
 			assert.Equal(t, test.expected, result)
 		})
 	}
@@ -124,7 +117,7 @@ func TestRsi_RunTyped(t *testing.T) {
 				Period: test.period,
 				Field:  test.field,
 			}
-			output, err := rsi.RunTyped(parameters, test.candlesticks)
+			output, err := rsi.Run(parameters, test.candlesticks)
 			assert.NoError(t, err)
 			assert.NotNil(t, output)
 

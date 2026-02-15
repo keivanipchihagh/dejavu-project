@@ -34,18 +34,11 @@ func NewGridSearchWithWorkers(capital float64, commissionPtc float64) (Optimizer
 	}, nil
 }
 
-func (o *GridSearch) Run(strategy strategies.LegacyStrategy, parametersGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error) {
-
+func (o *GridSearch) Run(runner strategies.Runner, parametersGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error) {
 	backtests := make([]models.Backtest, len(parametersGrid))
 
 	for i, parameters := range parametersGrid {
-		// Parse strategy
-		parsedParameters, err := strategy.ParseParameters(parameters)
-		if err != nil {
-			return nil, err
-		}
-		// Get signals
-		signals, err := strategy.Run(parsedParameters, candlesticks)
+		signals, err := runner(parameters, candlesticks)
 		if err != nil {
 			return nil, err
 		}

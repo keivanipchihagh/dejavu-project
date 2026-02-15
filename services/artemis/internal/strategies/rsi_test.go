@@ -194,7 +194,7 @@ func TestRsi_RunTyped(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			strategy := NewRsi()
-			args := RsiParameters{
+			parameters := RsiParameters{
 				RsiParameters: indicators.RsiParameters{
 					Period: test.period,
 					Field:  test.field,
@@ -203,7 +203,7 @@ func TestRsi_RunTyped(t *testing.T) {
 				OversoldThreshold:   test.oversoldThreshold,
 			}
 
-			signals, err := strategy.RunTyped(args, test.candlesticks)
+			signals, err := strategy.Run(parameters, test.candlesticks)
 			assert.NoError(t, err, "Strategy should not return error")
 			assert.NotNil(t, signals, "Signals should not be nil")
 
@@ -274,7 +274,7 @@ func TestRsi_RunTyped_ErrorCases(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			strategy := NewRsi()
-			args := RsiParameters{
+			parameters := RsiParameters{
 				RsiParameters: indicators.RsiParameters{
 					Period: test.period,
 					Field:  test.field,
@@ -283,7 +283,7 @@ func TestRsi_RunTyped_ErrorCases(t *testing.T) {
 				OversoldThreshold:   30.0,
 			}
 
-			signals, err := strategy.RunTyped(args, test.candlesticks)
+			signals, err := strategy.Run(parameters, test.candlesticks)
 
 			if test.expectError {
 				assert.Error(t, err, test.description)

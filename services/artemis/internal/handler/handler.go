@@ -84,43 +84,21 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickSelector *pb.
 }
 
 // RunIndicator runs an indicator
-func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
-	// Get indicator
-	indicator, ok := indicators.Registry[id]
-	if !ok {
-		return nil, status.Error(codes.NotFound, pkg.ErrIndicatorNotFound.Error())
-	}
-	// Parse parameters
-	parsedParameters, err := indicator.ParseParameters(parameters)
+func (h *Handler) RunIndicator(ctx context.Context, name string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
+	output, err := indicators.Run(name, parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
-	// Run indicator
-	values, err := indicator.Run(parsedParameters, candlesticks)
-	if err != nil {
-		return nil, err
-	}
-	return values, err
+	return output, err
 }
 
 // RunStrategy runs a strategy
-func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
-	// Get strategy
-	strategy, ok := strategies.Registry[id]
-	if !ok {
-		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
-	}
-	// Parse parameters
-	parsedParameters, err := strategy.ParseParameters(parameters)
+func (h *Handler) RunStrategy(ctx context.Context, name string, parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
+	signals, err := strategies.Run(name, parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
-	// Run indicator
-	values, err := strategy.Run(parsedParameters, candlesticks)
-	if err != nil {
-		return nil, err
-	}
-	return values, err
+	return signals, err
 }
 
 // GetBacktest returns a backtest
@@ -186,9 +164,9 @@ func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error)
 }
 
 // RunOptimization runs an optimization
-func (h *Handler) RunOptimization(ctx context.Context, id string, parameters map[string]*structpb.ListValue, capital float64, commissionPtc float64, candlesticks []models.CandleStick) (*models.Optimization, error) {
+func (h *Handler) RunOptimization(ctx context.Context, name string, parameters map[string]*structpb.ListValue, capital float64, commissionPtc float64, candlesticks []models.CandleStick) (*models.Optimization, error) {
 	// Get strategy
-	strategy, ok := strategies.Registry[id]
+	strategy, ok := strategies.Registry[name]
 	if !ok {
 		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
 	}

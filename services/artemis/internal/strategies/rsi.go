@@ -30,18 +30,9 @@ func (s *Rsi) ParseParameters(parameters *structpb.Struct) (any, error) {
 	return utils.ParseParameters[RsiParameters](parameters)
 }
 
-func (s *Rsi) Run(parameters any, candlesticks []models.CandleStick) ([]models.Signal, error) {
-	parsedParameters, err := utils.ValidateParameters[RsiParameters](parameters)
-	if err != nil {
-		return nil, err
-	}
-	return s.RunTyped(parsedParameters, candlesticks)
-}
-
-// Fixed strategy - skip indices before we have valid RSI
-func (s *Rsi) RunTyped(parameters RsiParameters, candlesticks []models.CandleStick) ([]models.Signal, error) {
+func (s *Rsi) Run(parameters RsiParameters, candlesticks []models.CandleStick) ([]models.Signal, error) {
 	// Calculate the RSI values using the indicator
-	rsiOutput, err := s.indicator.RunTyped(parameters.RsiParameters, candlesticks)
+	rsiOutput, err := s.indicator.Run(parameters.RsiParameters, candlesticks)
 	if err != nil {
 		return nil, fmt.Errorf("failed to calculate RSI: %w", err)
 	}

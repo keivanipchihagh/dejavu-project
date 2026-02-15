@@ -124,7 +124,7 @@ func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) 
 	// Convert candlesticks to models
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run indicator
-	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, candlesticks)
+	valuesMap, err := s.handler.RunIndicator(ctx, req.Name, req.Parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -145,7 +145,7 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 	// Convert candlesticks to models
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run strategy
-	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, candlesticks)
+	signals, err := s.handler.RunStrategy(ctx, req.Name, req.Parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
@@ -158,7 +158,7 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	// Run optimization
-	optimization, err := s.handler.RunOptimization(ctx, req.Id, req.Parameters, req.Capital, req.CommissionPtc, candlesticks)
+	optimization, err := s.handler.RunOptimization(ctx, req.Name, req.Parameters, req.Capital, req.CommissionPtc, candlesticks)
 	if err != nil {
 		return nil, err
 	}

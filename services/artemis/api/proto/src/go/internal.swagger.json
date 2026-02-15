@@ -792,7 +792,7 @@
     "artemisRunIndicatorRequest": {
       "type": "object",
       "properties": {
-        "id": {
+        "name": {
           "type": "string"
         },
         "parameters": {
@@ -821,7 +821,7 @@
     "artemisRunOptimizationRequest": {
       "type": "object",
       "properties": {
-        "id": {
+        "name": {
           "type": "string"
         },
         "parameters": {
@@ -861,7 +861,7 @@
     "artemisRunStrategyRequest": {
       "type": "object",
       "properties": {
-        "id": {
+        "name": {
           "type": "string"
         },
         "parameters": {

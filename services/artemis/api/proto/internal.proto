@@ -110,7 +110,7 @@ message ListBacktestsResponse {
 //-----------------------------------------------------------------------------
 
 message RunIndicatorRequest {
-    string id                         = 1;
+    string name                       = 1;
     google.protobuf.Struct parameters = 2;
     repeated Candlestick candlesticks = 3;
 }
@@ -132,7 +132,7 @@ message ListStrategiesResponse {
 // -----------------------------------------------------------------------------
 
 message RunStrategyRequest {
-    string id                         = 1;
+    string name                       = 1;
     google.protobuf.Struct parameters = 2;
     repeated Candlestick candlesticks = 3;
 }
@@ -174,7 +174,7 @@ message GetOptimizationResponse {
 // -----------------------------------------------------------------------------
 
 message RunOptimizationRequest {
-    string id                                         = 1;
+    string name                                       = 1;
     map<string, google.protobuf.ListValue> parameters = 2;
     double capital                                    = 3;
     double commission_ptc                             = 4;
