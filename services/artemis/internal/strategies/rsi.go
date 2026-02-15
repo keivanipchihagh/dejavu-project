@@ -5,13 +5,12 @@ import (
 
 	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
-	"google.golang.org/protobuf/types/known/structpb"
 )
 
 type Rsi struct {
 	RsiParameters
-	indicator indicators.Rsi
+	models.Strategy
+	indicator *indicators.Rsi
 }
 
 type RsiParameters struct {
@@ -23,11 +22,14 @@ type RsiParameters struct {
 func NewRsi() *Rsi {
 	return &Rsi{
 		indicator: indicators.NewRsi(),
+		Strategy: models.Strategy{
+			Name:        "Relative Strength Index",
+			Acronym:     "RSI",
+			Description: "Momentum oscillator that measures the speed and magnitude of recent price changes to identify overbought and oversold conditions.",
+			Category:    "Momentum",
+			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
+		},
 	}
-}
-
-func (s *Rsi) ParseParameters(parameters *structpb.Struct) (any, error) {
-	return utils.ParseParameters[RsiParameters](parameters)
 }
 
 func (s *Rsi) Run(parameters RsiParameters, candlesticks []models.CandleStick) ([]models.Signal, error) {

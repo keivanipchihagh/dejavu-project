@@ -10,28 +10,37 @@ import (
 // Runner runs a strategy with protobuf parameters and candlesticks.
 type Runner func(parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error)
 
-var Registry = make(map[string]Runner)
+type Strategy struct {
+	BaseStrategy models.Strategy
+	Runner       Runner
+}
+
+var Registry = make(map[string]Strategy)
 
 // RegisterStrategy registers a strategy that uses typed parameters P.
 // Adding a new strategy only requires calling this from init() with the strategy's Run method.
-func RegisterStrategy[P any](name string, run func(P, []models.CandleStick) ([]models.Signal, error)) {
-	Registry[name] = func(parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
-		parsed, err := utils.ParseParameters[P](parameters)
-		if err != nil {
-			return nil, err
-		}
-		return run(parsed, candlesticks)
+func RegisterStrategy[P any](strategy models.Strategy, run func(P, []models.CandleStick) ([]models.Signal, error)) {
+	Registry[strategy.Name] = Strategy{
+		BaseStrategy: strategy,
+		Runner: func(parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
+			parsed, err := utils.ParseParameters[P](parameters)
+			if err != nil {
+				return nil, err
+			}
+			return run(parsed, candlesticks)
+		},
 	}
 }
 
 func init() {
-	RegisterStrategy("rsi", NewRsi().Run)
+	rsi := NewRsi()
+	RegisterStrategy(rsi.Strategy, rsi.Run)
 }
 
 func Run(name string, parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
-	runner, ok := Registry[name]
+	strategy, ok := Registry[name]
 	if !ok {
 		return nil, pkg.ErrNotFound
 	}
-	return runner(parameters, candlesticks)
+	return strategy.Runner(parameters, candlesticks)
 }

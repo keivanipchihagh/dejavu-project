@@ -28,10 +28,7 @@ func NewServer(handler *handlers.Handler) *Server {
 
 // ListIndicators returns a list of indicators
 func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.ListIndicatorsResponse, error) {
-	indicators, err := s.handler.ListIndicators(ctx)
-	if err != nil {
-		return nil, err
-	}
+	indicators := s.handler.ListIndicators(ctx)
 	return &pb.ListIndicatorsResponse{
 		Indicators: indicatorsToProtos(indicators),
 	}, nil
@@ -39,10 +36,7 @@ func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.Li
 
 // ListStrategies returns a list of strategies
 func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.ListStrategiesResponse, error) {
-	strategies, err := s.handler.ListStrategies(ctx)
-	if err != nil {
-		return nil, err
-	}
+	strategies := s.handler.ListStrategies(ctx)
 	return &pb.ListStrategiesResponse{
 		Strategies: strategiesToProtos(strategies),
 	}, nil

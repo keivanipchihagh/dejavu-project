@@ -25,8 +25,6 @@ type Handler struct {
 	intervalRepo     repositories.IntervalRepository
 	backtestRepo     repositories.BacktestRepository
 	optimizationRepo repositories.OptimizationRepository
-	indicatorRepo    repositories.IndicatorRepository
-	strategyRepo     repositories.StrategyRepository
 	logger           *logrus.Entry
 }
 
@@ -37,8 +35,6 @@ func NewHandler(
 	intervalRepo repositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
-	indicatorRepo repositories.IndicatorRepository,
-	strategyRepo repositories.StrategyRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -47,8 +43,6 @@ func NewHandler(
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
-		indicatorRepo:    indicatorRepo,
-		strategyRepo:     strategyRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }
@@ -154,13 +148,21 @@ func (h *Handler) ListOptimizations(ctx context.Context) ([]models.Optimization,
 }
 
 // ListIndicators returns a list of indicators
-func (h *Handler) ListIndicators(ctx context.Context) ([]models.Indicator, error) {
-	return h.indicatorRepo.List(ctx)
+func (h *Handler) ListIndicators(ctx context.Context) []models.Indicator {
+	Indicators := make([]models.Indicator, 0, len(indicators.Registry))
+	for _, indicator := range indicators.Registry {
+		Indicators = append(Indicators, indicator.BaseIndicator)
+	}
+	return Indicators
 }
 
 // ListStrategies returns a list of strategies
-func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error) {
-	return h.strategyRepo.List(ctx)
+func (h *Handler) ListStrategies(ctx context.Context) []models.Strategy {
+	Strategies := make([]models.Strategy, 0, len(strategies.Registry))
+	for _, strategy := range strategies.Registry {
+		Strategies = append(Strategies, strategy.BaseStrategy)
+	}
+	return Strategies
 }
 
 // RunOptimization runs an optimization
@@ -176,7 +178,7 @@ func (h *Handler) RunOptimization(ctx context.Context, name string, parameters m
 		return nil, err
 	}
 	parametersGrid := optimizers.GetParametersGrid(parameters)
-	optimization, err := optimizer.Run(strategy, parametersGrid, candlesticks)
+	optimization, err := optimizer.Run(strategy.Runner, parametersGrid, candlesticks)
 	if err != nil {
 		return nil, err
 	}

@@ -8,7 +8,9 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/utils"
 )
 
-type Rsi struct{}
+type Rsi struct {
+	models.Indicator
+}
 
 type RsiParameters struct {
 	Period int             `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"14"`
@@ -19,8 +21,16 @@ type RsiOutput struct {
 	Rsi []float64 `json:"rsi"`
 }
 
-func NewRsi() Rsi {
-	return Rsi{}
+func NewRsi() *Rsi {
+	return &Rsi{
+		Indicator: models.Indicator{
+			Name:        "Relative Strength Index",
+			Acronym:     "RSI",
+			Description: "Momentum oscillator that measures the speed and change of price movements.",
+			Category:    "Momentum",
+			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
+		},
+	}
 }
 
 // Run calculates the RSI values for the given parameters and candlesticks.

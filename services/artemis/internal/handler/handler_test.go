@@ -24,8 +24,6 @@ type HandlerTestSuite struct {
 	intervalRepo     *repositories.MockIntervalRepository
 	backtestRepo     *repositories.MockBacktestRepository
 	optimizationRepo *repositories.MockOptimizationRepository
-	indicatorRepo    *repositories.MockIndicatorRepository
-	strategyRepo     *repositories.MockStrategyRepository
 }
 
 // setupHandlerTestSuite creates a new test suite with all mocks
@@ -39,8 +37,6 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 	intervalRepo := repositories.NewMockIntervalRepository(ctrl)
 	backtestRepo := repositories.NewMockBacktestRepository(ctrl)
 	optimizationRepo := repositories.NewMockOptimizationRepository(ctrl)
-	indicatorRepo := repositories.NewMockIndicatorRepository(ctrl)
-	strategyRepo := repositories.NewMockStrategyRepository(ctrl)
 
 	// Create handler
 	handler := NewTestHandler(
@@ -50,8 +46,6 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		intervalRepo,
 		backtestRepo,
 		optimizationRepo,
-		indicatorRepo,
-		strategyRepo,
 	)
 
 	return &HandlerTestSuite{
@@ -63,8 +57,6 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
-		indicatorRepo:    indicatorRepo,
-		strategyRepo:     strategyRepo,
 	}
 }
 
@@ -80,8 +72,6 @@ func NewTestHandler(
 	intervalRepo repositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
-	indicatorRepo repositories.IndicatorRepository,
-	strategyRepo repositories.StrategyRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -90,8 +80,6 @@ func NewTestHandler(
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
-		indicatorRepo:    indicatorRepo,
-		strategyRepo:     strategyRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }
@@ -373,59 +361,5 @@ func TestGetOptimization(t *testing.T) {
 		// Verify results
 		require.Error(t, err)
 		assert.Nil(t, optimization)
-	})
-}
-
-// TestListIndicators tests the ListIndicators handler
-func TestListIndicators(t *testing.T) {
-	ctx := getTestContext()
-
-	t.Run("should return list of indicators from registry", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		mockIndicators := []models.Indicator{
-			{Id: "rsi", Name: "RSI", Acronym: "RSI"},
-		}
-		ts.indicatorRepo.EXPECT().
-			List(ctx).
-			Return(mockIndicators, nil)
-
-		// Call the handler
-		indicators, err := ts.handler.ListIndicators(ctx)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.NotNil(t, indicators)
-		assert.IsType(t, []models.Indicator{}, indicators)
-		assert.GreaterOrEqual(t, len(indicators), 1, "Should have at least 1 indicator available")
-	})
-}
-
-// TestListStrategies tests the ListStrategies handler
-func TestListStrategies(t *testing.T) {
-	ctx := getTestContext()
-
-	t.Run("should return list of strategies from registry", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		mockStrategies := []models.Strategy{
-			{Id: "test-strategy", Name: "Test Strategy", Acronym: "TS"},
-		}
-		ts.strategyRepo.EXPECT().
-			List(ctx).
-			Return(mockStrategies, nil)
-
-		// Call the handler
-		strategies, err := ts.handler.ListStrategies(ctx)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.NotNil(t, strategies)
-		assert.IsType(t, []models.Strategy{}, strategies)
-		assert.GreaterOrEqual(t, len(strategies), 1, "Should have at least one strategy available")
 	})
 }
