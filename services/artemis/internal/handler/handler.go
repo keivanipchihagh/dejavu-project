@@ -49,22 +49,26 @@ func NewHandler(
 
 // ListCandlesticks returns a list of candlesticks
 func (h *Handler) ListCandlesticks(ctx context.Context, candlestickSelector *pb.CandlestickSelector) ([]models.CandleStick, error) {
+	// Validate request
+	if candlestickSelector == nil {
+		return nil, status.Error(codes.InvalidArgument, "candlestick selector is required")
+	}
 	// Get broker
 	brokerId := candlestickSelector.BrokerId
 	broker, err := h.brokerRepo.Get(ctx, brokerId)
-	if err != nil {
+	if err != nil || broker == nil {
 		return nil, status.Error(codes.NotFound, pkg.ErrBrokerNotFound.Error())
 	}
 	// Get symbol
 	symbolId := candlestickSelector.SymbolId
 	symbol, err := h.symbolRepo.Get(ctx, symbolId)
-	if err != nil {
+	if err != nil || symbol == nil {
 		return nil, status.Error(codes.NotFound, pkg.ErrSymbolNotFound.Error())
 	}
 	// Get interval
 	intervalId := candlestickSelector.IntervalId
 	interval, err := h.intervalRepo.Get(ctx, intervalId)
-	if err != nil {
+	if err != nil || interval == nil {
 		return nil, status.Error(codes.NotFound, pkg.ErrIntervalNotFound.Error())
 	}
 	// Get candlesticks

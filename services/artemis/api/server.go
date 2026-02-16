@@ -7,6 +7,8 @@ import (
 	handlers "github.com/dejavu-project/services/artemis/internal/handler"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -57,7 +59,10 @@ func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*
 
 // GetBacktest returns a backtest
 func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*pb.GetBacktestResponse, error) {
-	id := uuid.MustParse(req.Id)
+	id, err := uuid.Parse(req.Id)
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid backtest id")
+	}
 	backtest, err := s.handler.GetBacktest(ctx, id)
 	if err != nil {
 		return nil, err
@@ -103,7 +108,10 @@ func (s *Server) ListOptimizations(ctx context.Context, req *emptypb.Empty) (*pb
 
 // GetOptimization returns an optimization
 func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationRequest) (*pb.GetOptimizationResponse, error) {
-	id := uuid.MustParse(req.Id)
+	id, err := uuid.Parse(req.Id)
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid optimization id")
+	}
 	optimization, err := s.handler.GetOptimization(ctx, id)
 	if err != nil {
 		return nil, err
