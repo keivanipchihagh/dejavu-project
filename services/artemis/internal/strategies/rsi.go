@@ -5,6 +5,7 @@ import (
 
 	"github.com/dejavu-project/services/artemis/internal/indicators"
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/dejavu-project/services/artemis/pkg/utils"
 )
 
 type Rsi struct {
@@ -61,7 +62,8 @@ func (s *Rsi) Run(parameters RsiParameters, candlesticks []models.CandleStick) (
 
 		// Create a signal
 		if createSignal {
-			signal, err := models.NewSignal(orderSide, candlestick.Timestamp)
+			price := utils.ExtractFieldValue(candlesticks[i], parameters.Field)
+			signal, err := models.NewSignal(price, orderSide, candlestick.Timestamp)
 			if err != nil {
 				return nil, fmt.Errorf("failed to create signal: %w", err)
 			}

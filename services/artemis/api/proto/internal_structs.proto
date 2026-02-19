@@ -82,11 +82,11 @@ message Order {
 }
 
 message Backtest {
-  string id                         = 1;
-  repeated Signal signals           = 2;
-  repeated Candlestick candlesticks = 3;
-  double capital                    = 4;
-  int64 created_at                  = 5;
+  string id                              = 1;
+  repeated Signal signals                = 2;
+  repeated Candlestick candlesticks      = 3;
+  BacktestParameters backtest_parameters = 4;
+  int64 created_at                       = 5;
 }
 
 message Indicator {
@@ -161,4 +161,9 @@ message Broker {
 message Interval {
     string id   = 1;
     string name = 2;
+}
+
+message BacktestParameters {
+  double capital        = 1;
+  double commission_ptc = 2;
 }

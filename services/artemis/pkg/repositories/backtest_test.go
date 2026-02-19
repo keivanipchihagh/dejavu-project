@@ -46,7 +46,9 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 						NumberOfTrades: 100,
 					},
 				},
-				Capital:   9950.0,
+				Parameters: models.BacktestParameters{
+					Capital: 5000.0,
+				},
 				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
 			setupMock: func() {
@@ -62,8 +64,10 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 			backtest: models.Backtest{
 				Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 				Candlesticks: []models.CandleStick{},
-				Capital:      5000.0,
-				CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+				Parameters: models.BacktestParameters{
+					Capital: 9950.0,
+				},
+				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
 			setupMock: func() {
 				mockRepo.EXPECT().
@@ -115,8 +119,10 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 				expectedBacktest := &models.Backtest{
 					Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 					Candlesticks: []models.CandleStick{},
-					Capital:      10000.0,
-					CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+					Parameters: models.BacktestParameters{
+						Capital: 9950.0,
+					},
+					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				}
 				mockRepo.EXPECT().
 					Get(ctx, gomock.Any()).
@@ -126,8 +132,10 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 			want: &models.Backtest{
 				Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 				Candlesticks: []models.CandleStick{},
-				Capital:      10000.0,
-				CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+				Parameters: models.BacktestParameters{
+					Capital: 9950.0,
+				},
+				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
 			wantErr: false,
 		},
@@ -198,14 +206,18 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 					{
 						Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 						Candlesticks: []models.CandleStick{},
-						Capital:      10000.0,
-						CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+						Parameters: models.BacktestParameters{
+							Capital: 9950.0,
+						},
+						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 					{
 						Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 						Candlesticks: []models.CandleStick{},
-						Capital:      20000.0,
-						CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+						Parameters: models.BacktestParameters{
+							Capital: 9950.0,
+						},
+						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 				}
 				mockRepo.EXPECT().
@@ -217,14 +229,18 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 				{
 					Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 					Candlesticks: []models.CandleStick{},
-					Capital:      10000.0,
-					CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+					Parameters: models.BacktestParameters{
+						Capital: 9950.0,
+					},
+					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
 				{
 					Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 					Candlesticks: []models.CandleStick{},
-					Capital:      20000.0,
-					CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+					Parameters: models.BacktestParameters{
+						Capital: 9950.0,
+					},
+					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
 			},
 			wantErr: false,
@@ -297,7 +313,9 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 					NumberOfTrades: 1000,
 				},
 			},
-			Capital:   14962.5,
+			Parameters: models.BacktestParameters{
+				Capital: 9950.0,
+			},
 			CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 		}
 

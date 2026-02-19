@@ -176,9 +176,8 @@ message GetOptimizationResponse {
 message RunOptimizationRequest {
     string name                                       = 1;
     map<string, google.protobuf.ListValue> parameters = 2;
-    double capital                                    = 3;
-    double commission_ptc                             = 4;
-    repeated Candlestick candlesticks                 = 5;
+    BacktestParameters backtest_parameters            = 3;
+    repeated Candlestick candlesticks                 = 4;
 }
 
 message RunOptimizationResponse {
@@ -202,11 +201,10 @@ message GetBacktestResponse {
 //-----------------------------------------------------------------------------
 
 message RunBacktestRequest {
-    string id                            = 1;
-    google.protobuf.Struct parameters    = 2;
-    double capital                       = 3;
-    double commission_ptc                = 4;
-    repeated Candlestick candlesticks    = 5;
+    string id                              = 1;
+    google.protobuf.Struct parameters      = 2;
+    BacktestParameters backtest_parameters = 3;
+    repeated Candlestick candlesticks      = 5;
 }
 
 message RunBacktestResponse {

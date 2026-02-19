@@ -57,6 +57,24 @@ func ExtractFieldValues(candlesticks []models.CandleStick, field FieldType) []fl
 	return values
 }
 
+// ExtractFieldValue extracts value from candlestick based on the specified field
+func ExtractFieldValue(candlesticks models.CandleStick, field FieldType) float64 {
+	switch field {
+	case FieldOpen:
+		return candlesticks.Open
+	case FieldHigh:
+		return candlesticks.High
+	case FieldLow:
+		return candlesticks.Low
+	case FieldClose:
+		return candlesticks.Close
+	case FieldVolume:
+		return candlesticks.Volume
+	default:
+		panic(field)
+	}
+}
+
 func BuildParameters(params any) ([]*pb.Parameter, error) {
 	t := reflect.TypeOf(params)
 	if t.Kind() == reflect.Pointer {

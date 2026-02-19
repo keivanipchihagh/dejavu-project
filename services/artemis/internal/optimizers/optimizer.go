@@ -7,8 +7,7 @@ import (
 )
 
 type OptimizerImpl struct {
-	Capital       float64
-	CommissionPtc float64
+	BacktestParmaters models.BacktestParameters
 }
 
 type Optimizer interface {

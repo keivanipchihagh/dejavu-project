@@ -420,13 +420,25 @@
             "$ref": "#/definitions/artemisCandlestick"
           }
         },
-        "capital": {
-          "type": "number",
-          "format": "double"
+        "backtestParameters": {
+          "$ref": "#/definitions/artemisBacktestParameters"
         },
         "createdAt": {
           "type": "string",
           "format": "int64"
+        }
+      }
+    },
+    "artemisBacktestParameters": {
+      "type": "object",
+      "properties": {
+        "capital": {
+          "type": "number",
+          "format": "double"
+        },
+        "commissionPtc": {
+          "type": "number",
+          "format": "double"
         }
       }
     },
@@ -761,13 +773,8 @@
         "parameters": {
           "type": "object"
         },
-        "capital": {
-          "type": "number",
-          "format": "double"
-        },
-        "commissionPtc": {
-          "type": "number",
-          "format": "double"
+        "backtestParameters": {
+          "$ref": "#/definitions/artemisBacktestParameters"
         },
         "candlesticks": {
           "type": "array",
@@ -833,13 +840,8 @@
             }
           }
         },
-        "capital": {
-          "type": "number",
-          "format": "double"
-        },
-        "commissionPtc": {
-          "type": "number",
-          "format": "double"
+        "backtestParameters": {
+          "$ref": "#/definitions/artemisBacktestParameters"
         },
         "candlesticks": {
           "type": "array",

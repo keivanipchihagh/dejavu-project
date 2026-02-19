@@ -15,21 +15,19 @@ type GridSearch struct {
 }
 
 // NewGridSearch returns a new instance of the GridSearch optimizer
-func NewGridSearch(capital float64, commissionPtc float64) (Optimizer, error) {
+func NewGridSearch(backtestParmaters models.BacktestParameters) (Optimizer, error) {
 	return &GridSearch{
 		OptimizerImpl: OptimizerImpl{
-			Capital:       capital,
-			CommissionPtc: commissionPtc,
+			BacktestParmaters: backtestParmaters,
 		},
 	}, nil
 }
 
 // NewGridSearchWithWorkers returns a new instance with custom worker count
-func NewGridSearchWithWorkers(capital float64, commissionPtc float64) (Optimizer, error) {
+func NewGridSearchWithWorkers(backtestParmaters models.BacktestParameters) (Optimizer, error) {
 	return &GridSearch{
-		OptimizerImpl: OptimizerImpl{
-			Capital:       capital,
-			CommissionPtc: commissionPtc,
+		OptimizerImpl{
+			BacktestParmaters: backtestParmaters,
 		},
 	}, nil
 }
@@ -43,7 +41,7 @@ func (o *GridSearch) Run(runner strategies.Runner, parametersGrid []*structpb.St
 			return nil, err
 		}
 		// Create backtest module
-		backtestModule, err := backtest.NewBacktestModule(o.Capital, o.CommissionPtc)
+		backtestModule, err := backtest.NewBacktestModule(o.BacktestParmaters)
 		if err != nil {
 			return nil, err
 		}

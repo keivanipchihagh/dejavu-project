@@ -8,7 +8,6 @@ import (
 	"github.com/samber/lo"
 )
 
-// candlestickToProto converts a candlestick to a proto candlestick
 func candlestickToProto(candlestick models.CandleStick) *pb.Candlestick {
 	return &pb.Candlestick{
 		Timestamp: candlestick.Timestamp.Unix(),
@@ -23,8 +22,7 @@ func candlestickToProto(candlestick models.CandleStick) *pb.Candlestick {
 	}
 }
 
-// candlesticksToProtos converts a list of candlesticks to a list of proto candlesticks
-func candlesticksToProtos(candlesticks []models.CandleStick) []*pb.Candlestick {
+func candlesticksToProto(candlesticks []models.CandleStick) []*pb.Candlestick {
 	if candlesticks == nil {
 		return []*pb.Candlestick{}
 	}
@@ -33,8 +31,7 @@ func candlesticksToProtos(candlesticks []models.CandleStick) []*pb.Candlestick {
 	})
 }
 
-// candlestickToModel converts a proto candlestick to a candlestick model
-func candlestickToModel(candlestick pb.Candlestick) models.CandleStick {
+func candlestickToModel(candlestick *pb.Candlestick) models.CandleStick {
 	return models.CandleStick{
 		Timestamp: time.Unix(candlestick.Timestamp, 0),
 		Broker:    candlestick.Broker,
@@ -48,17 +45,15 @@ func candlestickToModel(candlestick pb.Candlestick) models.CandleStick {
 	}
 }
 
-// candlesticksToModels converts a list of proto candlesticks to a list of candlestick models
 func candlesticksToModels(candlesticks []*pb.Candlestick) []models.CandleStick {
 	if candlesticks == nil {
 		return []models.CandleStick{}
 	}
 	return lo.Map(candlesticks, func(candlestick *pb.Candlestick, _ int) models.CandleStick {
-		return candlestickToModel(*candlestick)
+		return candlestickToModel(candlestick)
 	})
 }
 
-// tradeToProto converts a trade to a proto trade
 func tradeToProto(trade *models.Trade) *pb.Trade {
 	if trade == nil {
 		return nil
@@ -72,7 +67,6 @@ func tradeToProto(trade *models.Trade) *pb.Trade {
 	}
 }
 
-// signalToProto converts a signal to a proto signal
 func signalToProto(signal models.Signal) *pb.Signal {
 	return &pb.Signal{
 		Id:        signal.Id.String(),
@@ -81,8 +75,7 @@ func signalToProto(signal models.Signal) *pb.Signal {
 	}
 }
 
-// signalsToProtos converts a list of signals to a list of proto signals
-func signalsToProtos(signals []models.Signal) []*pb.Signal {
+func signalsToProto(signals []models.Signal) []*pb.Signal {
 	if signals == nil {
 		return []*pb.Signal{}
 	}
@@ -91,7 +84,6 @@ func signalsToProtos(signals []models.Signal) []*pb.Signal {
 	})
 }
 
-// orderToProto converts an order to a proto order
 func orderToProto(order *models.Order) *pb.Order {
 	if order == nil {
 		return &pb.Order{}
@@ -114,7 +106,6 @@ func orderToProto(order *models.Order) *pb.Order {
 	}
 }
 
-// backtestToProto converts a backtest to a proto backtest
 func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 	if backtest == nil {
 		return &pb.Backtest{}
@@ -126,15 +117,14 @@ func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 	}
 
 	return &pb.Backtest{
-		Id:           backtest.Id.String(),
-		Candlesticks: candlesticks,
-		Capital:      backtest.Capital,
-		CreatedAt:    backtest.CreatedAt.Unix(),
+		Id:                 backtest.Id.String(),
+		Candlesticks:       candlesticks,
+		BacktestParameters: backtestParametersToProto(backtest.Parameters),
+		CreatedAt:          backtest.CreatedAt.Unix(),
 	}
 }
 
-// backtestsToProtos converts a list of backtests to a list of proto backtests
-func backtestsToProtos(backtests []models.Backtest) []*pb.Backtest {
+func backtestsToProto(backtests []models.Backtest) []*pb.Backtest {
 	if backtests == nil {
 		return []*pb.Backtest{}
 	}
@@ -143,7 +133,6 @@ func backtestsToProtos(backtests []models.Backtest) []*pb.Backtest {
 	})
 }
 
-// strategyToProto converts a strategy to a proto strategy
 func strategyToProto(strategy *models.Strategy) *pb.Strategy {
 	return &pb.Strategy{
 		Id:          strategy.Id,
@@ -155,8 +144,7 @@ func strategyToProto(strategy *models.Strategy) *pb.Strategy {
 	}
 }
 
-// strategiesToProtos converts a list of strategies to a list of proto strategies
-func strategiesToProtos(strategies []models.Strategy) []*pb.Strategy {
+func strategiesToProto(strategies []models.Strategy) []*pb.Strategy {
 	if strategies == nil {
 		return []*pb.Strategy{}
 	}
@@ -165,7 +153,6 @@ func strategiesToProtos(strategies []models.Strategy) []*pb.Strategy {
 	})
 }
 
-// optimizationToProto converts an optimization to a proto optimization
 func optimizationToProto(optimization *models.Optimization) *pb.Optimization {
 	var backtests []*pb.Backtest
 	for _, backtest := range optimization.Backtests {
@@ -179,8 +166,7 @@ func optimizationToProto(optimization *models.Optimization) *pb.Optimization {
 	}
 }
 
-// optimizationsToProtos converts a list of optimizations to a list of proto optimizations
-func optimizationsToProtos(optimizations []models.Optimization) []*pb.Optimization {
+func optimizationsToProto(optimizations []models.Optimization) []*pb.Optimization {
 	if optimizations == nil {
 		return []*pb.Optimization{}
 	}
@@ -189,7 +175,6 @@ func optimizationsToProtos(optimizations []models.Optimization) []*pb.Optimizati
 	})
 }
 
-// indicatorToProto converts an indicator to a proto indicator
 func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
 	return &pb.Indicator{
 		Id:          indicator.Id,
@@ -201,8 +186,7 @@ func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
 	}
 }
 
-// indicatorsToProtos converts a list of indicators to a list of proto indicators
-func indicatorsToProtos(indicators []models.Indicator) []*pb.Indicator {
+func indicatorsToProto(indicators []models.Indicator) []*pb.Indicator {
 	if indicators == nil {
 		return []*pb.Indicator{}
 	}
@@ -211,14 +195,12 @@ func indicatorsToProtos(indicators []models.Indicator) []*pb.Indicator {
 	})
 }
 
-// ValuesToProto converts a list of float64 to a proto series
 func ValuesToProto(values []float64) *pb.Series {
 	return &pb.Series{
 		Values: values,
 	}
 }
 
-// brokerToProto converts a broker to a proto broker
 func brokerToProto(broker *models.Broker) *pb.Broker {
 	if broker == nil {
 		return &pb.Broker{}
@@ -229,8 +211,7 @@ func brokerToProto(broker *models.Broker) *pb.Broker {
 	}
 }
 
-// brokersToProtos converts a list of brokers to a list of proto brokers
-func brokersToProtos(brokers []models.Broker) []*pb.Broker {
+func brokersToProto(brokers []models.Broker) []*pb.Broker {
 	if brokers == nil {
 		return []*pb.Broker{}
 	}
@@ -239,7 +220,6 @@ func brokersToProtos(brokers []models.Broker) []*pb.Broker {
 	})
 }
 
-// symbolToProto converts a symbol to a proto symbol
 func symbolToProto(symbol *models.Symbol) *pb.Symbol {
 	if symbol == nil {
 		return &pb.Symbol{}
@@ -250,8 +230,7 @@ func symbolToProto(symbol *models.Symbol) *pb.Symbol {
 	}
 }
 
-// symbolsToProtos converts a list of symbols to a list of proto symbols
-func symbolsToProtos(symbols []models.Symbol) []*pb.Symbol {
+func symbolsToProto(symbols []models.Symbol) []*pb.Symbol {
 	if symbols == nil {
 		return []*pb.Symbol{}
 	}
@@ -260,7 +239,6 @@ func symbolsToProtos(symbols []models.Symbol) []*pb.Symbol {
 	})
 }
 
-// intervalToProto converts an interval to a proto interval
 func intervalToProto(interval *models.Interval) *pb.Interval {
 	if interval == nil {
 		return &pb.Interval{}
@@ -271,12 +249,25 @@ func intervalToProto(interval *models.Interval) *pb.Interval {
 	}
 }
 
-// intervalsToProtos converts a list of intervals to a list of proto intervals
-func intervalsToProtos(intervals []models.Interval) []*pb.Interval {
+func intervalsToProto(intervals []models.Interval) []*pb.Interval {
 	if intervals == nil {
 		return []*pb.Interval{}
 	}
 	return lo.Map(intervals, func(interval models.Interval, _ int) *pb.Interval {
 		return intervalToProto(&interval)
 	})
+}
+
+func backtestParametersToModel(backtestParameters *pb.BacktestParameters) models.BacktestParameters {
+	return models.BacktestParameters{
+		Capital:       backtestParameters.Capital,
+		CommissionPtc: backtestParameters.CommissionPtc,
+	}
+}
+
+func backtestParametersToProto(backtestParameters models.BacktestParameters) *pb.BacktestParameters {
+	return &pb.BacktestParameters{
+		Capital:       backtestParameters.Capital,
+		CommissionPtc: backtestParameters.CommissionPtc,
+	}
 }

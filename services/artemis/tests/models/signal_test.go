@@ -11,7 +11,7 @@ import (
 func TestNewSignal(t *testing.T) {
 	timestamp := time.Now()
 
-	signal, err := models.NewSignal(models.OrderSideBuy, timestamp)
+	signal, err := models.NewSignal(100.0, models.OrderSideBuy, timestamp)
 	if err != nil {
 		t.Errorf("Expected no error, got %v", err)
 	}

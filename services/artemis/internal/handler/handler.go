@@ -113,14 +113,14 @@ func (h *Handler) ListBacktests(ctx context.Context) ([]models.Backtest, error) 
 	return h.backtestRepo.List(ctx)
 }
 
-func (h *Handler) RunBacktest(ctx context.Context, id string, parameters *structpb.Struct, capital float64, commissionPtc float64, candlesticks []models.CandleStick) (*models.Backtest, error) {
+func (h *Handler) RunBacktest(ctx context.Context, id string, parameters *structpb.Struct, backtestParameters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Backtest, error) {
 	// Run strategy
 	signals, err := h.RunStrategy(ctx, id, parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}
 	// Create backtest module
-	backtestModule, err := backtest.NewBacktestModule(capital, commissionPtc)
+	backtestModule, err := backtest.NewBacktestModule(backtestParameters)
 	if err != nil {
 		return nil, err
 	}
@@ -170,14 +170,14 @@ func (h *Handler) ListStrategies(ctx context.Context) []models.Strategy {
 }
 
 // RunOptimization runs an optimization
-func (h *Handler) RunOptimization(ctx context.Context, name string, parameters map[string]*structpb.ListValue, capital float64, commissionPtc float64, candlesticks []models.CandleStick) (*models.Optimization, error) {
+func (h *Handler) RunOptimization(ctx context.Context, name string, parameters map[string]*structpb.ListValue, backtestParmaters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Optimization, error) {
 	// Get strategy
 	strategy, ok := strategies.Registry[name]
 	if !ok {
 		return nil, status.Error(codes.NotFound, pkg.ErrStrategyNotFound.Error())
 	}
 	// Run optimization
-	optimizer, err := optimizers.NewGridSearch(capital, commissionPtc)
+	optimizer, err := optimizers.NewGridSearch(backtestParmaters)
 	if err != nil {
 		return nil, err
 	}
