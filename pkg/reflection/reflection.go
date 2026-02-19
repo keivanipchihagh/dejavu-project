@@ -10,9 +10,9 @@ import (
 )
 
 // GetFieldValue uses reflection to get the value of a field from a struct by name
-func GetFieldValue(entity interface{}, fieldName string) interface{} {
+func GetFieldValue(entity any, fieldName string) any {
 	v := reflect.ValueOf(entity)
-	if v.Kind() == reflect.Ptr {
+	if v.Kind() == reflect.Pointer {
 		v = v.Elem()
 	}
 
@@ -25,9 +25,9 @@ func GetFieldValue(entity interface{}, fieldName string) interface{} {
 }
 
 // GetFieldAddr uses reflection to get the address of a field from a struct by name
-func GetFieldAddr(entity interface{}, fieldName string) interface{} {
+func GetFieldAddr(entity any, fieldName string) any {
 	v := reflect.ValueOf(entity)
-	if v.Kind() == reflect.Ptr {
+	if v.Kind() == reflect.Pointer {
 		v = v.Elem()
 	}
 	field := v.FieldByName(strcase.ToCamel(fieldName))

@@ -341,7 +341,7 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 	t.Run("large batch creation", func(t *testing.T) {
 		// Create a large batch of candlesticks
 		var largeBatch []models.CandleStick
-		for i := 0; i < 1000; i++ {
+		for i := range 1000 {
 			candlestick := models.CandleStick{
 				EventTime:      time.Date(2023, 1, 1, 12, i/60, i%60, 0, time.UTC),
 				Broker:         "bybit",

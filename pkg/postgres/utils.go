@@ -10,9 +10,9 @@ import (
 )
 
 // separateColumnsAndValues splits the conditions into columns and values
-func (r *RepositoryImpl[T]) separateColumnsAndValues(conditions Fields) ([]string, []interface{}, error) {
+func (r *RepositoryImpl[T]) separateColumnsAndValues(conditions Fields) ([]string, []any, error) {
 	var columns []string
-	var values []interface{}
+	var values []any
 	for key, value := range conditions {
 		if !slices.Contains(r.Columns, key) {
 			return nil, nil, errors.New("sql: column not found")
@@ -77,10 +77,10 @@ func (r *RepositoryImpl[T]) getNonPrimaryKeys() []string {
 }
 
 // insertQuery returns the INSERT query and its values, and appends RETURNING id
-func (r *RepositoryImpl[T]) insertQuery(entity T) ([]interface{}, strings.Builder) {
+func (r *RepositoryImpl[T]) insertQuery(entity T) ([]any, strings.Builder) {
 	var query strings.Builder
 	var placeholders []string
-	var values []interface{}
+	var values []any
 
 	for i, col := range r.Columns {
 		placeholders = append(placeholders, "$"+strconv.Itoa(i+1))

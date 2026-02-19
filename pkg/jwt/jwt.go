@@ -70,7 +70,7 @@ func (s *JwtImpl) GenerateToken(claims *Claims) (string, error) {
 
 // ValidateToken validates a JWT token and returns the claims
 func (s *JwtImpl) ValidateToken(tokenString string) (*Claims, error) {
-	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
+	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (any, error) {
 		// Validate signing method
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, ErrUnexpectedSigningMethod

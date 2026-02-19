@@ -10,7 +10,7 @@ import (
 	"github.com/dejavu-project/pkg/reflection"
 )
 
-type Fields map[string]interface{}
+type Fields map[string]any
 
 type RepositoryImpl[T any] struct {
 	ServiceName string
@@ -102,7 +102,7 @@ func (r *RepositoryImpl[T]) CreateOrUpdate(ctx context.Context, entity T) error 
 	return r.metricWrapper(func() error {
 		var query strings.Builder
 		var placeholders []string
-		var values []interface{}
+		var values []any
 
 		for i, col := range r.Columns {
 			placeholders = append(placeholders, "$"+strconv.Itoa(i+1))
@@ -132,7 +132,7 @@ func (r *RepositoryImpl[T]) CreateOrUpdate(ctx context.Context, entity T) error 
 func (r *RepositoryImpl[T]) List(ctx context.Context, conditions Fields, bindList *[]T) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
-		var values []interface{}
+		var values []any
 
 		// Separate columns and values from conditions
 		columns, values, err := r.separateColumnsAndValues(conditions)
@@ -155,7 +155,7 @@ func (r *RepositoryImpl[T]) List(ctx context.Context, conditions Fields, bindLis
 		for rows.Next() {
 			var entity T
 			// Prepare scan args for all columns
-			scanArgs := make([]interface{}, len(r.Columns))
+			scanArgs := make([]any, len(r.Columns))
 			// Use reflection to get pointers to the fields of entity
 			for i, col := range r.Columns {
 				scanArgs[i] = reflection.GetFieldAddr(&entity, col)
@@ -242,7 +242,7 @@ func (r *RepositoryImpl[T]) Exists(ctx context.Context, conditions Fields) (bool
 func (r *RepositoryImpl[T]) Get(ctx context.Context, conditions Fields, bindStruct *T) error {
 	return r.metricWrapper(func() error {
 		var query strings.Builder
-		var values []interface{}
+		var values []any
 
 		// Separate columns and values from conditions
 		columns, values, err := r.separateColumnsAndValues(conditions)
@@ -257,7 +257,7 @@ func (r *RepositoryImpl[T]) Get(ctx context.Context, conditions Fields, bindStru
 		query.WriteString(" LIMIT 1")
 
 		// Prepare scan args for all columns
-		scanArgs := make([]interface{}, len(r.Columns))
+		scanArgs := make([]any, len(r.Columns))
 		// Use reflection to get pointers to the fields of entity
 		for i, col := range r.Columns {
 			scanArgs[i] = reflection.GetFieldAddr(bindStruct, col)
