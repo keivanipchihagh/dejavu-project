@@ -60,7 +60,7 @@ func backtestsToProto(backtests []models.Backtest) []*pb.Backtest {
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	backtestParmaters := backtestParametersToModel(req.BacktestParameters)
-	backtest, err := s.handler.RunBacktest(ctx, req.Id, req.Parameters, backtestParmaters, candlesticks)
+	backtest, err := s.handler.RunBacktest(ctx, req.StrategyId, req.Parameters, backtestParmaters, candlesticks)
 	if err != nil {
 		return nil, err
 	}

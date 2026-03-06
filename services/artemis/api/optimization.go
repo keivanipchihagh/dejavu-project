@@ -39,7 +39,7 @@ func optimizationsToProto(optimizations []models.Optimization) []*pb.Optimizatio
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
 	candlesticks := candlesticksToModels(req.Candlesticks)
 	backtestParmaters := backtestParametersToModel(req.BacktestParameters)
-	optimization, err := s.handler.RunOptimization(ctx, req.Name, req.Parameters, backtestParmaters, candlesticks)
+	optimization, err := s.handler.RunOptimization(ctx, req.StrategyId, req.Parameters, backtestParmaters, candlesticks)
 	if err != nil {
 		return nil, err
 	}

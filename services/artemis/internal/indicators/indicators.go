@@ -20,7 +20,7 @@ var Registry = make(map[string]Indicator)
 // RegisterIndicator registers an indicator that uses typed parameters P and output O.
 // Adding a new indicator only requires calling this from init() with the indicator's Run method.
 func RegisterIndicator[P any, O any](indicator models.Indicator, run func(P, []models.CandleStick) (*O, error)) {
-	Registry[indicator.Name] = Indicator{
+	Registry[indicator.Id] = Indicator{
 		BaseIndicator: indicator,
 		Runner: func(parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
 			parsed, err := utils.ParseParameters[P](parameters)
@@ -36,13 +36,13 @@ func RegisterIndicator[P any, O any](indicator models.Indicator, run func(P, []m
 	}
 }
 
-func init() {
+func InitRegistry() {
 	rsi := NewRsi()
 	RegisterIndicator(rsi.Indicator, rsi.Run)
 }
 
-func Run(name string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
-	indicator, ok := Registry[name]
+func Run(id string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
+	indicator, ok := Registry[id]
 	if !ok {
 		return nil, pkg.ErrIndicatorNotFound
 	}

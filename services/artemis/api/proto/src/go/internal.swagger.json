@@ -767,7 +767,7 @@
     "artemisRunBacktestRequest": {
       "type": "object",
       "properties": {
-        "id": {
+        "strategyId": {
           "type": "string"
         },
         "parameters": {
@@ -799,7 +799,7 @@
     "artemisRunIndicatorRequest": {
       "type": "object",
       "properties": {
-        "name": {
+        "id": {
           "type": "string"
         },
         "parameters": {
@@ -828,7 +828,7 @@
     "artemisRunOptimizationRequest": {
       "type": "object",
       "properties": {
-        "name": {
+        "strategyId": {
           "type": "string"
         },
         "parameters": {
@@ -863,7 +863,7 @@
     "artemisRunStrategyRequest": {
       "type": "object",
       "properties": {
-        "name": {
+        "id": {
           "type": "string"
         },
         "parameters": {

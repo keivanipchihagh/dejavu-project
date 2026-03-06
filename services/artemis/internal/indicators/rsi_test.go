@@ -67,7 +67,7 @@ func TestRsi_CalculateLosses(t *testing.T) {
 	}
 }
 
-func TestRsi_RunTyped(t *testing.T) {
+func TestRsi_Run(t *testing.T) {
 	tests := []struct {
 		name         string
 		candlesticks []models.CandleStick

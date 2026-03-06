@@ -12,9 +12,9 @@ import (
 )
 
 // RunOptimization runs an optimization
-func (h *Handler) RunOptimization(ctx context.Context, name string, parameters map[string]*structpb.ListValue, backtestParmaters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Optimization, error) {
+func (h *Handler) RunOptimization(ctx context.Context, strategyId string, parameters map[string]*structpb.ListValue, backtestParmaters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Optimization, error) {
 	// Get strategy
-	strategy, ok := strategies.Registry[name]
+	strategy, ok := strategies.Registry[strategyId]
 	if !ok {
 		return nil, pkg.ErrStrategyNotFound
 	}

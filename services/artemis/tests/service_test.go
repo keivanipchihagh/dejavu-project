@@ -2,10 +2,8 @@ package tests
 
 import (
 	"github.com/dejavu-project/services/artemis/internal/handler"
-	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/golang/mock/gomock"
-	"github.com/google/uuid"
 )
 
 // TestService contains the test environment setup
@@ -49,14 +47,4 @@ func (ts *TestService) Start() *TestService {
 
 func (ts *TestService) Close() {
 	ts.Controller.Finish()
-}
-
-// GetMockBrokers returns mock broker data for testing
-func GetMockBrokers() []models.Backtest {
-	id, _ := uuid.NewUUID()
-	return []models.Backtest{
-		{Id: id},
-		{Id: id},
-		{Id: id},
-	}
 }

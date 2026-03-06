@@ -18,8 +18,8 @@ func (h *Handler) ListIndicators(ctx context.Context) []models.Indicator {
 }
 
 // RunIndicator runs an indicator
-func (h *Handler) RunIndicator(ctx context.Context, name string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
-	output, err := indicators.Run(name, parameters, candlesticks)
+func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
+	output, err := indicators.Run(id, parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}

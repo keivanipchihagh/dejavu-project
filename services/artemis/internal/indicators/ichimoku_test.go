@@ -3,17 +3,8 @@ package indicators
 import (
 	"testing"
 
-	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/dejavu-project/services/artemis/pkg/utils"
 	"github.com/stretchr/testify/assert"
 )
-
-func TestIchimoku(t *testing.T) {
-	ichimoku := NewIchimoku()
-	ichimoku.Run(utils.FieldType("close"), []models.CandleStick{
-		{Close: 100},
-	})
-}
 
 func TestIchimoku_CalculateMidpoint(t *testing.T) {
 	tests := []struct {

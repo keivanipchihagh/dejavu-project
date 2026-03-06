@@ -24,6 +24,7 @@ type RsiOutput struct {
 func NewRsi() *Rsi {
 	return &Rsi{
 		Indicator: models.Indicator{
+			Id:          "rsi",
 			Name:        "Relative Strength Index",
 			Acronym:     "RSI",
 			Description: "Momentum oscillator that measures the speed and change of price movements.",
@@ -33,7 +34,7 @@ func NewRsi() *Rsi {
 	}
 }
 
-// Run calculates the RSI values for the given parameters and candlesticks.
+// Run calculates the RSI indicator.
 func (i Rsi) Run(parameters RsiParameters, candlesticks []models.CandleStick) (*RsiOutput, error) {
 
 	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
@@ -110,6 +111,5 @@ func calculateRSI(avgGain, avgLoss float64) float64 {
 		return 0
 	}
 	rs := avgGain / avgLoss
-	rsi := 100 - (100 / (1 + rs))
-	return rsi
+	return 100 - (100 / (1 + rs))
 }

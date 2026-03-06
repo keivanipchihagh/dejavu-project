@@ -25,9 +25,9 @@ func (h *Handler) ListBacktests(ctx context.Context) ([]models.Backtest, error) 
 }
 
 // RunBacktest runs a backtest
-func (h *Handler) RunBacktest(ctx context.Context, id string, parameters *structpb.Struct, backtestParameters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Backtest, error) {
+func (h *Handler) RunBacktest(ctx context.Context, strategyId string, parameters *structpb.Struct, backtestParameters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Backtest, error) {
 	// Run strategy
-	signals, err := h.RunStrategy(ctx, id, parameters, candlesticks)
+	signals, err := h.RunStrategy(ctx, strategyId, parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}

@@ -61,7 +61,7 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 // RunStrategy runs a strategy
 func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*pb.RunStrategyResponse, error) {
 	candlesticks := candlesticksToModels(req.Candlesticks)
-	signals, err := s.handler.RunStrategy(ctx, req.Name, req.Parameters, candlesticks)
+	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}

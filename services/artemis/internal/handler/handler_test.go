@@ -159,21 +159,22 @@ func getMockIntervals() []models.Interval {
 	}
 }
 
+// getMockCandlestick returns a mock candlestick
+func getMockCandlestick() *models.CandleStick {
+	return &models.CandleStick{
+		Open:  rand.Float64(),
+		High:  rand.Float64(),
+		Low:   rand.Float64(),
+		Close: rand.Float64(),
+	}
+}
+
 // getMockCandlesticks returns a list of mock candlesticks
 func getMockCandlesticks() []models.CandleStick {
 	return []models.CandleStick{
-		{
-			Open:  100,
-			High:  110,
-			Low:   95,
-			Close: 105,
-		},
-		{
-			Open:  105,
-			High:  115,
-			Low:   100,
-			Close: 110,
-		},
+		*getMockCandlestick(),
+		*getMockCandlestick(),
+		*getMockCandlestick(),
 	}
 }
 

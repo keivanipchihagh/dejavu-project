@@ -18,8 +18,8 @@ func (h *Handler) ListStrategies(ctx context.Context) []models.Strategy {
 }
 
 // RunStrategy runs a strategy
-func (h *Handler) RunStrategy(ctx context.Context, name string, parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
-	signals, err := strategies.Run(name, parameters, candlesticks)
+func (h *Handler) RunStrategy(ctx context.Context, id string, parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
+	signals, err := strategies.Run(id, parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}

@@ -49,7 +49,7 @@ func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.Li
 // RunIndicator runs an indicator
 func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) (*pb.RunIndicatorResponse, error) {
 	candlesticks := candlesticksToModels(req.Candlesticks)
-	valuesMap, err := s.handler.RunIndicator(ctx, req.Name, req.Parameters, candlesticks)
+	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, candlesticks)
 	if err != nil {
 		return nil, err
 	}

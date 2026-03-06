@@ -4,10 +4,11 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
-	"google.golang.org/protobuf/types/known/structpb"
 )
 
-type Ichimoku struct{}
+type Ichimoku struct {
+	models.Indicator
+}
 
 type IchimokuParameters struct {
 	TenkanPeriod int             `json:"tenkan_period" validate:"gte=2,lte=50" min:"2" max:"50" step:"1" default:"9"`
@@ -26,28 +27,21 @@ type IchimokuOutput struct {
 }
 
 func NewIchimoku() *Ichimoku {
-	return &Ichimoku{}
-}
-
-func (i *Ichimoku) ParseParameters(s *structpb.Struct) (any, error) {
-	return utils.ParseParameters[IchimokuParameters](s)
-}
-
-// Run calculates the Ichimoku values for the given parameters and candlesticks.
-func (i *Ichimoku) Run(parameters any, candlesticks []models.CandleStick) (map[string][]float64, error) {
-	parsedParameters, err := utils.ValidateParameters[IchimokuParameters](parameters)
-	if err != nil {
-		return nil, err
+	return &Ichimoku{
+		Indicator: models.Indicator{
+			Id:          "ichimoku",
+			Name:        "Ichimoku Kinko Hyo",
+			Acronym:     "IKH",
+			Description: "A comprehensive technical analysis tool that uses moving averages to display support, resistance, and current trend.",
+			Category:    "Trend",
+			Tags:        []string{"trend", "support resistance", "moving average", "japanese", "price action", "cloud"},
+		},
 	}
-	out, err := i.RunTyped(parsedParameters, candlesticks)
-	if err != nil {
-		return nil, err
-	}
-	return utils.StructToMapSlices(out), nil
 }
 
-// RunTyped calculates the Ichimoku values for the given parameters and candlesticks.
-func (i *Ichimoku) RunTyped(parameters IchimokuParameters, candlesticks []models.CandleStick) (*IchimokuOutput, error) {
+// RunTyped calculates the Ichimoku indicator.
+func (i *Ichimoku) Rnn(parameters IchimokuParameters, candlesticks []models.CandleStick) (*IchimokuOutput, error) {
+
 	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
 	n := len(values)
 	maxPeriod := max(parameters.TenkanPeriod, parameters.KijunPeriod, parameters.SenkouSpanB)
