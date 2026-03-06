@@ -32,7 +32,8 @@ var (
 	symbolTableSchema = `
 		CREATE TABLE IF NOT EXISTS symbols (
 			id BIGINT PRIMARY KEY,
-			name VARCHAR(255) NOT NULL UNIQUE
+			acronym VARCHAR(8) NOT NULL UNIQUE,
+			name VARCHAR(16) NOT NULL UNIQUE
 		);
 	`
 )

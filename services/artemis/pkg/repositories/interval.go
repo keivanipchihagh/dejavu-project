@@ -24,14 +24,13 @@ type IntervalRepository interface {
 }
 
 var (
-	intervalColumns     = []string{"id", "name", "parent_id"}
+	intervalColumns     = []string{"id", "name"}
 	intervalPrimaryKeys = []string{"id"}
 	intervalTableName   = "intervals"
 	intervalTableSchema = `
 		CREATE TABLE IF NOT EXISTS intervals (
 			id VARCHAR(255) PRIMARY KEY,
-    		name VARCHAR(255) UNIQUE NOT NULL,
-			parent_id VARCHAR(255) NOT NULL
+    		name VARCHAR(255) UNIQUE NOT NULL
 		);
 	`
 )

@@ -12,6 +12,8 @@ type Handler struct {
 	intervalRepo     repositories.IntervalRepository
 	backtestRepo     repositories.BacktestRepository
 	optimizationRepo repositories.OptimizationRepository
+	indicatorRepo    repositories.IndicatorRepository
+	strategyRepo     repositories.StrategyRepository
 	logger           *logrus.Entry
 }
 
@@ -22,6 +24,8 @@ func NewHandler(
 	intervalRepo repositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
+	indicatorRepo repositories.IndicatorRepository,
+	strategyRepo repositories.StrategyRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -30,6 +34,8 @@ func NewHandler(
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
+		indicatorRepo:    indicatorRepo,
+		strategyRepo:     strategyRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }

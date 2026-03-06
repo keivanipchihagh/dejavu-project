@@ -9,12 +9,8 @@ import (
 )
 
 // ListIndicators returns a list of indicators
-func (h *Handler) ListIndicators(ctx context.Context) []models.Indicator {
-	Indicators := make([]models.Indicator, 0, len(indicators.Registry))
-	for _, indicator := range indicators.Registry {
-		Indicators = append(Indicators, indicator.BaseIndicator)
-	}
-	return Indicators
+func (h *Handler) ListIndicators(ctx context.Context) ([]models.Indicator, error) {
+	return h.indicatorRepo.List(ctx)
 }
 
 // RunIndicator runs an indicator

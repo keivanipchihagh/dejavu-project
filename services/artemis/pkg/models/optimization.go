@@ -14,6 +14,6 @@ type Optimization struct {
 	CreatedAt time.Time  `json:"created_at"`
 }
 
-func (i Optimization) String() string {
-	return fmt.Sprintf("Optimization{Id: %s, Strategy: %s}", i.Id, i.Strategy)
+func (o Optimization) String() string {
+	return fmt.Sprintf("Optimization{Id: %s, Strategy: %s, CreatedAt: %v}", o.Id, o.Strategy, o.CreatedAt)
 }

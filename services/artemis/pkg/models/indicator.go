@@ -1,6 +1,8 @@
 package models
 
-import "fmt"
+import (
+	"fmt"
+)
 
 type Indicator struct {
 	Id          string   `json:"id"`

@@ -40,7 +40,10 @@ func indicatorsToProto(indicators []models.Indicator) []*pb.Indicator {
 
 // ListIndicators returns a list of indicators
 func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.ListIndicatorsResponse, error) {
-	indicators := s.handler.ListIndicators(ctx)
+	indicators, err := s.handler.ListIndicators(ctx)
+	if err != nil {
+		return nil, err
+	}
 	return &pb.ListIndicatorsResponse{
 		Indicators: indicatorsToProto(indicators),
 	}, nil

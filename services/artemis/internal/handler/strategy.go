@@ -9,12 +9,8 @@ import (
 )
 
 // ListStrategies returns a list of strategies
-func (h *Handler) ListStrategies(ctx context.Context) []models.Strategy {
-	Strategies := make([]models.Strategy, 0, len(strategies.Registry))
-	for _, strategy := range strategies.Registry {
-		Strategies = append(Strategies, strategy.BaseStrategy)
-	}
-	return Strategies
+func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error) {
+	return h.strategyRepo.List(ctx)
 }
 
 // RunStrategy runs a strategy

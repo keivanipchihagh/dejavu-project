@@ -24,6 +24,8 @@ type HandlerTestSuite struct {
 	intervalRepo     *repositories.MockIntervalRepository
 	backtestRepo     *repositories.MockBacktestRepository
 	optimizationRepo *repositories.MockOptimizationRepository
+	indicatorRepo    repositories.MockIndicatorRepository
+	strategyRepo     repositories.MockStrategyRepository
 }
 
 // setupHandlerTestSuite creates a new test suite with all mocks
@@ -37,6 +39,8 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 	intervalRepo := repositories.NewMockIntervalRepository(ctrl)
 	backtestRepo := repositories.NewMockBacktestRepository(ctrl)
 	optimizationRepo := repositories.NewMockOptimizationRepository(ctrl)
+	strategyRepo := repositories.NewMockStrategyRepository(ctrl)
+	indicatorRepo := repositories.NewMockIndicatorRepository(ctrl)
 
 	// Create handler
 	handler := NewTestHandler(
@@ -46,6 +50,8 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		intervalRepo,
 		backtestRepo,
 		optimizationRepo,
+		indicatorRepo,
+		strategyRepo,
 	)
 
 	return &HandlerTestSuite{
@@ -72,6 +78,8 @@ func NewTestHandler(
 	intervalRepo repositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
+	indicatorRepo repositories.IndicatorRepository,
+	strategyRepo repositories.StrategyRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -80,6 +88,8 @@ func NewTestHandler(
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
+		indicatorRepo:    indicatorRepo,
+		strategyRepo:     strategyRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }
@@ -186,6 +196,36 @@ func getMockCandlestickSelector() *pb.CandlestickSelector {
 		IntervalId: "1h",
 		From:       1000,
 		To:         2000,
+	}
+}
+
+// getMockIndicator returns a mock indicator
+func getMockIndicator() *models.Indicator {
+	id := pkgUtils.RandomString()
+	return &models.Indicator{Id: id}
+}
+
+// getMockIndicators returns a list of mock indicators
+func getMockIndicators() []models.Indicator {
+	return []models.Indicator{
+		*getMockIndicator(),
+		*getMockIndicator(),
+		*getMockIndicator(),
+	}
+}
+
+// getMockStrategy returns a mock strategy
+func getMockStrategy() *models.Strategy {
+	id := pkgUtils.RandomString()
+	return &models.Strategy{Id: id}
+}
+
+// getMockStrategies returns a list of mock strategies
+func getMockStrategies() []models.Strategy {
+	return []models.Strategy{
+		*getMockStrategy(),
+		*getMockStrategy(),
+		*getMockStrategy(),
 	}
 }
 

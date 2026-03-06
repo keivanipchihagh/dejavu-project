@@ -43,9 +43,5 @@ func (h *Handler) ListOptimizations(ctx context.Context) ([]models.Optimization,
 
 // GetOptimization returns an optimization
 func (h *Handler) GetOptimization(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
-	optimization, err := h.optimizationRepo.Get(ctx, id)
-	if err != nil {
-		return nil, pkg.ErrOptimizationNotFound
-	}
-	return optimization, nil
+	return h.optimizationRepo.Get(ctx, id)
 }

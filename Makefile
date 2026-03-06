@@ -1,8 +1,8 @@
 proto:
-	bash ./scripts/proto.bash
+	bash ./scripts/proto.sh
 
 mocks:
-	bash ./scripts/mocks.bash
+	bash ./scripts/mocks.sh
 
 docker:
 	bash ./scripts/docker.sh

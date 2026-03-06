@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/dejavu-project/services/artemis/internal/backtest"
-	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -12,11 +11,7 @@ import (
 
 // GetBacktest returns a backtest
 func (h *Handler) GetBacktest(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
-	backtest, err := h.backtestRepo.Get(ctx, id)
-	if err != nil {
-		return nil, pkg.ErrBacktestNotFound
-	}
-	return backtest, nil
+	return h.backtestRepo.Get(ctx, id)
 }
 
 // ListBacktests returns a list of backtests

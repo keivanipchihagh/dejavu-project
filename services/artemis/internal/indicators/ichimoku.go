@@ -7,7 +7,7 @@ import (
 )
 
 type Ichimoku struct {
-	models.Indicator
+	Id string `json:"id"`
 }
 
 type IchimokuParameters struct {
@@ -27,16 +27,7 @@ type IchimokuOutput struct {
 }
 
 func NewIchimoku() *Ichimoku {
-	return &Ichimoku{
-		Indicator: models.Indicator{
-			Id:          "ichimoku",
-			Name:        "Ichimoku Kinko Hyo",
-			Acronym:     "IKH",
-			Description: "A comprehensive technical analysis tool that uses moving averages to display support, resistance, and current trend.",
-			Category:    "Trend",
-			Tags:        []string{"trend", "support resistance", "moving average", "japanese", "price action", "cloud"},
-		},
-	}
+	return &Ichimoku{}
 }
 
 // RunTyped calculates the Ichimoku indicator.

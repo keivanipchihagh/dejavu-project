@@ -1,33 +1,49 @@
 package handler
 
 import (
-	"context"
 	"testing"
 
-	"github.com/dejavu-project/services/artemis/internal/indicators"
-	"github.com/golang/mock/gomock"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-// TestListIndicators tests ListIndicators handler
-func (h *Handler) TestListIndicators(t *testing.T) {
-	// Setup test suite
-	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
+// TestListIndicators tests the ListIndicators handler
+func TestListIndicators(t *testing.T) {
+	ctx := getTestContext()
 
-	// Call the handler
-	indicatorsCount := len(indicators.Registry)
-	indicators := h.ListIndicators(context.Background())
+	t.Run("should return all indicators", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
 
-	// Verify results
-	assert.NotNil(t, indicators)
-	assert.Equal(t, indicatorsCount, len(indicators))
-	for _, indicator := range indicators {
-		assert.NotEmpty(t, indicator.Id)
-		assert.NotEmpty(t, indicator.Name)
-		assert.NotEmpty(t, indicator.Description)
-		assert.NotEmpty(t, indicator.Acronym)
-		assert.NotEmpty(t, indicator.Category)
-		assert.NotEmpty(t, indicator.Tags)
-	}
+		// Setup mock expectations
+		mockIndicators := getMockIndicators()
+		ts.indicatorRepo.EXPECT().List(ctx).Return(mockIndicators, nil).Times(1)
+
+		// Call the handler
+		indicators, err := ts.handler.ListIndicators(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, indicators, len(mockIndicators))
+	})
+
+	t.Run("should return empty list when no indicators exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.indicatorRepo.EXPECT().List(ctx).Return([]models.Indicator{}, nil).Times(1)
+
+		// Call the handler
+		indicators, err := ts.handler.ListIndicators(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, indicators)
+		assert.Len(t, indicators, 0)
+		assert.IsType(t, []models.Indicator{}, indicators)
+	})
 }

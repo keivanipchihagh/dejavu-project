@@ -1,33 +1,49 @@
 package handler
 
 import (
-	"context"
 	"testing"
 
-	"github.com/dejavu-project/services/artemis/internal/strategies"
-	"github.com/golang/mock/gomock"
+	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-// TestListStrategies tests ListStrategies handler
-func (h *Handler) TestListStrategies(t *testing.T) {
-	// Setup test suite
-	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
+// ListStrategies tests the ListStrategis handler
+func TestListStrategies(t *testing.T) {
+	ctx := getTestContext()
 
-	// Call the handler
-	strategiesCount := len(strategies.Registry)
-	strategies := h.ListStrategies(context.Background())
+	t.Run("should return all strategies", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
 
-	// Verify results
-	assert.NotNil(t, strategies)
-	assert.Equal(t, strategiesCount, len(strategies))
-	for _, strategy := range strategies {
-		assert.NotEmpty(t, strategy.Id)
-		assert.NotEmpty(t, strategy.Name)
-		assert.NotEmpty(t, strategy.Description)
-		assert.NotEmpty(t, strategy.Acronym)
-		assert.NotEmpty(t, strategy.Category)
-		assert.NotEmpty(t, strategy.Tags)
-	}
+		// Setup mock expectations
+		mockStrategis := getMockStrategies()
+		ts.indicatorRepo.EXPECT().List(ctx).Return(mockStrategis, nil).Times(1)
+
+		// Call the handler
+		strategies, err := ts.handler.ListStrategies(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, strategies, len(mockStrategis))
+	})
+
+	t.Run("should return empty list when no strategies exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.indicatorRepo.EXPECT().List(ctx).Return([]models.Strategy{}, nil).Times(1)
+
+		// Call the handler
+		strategies, err := ts.handler.ListStrategies(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, strategies)
+		assert.Len(t, strategies, 0)
+		assert.IsType(t, []models.Strategy{}, strategies)
+	})
 }

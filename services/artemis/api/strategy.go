@@ -52,7 +52,10 @@ func strategiesToProto(strategies []models.Strategy) []*pb.Strategy {
 
 // ListStrategies returns a list of strategies
 func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.ListStrategiesResponse, error) {
-	strategies := s.handler.ListStrategies(ctx)
+	strategies, err := s.handler.ListStrategies(ctx)
+	if err != nil {
+		return nil, err
+	}
 	return &pb.ListStrategiesResponse{
 		Strategies: strategiesToProto(strategies),
 	}, nil
