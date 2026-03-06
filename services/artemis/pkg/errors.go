@@ -8,40 +8,30 @@ import (
 )
 
 var (
-	ErrInvalidQuantity   = errors.New("invalid quantity")
-	ErrInvalidPrice      = errors.New("invalid price")
-	ErrNotFound          = errors.New("not found")
+	// Parameter
 	ErrInvalidParameters = status.Error(codes.InvalidArgument, "invalid parameters")
-	// Trade
-	ErrInvalidTradeCommission = errors.New("invalid trade commission")
-	// Order Status
+	// OrderStatus
 	ErrInvalidOrderStatus = errors.New("invalid order status")
 	ErrUnknownOrderStatus = errors.New("unknown order status value")
-	// Order Side
-	ErrInvalidOrderSide = errors.New("invalid order side")
+	// OrderSide
 	ErrUnknownOrderSide = errors.New("unknown order side value")
-	// Order Type
-	ErrInvalidOrderType = errors.New("invalid order type")
+	// OrderType
 	ErrUnknownOrderType = errors.New("unknown order type value")
-	// Stop-loss
-	ErrInvalidStopLoss      = errors.New("invalid stop-loss")
-	ErrInvalidStopLossPrice = errors.New("invalid stop-loss price")
-	// Take-profit
-	ErrInvalidTakeProfit      = errors.New("invalid take-profit")
-	ErrInvalidTakeProfitPrice = errors.New("invalid take-profit price")
-	// Indicators
+	// Indicator
 	ErrIndicatorNotFound   = status.Error(codes.NotFound, "indicator not found")
 	ErrInsufficientCandles = status.Error(codes.InvalidArgument, "insufficient candles")
-	// Strategies
+	// Strategy
 	ErrStrategyNotFound = status.Error(codes.NotFound, "strategy not found")
-	// Backtests
-	ErrBacktestNotFound = status.Error(codes.NotFound, "backtest not found")
-	// Optimizations
-	ErrOptimizationNotFound = status.Error(codes.NotFound, "optimization not found")
-	// Brokers
+	// Backtest
+	ErrBacktestInvalidId = status.Error(codes.InvalidArgument, "invalud backtest id")
+	ErrBacktestNotFound  = status.Error(codes.NotFound, "backtest not found")
+	// Optimization
+	ErrOptimizationInvalidId = status.Error(codes.InvalidArgument, "invalid optimization id")
+	ErrOptimizationNotFound  = status.Error(codes.NotFound, "optimization not found")
+	// Broker
 	ErrBrokerNotFound = status.Error(codes.NotFound, "broker not found")
-	// Symbols
+	// Symbol
 	ErrSymbolNotFound = status.Error(codes.NotFound, "symbol not found")
-	// Intervals
+	// Interval
 	ErrIntervalNotFound = status.Error(codes.NotFound, "interval not found")
 )

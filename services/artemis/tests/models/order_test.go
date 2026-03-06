@@ -33,22 +33,6 @@ func TestNewMarketOrder(t *testing.T) {
 			commissionPtc: 0.01,
 			expectErr:     false,
 		},
-		{
-			name:          "Invalid quantity (zero)",
-			side:          models.OrderSideBuy,
-			quantity:      0.0,
-			price:         50.25,
-			commissionPtc: 0.01,
-			expectErr:     true,
-		},
-		{
-			name:          "Invalid quantity (negative)",
-			side:          models.OrderSideBuy,
-			quantity:      -100.0,
-			price:         50.25,
-			commissionPtc: 0.01,
-			expectErr:     true,
-		},
 	}
 
 	for _, tt := range tests {
@@ -70,11 +54,11 @@ func TestNewMarketOrder(t *testing.T) {
 			if order.Side != tt.side {
 				t.Errorf("Expected side to be %v, got %v", tt.side, order.Side)
 			}
-			if order.Type != order.Type {
+			if order.Type != models.OrderTypeMarket {
 				t.Errorf("Expected type to be OrderTypeMarket, got %v", order.Type)
 			}
-			if order.Status != order.Status {
-				t.Errorf("Expected status to be models.OrderStatusPending, got %v", order.Status)
+			if order.Status != models.OrderStatusFilled {
+				t.Errorf("Expected status to be models.OrderStatusFilled, got %v", order.Status)
 			}
 			if order.Quantity != tt.quantity {
 				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, order.Quantity)

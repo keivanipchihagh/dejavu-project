@@ -40,7 +40,7 @@ func init() {
 func Run(name string, parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
 	strategy, ok := Registry[name]
 	if !ok {
-		return nil, pkg.ErrNotFound
+		return nil, pkg.ErrStrategyNotFound
 	}
 	return strategy.Runner(parameters, candlesticks)
 }

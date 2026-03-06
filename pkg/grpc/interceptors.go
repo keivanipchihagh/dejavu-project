@@ -52,21 +52,21 @@ func unaryJwtInterceptor(jwtService jwt.JwtService, publicPaths []string) grpc.U
 		// Get authorization header
 		authHeaders := md.Get("authorization")
 		if len(authHeaders) == 0 {
-			return nil, status.Error(codes.Unauthenticated, "missing authorization header")
+			return nil, status.Error(codes.Unauthenticated, jwt.ErrMissingAuthHeader.Error())
 		}
 		authHeader := authHeaders[0]
 
-		// Check if the header starts with "Bearer "
+		// Check if the header starts with "Bearer"
 		tokenParts := strings.SplitN(authHeader, " ", 2)
 		if len(tokenParts) != 2 || tokenParts[0] != "Bearer" {
-			return nil, status.Error(codes.Unauthenticated, "invalid authorization header format")
+			return nil, status.Error(codes.Unauthenticated, jwt.ErrInvalidAuthHeader.Error())
 		}
 		tokenString := tokenParts[1]
 
-		// Validate the token
+		// Validate token
 		claims, err := jwtService.ValidateToken(tokenString)
 		if err != nil {
-			return nil, status.Error(codes.Unauthenticated, "invalid token")
+			return nil, status.Error(codes.Unauthenticated, jwt.ErrInvalidToken.Error())
 		}
 
 		// Add claims to context

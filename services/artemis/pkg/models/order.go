@@ -33,10 +33,6 @@ func NewOrder(
 	commissionPtc float64,
 	createdAt time.Time,
 ) (*Order, error) {
-	if quantity <= 0 {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
-	}
-
 	order := &Order{
 		Id:            uuid.New(),
 		Side:          side,

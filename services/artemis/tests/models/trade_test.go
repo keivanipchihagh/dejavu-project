@@ -33,38 +33,6 @@ func TestNewTrade(t *testing.T) {
 			createdAt:  time.Now(),
 			expectErr:  false,
 		},
-		{
-			name:       "Invalid quantity (zero)",
-			quantity:   0.0,
-			price:      50.25,
-			commission: 2.50,
-			createdAt:  time.Now(),
-			expectErr:  true,
-		},
-		{
-			name:       "Invalid price (zero)",
-			quantity:   100.0,
-			price:      0.0,
-			commission: 2.50,
-			createdAt:  time.Now(),
-			expectErr:  true,
-		},
-		{
-			name:       "Invalid price (negative)",
-			quantity:   100.0,
-			price:      -50.25,
-			commission: 2.50,
-			createdAt:  time.Now(),
-			expectErr:  true,
-		},
-		{
-			name:       "Invalid commission (negative)",
-			quantity:   100.0,
-			price:      50.25,
-			commission: -2.50,
-			createdAt:  time.Now(),
-			expectErr:  true,
-		},
 	}
 
 	for _, tt := range tests {

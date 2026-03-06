@@ -11,27 +11,6 @@ x-prometheus-labels: &prometheus-labels
   prometheus.path: "/metrics"
 
 services:
-  # apollo:
-  #   <<: *logging
-  #   image: apollo:latest
-  #   container_name: apollo
-  #   restart: always
-  #   labels:
-  #     app: apollo
-  #     env: prod
-  #     <<: *prometheus-labels
-  #   expose:
-  #     - "9090"
-  #     - "80"
-  #     - "50051"
-  #   build:
-  #     context: .
-  #     dockerfile: ./services/apollo/deployment/Dockerfile
-  #   mem_limit: 32MiB
-  #   env_file:
-  #     - .env
-  #   networks:
-  #     - dejavu
 
   artemis:
     <<: *logging
@@ -46,6 +25,9 @@ services:
       - "9090"
       - "80"
       - "50051"
+    ports:
+      - 80:80
+      - 50051:50051
     build:
       context: .
       dockerfile: ./services/artemis/deployment/Dockerfile
@@ -54,26 +36,7 @@ services:
       - .env
     networks:
       - dejavu
-
-  # hermes:
-  #   <<: *logging
-  #   image: hermes:latest
-  #   container_name: hermes
-  #   restart: always
-  #   labels:
-  #     app: hermes
-  #     env: prod
-  #     <<: *prometheus-labels
-  #   expose:
-  #     - "9090"
-  #   build:
-  #     context: .
-  #     dockerfile: ./services/hermes/deployment/Dockerfile
-  #   mem_limit: 32MiB
-  #   env_file:
-  #     - .env
-  #   networks:
-  #     - dejavu
+      - internal
 
   # redis:
   #   <<: *logging
@@ -94,6 +57,7 @@ services:
   #     - ./.volume/redis/data:/data
   #   networks:
   #     - dejavu
+  #     - internal
 
   # redis-exporter:
   #   <<: *logging
@@ -113,8 +77,12 @@ services:
   #   #   - "9121:9121"
   #   networks:
   #     - dejavu
+  #     - internal
 
 networks:
   dejavu:
     name: dejavu
+    driver: bridge
+  internal:
+    name: internal
     driver: bridge

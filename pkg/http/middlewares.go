@@ -44,14 +44,14 @@ func JwtMiddleware(jwtService jwt.JwtService, publicPaths []string) func(http.Ha
 				return
 			}
 
-			// Extract token from Authorization header
+			// Get authorization header
 			authHeader := r.Header.Get("Authorization")
 			if authHeader == "" {
 				writeErrorResponse(w, http.StatusUnauthorized, jwt.ErrMissingAuthHeader)
 				return
 			}
 
-			// Check if the header starts with "Bearer "
+			// Check if the header starts with "Bearer"
 			tokenParts := strings.SplitN(authHeader, " ", 2)
 			if len(tokenParts) != 2 || tokenParts[0] != "Bearer" {
 				writeErrorResponse(w, http.StatusUnauthorized, jwt.ErrInvalidAuthHeader)
@@ -59,7 +59,7 @@ func JwtMiddleware(jwtService jwt.JwtService, publicPaths []string) func(http.Ha
 			}
 			tokenString := tokenParts[1]
 
-			// Validate the token
+			// Validate token
 			claims, err := jwtService.ValidateToken(tokenString)
 			if err != nil {
 				writeErrorResponse(w, http.StatusUnauthorized, jwt.ErrInvalidToken)

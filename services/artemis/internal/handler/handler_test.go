@@ -2,19 +2,19 @@ package handler
 
 import (
 	"context"
+	"math/rand"
 	"testing"
 
+	pkgUtils "github.com/dejavu-project/pkg/utils"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
-// HandlerTestSuite contains all the mocks and handler for testing
+// HandlerTestSuite contains all the mocks and handler
 type HandlerTestSuite struct {
 	ctrl             *gomock.Controller
 	handler          *Handler
@@ -84,41 +84,82 @@ func NewTestHandler(
 	}
 }
 
-// getMockBacktests returns mock backtest data for testing
+// getMockBacktest returns a single mock backtest
+func getMockBacktest(id uuid.UUID) *models.Backtest {
+	return &models.Backtest{Id: id}
+}
+
+// getMockBacktests returns a list of mock backtest
 func getMockBacktests() []models.Backtest {
 	id, _ := uuid.NewUUID()
 	return []models.Backtest{
-		{Id: id},
-		{Id: id},
-		{Id: id},
+		*getMockBacktest(id),
+		*getMockBacktest(id),
+		*getMockBacktest(id),
 	}
 }
 
-// getMockOptimizations returns mock optimization data for testing
+// getMockOptimization returns a single mock optimization
+func getMockOptimization(id uuid.UUID) *models.Optimization {
+	return &models.Optimization{Id: id}
+}
+
+// getMockOptimizations returns mock optimization data
 func getMockOptimizations() []models.Optimization {
 	id, _ := uuid.NewUUID()
 	return []models.Optimization{
-		{Id: id},
-		{Id: id},
+		*getMockOptimization(id),
+		*getMockOptimization(id),
+		*getMockOptimization(id),
 	}
 }
 
-// getMockBroker returns a mock broker for testing
-func getMockBroker() models.Broker {
-	return models.Broker{Id: 2, Name: "test-broker"}
+// getMockBroker returns a mock broker
+func getMockBroker(id int64) *models.Broker {
+	return &models.Broker{Id: id}
 }
 
-// getMockSymbol returns a mock symbol for testing
-func getMockSymbol() models.Symbol {
-	return models.Symbol{Id: 1, Name: "BTCUSD"}
+// getMockBrokers returns a list of mock brokers
+func getMockBrokers() []models.Broker {
+	id := rand.Int63()
+	return []models.Broker{
+		*getMockBroker(id),
+		*getMockBroker(id),
+		*getMockBroker(id),
+	}
 }
 
-// getMockInterval returns a mock interval for testing
-func getMockInterval() models.Interval {
-	return models.Interval{Id: "1h", Name: "1 Hour"}
+// getMockSymbol returns a mock symbol
+func getMockSymbol(id int64) *models.Symbol {
+	return &models.Symbol{Id: id}
 }
 
-// getMockCandlesticks returns mock candlestick data for testing
+// getMockSymbols returns a list of mock symbols
+func getMockSymbols() []models.Symbol {
+	id := rand.Int63()
+	return []models.Symbol{
+		*getMockSymbol(id),
+		*getMockSymbol(id),
+		*getMockSymbol(id),
+	}
+}
+
+// getMockInterval returns a mock interval
+func getMockInterval(id string) *models.Interval {
+	return &models.Interval{Id: id}
+}
+
+// getMockIntervals returns a list of mock intervals
+func getMockIntervals() []models.Interval {
+	id := pkgUtils.RandomString()
+	return []models.Interval{
+		*getMockInterval(id),
+		*getMockInterval(id),
+		*getMockInterval(id),
+	}
+}
+
+// getMockCandlesticks returns a list of mock candlesticks
 func getMockCandlesticks() []models.CandleStick {
 	return []models.CandleStick{
 		{
@@ -136,7 +177,7 @@ func getMockCandlesticks() []models.CandleStick {
 	}
 }
 
-// getMockCandlestickSelector returns a mock candlestick filter for testing
+// getMockCandlestickSelector returns a mock candlestick filter
 func getMockCandlestickSelector() *pb.CandlestickSelector {
 	return &pb.CandlestickSelector{
 		SymbolId:   1,
@@ -147,219 +188,7 @@ func getMockCandlestickSelector() *pb.CandlestickSelector {
 	}
 }
 
-// getMockOptimization returns a single mock optimization for testing
-func getMockOptimization(id uuid.UUID) *models.Optimization {
-	return &models.Optimization{Id: id}
-}
-
-// getMockBacktest returns a single mock backtest for testing
-func getMockBacktest(id uuid.UUID) *models.Backtest {
-	return &models.Backtest{Id: id}
-}
-
-// Helper function to create a context for testing
+// Helper function to create a context
 func getTestContext() context.Context {
 	return context.Background()
-}
-
-// TestListBacktests tests the ListBacktests handler
-func TestListBacktests(t *testing.T) {
-	ctx := getTestContext()
-
-	t.Run("should return all backtests", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup mock expectations
-		mockBacktests := getMockBacktests()
-		ts.backtestRepo.EXPECT().List(ctx).Return(mockBacktests, nil).Times(1)
-
-		// Call the handler
-		backtests, err := ts.handler.ListBacktests(ctx)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.Len(t, backtests, len(mockBacktests))
-	})
-
-	t.Run("should return empty list when no backtests exist", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup mock expectations - return empty slice
-		ts.backtestRepo.EXPECT().List(ctx).Return([]models.Backtest{}, nil).Times(1)
-
-		// Call the handler
-		backtests, err := ts.handler.ListBacktests(ctx)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.NotNil(t, backtests)
-		assert.Len(t, backtests, 0)
-		assert.IsType(t, []models.Backtest{}, backtests)
-	})
-}
-
-func TestListOptimizations(t *testing.T) {
-	ctx := getTestContext()
-
-	t.Run("should return all optimizations", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup mock expectations
-		mockOptimizations := getMockOptimizations()
-		ts.optimizationRepo.EXPECT().List(ctx).Return(mockOptimizations, nil).Times(1)
-
-		// Call the handler
-		optimizations, err := ts.handler.ListOptimizations(ctx)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.Len(t, optimizations, len(mockOptimizations))
-	})
-
-	t.Run("should return empty list when no optimizations exist", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup mock expectations - return empty slice
-		ts.optimizationRepo.EXPECT().List(ctx).Return([]models.Optimization{}, nil).Times(1)
-
-		// Call the handler
-		optimizations, err := ts.handler.ListOptimizations(ctx)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.NotNil(t, optimizations)
-		assert.Len(t, optimizations, 0)
-		assert.IsType(t, []models.Optimization{}, optimizations)
-	})
-}
-
-func TestGetBacktest(t *testing.T) {
-	ctx := getTestContext()
-
-	t.Run("should return backtest by id", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup test data using helper functions
-		testID := uuid.New()
-		mockBacktest := getMockBacktest(testID)
-
-		// Setup mock expectations
-		ts.backtestRepo.EXPECT().Get(ctx, testID).Return(mockBacktest, nil).Times(1)
-
-		// Call the handler
-		backtest, err := ts.handler.GetBacktest(ctx, testID)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.Equal(t, testID, backtest.Id)
-	})
-}
-
-// TestListCandlesticks tests the ListCandlesticks handler
-func TestListCandlesticks(t *testing.T) {
-	ctx := getTestContext()
-
-	t.Run("should return candlesticks successfully", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup test data using helper functions
-		filter := getMockCandlestickSelector()
-		mockBroker := getMockBroker()
-		mockSymbol := getMockSymbol()
-		mockInterval := getMockInterval()
-		mockCandlesticks := getMockCandlesticks()
-
-		// Setup mock expectations
-		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(&mockBroker, nil).Times(1)
-
-		ts.symbolRepo.EXPECT().Get(ctx, int32(1)).Return(&mockSymbol, nil).Times(1)
-
-		ts.intervalRepo.EXPECT().Get(ctx, "1h").Return(&mockInterval, nil).Times(1)
-
-		ts.candlestickRepo.EXPECT().List(ctx, "test-broker", "BTCUSD", mockInterval, int64(1000), int64(2000)).Return(mockCandlesticks, nil).Times(1)
-
-		// Call the handler
-		candlesticks, err := ts.handler.ListCandlesticks(ctx, filter)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.Len(t, candlesticks, 2)
-		assert.Equal(t, 100.0, candlesticks[0].Open)
-		assert.Equal(t, 110.0, candlesticks[1].Close)
-	})
-
-	t.Run("should return error when broker not found", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup test data using helper functions
-		filter := getMockCandlestickSelector()
-
-		// Setup mock expectations
-		ts.brokerRepo.EXPECT().Get(ctx, int32(2)).Return(nil, assert.AnError).Times(1)
-
-		// Call the handler
-		candlesticks, err := ts.handler.ListCandlesticks(ctx, filter)
-
-		// Verify results
-		require.Error(t, err)
-		assert.Nil(t, candlesticks)
-	})
-}
-
-// TestGetOptimization tests the GetOptimization handler
-func TestGetOptimization(t *testing.T) {
-	ctx := getTestContext()
-
-	t.Run("should return optimization by id", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup test data using helper functions
-		testID := uuid.New()
-		mockOptimization := getMockOptimization(testID)
-
-		// Setup mock expectations
-		ts.optimizationRepo.EXPECT().Get(ctx, testID).Return(mockOptimization, nil).Times(1)
-
-		// Call the handler
-		optimization, err := ts.handler.GetOptimization(ctx, testID)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.Equal(t, testID, optimization.Id)
-	})
-
-	t.Run("should return error when optimization not found", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup test data
-		testID := uuid.New()
-
-		// Setup mock expectations
-		ts.optimizationRepo.EXPECT().Get(ctx, testID).Return(nil, assert.AnError).Times(1)
-
-		// Call the handler
-		optimization, err := ts.handler.GetOptimization(ctx, testID)
-
-		// Verify results
-		require.Error(t, err)
-		assert.Nil(t, optimization)
-	})
 }

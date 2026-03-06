@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 )
@@ -24,17 +23,6 @@ func NewTrade(
 	commission float64,
 	createdAt time.Time,
 ) (*Trade, error) {
-
-	if quantity == 0 {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidQuantity, quantity)
-	}
-	if price <= 0 {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidPrice, price)
-	}
-	if commission < 0 {
-		return nil, fmt.Errorf("%w: %v", pkg.ErrInvalidTradeCommission, commission)
-	}
-
 	trade := &Trade{
 		Id:         uuid.New(),
 		Quantity:   quantity,

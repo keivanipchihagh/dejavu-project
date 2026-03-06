@@ -44,7 +44,7 @@ func init() {
 func Run(name string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
 	indicator, ok := Registry[name]
 	if !ok {
-		return nil, pkg.ErrNotFound
+		return nil, pkg.ErrIndicatorNotFound
 	}
 	return indicator.Runner(parameters, candlesticks)
 }

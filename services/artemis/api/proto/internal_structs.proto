@@ -5,40 +5,40 @@ package artemis;
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
 enum OrderSide {
-  ORDER_SIDE_UNSPECIFIED = 0;
-  ORDER_SIDE_BUY         = 1;
-  ORDER_SIDE_SELL        = 2;
+    ORDER_SIDE_UNSPECIFIED = 0;
+    ORDER_SIDE_BUY         = 1;
+    ORDER_SIDE_SELL        = 2;
 }
 
 enum ParameterType {
-  PARAMETER_TYPE_UNSPECIFIED = 0;
-  PARAMETER_INT              = 1;
-  PARAMETER_FLOAT            = 2;
-  PARAMETER_BOOL             = 3;
-  PARAMETER_SELECT           = 4;
+    PARAMETER_TYPE_UNSPECIFIED = 0;
+    PARAMETER_INT              = 1;
+    PARAMETER_FLOAT            = 2;
+    PARAMETER_BOOL             = 3;
+    PARAMETER_SELECT           = 4;
 }
 
 enum OrderType {
-  ORDER_TYPE_UNSPECIFIED = 0;
-  ORDER_TYPE_MARKET      = 1;
-  ORDER_TYPE_LIMIT       = 2;
-  ORDER_TYPE_STOP        = 3;
-  ORDER_TYPE_STOP_LIMIT  = 4;
+    ORDER_TYPE_UNSPECIFIED = 0;
+    ORDER_TYPE_MARKET      = 1;
+    ORDER_TYPE_LIMIT       = 2;
+    ORDER_TYPE_STOP        = 3;
+    ORDER_TYPE_STOP_LIMIT  = 4;
 }
 
 enum OrderStatus {
-  ORDER_STATUS_UNSPECIFIED = 0;
-  ORDER_STATUS_PENDING     = 1;
-  ORDER_STATUS_FILLED      = 2;
-  ORDER_STATUS_CANCELLED   = 3;
-  ORDER_STATUS_REJECTED    = 4;
-  ORDER_STATUS_EXPIRED     = 5;
+    ORDER_STATUS_UNSPECIFIED = 0;
+    ORDER_STATUS_PENDING     = 1;
+    ORDER_STATUS_FILLED      = 2;
+    ORDER_STATUS_CANCELLED   = 3;
+    ORDER_STATUS_REJECTED    = 4;
+    ORDER_STATUS_EXPIRED     = 5;
 }
 
 enum SignalSide {
-  SIGNAL_SIDE_UNSPECIFIED = 0;
-  SIGNAL_SIDE_BUY         = 1;
-  SIGNAL_SIDE_SELL        = 2;
+    SIGNAL_SIDE_UNSPECIFIED = 0;
+    SIGNAL_SIDE_BUY         = 1;
+    SIGNAL_SIDE_SELL        = 2;
 }
 
 message Candlestick {
@@ -54,98 +54,98 @@ message Candlestick {
 }
 
 message Trade {
-  string id         = 1;
-  OrderSide side    = 2;
-  double quantity   = 3;
-  double price      = 4;
-  double commission = 5;
-  int64 created_at  = 6;
+    string id         = 1;
+    OrderSide side    = 2;
+    double quantity   = 3;
+    double price      = 4;
+    double commission = 5;
+    int64 created_at  = 6;
 }
 
 message Signal {
-  string id        = 1;
-  SignalSide side  = 2;
-  int64 timestamp  = 3;
+    string id        = 1;
+    SignalSide side  = 2;
+    int64 timestamp  = 3;
 }
 
 message Order {
-  string id          = 1;
-  OrderSide side     = 2;
-  OrderType type     = 3;
-  OrderStatus status = 4;
-  double quantity    = 5;
-  double price       = 6;
-  int64 created_at   = 7;
-  int64 filled_at    = 8;
-  int64 expires_at   = 9;
-  repeated Trade trades = 10;
+    string id          = 1;
+    OrderSide side     = 2;
+    OrderType type     = 3;
+    OrderStatus status = 4;
+    double quantity    = 5;
+    double price       = 6;
+    int64 created_at   = 7;
+    int64 filled_at    = 8;
+    int64 expires_at   = 9;
+    repeated Trade trades = 10;
 }
 
 message Backtest {
-  string id                              = 1;
-  repeated Signal signals                = 2;
-  repeated Candlestick candlesticks      = 3;
-  BacktestParameters backtest_parameters = 4;
-  int64 created_at                       = 5;
+    string id                              = 1;
+    repeated Signal signals                = 2;
+    repeated Candlestick candlesticks      = 3;
+    BacktestParameters backtest_parameters = 4;
+    int64 created_at                       = 5;
 }
 
 message Indicator {
-  string id                     = 1;
-  string name                   = 2;
-  string acronym                = 3;
-  string description            = 4;
-  string category               = 5;
-  repeated string tags          = 6;
-  repeated Parameter parameters = 7;
+    string id                     = 1;
+    string name                   = 2;
+    string acronym                = 3;
+    string description            = 4;
+    string category               = 5;
+    repeated string tags          = 6;
+    repeated Parameter parameters = 7;
 }
 
 message Strategy {
-  string id                     = 1;
-  string name                   = 2;
-  string acronym                = 3;
-  string description            = 4;
-  string category               = 5;
-  repeated string tags          = 6;
-  repeated Parameter parameters = 7;
-  Indicator indicator           = 8;
+    string id                     = 1;
+    string name                   = 2;
+    string acronym                = 3;
+    string description            = 4;
+    string category               = 5;
+    repeated string tags          = 6;
+    repeated Parameter parameters = 7;
+    Indicator indicator           = 8;
 }
 
 message Optimization {
-  string id                   = 1;
-  Strategy strategy           = 2;
-  repeated Backtest backtests = 3;
-  int64 created_at            = 4;
+    string id                   = 1;
+    Strategy strategy           = 2;
+    repeated Backtest backtests = 3;
+    int64 created_at            = 4;
 }
 
 message NumericConstraints {
-  double min  = 1;
-  double max  = 2;
-  double step = 3;
+    double min  = 1;
+    double max  = 2;
+    double step = 3;
 }
 
 message Parameter {
-  string name                = 2;
-  ParameterType type         = 3;
-  NumericConstraints numeric = 6;
-  repeated string options    = 7;
-  oneof default {
-    int32  default_int    = 8;
-    double default_float  = 9;
-    bool   default_bool   = 10;
-    string default_string = 11;
-  }
+    string name                = 2;
+    ParameterType type         = 3;
+    NumericConstraints numeric = 6;
+    repeated string options    = 7;
+    oneof default {
+        int32  default_int    = 8;
+        double default_float  = 9;
+        bool   default_bool   = 10;
+        string default_string = 11;
+    }
 }
 
 message Series {
-  repeated double values = 1;
+    repeated double values = 1;
 }
 
 message CandlestickSelector {
-  int32 symbol_id    = 1;
-  int32 broker_id    = 2;
-  string interval_id = 3;
-  int64 from         = 4;
-  int64 to           = 5;
+    int32 symbol_id    = 1;
+    int32 broker_id    = 2;
+    string interval_id = 3;
+    int64 from         = 4;
+    int64 to           = 5;
 }
 
 message Symbol {
@@ -164,6 +164,6 @@ message Interval {
 }
 
 message BacktestParameters {
-  double capital        = 1;
-  double commission_ptc = 2;
+    double capital        = 1;
+    double commission_ptc = 2;
 }

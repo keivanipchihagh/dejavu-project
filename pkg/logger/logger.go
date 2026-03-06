@@ -91,8 +91,6 @@ func trimFunctionName(fullFunctionName string) string {
 	// Try to read go.mod to get the module name
 	goModPath := filepath.Join(projectRoot, "go.mod")
 	if content, err := filepath.Glob(goModPath); err == nil && len(content) > 0 {
-		// For this example, we'll extract from the function name pattern
-		// Function names typically look like: "github.com/dejavu-project/services/hermes/internal/websocket.(*KlineWebsocket).Start"
 		parts := strings.Split(fullFunctionName, "/")
 		if len(parts) >= 3 {
 			// Find where the actual project structure starts

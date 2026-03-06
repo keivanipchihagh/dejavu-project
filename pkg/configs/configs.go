@@ -2,7 +2,6 @@ package configs
 
 import "time"
 
-// KafkaConfig contains configuration settings for connecting to Kafka.
 type KafkaConfig struct {
 	BootstrapServers       []string `envconfig:"bootstrap_servers"`
 	SecurityProtocol       string   `envconfig:"security_protocol"`
@@ -21,7 +20,6 @@ type KafkaConfig struct {
 	StatisticsIntervalMs   int      `envconfig:"statistics_interval_ms"`
 }
 
-// PostgresConfig contains configuration for connecting to a PostgreSQL database.
 type PostgresConfig struct {
 	Host     string `envconfig:"host"`
 	Port     int    `envconfig:"port"`
@@ -33,18 +31,15 @@ type PostgresConfig struct {
 	MinConns int32  `envconfig:"min_conns"`
 }
 
-// LoggerConfig defines logging behavior and output format.
 type LoggerConfig struct {
 	Level  string `envconfig:"level"`
 	Format string `envconfig:"format"`
 }
 
-// PrometheusConfig defines the configuration for the Prometheus metrics endpoint.
 type PrometheusConfig struct {
 	Port int `envconfig:"port"`
 }
 
-// RedisConfig contains settings for connecting to a Redis server.
 type RedisConfig struct {
 	Host     string `envconfig:"host"`
 	Port     int    `envconfig:"port"`
@@ -53,19 +48,16 @@ type RedisConfig struct {
 	Password string `envconfig:"password"`
 }
 
-// GrpcServerConfig contains configuration settings for the gRPC server.
 type GrpcServerConfig struct {
 	Host string `envconfig:"host"`
 	Port int    `envconfig:"port"`
 }
 
-// HttpServerConfig contains configuration settings for the HTTP server.
 type HttpServerConfig struct {
 	Host string `envconfig:"host"`
 	Port int    `envconfig:"port"`
 }
 
-// JwtConfig contains configuration settings for JWT authentication.
 type JwtConfig struct {
 	SecretKey       string        `envconfig:"secret_key"`
 	AccessTokenTTL  time.Duration `envconfig:"access_token_ttl"`
