@@ -2,7 +2,6 @@ package http
 
 import (
 	"net/http"
-	"slices"
 	"strings"
 	"time"
 
@@ -33,13 +32,17 @@ func CorsMiddleware() func(http.Handler) http.Handler {
 	}
 }
 
+// SkipAuthFunc returns true if the given path should skip JWT validation (public endpoint).
+// nil means no paths skip auth (all require JWT).
+type SkipAuthFunc func(path string) bool
+
 // JwtMiddleware returns an HTTP middleware that validates JWT tokens.
 // It extracts the token from the Authorization header, validates it, and adds claims to the request context.
-func JwtMiddleware(jwtService jwt.JwtService, publicPaths []string) func(http.Handler) http.Handler {
+// When skipAuth is non-nil and returns true for r.URL.Path, JWT validation is skipped.
+func JwtMiddleware(jwtService jwt.JwtService, skipAuth SkipAuthFunc) func(http.Handler) http.Handler {
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// Skip JWT validation for specific paths
-			if slices.Contains(publicPaths, r.URL.Path) {
+			if skipAuth != nil && skipAuth(r.URL.Path) {
 				h.ServeHTTP(w, r)
 				return
 			}

@@ -36,6 +36,7 @@ const (
 	ArtemisService_ListBrokers_FullMethodName       = "/artemis.ArtemisService/ListBrokers"
 	ArtemisService_ListSymbols_FullMethodName       = "/artemis.ArtemisService/ListSymbols"
 	ArtemisService_ListIntervals_FullMethodName     = "/artemis.ArtemisService/ListIntervals"
+	ArtemisService_Health_FullMethodName            = "/artemis.ArtemisService/Health"
 )
 
 // ArtemisServiceClient is the client API for ArtemisService service.
@@ -64,6 +65,8 @@ type ArtemisServiceClient interface {
 	ListSymbols(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListSymbolsResponse, error)
 	// Intervals
 	ListIntervals(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIntervalsResponse, error)
+	// Health
+	Health(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type artemisServiceClient struct {
@@ -214,6 +217,16 @@ func (c *artemisServiceClient) ListIntervals(ctx context.Context, in *emptypb.Em
 	return out, nil
 }
 
+func (c *artemisServiceClient) Health(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ArtemisService_Health_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ArtemisServiceServer is the server API for ArtemisService service.
 // All implementations must embed UnimplementedArtemisServiceServer
 // for forward compatibility
@@ -240,6 +253,8 @@ type ArtemisServiceServer interface {
 	ListSymbols(context.Context, *emptypb.Empty) (*ListSymbolsResponse, error)
 	// Intervals
 	ListIntervals(context.Context, *emptypb.Empty) (*ListIntervalsResponse, error)
+	// Health
+	Health(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	mustEmbedUnimplementedArtemisServiceServer()
 }
 
@@ -288,6 +303,9 @@ func (UnimplementedArtemisServiceServer) ListSymbols(context.Context, *emptypb.E
 }
 func (UnimplementedArtemisServiceServer) ListIntervals(context.Context, *emptypb.Empty) (*ListIntervalsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListIntervals not implemented")
+}
+func (UnimplementedArtemisServiceServer) Health(context.Context, *emptypb.Empty) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Health not implemented")
 }
 func (UnimplementedArtemisServiceServer) mustEmbedUnimplementedArtemisServiceServer() {}
 
@@ -554,6 +572,24 @@ func _ArtemisService_ListIntervals_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ArtemisService_Health_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).Health(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_Health_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).Health(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ArtemisService_ServiceDesc is the grpc.ServiceDesc for ArtemisService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -616,6 +652,10 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListIntervals",
 			Handler:    _ArtemisService_ListIntervals_Handler,
+		},
+		{
+			MethodName: "Health",
+			Handler:    _ArtemisService_Health_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

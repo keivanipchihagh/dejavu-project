@@ -70,7 +70,7 @@ func (s *Service) Start(service *service.Service) {
 	server := api.NewServer(handler)
 
 	// Start gRPC server
-	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService, api.PublicPaths)
+	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService, api.SkipJwtForMethod)
 	pb.RegisterArtemisServiceServer(s.grpcServer.Server, server)
 
 	grpcAddr := fmt.Sprintf("%s:%d", cfg.GrpcServer.Host, cfg.GrpcServer.Port)
@@ -104,7 +104,7 @@ func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.Jwt
 	}
 
 	// Create HTTP server (middlewares are applied internally)
-	s.httpServer = pkgHttp.NewHttpServer(s.service.Name, mux, jwtService, api.PublicPaths)
+	s.httpServer = pkgHttp.NewHttpServer(s.service.Name, mux, jwtService, api.SkipJwtForPath)
 
 	// Start the HTTP server
 	s.httpServer.Start(httpAddr)

@@ -5,136 +5,157 @@ import (
 	"sort"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/google/uuid"
 )
 
+// BacktestModule orchestrates a single backtest simulation run. It owns a
+// Backtest state object and exposes a Run method that simulates executing a
+// strategy's signals against configured capital, commission, and slippage.
 type BacktestModule struct {
 	*models.Backtest
 }
 
-// BacktestModule creates a new backtest instance
+// NewBacktestModule creates a new BacktestModule with the given parameters.
+// The initial cash balance is set to BacktestParameters.Capital.
 func NewBacktestModule(backtestParameters models.BacktestParameters) (*BacktestModule, error) {
 	return &BacktestModule{
 		models.NewBacktest(backtestParameters),
 	}, nil
 }
 
-// Run runs the backtest over the provided signals.
-// Assumptions:
-// - Single asset, single position at a time (no averaging in/out).
-// - Position sizing: use all available capital on entry, fully exit on opposite signal.
-// - Orders are executed as market orders at the signal price.
-func (b *BacktestModule) Run(signals []models.Signal) (*models.Backtest, error) {
-	if len(signals) == 0 {
-		return nil, fmt.Errorf("cannot run backtest without signals")
-	}
-
-	// Sort signals by ascending time.
-	sort.Slice(signals, func(i, j int) bool {
-		return signals[i].Timestamp.Before(signals[j].Timestamp)
+// Run simulates trading the provided signals sequentially against the configured
+// capital, commission rate, and slippage. It implements a simple long-only strategy:
+//
+//   - Signals are sorted and processed in chronological order.
+//   - BUY: If no open position exists and cash is available, the full cash balance
+//     is deployed into a long position. The fill price incorporates slippage:
+//     fillPrice = signalPrice × (1 + slippage).
+//   - SELL: If a long position is open, it is closed at the signal price with
+//     slippage applied in the opposite direction:
+//     fillPrice = signalPrice × (1 − slippage).
+//   - Consecutive signals of the same direction are skipped (no pyramiding).
+//
+// After processing all signals any remaining open position is recorded without a
+// closing order (unrealized). Performance metrics are then computed from all
+// closed positions and attached to the returned Backtest.
+func (bm *BacktestModule) Run(signals []models.Signal) (*models.Backtest, error) {
+	// Work on a copy so the original slice is not mutated.
+	sorted := make([]models.Signal, len(signals))
+	copy(sorted, signals)
+	sort.Slice(sorted, func(i, j int) bool {
+		return sorted[i].Timestamp.Before(sorted[j].Timestamp)
 	})
 
-	cash := b.Parameters.Capital
-	var positionQty float64 // absolute size of the current position
-	// positionDirection: 0 = flat, 1 = long, -1 = short
-	positionDirection := 0
-	orders := make([]models.Order, 0, len(signals))
+	cash := bm.Parameters.Capital
+	var openPosition *models.Position
+	positions := make([]models.Position, 0)
+	orders := make([]models.Order, 0)
 
-	for _, s := range signals {
-		price := s.Price
+	for _, signal := range sorted {
+		switch signal.Side {
 
-		switch s.Side {
 		case models.OrderSideBuy:
-			switch positionDirection {
-			case 1: // already long -> do nothing
+			if openPosition != nil || cash <= 0 {
+				// Already in a position or no capital left – skip.
 				continue
-			case 0: // flat -> open long with all available cash
-				if cash <= 0 {
-					continue
-				}
+			}
 
-				qty := cash / price
-				if qty <= 0 {
-					continue
-				}
+			// Apply slippage: buys fill slightly above the signal price.
+			fillPrice := signal.Price * (1 + bm.Parameters.Slippage)
 
-				order, err := models.NewMarketOrder(price, qty, models.OrderSideBuy, b.Parameters.CommissionPtc, s.Timestamp)
-				if err != nil {
-					return nil, fmt.Errorf("failed to create buy order: %w", err)
-				}
-				trade := order.Trades[0]
-				// Pay for the position (outflow) including commission.
-				cash -= trade.GetTotalValue() + trade.Commission
-				positionQty = qty
-				positionDirection = 1
-				orders = append(orders, *order)
+			// Determine the fraction of current cash to deploy on this trade.
+			// A RiskPerTrade of 0 or any value outside (0, 1] defaults to all-in.
+			riskFraction := bm.Parameters.RiskPerTrade
+			if riskFraction <= 0 || riskFraction > 1 {
+				riskFraction = 1.0
+			}
+			capitalToRisk := cash * riskFraction
 
-			case -1: // currently short -> close short and go flat
-				if positionQty <= 0 {
-					continue
-				}
+			// Compute quantity so that exactly capitalToRisk is deployed, factoring
+			// in the entry commission so we do not overspend:
+			//   total_cost = qty × fillPrice × (1 + commissionPtc) = capitalToRisk
+			//   qty = capitalToRisk / (fillPrice × (1 + commissionPtc))
+			quantity := capitalToRisk / (fillPrice * (1 + bm.Parameters.CommissionPtc))
 
-				coverOrder, err := models.NewMarketOrder(price, positionQty, models.OrderSideBuy, b.Parameters.CommissionPtc, s.Timestamp)
-				if err != nil {
-					return nil, fmt.Errorf("failed to create buy-to-cover order: %w", err)
-				}
-				coverTrade := coverOrder.Trades[0]
-				// Buying back the short reduces cash.
-				cash -= coverTrade.GetTotalValue() + coverTrade.Commission
-				positionQty = 0
-				positionDirection = 0
-				orders = append(orders, *coverOrder)
+			order, err := models.NewMarketOrder(
+				fillPrice, quantity,
+				models.OrderSideBuy, bm.Parameters.CommissionPtc,
+				signal.Timestamp,
+			)
+			if err != nil {
+				return nil, fmt.Errorf("failed to place buy order at %v: %w", signal.Timestamp, err)
+			}
+			orders = append(orders, *order)
+
+			// Deduct cost (qty × fillPrice) + commission from cash.
+			commission := quantity * fillPrice * bm.Parameters.CommissionPtc
+			cash -= quantity*fillPrice + commission
+
+			openPosition = &models.Position{
+				Id:         uuid.New(),
+				EntryOrder: *order,
+				OpenedAt:   signal.Timestamp,
 			}
 
 		case models.OrderSideSell:
-			switch positionDirection {
-			case -1: // already short -> do nothing
+			if openPosition == nil {
+				// No open position to close – skip.
 				continue
-			case 0: // flat -> open short with all available cash
-				if cash <= 0 {
-					continue
-				}
-
-				qty := cash / price
-				if qty <= 0 {
-					continue
-				}
-
-				order, err := models.NewMarketOrder(price, qty, models.OrderSideSell, b.Parameters.CommissionPtc, s.Timestamp)
-				if err != nil {
-					return nil, fmt.Errorf("failed to create short open order: %w", err)
-				}
-				trade := order.Trades[0]
-				// Opening a short: we receive net proceeds.
-				cash += trade.GetNetValue()
-				positionQty = qty
-				positionDirection = -1
-				orders = append(orders, *order)
-
-			case 1: // currently long -> close long and go flat
-				if positionQty <= 0 {
-					continue
-				}
-
-				closeOrder, err := models.NewMarketOrder(price, positionQty, models.OrderSideSell, b.Parameters.CommissionPtc, s.Timestamp)
-				if err != nil {
-					return nil, fmt.Errorf("failed to create sell-to-close order: %w", err)
-				}
-				closeTrade := closeOrder.Trades[0]
-				// Selling long: we receive net proceeds.
-				cash += closeTrade.GetNetValue()
-				positionQty = 0
-				positionDirection = 0
-				orders = append(orders, *closeOrder)
 			}
-		default:
-			// Unknown side, ignore.
+
+			// Apply slippage: sells fill slightly below the signal price.
+			fillPrice := signal.Price * (1 - bm.Parameters.Slippage)
+			entryQty := openPosition.EntryOrder.Quantity
+
+			// Negative quantity follows the signed convention used by the Order/Trade
+			// models (Trade.IsSell() checks for quantity < 0).
+			order, err := models.NewMarketOrder(
+				fillPrice, -entryQty,
+				models.OrderSideSell, bm.Parameters.CommissionPtc,
+				signal.Timestamp,
+			)
+			if err != nil {
+				return nil, fmt.Errorf("failed to place sell order at %v: %w", signal.Timestamp, err)
+			}
+			orders = append(orders, *order)
+
+			// Net exit proceeds = qty × fillPrice − exit commission.
+			exitCommission := entryQty * fillPrice * bm.Parameters.CommissionPtc
+			netProceeds := entryQty*fillPrice - exitCommission
+			cash += netProceeds
+
+			// Realised P&L = net exit proceeds − total entry cost.
+			entryFillPrice := openPosition.EntryOrder.Price
+			entryCommission := entryQty * entryFillPrice * bm.Parameters.CommissionPtc
+			entryCost := entryQty*entryFillPrice + entryCommission
+
+			pnl := netProceeds - entryCost
+			var pnlPct float64
+			if entryCost > 0 {
+				pnlPct = (pnl / entryCost) * 100
+			}
+
+			closedAt := signal.Timestamp
+			openPosition.ExitOrder = order
+			openPosition.PnL = pnl
+			openPosition.PnLPct = pnlPct
+			openPosition.ClosedAt = &closedAt
+
+			positions = append(positions, *openPosition)
+			openPosition = nil
 		}
 	}
 
-	// Persist results on the underlying backtest model.
-	b.Signals = signals
-	b.Candlesticks = nil
-	b.Orders = orders
+	// Record any position that never received a closing signal (unrealized P&L).
+	// It is excluded from metrics calculations.
+	if openPosition != nil {
+		positions = append(positions, *openPosition)
+	}
 
-	return b.Backtest, nil
+	bm.Backtest.Cash = cash
+	bm.Backtest.Signals = sorted
+	bm.Backtest.Orders = orders
+	bm.Backtest.Positions = positions
+
+	return bm.Backtest, nil
 }

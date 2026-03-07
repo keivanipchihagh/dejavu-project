@@ -24,17 +24,24 @@ type StrategyRepository interface {
 }
 
 var (
-	strategyColumns     = []string{"id", "name", "acronym", "description", "category", "tags"}
+	strategyColumns = []string{
+		"id",
+		"name",
+		"acronym",
+		"description",
+		"category",
+		"tags",
+	}
 	strategyPrimaryKeys = []string{"id"}
 	strategyTableName   = "strategies"
 	strategyTableSchema = `
 		CREATE TABLE IF NOT EXISTS strategies (
-			id VARCHAR(32) PRIMARY KEY,
-    		name VARCHAR(32) UNIQUE NOT NULL,
-			acronym VARCHAR(8) UNIQUE NOT NULL,
-			description TEXT NOT NULL,
-			category VARCHAR(32) NOT NULL,
-			tags JSONB NOT NULL
+			id          VARCHAR(32) PRIMARY KEY,
+			name        VARCHAR(32) UNIQUE NOT NULL,
+			acronym     VARCHAR(8)  UNIQUE NOT NULL,
+			description TEXT        NOT NULL,
+			category    VARCHAR(32) NOT NULL,
+			tags        JSONB       NOT NULL
 		);
 	`
 )

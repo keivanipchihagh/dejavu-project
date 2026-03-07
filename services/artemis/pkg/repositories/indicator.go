@@ -24,17 +24,24 @@ type IndicatorRepository interface {
 }
 
 var (
-	indicatorColumns     = []string{"id", "name", "acronym", "description", "category", "tags"}
+	indicatorColumns = []string{
+		"id",
+		"name",
+		"acronym",
+		"description",
+		"category",
+		"tags",
+	}
 	indicatorPrimaryKeys = []string{"id"}
 	indicatorTableName   = "indicators"
 	indicatorTableSchema = `
 		CREATE TABLE IF NOT EXISTS indicators (
-			id VARCHAR(32) PRIMARY KEY,
-    		name VARCHAR(32) UNIQUE NOT NULL,
-			acronym VARCHAR(8) UNIQUE NOT NULL,
-			description TEXT NOT NULL,
-			category VARCHAR(32) NOT NULL,
-			tags JSONB NOT NULL
+			id          VARCHAR(32) PRIMARY KEY,
+			name        VARCHAR(32) UNIQUE NOT NULL,
+			acronym     VARCHAR(8)  UNIQUE NOT NULL,
+			description TEXT        NOT NULL,
+			category    VARCHAR(32) NOT NULL,
+			tags        JSONB       NOT NULL
 		);
 	`
 )

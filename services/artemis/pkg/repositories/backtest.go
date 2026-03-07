@@ -29,23 +29,25 @@ var (
 	backtestColumns = []string{
 		"id",
 		"parameters",
-		"orders",
 		"signals",
+		"orders",
+		"positions",
 		"candlesticks",
-		"current_price",
+		"cash",
 		"created_at",
 	}
 	backtestPrimaryKeys = []string{"id"}
 	backtestTableName   = "backtests"
 	backtestTableSchema = `
 		CREATE TABLE IF NOT EXISTS backtests (
-			id UUID PRIMARY KEY,
-			parameters JSONB NOT NULL,
-			orders JSONB NOT NULL,
-			signals JSONB NOT NULL,
-			candlesticks JSONB NOT NULL,
-			current_price DECIMAL(20,8) NOT NULL,
-			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+			id           UUID          PRIMARY KEY,
+			parameters   JSONB         NOT NULL,
+			signals      JSONB         NOT NULL DEFAULT '[]',
+			orders       JSONB         NOT NULL DEFAULT '[]',
+			positions    JSONB         NOT NULL DEFAULT '[]',
+			candlesticks JSONB         NOT NULL DEFAULT '[]',
+			cash         DECIMAL(20,8) NOT NULL DEFAULT 0,
+			created_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);
 	`
 )

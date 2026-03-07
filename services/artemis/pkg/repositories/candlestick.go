@@ -24,24 +24,33 @@ type CandleStickRepository interface {
 
 var (
 	candlestickColumns = []string{
-		"event_time", "broker", "symbol", "timestamp", "interval", "open",
-		"high", "low", "close", "volume", "number_of_trades",
+		"event_time",
+		"broker",
+		"symbol",
+		"interval",
+		"timestamp",
+		"open",
+		"high",
+		"low",
+		"close",
+		"volume",
+		"number_of_trades",
 	}
 	candlestickPrimaryKeys = []string{"id"}
 	candlestickTableName   = "candlesticks"
 	candlestickTableSchema = `
 		CREATE TABLE IF NOT EXISTS candlesticks (
-			event_time TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-			broker VARCHAR(16) NOT NULL,
-			symbol VARCHAR(16) NOT NULL,
-			interval VARCHAR(4) NOT NULL,
-			timestamp TIMESTAMP WITHOUT TIME ZONE NOT NULL,	
-			open DECIMAL(20,8) NOT NULL,
-			high DECIMAL(20,8) NOT NULL,
-			low DECIMAL(20,8) NOT NULL,
-			close DECIMAL(20,8) NOT NULL,
-			volume DECIMAL(20,8) NOT NULL,
-			number_of_trades BIGINT NOT NULL
+			event_time       TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+			broker           VARCHAR(16)                 NOT NULL,
+			symbol           VARCHAR(16)                 NOT NULL,
+			interval         VARCHAR(4)                  NOT NULL,
+			timestamp        TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+			open             DECIMAL(20,8)               NOT NULL,
+			high             DECIMAL(20,8)               NOT NULL,
+			low              DECIMAL(20,8)               NOT NULL,
+			close            DECIMAL(20,8)               NOT NULL,
+			volume           DECIMAL(20,8)               NOT NULL,
+			number_of_trades BIGINT                      NOT NULL
 		);
 		SELECT create_hypertable('candlesticks', 'timestamp', if_not_exists => TRUE);
 		SELECT add_retention_policy('candlesticks', INTERVAL '1 hour', if_not_exists => TRUE);

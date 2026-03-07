@@ -2,7 +2,6 @@ package grpc
 
 import (
 	"context"
-	"slices"
 	"strings"
 	"time"
 
@@ -35,11 +34,14 @@ func unaryPrometheusInterceptor(serviceName string, metrics *prometheus.Metrics)
 	}
 }
 
+// SkipAuthFunc returns true if the given gRPC full method should skip JWT validation (public method).
+// nil means no methods skip auth (all require JWT).
+type SkipAuthFunc func(fullMethod string) bool
+
 // unaryJwtInterceptor returns a grpc.UnaryServerInterceptor for JWT validation
-func unaryJwtInterceptor(jwtService jwt.JwtService, publicPaths []string) grpc.UnaryServerInterceptor {
+func unaryJwtInterceptor(jwtService jwt.JwtService, skipAuth SkipAuthFunc) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
-		// Skip JWT validation for specific methods
-		if slices.Contains(publicPaths, info.FullMethod) {
+		if skipAuth != nil && skipAuth(info.FullMethod) {
 			return handler(ctx, req)
 		}
 

@@ -25,15 +25,17 @@ type SymbolRepository interface {
 
 var (
 	symbolColumns = []string{
-		"id", "name",
+		"id",
+		"acronym",
+		"name",
 	}
 	symbolPrimaryKeys = []string{"id"}
 	symbolTableName   = "symbols"
 	symbolTableSchema = `
 		CREATE TABLE IF NOT EXISTS symbols (
-			id BIGINT PRIMARY KEY,
-			acronym VARCHAR(8) NOT NULL UNIQUE,
-			name VARCHAR(16) NOT NULL UNIQUE
+			id      BIGINT      PRIMARY KEY,
+			acronym VARCHAR(8)  NOT NULL UNIQUE,
+			name    VARCHAR(16) NOT NULL UNIQUE
 		);
 	`
 )

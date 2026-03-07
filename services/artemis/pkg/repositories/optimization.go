@@ -36,9 +36,9 @@ var (
 	optimizationTableName   = "optimizations"
 	optimizationTableSchema = `
 		CREATE TABLE IF NOT EXISTS optimizations (
-			id UUID PRIMARY KEY,
-			strategy JSONB,
-			backtests JSONB,
+			id         UUID      PRIMARY KEY,
+			strategy   JSONB,
+			backtests  JSONB,
 			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);
 	`

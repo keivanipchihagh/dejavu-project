@@ -25,13 +25,14 @@ type BrokerRepository interface {
 
 var (
 	brokerColumns = []string{
-		"id", "name",
+		"id",
+		"name",
 	}
 	brokerPrimaryKeys = []string{"id"}
 	brokerTableName   = "brokers"
 	brokerTableSchema = `
 		CREATE TABLE IF NOT EXISTS brokers (
-			id BIGINT PRIMARY KEY,
+			id   BIGINT       PRIMARY KEY,
 			name VARCHAR(255) NOT NULL UNIQUE
 		);
 	`

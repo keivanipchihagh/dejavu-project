@@ -95,6 +95,12 @@ service ArtemisService {
             get: "/api/v1/intervals"
         };
     }
+    // Health
+    rpc Health (google.protobuf.Empty) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            get: "/api/v1/health"
+        };
+    }
 }
 
 //-----------------------------------------------------------------------------

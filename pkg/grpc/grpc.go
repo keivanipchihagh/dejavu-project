@@ -16,13 +16,13 @@ type GrpcServer struct {
 }
 
 // NewGrpcServer creates a new GrpcServer
-func NewGrpcServer(serviceName string, jwtService jwt.JwtService, publicPaths []string) *GrpcServer {
+func NewGrpcServer(serviceName string, jwtService jwt.JwtService, skipAuth SkipAuthFunc) *GrpcServer {
 	// Get Prometheus metrics instance
 	metrics := prometheus.GetMetrics()
 
 	server := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
-			unaryJwtInterceptor(jwtService, publicPaths),
+			unaryJwtInterceptor(jwtService, skipAuth),
 			unaryPrometheusInterceptor(serviceName, metrics),
 		),
 	)

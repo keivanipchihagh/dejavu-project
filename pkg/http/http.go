@@ -16,11 +16,11 @@ type HttpServer struct {
 }
 
 // NewHttpServer creates a new HttpServer with all middlewares applied
-func NewHttpServer(serviceName string, handler http.Handler, jwtService jwt.JwtService, publicPaths []string) *HttpServer {
+func NewHttpServer(serviceName string, handler http.Handler, jwtService jwt.JwtService, skipAuth SkipAuthFunc) *HttpServer {
 	// Apply middleware chain
 	middlewareChain := MiddlewareChain(
 		CorsMiddleware(),
-		JwtMiddleware(jwtService, publicPaths),
+		JwtMiddleware(jwtService, skipAuth),
 		PrometheusMiddleware(serviceName),
 	)
 	handler = middlewareChain(handler)
