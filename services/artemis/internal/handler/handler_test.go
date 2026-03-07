@@ -12,6 +12,8 @@ import (
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // HandlerTestSuite contains all the mocks and handler
@@ -234,4 +236,353 @@ func getMockStrategies() []models.Strategy {
 // Helper function to create a context
 func getTestContext() context.Context {
 	return context.Background()
+}
+
+// TestListIndicators tests the ListIndicators handler
+func TestListIndicators(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return all indicators", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations
+		mockIndicators := getMockIndicators()
+		ts.indicatorRepo.EXPECT().List(ctx).Return(mockIndicators, nil).Times(1)
+
+		// Call the handler
+		indicators, err := ts.handler.ListIndicators(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, indicators, len(mockIndicators))
+	})
+
+	t.Run("should return empty list when no indicators exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.indicatorRepo.EXPECT().List(ctx).Return([]models.Indicator{}, nil).Times(1)
+
+		// Call the handler
+		indicators, err := ts.handler.ListIndicators(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, indicators)
+		assert.Len(t, indicators, 0)
+		assert.IsType(t, []models.Indicator{}, indicators)
+	})
+}
+
+// TestListSymbols tests the ListSymbols handler
+func TestListSymbols(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return all symbols", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations
+		mockSymbols := getMockSymbols()
+		ts.symbolRepo.EXPECT().List(ctx).Return(mockSymbols, nil).Times(1)
+
+		// Call the handler
+		symbols, err := ts.handler.ListSymbols(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, symbols, len(mockSymbols))
+	})
+
+	t.Run("should return empty list when no symbols exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.symbolRepo.EXPECT().List(ctx).Return([]models.Symbol{}, nil).Times(1)
+
+		// Call the handler
+		symbols, err := ts.handler.ListSymbols(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, symbols)
+		assert.Len(t, symbols, 0)
+		assert.IsType(t, []models.Symbol{}, symbols)
+	})
+}
+
+// ListStrategies tests the ListStrategis handler
+func TestListStrategies(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return all strategies", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations
+		mockStrategis := getMockStrategies()
+		ts.strategyRepo.EXPECT().List(ctx).Return(mockStrategis, nil).Times(1)
+
+		// Call the handler
+		strategies, err := ts.handler.ListStrategies(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, strategies, len(mockStrategis))
+	})
+
+	t.Run("should return empty list when no strategies exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.strategyRepo.EXPECT().List(ctx).Return([]models.Strategy{}, nil).Times(1)
+
+		// Call the handler
+		strategies, err := ts.handler.ListStrategies(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, strategies)
+		assert.Len(t, strategies, 0)
+		assert.IsType(t, []models.Strategy{}, strategies)
+	})
+}
+
+// TestGetOptimization tests the GetOptimization handler
+func TestGetOptimization(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return optimization by id", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup test data using helper functions
+		testID := uuid.New()
+		mockOptimization := getMockOptimization(testID)
+
+		// Setup mock expectations
+		ts.optimizationRepo.EXPECT().Get(ctx, testID).Return(mockOptimization, nil).Times(1)
+
+		// Call the handler
+		optimization, err := ts.handler.GetOptimization(ctx, testID)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Equal(t, testID, optimization.Id)
+	})
+
+	t.Run("should return error when optimization not found", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup test data
+		testID := uuid.New()
+
+		// Setup mock expectations
+		ts.optimizationRepo.EXPECT().Get(ctx, testID).Return(nil, assert.AnError).Times(1)
+
+		// Call the handler
+		optimization, err := ts.handler.GetOptimization(ctx, testID)
+
+		// Verify results
+		require.Error(t, err)
+		assert.Nil(t, optimization)
+	})
+}
+
+// TestListOptimizations tests the ListOptimizations handler
+func TestListOptimizations(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return all optimizations", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations
+		mockOptimizations := getMockOptimizations()
+		ts.optimizationRepo.EXPECT().List(ctx).Return(mockOptimizations, nil).Times(1)
+
+		// Call the handler
+		optimizations, err := ts.handler.ListOptimizations(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, optimizations, len(mockOptimizations))
+	})
+
+	t.Run("should return empty list when no optimizations exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.optimizationRepo.EXPECT().List(ctx).Return([]models.Optimization{}, nil).Times(1)
+
+		// Call the handler
+		optimizations, err := ts.handler.ListOptimizations(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, optimizations)
+		assert.Len(t, optimizations, 0)
+		assert.IsType(t, []models.Optimization{}, optimizations)
+	})
+}
+
+// TestListIntervals tests the ListIntervals handler
+func TestListIntervals(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return all intervals", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations
+		mockIntervals := getMockIntervals()
+		ts.intervalRepo.EXPECT().List(ctx).Return(mockIntervals, nil).Times(1)
+
+		// Call the handler
+		intervals, err := ts.handler.ListIntervals(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, intervals, len(mockIntervals))
+	})
+
+	t.Run("should return empty list when no intervals exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.intervalRepo.EXPECT().List(ctx).Return([]models.Interval{}, nil).Times(1)
+
+		// Call the handler
+		intervals, err := ts.handler.ListIntervals(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, intervals)
+		assert.Len(t, intervals, 0)
+		assert.IsType(t, []models.Interval{}, intervals)
+	})
+}
+
+// TestListBrokers tests the ListBrokers handler
+func TestListBrokers(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return all brokers", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations
+		mockBrokers := getMockBrokers()
+		ts.brokerRepo.EXPECT().List(ctx).Return(mockBrokers, nil).Times(1)
+
+		// Call the handler
+		brokers, err := ts.handler.ListBrokers(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, brokers, len(mockBrokers))
+	})
+
+	t.Run("should return empty list when no brokers exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.brokerRepo.EXPECT().List(ctx).Return([]models.Broker{}, nil).Times(1)
+
+		// Call the handler
+		brokers, err := ts.handler.ListBrokers(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, brokers)
+		assert.Len(t, brokers, 0)
+		assert.IsType(t, []models.Broker{}, brokers)
+	})
+}
+
+// TestGetBacktest tests the GetBacktest handler
+func TestGetBacktest(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return backtest by id", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup test data using helper functions
+		testID := uuid.New()
+		mockBacktest := getMockBacktest(testID)
+
+		// Setup mock expectations
+		ts.backtestRepo.EXPECT().Get(ctx, testID).Return(mockBacktest, nil).Times(1)
+
+		// Call the handler
+		backtest, err := ts.handler.GetBacktest(ctx, testID)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Equal(t, testID, backtest.Id)
+	})
+}
+
+// TestListBacktests tests the ListBacktests handler
+func TestListBacktests(t *testing.T) {
+	ctx := getTestContext()
+
+	t.Run("should return all backtests", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations
+		mockBacktests := getMockBacktests()
+		ts.backtestRepo.EXPECT().List(ctx).Return(mockBacktests, nil).Times(1)
+
+		// Call the handler
+		backtests, err := ts.handler.ListBacktests(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.Len(t, backtests, len(mockBacktests))
+	})
+
+	t.Run("should return empty list when no backtests exist", func(t *testing.T) {
+		// Setup test suite
+		ts := setupHandlerTestSuite(t)
+		defer ts.teardown()
+
+		// Setup mock expectations - return empty slice
+		ts.backtestRepo.EXPECT().List(ctx).Return([]models.Backtest{}, nil).Times(1)
+
+		// Call the handler
+		backtests, err := ts.handler.ListBacktests(ctx)
+
+		// Verify results
+		require.NoError(t, err)
+		assert.NotNil(t, backtests)
+		assert.Len(t, backtests, 0)
+		assert.IsType(t, []models.Backtest{}, backtests)
+	})
 }
