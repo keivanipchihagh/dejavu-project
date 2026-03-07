@@ -19,7 +19,7 @@ func TestListStrategies(t *testing.T) {
 
 		// Setup mock expectations
 		mockStrategis := getMockStrategies()
-		ts.indicatorRepo.EXPECT().List(ctx).Return(mockStrategis, nil).Times(1)
+		ts.strategyRepo.EXPECT().List(ctx).Return(mockStrategis, nil).Times(1)
 
 		// Call the handler
 		strategies, err := ts.handler.ListStrategies(ctx)
@@ -35,7 +35,7 @@ func TestListStrategies(t *testing.T) {
 		defer ts.teardown()
 
 		// Setup mock expectations - return empty slice
-		ts.indicatorRepo.EXPECT().List(ctx).Return([]models.Strategy{}, nil).Times(1)
+		ts.strategyRepo.EXPECT().List(ctx).Return([]models.Strategy{}, nil).Times(1)
 
 		// Call the handler
 		strategies, err := ts.handler.ListStrategies(ctx)

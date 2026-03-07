@@ -24,8 +24,8 @@ type HandlerTestSuite struct {
 	intervalRepo     *repositories.MockIntervalRepository
 	backtestRepo     *repositories.MockBacktestRepository
 	optimizationRepo *repositories.MockOptimizationRepository
-	indicatorRepo    repositories.MockIndicatorRepository
-	strategyRepo     repositories.MockStrategyRepository
+	indicatorRepo    *repositories.MockIndicatorRepository
+	strategyRepo     *repositories.MockStrategyRepository
 }
 
 // setupHandlerTestSuite creates a new test suite with all mocks
@@ -63,6 +63,8 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
+		indicatorRepo:    indicatorRepo,
+		strategyRepo:     strategyRepo,
 	}
 }
 

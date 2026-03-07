@@ -16,7 +16,7 @@ type Indicator struct {
 
 var Registry = make(map[string]Indicator)
 
-// RegisterIndicator registers an indicator that uses typed parameters P and output O.
+// RegisterIndicator registers an indicator thatmak uses typed parameters P and output O.
 // Adding a new indicator only requires calling this from init() with the indicator's Run method.
 func RegisterIndicator[P any, O any](id string, run func(P, []models.CandleStick) (*O, error)) {
 	Registry[id] = Indicator{
@@ -37,6 +37,26 @@ func RegisterIndicator[P any, O any](id string, run func(P, []models.CandleStick
 func InitRegistry() {
 	rsi := NewRsi()
 	RegisterIndicator(rsi.Id, rsi.Run)
+	sma := NewSma()
+	RegisterIndicator(sma.Id, sma.Run)
+	ema := NewEma()
+	RegisterIndicator(ema.Id, ema.Run)
+	smma := NewSmma()
+	RegisterIndicator(smma.Id, smma.Run)
+	wma := NewWma()
+	RegisterIndicator(wma.Id, wma.Run)
+	macd := NewMacd()
+	RegisterIndicator(macd.Id, macd.Run)
+	ichimoku := NewIchimoku()
+	RegisterIndicator(ichimoku.Id, ichimoku.Run)
+	bBands := NewBbands()
+	RegisterIndicator(bBands.Id, bBands.Run)
+	stochastic := NewStochastic()
+	RegisterIndicator(stochastic.Id, stochastic.Run)
+	cci := NewCci()
+	RegisterIndicator(cci.Id, cci.Run)
+	atr := NewAtr()
+	RegisterIndicator(atr.Id, atr.Run)
 }
 
 func Run(id string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {

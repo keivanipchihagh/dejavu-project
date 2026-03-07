@@ -30,59 +30,72 @@ services:
   #   build:
   #     context: .
   #     dockerfile: ./services/artemis/deployment/Dockerfile
-  #   mem_limit: 32MiB
+  #   mem_limit: 16MiB
   #   healthcheck:
   #     test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/api/v1/health"]
   #     interval: 30s
   #     timeout: 10s
   #     retries: 3
   #     start_period: 15s
+  #   depends_on:
+  #     timescaledb:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
   #   env_file:
   #     - .env
   #   networks:
   #     - dejavu
 
-  # redis:
-  #   <<: *logging
-  #   image: redis:8.2.2-alpine
-  #   container_name: dejavu-redis
-  #   restart: always
-  #   ports:
-  #     - ${REDIS_PORT}:6379
-  #   expose:
-  #     - 6379
-  #   labels:
-  #     app: "redis"
-  #   healthcheck:
-  #     test: ["CMD", "redis-cli", "ping"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 10s
-  #   volumes:
-  #     - ./.volume/redis/data:/data
-  #   networks:
-  #     - dejavu
+  redis:
+    <<: *logging
+    image: redis:8.6-alpine
+    container_name: dejavu-redis
+    restart: always
+    ports:
+      - ${REDIS_PORT}:6379
+    expose:
+      - 6379
+    labels:
+      app: "redis"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    mem_limit: 16MiB
+    volumes:
+      - ./.volume/redis/data:/data
+    networks:
+      - dejavu
 
-  # redis-exporter:
-  #   <<: *logging
-  #   image: oliver006/redis_exporter:v1.77.0
-  #   container_name: dejavu-redis-exporter
-  #   restart: always
-  #   environment:
-  #     REDIS_ADDR: "redis://redis:6379"
-  #   labels:
-  #     prometheus.scrape: "true"
-  #     prometheus.port: "9121"
-  #     prometheus.path: "/metrics"
-  #     app: "redis-exporter"
-  #   depends_on:
-  #     redis:
-  #       condition: service_healthy
-  #   ports:
-  #     - ${REDIS_EXPORTER_PORT}:9121
-  #   networks:
-  #     - dejavu
+  redis-exporter:
+    <<: *logging
+    image: oliver006/redis_exporter:v1.81.0
+    container_name: dejavu-redis-exporter
+    restart: always
+    environment:
+      REDIS_ADDR: "redis://redis:6379"
+    labels:
+      prometheus.scrape: "true"
+      prometheus.port: "9121"
+      prometheus.path: "/metrics"
+      app: "redis-exporter"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9121/metrics"]
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    mem_limit: 8MiB
+    depends_on:
+      redis:
+        condition: service_healthy
+    # ports:
+    #   - ${REDIS_EXPORTER_PORT}:9121
+    networks:
+      - dejavu
 
   timescaledb:
     <<: *logging
@@ -122,8 +135,8 @@ services:
       prometheus.port: "9187"
       prometheus.path: "/metrics"
       app: "timescaledb-exporter"
-    ports:
-      - ${POSTGRES_EXPORTER_PORT}:9187
+    # ports:
+    #   - ${POSTGRES_EXPORTER_PORT}:9187
     environment:
       DATA_SOURCE_NAME: postgres://${POSTGRES_USERNAME}:${POSTGRES_PASSWORD}@timescaledb:${POSTGRES_PORT}/timescaledb?sslmode=disable
     healthcheck:

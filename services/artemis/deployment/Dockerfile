@@ -1,4 +1,4 @@
-FROM golang:1.24.4-alpine AS builder
+FROM golang:1.26.0-alpine AS builder
 
 # Set the Current Working Directory inside the container
 WORKDIR /app
@@ -20,7 +20,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go build -o main services/artemis/main.go
 
 # Start a new stage from a minimal base image (Alpine)
-FROM alpine:3.22
+FROM alpine:3.23
 
 # Install libc6 compatibility (for Alpine)
 RUN apk add --no-cache libc6-compat

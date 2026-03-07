@@ -31,8 +31,7 @@ func NewIchimoku() *Ichimoku {
 }
 
 // RunTyped calculates the Ichimoku indicator.
-func (i *Ichimoku) Rnn(parameters IchimokuParameters, candlesticks []models.CandleStick) (*IchimokuOutput, error) {
-
+func (i *Ichimoku) Run(parameters IchimokuParameters, candlesticks []models.CandleStick) (*IchimokuOutput, error) {
 	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
 	n := len(values)
 	maxPeriod := max(parameters.TenkanPeriod, parameters.KijunPeriod, parameters.SenkouSpanB)
