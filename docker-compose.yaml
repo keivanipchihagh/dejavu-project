@@ -11,146 +11,177 @@ x-prometheus-labels: &prometheus-labels
   prometheus.path: "/metrics"
 
 services:
-  # artemis:
-  #   <<: *logging
-  #   image: artemis:latest
-  #   container_name: dejavu-artemis
-  #   restart: always
-  #   labels:
-  #     app: artemis
-  #     env: prod
-  #     <<: *prometheus-labels
-  #   expose:
-  #     - "9090"
-  #     - "80"
-  #     - "50051"
-  #   ports:
-  #     - 80:80
-  #     - 50051:50051
-  #   build:
-  #     context: .
-  #     dockerfile: ./services/artemis/deployment/Dockerfile
-  #   mem_limit: 16MiB
-  #   healthcheck:
-  #     test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/api/v1/health"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 15s
-  #   depends_on:
-  #     timescaledb:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #   env_file:
-  #     - .env
-  #   networks:
-  #     - dejavu
-
-  redis:
+  artemis:
     <<: *logging
-    image: redis:8.6-alpine
-    container_name: dejavu-redis
+    image: artemis:latest
+    container_name: dejavu-artemis
     restart: always
-    ports:
-      - ${REDIS_PORT}:6379
-    expose:
-      - 6379
     labels:
-      app: "redis"
+      app: artemis
+      env: prod
+      <<: *prometheus-labels
+    expose:
+      - "9090"
+      - "80"
+      - "50051"
+    ports:
+      - 80:80
+      - 50051:50051
+    build:
+      context: .
+      dockerfile: ./backend/services/artemis/deployment/Dockerfile
+    mem_limit: 16MiB
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    networks:
+      - dejavu
+
+  frontend:
+    <<: *logging
+    image: dejavu-frontend:latest
+    container_name: dejavu-frontend
+    restart: always
+    labels:
+      app: frontend
+      env: prod
+    ports:
+      - ${FRONTEND_PORT:-8080}:80
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE: /api/v1
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
-    mem_limit: 16MiB
-    volumes:
-      - ./.volume/redis/data:/data
+    mem_limit: 128MiB
     networks:
       - dejavu
 
-  redis-exporter:
-    <<: *logging
-    image: oliver006/redis_exporter:v1.81.0
-    container_name: dejavu-redis-exporter
-    restart: always
-    environment:
-      REDIS_ADDR: "redis://redis:6379"
-    labels:
-      prometheus.scrape: "true"
-      prometheus.port: "9121"
-      prometheus.path: "/metrics"
-      app: "redis-exporter"
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9121/metrics"]
-      interval: 10s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    mem_limit: 8MiB
-    depends_on:
-      redis:
-        condition: service_healthy
-    # ports:
-    #   - ${REDIS_EXPORTER_PORT}:9121
-    networks:
-      - dejavu
+  # redis:
+  #   <<: *logging
+  #   image: redis:8.6-alpine
+  #   container_name: dejavu-redis
+  #   restart: always
+  #   ports:
+  #     - ${REDIS_PORT}:6379
+  #   expose:
+  #     - 6379
+  #   labels:
+  #     app: "redis"
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 10s
+  #   mem_limit: 16MiB
+  #   volumes:
+  #     - ./.volume/redis/data:/data
+  #   networks:
+  #     - dejavu
 
-  timescaledb:
-    <<: *logging
-    image: timescale/timescaledb:latest-pg17
-    container_name: dejavu-timescaledb
-    restart: always
-    ports:
-      - ${POSTGRES_PORT}:5432
-    expose:
-      - 5432
-    environment:
-      POSTGRES_USER: ${POSTGRES_USERNAME}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: timescaledb
-    healthcheck:
-      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USERNAME}"]
-      interval: 10s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    volumes:
-      - ./.volume/timescaledb:/var/lib/postgresql/data
-      - ./.backups/pgdumps:/backups
-      - ./scripts:/scripts
-    command: ["/bin/sh", "-c", "echo '0 * * * * /bin/sh /scripts/pg/dump.sh' > /etc/crontabs/root && crond && exec docker-entrypoint.sh postgres"]
-    networks:
-      - dejavu
-    mem_limit: 32MiB
+  # redis-exporter:
+  #   <<: *logging
+  #   image: oliver006/redis_exporter:v1.81.0
+  #   container_name: dejavu-redis-exporter
+  #   restart: always
+  #   environment:
+  #     REDIS_ADDR: "redis://redis:6379"
+  #   labels:
+  #     prometheus.scrape: "true"
+  #     prometheus.port: "9121"
+  #     prometheus.path: "/metrics"
+  #     app: "redis-exporter"
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--spider", "-q", "http://localhost:9121/metrics"]
+  #     interval: 10s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 10s
+  #   mem_limit: 8MiB
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #   # ports:
+  #   #   - ${REDIS_EXPORTER_PORT}:9121
+  #   networks:
+  #     - dejavu
 
-  timescaledb-exporter:
-    <<: *logging
-    image: prometheuscommunity/postgres-exporter:v0.17.1
-    container_name: dejavu-timescaledb-exporter
-    restart: always
-    labels:
-      prometheus.scrape: "true"
-      prometheus.port: "9187"
-      prometheus.path: "/metrics"
-      app: "timescaledb-exporter"
-    # ports:
-    #   - ${POSTGRES_EXPORTER_PORT}:9187
-    environment:
-      DATA_SOURCE_NAME: postgres://${POSTGRES_USERNAME}:${POSTGRES_PASSWORD}@timescaledb:${POSTGRES_PORT}/timescaledb?sslmode=disable
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9187/metrics"]
-      interval: 10s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    mem_limit: 8MiB
-    depends_on:
-      timescaledb:
-        condition: service_healthy
-    networks:
-      - dejavu
+  # timescaledb:
+  #   <<: *logging
+  #   image: timescale/timescaledb:latest-pg17
+  #   container_name: dejavu-timescaledb
+  #   restart: always
+  #   ports:
+  #     - ${POSTGRES_PORT}:5432
+  #   expose:
+  #     - 5432
+  #   environment:
+  #     POSTGRES_USER: ${POSTGRES_USERNAME}
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  #     POSTGRES_DB: timescaledb
+  #   healthcheck:
+  #     test: ["CMD", "pg_isready", "-U", "${POSTGRES_USERNAME}"]
+  #     interval: 10s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 10s
+  #   volumes:
+  #     - ./.volume/timescaledb:/var/lib/postgresql/data
+  #     - ./.backups/pgdumps:/backups
+  #     - ./scripts:/scripts
+  #   command: ["/bin/sh", "-c", "echo '0 * * * * /bin/sh /scripts/pg/dump.sh' > /etc/crontabs/root && crond && exec docker-entrypoint.sh postgres"]
+  #   networks:
+  #     - dejavu
+  #   mem_limit: 32MiB
+
+  # timescaledb-exporter:
+  #   <<: *logging
+  #   image: prometheuscommunity/postgres-exporter:v0.17.1
+  #   container_name: dejavu-timescaledb-exporter
+  #   restart: always
+  #   labels:
+  #     prometheus.scrape: "true"
+  #     prometheus.port: "9187"
+  #     prometheus.path: "/metrics"
+  #     app: "timescaledb-exporter"
+  #   # ports:
+  #   #   - ${POSTGRES_EXPORTER_PORT}:9187
+  #   environment:
+  #     DATA_SOURCE_NAME: postgres://${POSTGRES_USERNAME}:${POSTGRES_PASSWORD}@timescaledb:${POSTGRES_PORT}/timescaledb?sslmode=disable
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--spider", "-q", "http://localhost:9187/metrics"]
+  #     interval: 10s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 10s
+  #   mem_limit: 8MiB
+  #   depends_on:
+  #     timescaledb:
+  #       condition: service_healthy
+  #   networks:
+  #     - dejavu
 
 networks:
   dejavu:
