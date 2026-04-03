@@ -1,7 +1,5 @@
-export const API_BASE = import.meta.env.VITE_API_BASE ?? "/api/v1";
+// --- Mock data generators and static mock data ---
 
-// --- Mock data ---
-// Generate realistic mock trades from signals
 function generateMockTrades(signals, capital) {
   const trades = [];
   let price = 42000 + Math.random() * 5000;
@@ -58,7 +56,7 @@ function generateBacktestWithTrades(id, numSignals, capital, commPtc, createdAt)
   };
 }
 
-const MOCK = {
+export const MOCK = {
   strategies: [
     { id: "1", name: "RSI Overbought/Oversold", acronym: "RSI-OB", description: "Classic RSI threshold strategy", category: "Oscillator", tags: ["momentum"], parameters: [{ name: "period", type: 1, numeric: { min: 2, max: 100, step: 1 }, defaultInt: 14 }, { name: "overbought", type: 1, numeric: { min: 50, max: 100, step: 1 }, defaultInt: 70 }, { name: "oversold", type: 1, numeric: { min: 0, max: 50, step: 1 }, defaultInt: 30 }], indicator: { id: "1", name: "RSI", acronym: "RSI" } },
     { id: "2", name: "MACD Crossover", acronym: "MACD-X", description: "MACD line crosses signal line", category: "Trend", tags: ["trend"], parameters: [{ name: "fast_period", type: 1, numeric: { min: 2, max: 50, step: 1 }, defaultInt: 12 }, { name: "slow_period", type: 1, numeric: { min: 2, max: 100, step: 1 }, defaultInt: 26 }, { name: "signal_period", type: 1, numeric: { min: 2, max: 50, step: 1 }, defaultInt: 9 }], indicator: { id: "2", name: "MACD", acronym: "MACD" } },
@@ -125,23 +123,7 @@ const MOCK = {
   ],
 };
 
-/** When true (default), use in-memory mock for all paths except `/indicators`. Set `VITE_USE_MOCK=false` to call the backend for every resource. */
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
-
-async function fetchJson(path) {
-  const res = await fetch(`${API_BASE}${path}`, { headers: { "Content-Type": "application/json" } });
-  if (!res.ok) throw new Error(`API ${res.status}`);
-  return res.json();
-}
-
-/** Indicators, strategies, and backtests always load from the backend. Other paths use mock when USE_MOCK is true. */
-export async function api(path) {
-  if (path === "/indicators" || path === "/strategies" || path === "/backtests") return fetchJson(path);
-  if (USE_MOCK) return mockApi(path);
-  return fetchJson(path);
-}
-
-function mockApi(path) {
+export function mockApi(path) {
   return new Promise((resolve) => {
     setTimeout(() => {
       if (path === "/strategies") resolve({ strategies: MOCK.strategies });

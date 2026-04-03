@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 export function useSortable(defaultKey = null, defaultDir = "asc") {
   const [sortKey, setSortKey] = useState(defaultKey);
   const [sortDir, setSortDir] = useState(defaultDir);
@@ -20,10 +21,4 @@ export function useSortable(defaultKey = null, defaultDir = "asc") {
     return sortDir === "desc" ? sorted.reverse() : sorted;
   };
   return { sortKey, sortDir, toggleSort, sortItems };
-}
-export function useStrategyDrill(strategies) {
-  const [viewStrategy, setViewStrategy] = useState(null);
-  const openStrategy = (s) => setViewStrategy(strategies.find(x => x.id === s?.id) || s);
-  const closeStrategy = () => setViewStrategy(null);
-  return { viewStrategy, openStrategy, closeStrategy };
 }

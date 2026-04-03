@@ -1,3 +1,5 @@
+import { fmtNum, fmtPct, fmtUSD } from "./format.js";
+
 export function calcMetrics(bt) {
   const trades = bt.trades || [];
   const capital = bt.backtestParameters?.capital || 10000;
@@ -40,21 +42,7 @@ export function calcMetrics(bt) {
 
   return { totalTrades, wins, losses, winRate, maxDD, profitFactor, netPnL, roi, avgWin, avgLoss, balance, balanceHistory };
 }
-export function getUniqueCats(items) { return [...new Set(items.map(i => i.category).filter(Boolean))].sort(); }
-export function getUniqueTags(items) { const s = new Set(); items.forEach(i => i.tags?.forEach(t => s.add(t))); return [...s].sort(); }
-export function filterItems(items, q, cat, tag) {
-  return items.filter(i => {
-    if (q && !i.name.toLowerCase().includes(q.toLowerCase())) return false;
-    if (cat && i.category !== cat) return false;
-    if (tag && !i.tags?.includes(tag)) return false;
-    return true;
-  });
-}
-export function fmtDate(ts) { return new Date(ts * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
-export function fmtTime(ts) { return new Date(ts * 1000).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }); }
-export function fmtNum(n, d = 2) { return n?.toFixed(d) ?? "—"; }
-export function fmtPct(n) { return n != null ? (n * 100).toFixed(1) + "%" : "—"; }
-export function fmtUSD(n) { return n != null ? "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—"; }
+
 export function buildMetrics(m, bt) {
   if (!m) return [];
   return [

@@ -1,10 +1,14 @@
 import { useState, useEffect } from "react";
-import { api } from "./api.js";
+import { api } from "./api/client.js";
 import { I, NAV } from "./constants.jsx";
-import { Modal, ParamField, MktFields, BtFields } from "./components.jsx";
-import {
-  StrategiesPage, IndicatorsPage, BacktestsPage, OptimizationsPage, WalkForwardPage,
-} from "./pages.jsx";
+import { Modal } from "./components/layout.jsx";
+import { ParamField, MktFields, BtFields } from "./components/form.jsx";
+import { StrategiesPage } from "./pages/StrategiesPage.jsx";
+import { IndicatorsPage } from "./pages/IndicatorsPage.jsx";
+import { BacktestsPage } from "./pages/BacktestsPage.jsx";
+import { OptimizationsPage } from "./pages/OptimizationsPage.jsx";
+import { WalkForwardPage } from "./pages/WalkForwardPage.jsx";
+
 export default function DejavuDashboard() {
   const [page, setPage] = useState("indicators");
   const [strategies, setStrategies] = useState([]);
@@ -64,18 +68,6 @@ export default function DejavuDashboard() {
       })
       .finally(() => setLoading(false));
   }, []);
-
-  const openModal = (type, strategy) => {
-    if (strategy) {
-      const d = {};
-      strategy.parameters?.forEach(p => { d[p.name] = p.defaultInt ?? p.defaultFloat ?? p.defaultBool ?? p.defaultString ?? ""; });
-      setModalParams(d);
-      setModal({ type, strategy });
-    } else {
-      setModalParams({});
-      setModal({ type });
-    }
-  };
 
   return (
     <div className="app" data-theme={theme}>
