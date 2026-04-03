@@ -11,41 +11,74 @@ x-prometheus-labels: &prometheus-labels
   prometheus.path: "/metrics"
 
 services:
-  # artemis:
-  #   <<: *logging
-  #   image: artemis:latest
-  #   container_name: dejavu-artemis
-  #   restart: always
-  #   labels:
-  #     app: artemis
-  #     env: prod
-  #     <<: *prometheus-labels
-  #   expose:
-  #     - "9090"
-  #     - "80"
-  #     - "50051"
-  #   ports:
-  #     - 80:80
-  #     - 50051:50051
-  #   build:
-  #     context: .
-  #     dockerfile: ./services/artemis/deployment/Dockerfile
-  #   mem_limit: 16MiB
-  #   healthcheck:
-  #     test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/api/v1/health"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 15s
-  #   depends_on:
-  #     timescaledb:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #   env_file:
-  #     - .env
-  #   networks:
-  #     - dejavu
+  artemis:
+    <<: *logging
+    image: dejavu-backend-artemis:latest
+    container_name: dejavu-backend-artemis
+    restart: always
+    labels:
+      app: artemis
+      env: prod
+      <<: *prometheus-labels
+    expose:
+      - "9090"
+      - "80"
+      - "50051"
+    ports:
+      - 80:80
+    build:
+      context: .
+      dockerfile: ./backend/services/artemis/deployment/Dockerfile
+    mem_limit: 16MiB
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    networks:
+      - dejavu
+
+  frontend:
+    <<: *logging
+    image: dejavu-frontend:latest
+    container_name: dejavu-frontend
+    restart: always
+    depends_on:
+      artemis:
+        condition: service_healthy
+    labels:
+      app: frontend
+      env: prod
+    ports:
+      - ${FRONTEND_PORT:-8080}:80
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE: /api/v1
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    mem_limit: 128MiB
+    networks:
+      - dejavu
 
   redis:
     <<: *logging

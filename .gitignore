@@ -26,10 +26,16 @@ go.work.sum
 
 # env file
 .env
+.env.*
 
 # Editor/IDE
-# .idea/
-# .vscode/
+.idea/
+.vscode/
 
+# volumes
 .volume/
 .backups/
+
+# Node / Vite (frontend)
+node_modules/
+dist/
