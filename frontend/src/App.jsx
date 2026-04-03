@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { api } from "./api.js";
-import { I, NAV, css } from "./constants.jsx";
+import { I, NAV } from "./constants.jsx";
 import { Modal, ParamField, MktFields, BtFields } from "./components.jsx";
 import {
   StrategiesPage, IndicatorsPage, BacktestsPage, OptimizationsPage, WalkForwardPage,
@@ -54,9 +54,7 @@ export default function DejavuDashboard() {
   };
 
   return (
-    <>
-      <style>{css}</style>
-      <div className="app" data-theme={theme}>
+    <div className="app" data-theme={theme}>
         <aside className={`sidebar ${sidebarOpen ? "" : "collapsed"}`}>
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -152,7 +150,6 @@ export default function DejavuDashboard() {
           <div className="separator" />
           <BtFields conf={btConf} onChange={setBtConf} />
         </Modal>
-      </div>
-    </>
+    </div>
   );
 }

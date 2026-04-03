@@ -4,7 +4,7 @@ FROM golang:1.26.0-alpine AS builder
 WORKDIR /app
 
 # Copy go mod and sum files
-COPY go.mod go.sum ./
+COPY backend/go.mod backend/go.sum ./
 
 # Download all dependencies
 RUN --mount=type=cache,target=/go/pkg/mod \
@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go mod download
 
 # Copy the source code into the container
-COPY . .
+COPY backend/ .
 
 # Build the Go app
 RUN --mount=type=cache,target=/go/pkg/mod \
