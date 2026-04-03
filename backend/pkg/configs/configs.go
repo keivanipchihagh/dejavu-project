@@ -1,0 +1,67 @@
+package configs
+
+import "time"
+
+type KafkaConfig struct {
+	BootstrapServers       []string `envconfig:"bootstrap_servers"`
+	SecurityProtocol       string   `envconfig:"security_protocol"`
+	GroupID                string   `envconfig:"group_id"`
+	AutoOffsetReset        string   `envconfig:"auto_offset_reset"`
+	EnableAutoCommit       bool     `envconfig:"enable_auto_commit"`
+	AutoCommitIntervalMs   int      `envconfig:"auto_commit_interval_ms"`
+	Topic                  string   `envconfig:"topic"`
+	LingerMs               int      `envconfig:"linger_ms"`
+	BatchSize              int      `envconfig:"batch_size"`
+	QueueBufferMaxMessages int      `envconfig:"queue_buffering_max_messages"`
+	QueueBufferMaxKBytes   int      `envconfig:"queue_buffering_max_kbytes"`
+	QueueBufferMaxMs       int      `envconfig:"queue_buffering_max_ms"`
+	PoolSize               int      `envconfig:"pool_size"`
+	EnablePoolSizeProducer bool     `envconfig:"enable_pool_size_producer"`
+	StatisticsIntervalMs   int      `envconfig:"statistics_interval_ms"`
+}
+
+type PostgresConfig struct {
+	Host     string `envconfig:"host"`
+	Port     int    `envconfig:"port"`
+	Username string `envconfig:"username"`
+	Password string `envconfig:"password"`
+	Database string `envconfig:"database"`
+	SSLMode  string `envconfig:"sslmode"`
+	MaxConns int32  `envconfig:"max_conns"`
+	MinConns int32  `envconfig:"min_conns"`
+}
+
+type LoggerConfig struct {
+	Level  string `envconfig:"level"`
+	Format string `envconfig:"format"`
+}
+
+type PrometheusConfig struct {
+	Port int `envconfig:"port"`
+}
+
+type RedisConfig struct {
+	Host     string `envconfig:"host"`
+	Port     int    `envconfig:"port"`
+	Database int    `envconfig:"database"`
+	PoolSize int    `envconfig:"pool_size"`
+	Password string `envconfig:"password"`
+}
+
+type GrpcServerConfig struct {
+	Host string `envconfig:"host"`
+	Port int    `envconfig:"port"`
+}
+
+type HttpServerConfig struct {
+	Host string `envconfig:"host"`
+	Port int    `envconfig:"port"`
+}
+
+type JwtConfig struct {
+	SecretKey       string        `envconfig:"secret_key"`
+	AccessTokenTTL  time.Duration `envconfig:"access_token_ttl"`
+	RefreshTokenTTL time.Duration `envconfig:"refresh_token_ttl"`
+	Issuer          string        `envconfig:"issuer"`
+	Audience        string        `envconfig:"audience"`
+}

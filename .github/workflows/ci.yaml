@@ -1,0 +1,90 @@
+# .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  GO_VERSION: '1.24'
+
+jobs:
+  setup:
+    name: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      service: ${{ steps.get_service_name.outputs.service }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+
+      - id: get_service_name
+        name: Extract service name
+        run: |
+          SERVICE="$(./scripts/utils/get_service_name.sh "${{ github.event.head_commit.message }}")"
+          echo "service=$SERVICE" >> $GITHUB_OUTPUT
+
+  lint:
+    name: Lint
+    needs: setup
+    uses: ./.github/workflows/lint.yaml
+    with:
+      service: ${{ needs.setup.outputs.service }}
+      go-version: '1.24'
+
+  test:
+    name: Test
+    needs: setup
+    uses: ./.github/workflows/test.yaml
+    with:
+      service: ${{ needs.setup.outputs.service }}
+      go-version: '1.24'
+
+  security:
+    name: Security
+    needs: setup
+    uses: ./.github/workflows/security.yaml
+    with:
+      service: ${{ needs.setup.outputs.service }}
+      go-version: '1.24'
+
+  build:
+    name: Build
+    needs: [setup, lint, test, security]
+    permissions:
+      packages: write
+      contents: read
+    uses: ./.github/workflows/build.yaml
+    with:
+      service: ${{ needs.setup.outputs.service }}
+
+  # deploy:
+  #   name: Deploy
+  #   needs: [setup, build]
+  #   if: success() && needs.build.result == 'success'
+  #   permissions:
+  #     packages: read
+  #     contents: read
+  #   uses: ./.github/workflows/deploy.yaml
+  #   with:
+  #     service: ${{ needs.setup.outputs.service }}
+  #     environment: 'production'
+  #   secrets:
+  #     SERVER_PRIVATE_KEY: ${{ secrets.SERVER_PRIVATE_KEY }}
+  #     SERVER_HOST: ${{ secrets.SERVER_HOST }}
+  #     SERVER_USER: ${{ secrets.SERVER_USER }}
+  #     SERVER_PORT: ${{ secrets.SERVER_PORT }}

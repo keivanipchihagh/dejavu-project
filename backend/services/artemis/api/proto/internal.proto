@@ -1,0 +1,255 @@
+syntax = "proto3";
+
+//go:generate mockgen -source=internal_grpc.pb.go -destination=internal_grpc_mock.pb.go -package=pb
+package artemis;
+
+option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
+
+import "internal_structs.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+
+service ArtemisService {
+    // Backtest
+    rpc RunBacktest (RunBacktestRequest) returns (RunBacktestResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/backtests/run"
+            body: "*"
+        };
+    };
+    rpc GetBacktest (GetBacktestRequest) returns (GetBacktestResponse)  {
+        option (google.api.http) = {
+            get: "/api/v1/backtests/{id}"
+        };
+    }
+    rpc ListBacktests (google.protobuf.Empty) returns (ListBacktestsResponse)  {
+        option (google.api.http) = {
+            get: "/api/v1/backtests"
+        };
+    }
+    // Candlesticks
+    rpc ListCandlesticks (ListCandlesticksRequest) returns (ListCandlesticksResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/candlesticks"
+            body: "*"
+        };
+    }
+    // Optimizations
+    rpc ListOptimizations (google.protobuf.Empty) returns (ListOptimizationsResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/optimizations"
+        };
+    }
+    rpc GetOptimization (GetOptimizationRequest) returns (GetOptimizationResponse)  {
+        option (google.api.http) = {
+            get: "/api/v1/optimizations/{id}"
+        };
+    }
+    rpc RunOptimization (RunOptimizationRequest) returns (RunOptimizationResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/optimizations/run"
+            body: "*"
+        };
+    }
+    // Indicators
+    rpc ListIndicators (google.protobuf.Empty) returns (ListIndicatorsResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/indicators"
+        };
+    }
+    rpc RunIndicator (RunIndicatorRequest) returns (RunIndicatorResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/indicators/run"
+            body: "*"
+        };
+    }
+    // Strategies
+    rpc ListStrategies (google.protobuf.Empty) returns (ListStrategiesResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/strategies"
+        };
+    }
+    rpc RunStrategy (RunStrategyRequest) returns (RunStrategyResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/strategies/run"
+            body: "*"
+        };
+    }
+    // Brokers
+    rpc ListBrokers (google.protobuf.Empty) returns (ListBrokersResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/brokers"
+        };
+    }
+    // Symbols
+    rpc ListSymbols (google.protobuf.Empty) returns (ListSymbolsResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/symbols"
+        };
+    }
+    // Intervals
+    rpc ListIntervals (google.protobuf.Empty) returns (ListIntervalsResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/intervals"
+        };
+    }
+    // Health
+    rpc Health (google.protobuf.Empty) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            get: "/api/v1/health"
+        };
+    }
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListBacktests
+//-----------------------------------------------------------------------------
+
+message ListBacktestsResponse {
+    repeated Backtest backtests = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: RunIndicator
+//-----------------------------------------------------------------------------
+
+message RunIndicatorRequest {
+    string id                         = 1;
+    google.protobuf.Struct parameters = 2;
+    repeated Candlestick candlesticks = 3;
+}
+
+message RunIndicatorResponse {
+    map<string, Series> outputs = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListStrategies
+//-----------------------------------------------------------------------------
+
+message ListStrategiesResponse {
+    repeated Strategy strategies = 1;
+}
+
+// -----------------------------------------------------------------------------
+// Messages: RunStrategy
+// -----------------------------------------------------------------------------
+
+message RunStrategyRequest {
+    string id                         = 1;
+    google.protobuf.Struct parameters = 2;
+    repeated Candlestick candlesticks = 3;
+}
+
+message RunStrategyResponse {
+    repeated Signal signals = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListIndicators
+//-----------------------------------------------------------------------------
+
+message ListIndicatorsResponse {
+    repeated Indicator indicators = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListOptimizations
+//-----------------------------------------------------------------------------
+
+message ListOptimizationsResponse {
+    repeated Optimization optimizations = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: GetOptimization
+//-----------------------------------------------------------------------------
+
+message GetOptimizationRequest {
+    string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetOptimizationResponse {
+    Optimization optimization = 1;
+}
+
+// -----------------------------------------------------------------------------
+// Messages: RunOptimization
+// -----------------------------------------------------------------------------
+
+message RunOptimizationRequest {
+    string strategyId                                 = 1;
+    map<string, google.protobuf.ListValue> parameters = 2;
+    BacktestParameters backtest_parameters            = 3;
+    repeated Candlestick candlesticks                 = 4;
+}
+
+message RunOptimizationResponse {
+    Optimization optimization = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: GetBacktest
+//-----------------------------------------------------------------------------
+
+message GetBacktestRequest {
+    string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetBacktestResponse {
+    Backtest backtest = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: RunBacktest
+//-----------------------------------------------------------------------------
+
+message RunBacktestRequest {
+    string strategyId                      = 1;
+    google.protobuf.Struct parameters      = 2;
+    BacktestParameters backtest_parameters = 3;
+    repeated Candlestick candlesticks      = 5;
+}
+
+message RunBacktestResponse {
+    Backtest backtest = 1;
+    Strategy strategy = 2;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListCandlesticks
+//-----------------------------------------------------------------------------
+
+message ListCandlesticksRequest {
+    CandlestickSelector candlestick_selector = 1;
+}
+
+message ListCandlesticksResponse {
+    repeated Candlestick candlesticks = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListIntervals
+//-----------------------------------------------------------------------------
+
+message ListIntervalsResponse {
+    repeated Interval intervals = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListBrokers
+//-----------------------------------------------------------------------------
+
+message ListBrokersResponse {
+    repeated Broker brokers = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: ListSymbols
+//-----------------------------------------------------------------------------
+
+message ListSymbolsResponse {
+    repeated Symbol symbols = 1;
+}

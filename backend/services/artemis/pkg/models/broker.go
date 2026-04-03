@@ -1,0 +1,12 @@
+package models
+
+import "fmt"
+
+type Broker struct {
+	Id   int64  `json:"id"`
+	Name string `json:"name"`
+}
+
+func (b *Broker) String() string {
+	return fmt.Sprintf("Broker{Id: %d, Name: %s}", b.Id, b.Name)
+}
