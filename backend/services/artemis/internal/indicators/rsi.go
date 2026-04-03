@@ -9,7 +9,7 @@ import (
 )
 
 type Rsi struct {
-	Id string `json:"id"`
+	Base models.Indicator
 }
 
 type RsiParameters struct {
@@ -22,7 +22,17 @@ type RsiOutput struct {
 }
 
 func NewRsi() *Rsi {
-	return &Rsi{}
+	return &Rsi{
+		Base: models.Indicator{
+			Id:          "rsi",
+			Name:        "Relative Strength Index",
+			Acronym:     "RSI",
+			Description: "Momentum oscillator that measures the speed and magnitude of recent price changes to evaluate overbought or oversold conditions.",
+			Category:    "Momentum",
+			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
+			Parameters:  models.ExtractParameterSchema[RsiParameters](),
+		},
+	}
 }
 
 // Run calculates the RSI indicator.

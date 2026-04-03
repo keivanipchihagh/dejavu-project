@@ -29,6 +29,7 @@ func NewRsi() *Rsi {
 			Description: "Momentum oscillator that measures the speed and magnitude of recent price changes to identify overbought and oversold conditions.",
 			Category:    "Momentum",
 			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
+			Parameters:  models.ExtractParameterSchema[RsiParameters](),
 		},
 	}
 }

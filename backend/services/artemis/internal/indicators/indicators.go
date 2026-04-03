@@ -11,15 +11,16 @@ import (
 type Runner func(parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error)
 
 type Indicator struct {
+	models.Indicator
 	Runner Runner
 }
 
 var Registry = make(map[string]Indicator)
 
-// RegisterIndicator registers an indicator thatmak uses typed parameters P and output O.
-// Adding a new indicator only requires calling this from init() with the indicator's Run method.
-func RegisterIndicator[P any, O any](id string, run func(P, []models.CandleStick) (*O, error)) {
-	Registry[id] = Indicator{
+// RegisterIndicator registers an indicator that uses typed parameters P and output O.
+func RegisterIndicator[P any, O any](base models.Indicator, run func(P, []models.CandleStick) (*O, error)) {
+	Registry[base.Id] = Indicator{
+		Indicator: base,
 		Runner: func(parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
 			parsed, err := utils.ParseParameters[P](parameters)
 			if err != nil {
@@ -36,27 +37,27 @@ func RegisterIndicator[P any, O any](id string, run func(P, []models.CandleStick
 
 func InitRegistry() {
 	rsi := NewRsi()
-	RegisterIndicator(rsi.Id, rsi.Run)
+	RegisterIndicator(rsi.Base, rsi.Run)
 	sma := NewSma()
-	RegisterIndicator(sma.Id, sma.Run)
+	RegisterIndicator(sma.Base, sma.Run)
 	ema := NewEma()
-	RegisterIndicator(ema.Id, ema.Run)
+	RegisterIndicator(ema.Base, ema.Run)
 	smma := NewSmma()
-	RegisterIndicator(smma.Id, smma.Run)
+	RegisterIndicator(smma.Base, smma.Run)
 	wma := NewWma()
-	RegisterIndicator(wma.Id, wma.Run)
+	RegisterIndicator(wma.Base, wma.Run)
 	macd := NewMacd()
-	RegisterIndicator(macd.Id, macd.Run)
+	RegisterIndicator(macd.Base, macd.Run)
 	ichimoku := NewIchimoku()
-	RegisterIndicator(ichimoku.Id, ichimoku.Run)
+	RegisterIndicator(ichimoku.Base, ichimoku.Run)
 	bBands := NewBbands()
-	RegisterIndicator(bBands.Id, bBands.Run)
+	RegisterIndicator(bBands.Base, bBands.Run)
 	stochastic := NewStochastic()
-	RegisterIndicator(stochastic.Id, stochastic.Run)
+	RegisterIndicator(stochastic.Base, stochastic.Run)
 	cci := NewCci()
-	RegisterIndicator(cci.Id, cci.Run)
+	RegisterIndicator(cci.Base, cci.Run)
 	atr := NewAtr()
-	RegisterIndicator(atr.Id, atr.Run)
+	RegisterIndicator(atr.Base, atr.Run)
 }
 
 func Run(id string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
@@ -65,4 +66,12 @@ func Run(id string, parameters *structpb.Struct, candlesticks []models.CandleSti
 		return nil, pkg.ErrIndicatorNotFound
 	}
 	return indicator.Runner(parameters, candlesticks)
+}
+
+func ListIndicators() []models.Indicator {
+	indicators := make([]models.Indicator, 0, len(Registry))
+	for _, ind := range Registry {
+		indicators = append(indicators, ind.Indicator)
+	}
+	return indicators
 }

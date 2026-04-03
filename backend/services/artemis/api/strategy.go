@@ -37,6 +37,7 @@ func strategyToProto(strategy *models.Strategy) *pb.Strategy {
 		Description: strategy.Description,
 		Category:    strategy.Category,
 		Tags:        strategy.Tags,
+		Parameters:  parametersToProto(strategy.Parameters),
 	}
 }
 

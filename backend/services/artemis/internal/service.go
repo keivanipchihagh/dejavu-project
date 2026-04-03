@@ -15,6 +15,8 @@ import (
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/config"
 	handlers "github.com/dejavu-project/services/artemis/internal/handler"
+	"github.com/dejavu-project/services/artemis/internal/indicators"
+	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"github.com/sirupsen/logrus"
@@ -60,14 +62,15 @@ func (s *Service) Start(service *service.Service) {
 	brokerRepo := repositories.NewBrokerRepository(service.Name, postgresClient)
 	intervalRepo := repositories.NewIntervalRepository(service.Name, postgresClient)
 	optimizationRepo := repositories.NewOptimizationRepository(service.Name, postgresClient)
-	strategyRepo := repositories.NewStrategyRepository(service.Name, postgresClient)
-	indicatorRepo := repositories.NewIndicatorRepository(service.Name, postgresClient)
-
 	// Initialize modules
-	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo, indicatorRepo, strategyRepo)
+	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo)
 
 	// Initialie Handlers
 	server := api.NewServer(handler)
+
+	// Initialize registries
+	indicators.InitRegistry()
+	strategies.InitRegistry()
 
 	// Start gRPC server
 	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService, api.SkipJwtForMethod)

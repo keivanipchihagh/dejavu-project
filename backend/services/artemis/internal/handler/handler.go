@@ -25,8 +25,6 @@ type Handler struct {
 	intervalRepo     repositories.IntervalRepository
 	backtestRepo     repositories.BacktestRepository
 	optimizationRepo repositories.OptimizationRepository
-	indicatorRepo    repositories.IndicatorRepository
-	strategyRepo     repositories.StrategyRepository
 	logger           *logrus.Entry
 }
 
@@ -37,8 +35,6 @@ func NewHandler(
 	intervalRepo repositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
-	indicatorRepo repositories.IndicatorRepository,
-	strategyRepo repositories.StrategyRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -47,8 +43,6 @@ func NewHandler(
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
-		indicatorRepo:    indicatorRepo,
-		strategyRepo:     strategyRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }
@@ -60,7 +54,7 @@ func (h *Handler) ListSymbols(ctx context.Context) ([]models.Symbol, error) {
 
 // ListStrategies returns a list of strategies
 func (h *Handler) ListStrategies(ctx context.Context) ([]models.Strategy, error) {
-	return h.strategyRepo.List(ctx)
+	return strategies.ListStrategies(), nil
 }
 
 // RunStrategy runs a strategy
@@ -188,7 +182,7 @@ func (h *Handler) ListIntervals(ctx context.Context) ([]models.Interval, error) 
 
 // ListIndicators returns a list of indicators
 func (h *Handler) ListIndicators(ctx context.Context) ([]models.Indicator, error) {
-	return h.indicatorRepo.List(ctx)
+	return indicators.ListIndicators(), nil
 }
 
 // RunIndicator runs an indicator

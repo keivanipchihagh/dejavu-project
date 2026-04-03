@@ -24,9 +24,6 @@ services:
       - "9090"
       - "80"
       - "50051"
-    ports:
-      - 80:80
-      - 50051:50051
     build:
       context: .
       dockerfile: ./backend/services/artemis/deployment/Dockerfile
@@ -36,7 +33,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 15s
+      start_period: 5s
     depends_on:
       timescaledb:
         condition: service_healthy
@@ -52,6 +49,9 @@ services:
     image: dejavu-frontend:latest
     container_name: dejavu-frontend
     restart: always
+    depends_on:
+      artemis:
+        condition: service_healthy
     labels:
       app: frontend
       env: prod

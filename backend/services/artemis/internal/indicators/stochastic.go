@@ -7,7 +7,7 @@ import (
 )
 
 type Stochastic struct {
-	Id string `json:"id"`
+	Base models.Indicator
 }
 
 type StochasticParameters struct {
@@ -21,7 +21,17 @@ type StochasticOutput struct {
 }
 
 func NewStochastic() *Stochastic {
-	return &Stochastic{Id: "stochastic"}
+	return &Stochastic{
+		Base: models.Indicator{
+			Id:          "stochastic",
+			Name:        "Stochastic Oscillator",
+			Acronym:     "STOCH",
+			Description: "Momentum indicator comparing a closing price to a range of prices over a given period.",
+			Category:    "Momentum",
+			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
+			Parameters:  models.ExtractParameterSchema[StochasticParameters](),
+		},
+	}
 }
 
 // Run calculates the Stochastic Oscillator.

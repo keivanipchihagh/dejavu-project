@@ -9,7 +9,7 @@ import (
 )
 
 type Cci struct {
-	Id string `json:"id"`
+	Base models.Indicator
 }
 
 type CciParameters struct {
@@ -21,7 +21,17 @@ type CciOutput struct {
 }
 
 func NewCci() *Cci {
-	return &Cci{Id: "cci"}
+	return &Cci{
+		Base: models.Indicator{
+			Id:          "cci",
+			Name:        "Commodity Channel Index",
+			Acronym:     "CCI",
+			Description: "Oscillator that measures the deviation of the price from its statistical mean to identify cyclical trends.",
+			Category:    "Momentum",
+			Tags:        []string{"momentum", "oscillator", "cyclical"},
+			Parameters:  models.ExtractParameterSchema[CciParameters](),
+		},
+	}
 }
 
 // Run calculates the Commodity Channel Index.

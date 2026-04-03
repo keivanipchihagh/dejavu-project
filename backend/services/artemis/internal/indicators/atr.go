@@ -8,7 +8,7 @@ import (
 )
 
 type Atr struct {
-	Id string `json:"id"`
+	Base models.Indicator
 }
 
 type AtrParameters struct {
@@ -20,7 +20,17 @@ type AtrOutput struct {
 }
 
 func NewAtr() *Atr {
-	return &Atr{Id: "atr"}
+	return &Atr{
+		Base: models.Indicator{
+			Id:          "atr",
+			Name:        "Average True Range",
+			Acronym:     "ATR",
+			Description: "Volatility indicator that measures the degree of price movement over a given period.",
+			Category:    "Volatility",
+			Tags:        []string{"volatility", "range", "true-range"},
+			Parameters:  models.ExtractParameterSchema[AtrParameters](),
+		},
+	}
 }
 
 // Run calculates the Average True Range.

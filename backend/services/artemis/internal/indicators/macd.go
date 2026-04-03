@@ -7,7 +7,7 @@ import (
 )
 
 type Macd struct {
-	Id string `json:"id"`
+	Base models.Indicator
 }
 
 type MacdParameters struct {
@@ -24,7 +24,17 @@ type MacdOutput struct {
 }
 
 func NewMacd() *Macd {
-	return &Macd{Id: "macd"}
+	return &Macd{
+		Base: models.Indicator{
+			Id:          "macd",
+			Name:        "Moving Average Convergence Divergence",
+			Acronym:     "MACD",
+			Description: "Trend-following momentum indicator that shows the relationship between two exponential moving averages.",
+			Category:    "Trend",
+			Tags:        []string{"trend", "momentum", "moving-average"},
+			Parameters:  models.ExtractParameterSchema[MacdParameters](),
+		},
+	}
 }
 
 // Run calculates the MACD indicator.

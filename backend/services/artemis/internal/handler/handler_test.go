@@ -7,6 +7,8 @@ import (
 
 	pkgUtils "github.com/dejavu-project/pkg/utils"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/internal/indicators"
+	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/golang/mock/gomock"
@@ -26,8 +28,6 @@ type HandlerTestSuite struct {
 	intervalRepo     *repositories.MockIntervalRepository
 	backtestRepo     *repositories.MockBacktestRepository
 	optimizationRepo *repositories.MockOptimizationRepository
-	indicatorRepo    *repositories.MockIndicatorRepository
-	strategyRepo     *repositories.MockStrategyRepository
 }
 
 // setupHandlerTestSuite creates a new test suite with all mocks
@@ -41,8 +41,6 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 	intervalRepo := repositories.NewMockIntervalRepository(ctrl)
 	backtestRepo := repositories.NewMockBacktestRepository(ctrl)
 	optimizationRepo := repositories.NewMockOptimizationRepository(ctrl)
-	strategyRepo := repositories.NewMockStrategyRepository(ctrl)
-	indicatorRepo := repositories.NewMockIndicatorRepository(ctrl)
 
 	// Create handler
 	handler := NewTestHandler(
@@ -52,8 +50,6 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		intervalRepo,
 		backtestRepo,
 		optimizationRepo,
-		indicatorRepo,
-		strategyRepo,
 	)
 
 	return &HandlerTestSuite{
@@ -65,8 +61,6 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
-		indicatorRepo:    indicatorRepo,
-		strategyRepo:     strategyRepo,
 	}
 }
 
@@ -82,8 +76,6 @@ func NewTestHandler(
 	intervalRepo repositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
-	indicatorRepo repositories.IndicatorRepository,
-	strategyRepo repositories.StrategyRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -92,8 +84,6 @@ func NewTestHandler(
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
-		indicatorRepo:    indicatorRepo,
-		strategyRepo:     strategyRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }
@@ -203,36 +193,6 @@ func getMockCandlestickSelector() *pb.CandlestickSelector {
 	}
 }
 
-// getMockIndicator returns a mock indicator
-func getMockIndicator() *models.Indicator {
-	id := pkgUtils.RandomString()
-	return &models.Indicator{Id: id}
-}
-
-// getMockIndicators returns a list of mock indicators
-func getMockIndicators() []models.Indicator {
-	return []models.Indicator{
-		*getMockIndicator(),
-		*getMockIndicator(),
-		*getMockIndicator(),
-	}
-}
-
-// getMockStrategy returns a mock strategy
-func getMockStrategy() *models.Strategy {
-	id := pkgUtils.RandomString()
-	return &models.Strategy{Id: id}
-}
-
-// getMockStrategies returns a list of mock strategies
-func getMockStrategies() []models.Strategy {
-	return []models.Strategy{
-		*getMockStrategy(),
-		*getMockStrategy(),
-		*getMockStrategy(),
-	}
-}
-
 // Helper function to create a context
 func getTestContext() context.Context {
 	return context.Background()
@@ -242,39 +202,20 @@ func getTestContext() context.Context {
 func TestListIndicators(t *testing.T) {
 	ctx := getTestContext()
 
-	t.Run("should return all indicators", func(t *testing.T) {
+	t.Run("should return all indicators from registry", func(t *testing.T) {
 		// Setup test suite
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
-		// Setup mock expectations
-		mockIndicators := getMockIndicators()
-		ts.indicatorRepo.EXPECT().List(ctx).Return(mockIndicators, nil).Times(1)
+		// Initialize the indicator registry
+		indicators.InitRegistry()
 
 		// Call the handler
-		indicators, err := ts.handler.ListIndicators(ctx)
+		result, err := ts.handler.ListIndicators(ctx)
 
 		// Verify results
 		require.NoError(t, err)
-		assert.Len(t, indicators, len(mockIndicators))
-	})
-
-	t.Run("should return empty list when no indicators exist", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup mock expectations - return empty slice
-		ts.indicatorRepo.EXPECT().List(ctx).Return([]models.Indicator{}, nil).Times(1)
-
-		// Call the handler
-		indicators, err := ts.handler.ListIndicators(ctx)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.NotNil(t, indicators)
-		assert.Len(t, indicators, 0)
-		assert.IsType(t, []models.Indicator{}, indicators)
+		assert.Greater(t, len(result), 0)
 	})
 }
 
@@ -322,39 +263,30 @@ func TestListSymbols(t *testing.T) {
 func TestListStrategies(t *testing.T) {
 	ctx := getTestContext()
 
-	t.Run("should return all strategies", func(t *testing.T) {
+	t.Run("should return all strategies from registry", func(t *testing.T) {
 		// Setup test suite
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
-		// Setup mock expectations
-		mockStrategis := getMockStrategies()
-		ts.strategyRepo.EXPECT().List(ctx).Return(mockStrategis, nil).Times(1)
+		// Initialize the strategy registry
+		strategies.InitRegistry()
 
 		// Call the handler
-		strategies, err := ts.handler.ListStrategies(ctx)
+		result, err := ts.handler.ListStrategies(ctx)
 
 		// Verify results
 		require.NoError(t, err)
-		assert.Len(t, strategies, len(mockStrategis))
-	})
+		assert.Greater(t, len(result), 0)
 
-	t.Run("should return empty list when no strategies exist", func(t *testing.T) {
-		// Setup test suite
-		ts := setupHandlerTestSuite(t)
-		defer ts.teardown()
-
-		// Setup mock expectations - return empty slice
-		ts.strategyRepo.EXPECT().List(ctx).Return([]models.Strategy{}, nil).Times(1)
-
-		// Call the handler
-		strategies, err := ts.handler.ListStrategies(ctx)
-
-		// Verify results
-		require.NoError(t, err)
-		assert.NotNil(t, strategies)
-		assert.Len(t, strategies, 0)
-		assert.IsType(t, []models.Strategy{}, strategies)
+		// Verify the RSI strategy is in the list
+		found := false
+		for _, s := range result {
+			if s.Acronym == "RSI" {
+				found = true
+				break
+			}
+		}
+		assert.True(t, found, "RSI strategy should be in the list")
 	})
 }
 

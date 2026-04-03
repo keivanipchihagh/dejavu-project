@@ -9,7 +9,7 @@ import (
 )
 
 type Bbands struct {
-	Id string `json:"id"`
+	Base models.Indicator
 }
 
 type BbandsParameters struct {
@@ -25,7 +25,17 @@ type BbandsOutput struct {
 }
 
 func NewBbands() *Bbands {
-	return &Bbands{Id: "bbands"}
+	return &Bbands{
+		Base: models.Indicator{
+			Id:          "bbands",
+			Name:        "Bollinger Bands",
+			Acronym:     "BB",
+			Description: "Volatility indicator consisting of a middle band (SMA) and upper/lower bands at standard deviation intervals.",
+			Category:    "Volatility",
+			Tags:        []string{"volatility", "bands", "standard-deviation"},
+			Parameters:  models.ExtractParameterSchema[BbandsParameters](),
+		},
+	}
 }
 
 // Run calculates Bollinger Bands.

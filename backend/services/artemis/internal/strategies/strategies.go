@@ -18,7 +18,6 @@ type Strategy struct {
 var Registry = make(map[string]Strategy)
 
 // RegisterStrategy registers a strategy that uses typed parameters P.
-// Adding a new strategy only requires calling this from init() with the strategy's Run method.
 func RegisterStrategy[P any](strategy models.Strategy, run func(P, []models.CandleStick) ([]models.Signal, error)) {
 	Registry[strategy.Name] = Strategy{
 		BaseStrategy: strategy,
@@ -32,7 +31,7 @@ func RegisterStrategy[P any](strategy models.Strategy, run func(P, []models.Cand
 	}
 }
 
-func init() {
+func InitRegistry() {
 	rsi := NewRsi()
 	RegisterStrategy(rsi.Strategy, rsi.Run)
 }
@@ -43,4 +42,12 @@ func Run(name string, parameters *structpb.Struct, candlesticks []models.CandleS
 		return nil, pkg.ErrStrategyNotFound
 	}
 	return strategy.Runner(parameters, candlesticks)
+}
+
+func ListStrategies() []models.Strategy {
+	strategies := make([]models.Strategy, 0, len(Registry))
+	for _, s := range Registry {
+		strategies = append(strategies, s.BaseStrategy)
+	}
+	return strategies
 }

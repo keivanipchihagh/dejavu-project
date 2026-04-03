@@ -9,7 +9,7 @@ import (
 // ---- SMA ----
 
 type Sma struct {
-	Id string `json:"id"`
+	Base models.Indicator
 }
 
 type SmaParameters struct {
@@ -22,7 +22,17 @@ type SmaOutput struct {
 }
 
 func NewSma() *Sma {
-	return &Sma{Id: "sma"}
+	return &Sma{
+		Base: models.Indicator{
+			Id:          "sma",
+			Name:        "Simple Moving Average",
+			Acronym:     "SMA",
+			Description: "Calculates the arithmetic mean of a given set of prices over a specific number of periods.",
+			Category:    "Trend",
+			Tags:        []string{"trend", "moving-average", "smoothing"},
+			Parameters:  models.ExtractParameterSchema[SmaParameters](),
+		},
+	}
 }
 
 // Run calculates the Simple Moving Average.
@@ -44,7 +54,7 @@ func (s *Sma) Run(parameters SmaParameters, candlesticks []models.CandleStick) (
 // ---- EMA ----
 
 type Ema struct {
-	Id string `json:"id"`
+	Base models.Indicator
 }
 
 type EmaParameters struct {
@@ -57,7 +67,17 @@ type EmaOutput struct {
 }
 
 func NewEma() *Ema {
-	return &Ema{Id: "ema"}
+	return &Ema{
+		Base: models.Indicator{
+			Id:          "ema",
+			Name:        "Exponential Moving Average",
+			Acronym:     "EMA",
+			Description: "A weighted moving average that gives more significance to recent prices.",
+			Category:    "Trend",
+			Tags:        []string{"trend", "moving-average", "smoothing"},
+			Parameters:  models.ExtractParameterSchema[EmaParameters](),
+		},
+	}
 }
 
 // Run calculates the Exponential Moving Average.
@@ -83,7 +103,7 @@ func (e *Ema) Run(parameters EmaParameters, candlesticks []models.CandleStick) (
 // ---- SMMA (Smoothed Moving Average) ----
 
 type Smma struct {
-	Id string `json:"id"`
+	Base models.Indicator
 }
 
 type SmmaParameters struct {
@@ -96,7 +116,17 @@ type SmmaOutput struct {
 }
 
 func NewSmma() *Smma {
-	return &Smma{Id: "smma"}
+	return &Smma{
+		Base: models.Indicator{
+			Id:          "smma",
+			Name:        "Smoothed Moving Average",
+			Acronym:     "SMMA",
+			Description: "A smoothed moving average that applies equal weight to all prices in the calculation.",
+			Category:    "Trend",
+			Tags:        []string{"trend", "moving-average", "smoothing"},
+			Parameters:  models.ExtractParameterSchema[SmmaParameters](),
+		},
+	}
 }
 
 // Run calculates the Smoothed Moving Average (also known as RMA).
@@ -122,7 +152,7 @@ func (s *Smma) Run(parameters SmmaParameters, candlesticks []models.CandleStick)
 // ---- WMA (Weighted Moving Average) ----
 
 type Wma struct {
-	Id string `json:"id"`
+	Base models.Indicator
 }
 
 type WmaParameters struct {
@@ -135,7 +165,17 @@ type WmaOutput struct {
 }
 
 func NewWma() *Wma {
-	return &Wma{Id: "wma"}
+	return &Wma{
+		Base: models.Indicator{
+			Id:          "wma",
+			Name:        "Weighted Moving Average",
+			Acronym:     "WMA",
+			Description: "A moving average that assigns linearly increasing weights to more recent prices.",
+			Category:    "Trend",
+			Tags:        []string{"trend", "moving-average", "smoothing"},
+			Parameters:  models.ExtractParameterSchema[WmaParameters](),
+		},
+	}
 }
 
 // Run calculates the Weighted Moving Average.
