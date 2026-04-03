@@ -33,12 +33,33 @@ export default function DejavuDashboard() {
 
   useEffect(() => {
     setLoading(true);
-    Promise.all([api("/strategies"), api("/indicators"), api("/brokers"), api("/symbols"), api("/intervals"), api("/backtests"), api("/optimizations"), api("/walkforwards")])
+    Promise.all([
+      api("/strategies").catch((e) => {
+        console.warn("Failed to load strategies from API", e);
+        return { strategies: [] };
+      }),
+      api("/indicators").catch((e) => {
+        console.warn("Failed to load indicators from API", e);
+        return { indicators: [] };
+      }),
+      api("/brokers"),
+      api("/symbols"),
+      api("/intervals"),
+      api("/backtests"),
+      api("/optimizations"),
+      api("/walkforwards"),
+    ])
       .then(([s, i, b, sy, iv, bt, op, wf]) => {
-        setStrategies(s.strategies || []); setIndicators(i.indicators || []); setBrokers(b.brokers || []);
-        setSymbols(sy.symbols || []); setIntervals(iv.intervals || []); setBacktests(bt.backtests || []);
-        setOptimizations(op.optimizations || []); setWalkforwards(wf.walkforwards || []); setLoading(false);
-      });
+        setStrategies(s.strategies || []);
+        setIndicators(i.indicators || []);
+        setBrokers(b.brokers || []);
+        setSymbols(sy.symbols || []);
+        setIntervals(iv.intervals || []);
+        setBacktests(bt.backtests || []);
+        setOptimizations(op.optimizations || []);
+        setWalkforwards(wf.walkforwards || []);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   const openModal = (type, strategy) => {

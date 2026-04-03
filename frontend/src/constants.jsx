@@ -1,4 +1,17 @@
-export const PARAM_TYPE_LABELS = { 1: "int", 2: "float", 3: "bool", 4: "select" };
+export const PARAM_TYPE_LABELS = {
+  1: "int",
+  2: "float",
+  3: "bool",
+  4: "str",
+  "PARAMETER_INT": "int",
+  "PARAMETER_FLOAT": "float",
+  "PARAMETER_BOOL": "bool",
+  "PARAMETER_SELECT": "str",
+  "int": "int",
+  "float": "float",
+  "bool": "bool",
+  "select": "str",
+};
 export const I = {
   strategy: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 20h20M5 20V10l4-6h6l4 6v10M9 20v-4h6v4" /></svg>,
   indicator: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg>,

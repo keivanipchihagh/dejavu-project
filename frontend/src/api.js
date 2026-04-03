@@ -125,13 +125,20 @@ const MOCK = {
   ],
 };
 
-export const USE_MOCK = true;
+/** When true (default), use in-memory mock for all paths except `/indicators`. Set `VITE_USE_MOCK=false` to call the backend for every resource. */
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
 
-export async function api(path) {
-  if (USE_MOCK) return mockApi(path);
+async function fetchJson(path) {
   const res = await fetch(`${API_BASE}${path}`, { headers: { "Content-Type": "application/json" } });
   if (!res.ok) throw new Error(`API ${res.status}`);
   return res.json();
+}
+
+/** Indicators and strategies always load from the backend so the pages stay in sync with Artemis. Other paths use mock when USE_MOCK is true. */
+export async function api(path) {
+  if (path === "/indicators" || path === "/strategies") return fetchJson(path);
+  if (USE_MOCK) return mockApi(path);
+  return fetchJson(path);
 }
 
 function mockApi(path) {

@@ -131,7 +131,6 @@ export function StrategiesPage({ strategies, indicators, loading, favorites, onT
   const [cat, setCat] = useState("");
   const [tag, setTag] = useState("");
   const [showFilters, setShowFilters] = useState(false);
-  const [detailIndicator, setDetailIndicator] = useState(null);
   const [detailStrategy, setDetailStrategy] = useState(null);
   const cats = useMemo(() => getUniqueCats(strategies), [strategies]);
   const tags = useMemo(() => getUniqueTags(strategies), [strategies]);
@@ -141,12 +140,10 @@ export function StrategiesPage({ strategies, indicators, loading, favorites, onT
   const { sortKey, sortDir, toggleSort, sortItems } = useSortable();
   const sorted = useMemo(() => sortItems(filtered, (item, key) => {
     if (key === "name") return item.name;
-    if (key === "indicator") return item.indicator?.acronym || "";
+    if (key === "acronym") return item.acronym;
     if (key === "category") return item.category;
     return null;
   }), [filtered, sortKey, sortDir]);
-
-  const findIndicator = (strategy) => indicators.find(ind => ind.id === strategy.indicator?.id) || null;
 
   if (loading) return <LoadingSpinner />;
   return (
@@ -158,19 +155,18 @@ export function StrategiesPage({ strategies, indicators, loading, favorites, onT
         </FilterPanel>
       </SearchFilterBar>
       {filtered.length === 0 ? <div className="no-results">No strategies match your filters.</div> : (
-        <div className="table-container"><table><thead><tr><th style={{width:36}}></th><SortableTh sortKey="name" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Strategy</SortableTh><SortableTh sortKey="indicator" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Indicator</SortableTh><SortableTh sortKey="category" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Category</SortableTh><th>Parameters</th></tr></thead><tbody>
+        <div className="table-container"><table><thead><tr><th style={{width:36}}></th><SortableTh sortKey="name" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Strategy</SortableTh><SortableTh sortKey="acronym" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Acronym</SortableTh><SortableTh sortKey="category" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Category</SortableTh><th>Parameters</th></tr></thead><tbody>
           {sorted.map(s => (
             <tr key={s.id} style={{ cursor: "pointer" }} onClick={() => setDetailStrategy(s)}>
               <td><FavButton id={s.id} favorites={favorites} onToggle={onToggleFav} /></td>
-              <td><div style={{ fontWeight: 500, color: "var(--t1)" }}>{s.name}</div><div style={{ fontSize: 11, color: "var(--t3)", marginTop: 2 }}>{s.description}</div></td>
-              <td><button className="tag tag-acc" style={{ cursor: "pointer", border: "none", fontFamily: "var(--sans)" }} onClick={e => { e.stopPropagation(); setDetailIndicator(findIndicator(s)); }}>{s.indicator?.acronym || "—"}</button></td>
+              <td><div style={{ fontWeight: 500, color: "var(--t1)" }}>{s.name}</div><div style={{ fontSize: 11, color: "var(--t3)", marginTop: 2, maxWidth: 280, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.description}</div></td>
+              <td><span className="mono">{s.acronym}</span></td>
               <td><span className="tag">{s.category}</span></td>
-              <td><ParamChips parameters={s.parameters} showDefaults /></td>
+              <td><ParamChips parameters={s.parameters} /></td>
             </tr>
           ))}
         </tbody></table></div>
       )}
-      <IndicatorDetailModal ind={detailIndicator} open={!!detailIndicator} onClose={() => setDetailIndicator(null)} />
       <StrategyDetailModal strategy={detailStrategy} open={!!detailStrategy} onClose={() => setDetailStrategy(null)} indicators={indicators} />
     </div>
   );
