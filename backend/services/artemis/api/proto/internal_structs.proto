@@ -81,12 +81,38 @@ message Order {
     repeated Trade trades = 10;
 }
 
+message BacktestMetrics {
+    int32  total_trades   = 1;
+    int32  winning_trades = 2;
+    int32  losing_trades  = 3;
+    double win_rate       = 4;
+    double total_pnl      = 5;
+    double total_return   = 6;
+    double avg_trade_pnl  = 7;
+    double profit_factor  = 8;
+    double largest_win    = 9;
+    double largest_loss   = 10;
+    double max_drawdown   = 11;
+}
+
+message Position {
+    string id         = 1;
+    Order entry_order = 2;
+    Order exit_order  = 3;
+    double pnl        = 4;
+    double pnl_pct    = 5;
+    int64 opened_at   = 6;
+    int64 closed_at   = 7;
+}
+
 message Backtest {
     string id                              = 1;
     repeated Signal signals                = 2;
     repeated Candlestick candlesticks      = 3;
     BacktestParameters backtest_parameters = 4;
     int64 created_at                       = 5;
+    BacktestMetrics metrics                = 6;
+    repeated Position positions            = 7;
 }
 
 message Indicator {
@@ -166,4 +192,7 @@ message Interval {
 message BacktestParameters {
     double capital        = 1;
     double commission_ptc = 2;
+    double slippage       = 3;
+    double risk_per_trade = 4;
+    Strategy strategy     = 5;
 }

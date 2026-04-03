@@ -45,7 +45,10 @@ export default function DejavuDashboard() {
       api("/brokers"),
       api("/symbols"),
       api("/intervals"),
-      api("/backtests"),
+      api("/backtests").catch((e) => {
+        console.warn("Failed to load backtests from API", e);
+        return { backtests: [] };
+      }),
       api("/optimizations"),
       api("/walkforwards"),
     ])
@@ -119,7 +122,7 @@ export default function DejavuDashboard() {
             {page === "walkforward" && <WalkForwardPage walkforwards={walkforwards} strategies={strategies} indicators={indicators} loading={loading} notes={btNotes} onUpdateNote={updateBtNote} brokers={brokers} symbols={symbols} intervals={intervals} />}
 
             <div className="footer">
-              <div className="footer-left">crafted with <span className="footer-heart">&hearts;</span> &amp; sleepless nights by <a href="https://dejavu.keivanipchihagh.com" target="_blank" rel="noopener noreferrer" className="footer-brand" style={{ textDecoration: "none" }}>Dejavu Project</a></div>
+              <div className="footer-left">crafted with <span className="footer-heart">&hearts;</span> &amp; coffee by <a href="https://dejavu.keivanipchihagh.com" target="_blank" rel="noopener noreferrer" className="footer-brand" style={{ textDecoration: "none" }}>Dejavu Project</a></div>
               <div className="footer-copy">&copy; {new Date().getFullYear()} dejavu-project. all rights reserved.</div>
             </div>
           </div>

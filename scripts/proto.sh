@@ -2,7 +2,7 @@
 set -euo pipefail
 
 DOCKER_IMG="rvolosatovs/protoc:v5.0.0"
-SERVICES_DIR="./services"
+SERVICES_DIR="./backend/services"
 
 for svc_path in "$SERVICES_DIR"/*; do
   svc_name="$(basename "$svc_path")"

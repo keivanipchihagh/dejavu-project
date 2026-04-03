@@ -24,6 +24,9 @@ type BacktestParameters struct {
 	// trade (e.g. 0.1 = 10%). A value of 0 or 1 means the full cash balance is
 	// deployed (all-in). Values outside (0, 1] are clamped to 1.
 	RiskPerTrade float64 `json:"risk_per_trade"`
+
+	// Strategy is the strategy that was used for this backtest.
+	Strategy Strategy `json:"strategy"`
 }
 
 // Backtest represents a complete backtest run, including the input data, the
@@ -37,7 +40,6 @@ type Backtest struct {
 	Orders       []Order            `json:"orders"`
 	Positions    []Position         `json:"positions"`
 	Candlesticks []CandleStick      `json:"candlesticks"`
-	Strategy     Strategy           `json:"strategy"`
 	Cash         float64            `json:"cash"`
 	CreatedAt    time.Time          `json:"created_at"`
 }
@@ -51,10 +53,41 @@ func NewBacktest(backtestParameters BacktestParameters) *Backtest {
 		Orders:       make([]Order, 0),
 		Positions:    make([]Position, 0),
 		Candlesticks: make([]CandleStick, 0),
-		Strategy:     Strategy{},
 		Parameters:   backtestParameters,
 		Cash:         backtestParameters.Capital,
 		CreatedAt:    time.Now().UTC(),
+	}
+}
+
+// BacktestMetrics holds pre-computed performance statistics for a backtest run.
+type BacktestMetrics struct {
+	TotalTrades  int     `json:"total_trades"`
+	WinningTrades int    `json:"winning_trades"`
+	LosingTrades int     `json:"losing_trades"`
+	WinRate      float64 `json:"win_rate"`
+	TotalPnL     float64 `json:"total_pnl"`
+	TotalReturn  float64 `json:"total_return"`
+	AvgTradePnL  float64 `json:"avg_trade_pnl"`
+	ProfitFactor float64 `json:"profit_factor"`
+	LargestWin   float64 `json:"largest_win"`
+	LargestLoss  float64 `json:"largest_loss"`
+	MaxDrawdown  float64 `json:"max_drawdown"`
+}
+
+// Metrics computes and returns all performance statistics for this backtest.
+func (b *Backtest) Metrics() BacktestMetrics {
+	return BacktestMetrics{
+		TotalTrades:   b.TotalTrades(),
+		WinningTrades: b.WinningTrades(),
+		LosingTrades:  b.LosingTrades(),
+		WinRate:       b.WinRate(),
+		TotalPnL:      b.TotalPnL(),
+		TotalReturn:   b.TotalReturn(),
+		AvgTradePnL:   b.AvgTradePnL(),
+		ProfitFactor:  b.ProfitFactor(),
+		LargestWin:    b.LargestWin(),
+		LargestLoss:   b.LargestLoss(),
+		MaxDrawdown:   b.MaxDrawdown(),
 	}
 }
 

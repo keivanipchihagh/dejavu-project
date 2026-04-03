@@ -1,31 +1,98 @@
 import { useState, useMemo } from "react";
 import { I } from "./constants.jsx";
-import { buildMetrics, calcMetrics, fmtDate, fmtNum, fmtPct, fmtUSD, getUniqueCats, getUniqueTags, filterItems } from "./utils.js";
+import { calcMetrics, fmtDate, fmtNum, fmtPct, fmtUSD, getUniqueCats, getUniqueTags, filterItems } from "./utils.js";
 import { useSortable, useStrategyDrill } from "./hooks.jsx";
 import {
   SortableTh, ExportDropdown, Modal, SearchFilterBar, FilterPanel,
-  EquityCurve, CandlestickChart, BackButton, StrategyLink, MetricsGrid,
+  BackButton, StrategyLink, MetricsGrid,
   DrillOverlay, PageHeader, DetailTagRow, ParamList, CategoryTagFilters,
   LoadingSpinner, EntityHeader, StrategyFilterField, ParamChips, FavButton,
   ParamField, MktFields, BtFields,
 } from "./components.jsx";
-export function BacktestDetailContent({ bt, notes, onUpdateNote, onViewStrategy }) {
-  const m = calcMetrics(bt);
-  const trades = bt.trades || [];
-  const metrics = buildMetrics(m, bt);
+export function BacktestDetailContent({ bt, notes, onUpdateNote }) {
+  const m = bt.metrics;
+  const params = bt.backtestParameters;
+  const strategy = params?.strategy;
+  const metrics = m ? [
+    { label: "Net P&L", value: fmtUSD(m.totalPnl), cls: m.totalPnl >= 0 ? "pos" : "neg" },
+    { label: "ROI", value: fmtNum(m.totalReturn, 1) + "%", cls: m.totalReturn >= 0 ? "pos" : "neg" },
+    { label: "Win Rate", value: fmtNum(m.winRate, 1) + "%", cls: m.winRate >= 50 ? "pos" : "neg" },
+    { label: "Profit Factor", value: m.profitFactor === 0 ? "—" : fmtNum(m.profitFactor), cls: m.profitFactor >= 1 ? "pos" : "neg" },
+    { label: "Max Drawdown", value: fmtNum(m.maxDrawdown, 2) + "%", cls: "neg" },
+    { label: "Avg Trade P&L", value: fmtUSD(m.avgTradePnl), cls: m.avgTradePnl >= 0 ? "pos" : "neg" },
+    { label: "Largest Win", value: fmtUSD(m.largestWin), cls: "pos" },
+    { label: "Largest Loss", value: fmtUSD(m.largestLoss), cls: "neg" },
+  ] : [];
+  const trades = bt.trades || bt.positions || [];
   return (
     <>
       <DetailTagRow>
-        <StrategyLink strategy={bt.strategy} onViewStrategy={onViewStrategy} />
         <span className="tag">{fmtDate(bt.createdAt)}</span>
-        <span className="tag">Commission: {bt.backtestParameters?.commissionPtc}%</span>
-        <span className="tag">{trades.length} trades</span>
+        {params?.capital != null && <span className="tag">Capital: {fmtUSD(params.capital)}</span>}
+        <span className="tag">Commission: {((params?.commissionPtc ?? 0) * 100).toFixed(2)}%</span>
+        {params?.slippage != null && <span className="tag">Slippage: {((params.slippage) * 100).toFixed(2)}%</span>}
+        {params?.riskPerTrade != null && <span className="tag">Risk/Trade: {((params.riskPerTrade) * 100).toFixed(0)}%</span>}
       </DetailTagRow>
-      {m && (<><MetricsGrid metrics={metrics} /><div className="section-label">Equity Curve</div><EquityCurve balanceHistory={m.balanceHistory} /></>)}
-      {bt.candlesticks?.length > 0 && (<><div className="section-label">Price Chart</div><CandlestickChart candlesticks={bt.candlesticks} trades={trades} /></>)}
-      <div className="section-label">Trade Log</div>
-      <div className="trade-row trade-row-header"><span>#</span><span>Side</span><span>Price</span><span>Quantity</span><span>Commission</span><span>Time</span></div>
-      {trades.map((t, i) => (<div key={t.id} className="trade-row"><span style={{ color: "var(--t3)" }}>{i + 1}</span><span className={`trade-side ${t.side === 1 ? "buy" : "sell"}`}>{t.side === 1 ? "BUY" : "SELL"}</span><span>{fmtUSD(t.price)}</span><span>{t.quantity}</span><span style={{ color: "var(--t3)" }}>{fmtUSD(t.commission)}</span><span style={{ color: "var(--t3)" }}>{fmtDate(t.createdAt)}</span></div>))}
+      {strategy && (
+        <div className="detail-section">
+          <div className="detail-section-title">Strategy</div>
+          <div className="detail-param-row">
+            <div>
+              <div className="detail-param-name">{strategy.name}</div>
+              {strategy.acronym && <div className="detail-param-meta">{strategy.acronym}{strategy.category ? ` · ${strategy.category}` : ""}</div>}
+            </div>
+          </div>
+          {strategy.parameters?.length > 0 && (
+            <DetailTagRow>
+              {strategy.parameters.map(p => (
+                <span key={p.name} className="tag">{p.name}: {p.defaultInt ?? p.defaultFloat ?? p.defaultBool?.toString() ?? p.defaultString ?? "—"}</span>
+              ))}
+            </DetailTagRow>
+          )}
+        </div>
+      )}
+      {metrics.length > 0 && (
+        <>
+          <div className="section-label">Metrics</div>
+          <MetricsGrid metrics={metrics} />
+        </>
+      )}
+      {trades.length > 0 && (
+        <>
+          <div className="section-label" style={{ marginTop: 16 }}>Trades ({trades.length})</div>
+          <div className="table-container"><table><thead><tr>
+            <th>#</th>
+            <th>Side</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>P&L</th>
+            <th>P&L %</th>
+            <th>Date</th>
+          </tr></thead><tbody>
+            {trades.map((t, i) => {
+              const rawSide = t.side ?? t.entryOrder?.side;
+              const side = rawSide === 1 || rawSide === "ORDER_SIDE_BUY" || rawSide === "BUY" || rawSide === "buy" ? "BUY" : rawSide === 2 || rawSide === "ORDER_SIDE_SELL" || rawSide === "SELL" || rawSide === "sell" ? "SELL" : rawSide;
+              const isBuy = side === "BUY";
+              const price = t.price ?? t.entryOrder?.price;
+              const qty = t.quantity ?? t.entryOrder?.quantity;
+              const pnl = t.pnl;
+              const pnlPct = t.pnlPct;
+              const ts = t.createdAt ?? t.openedAt ?? t.closedAt;
+              return (
+                <tr key={t.id || i}>
+                  <td className="mono" style={{ color: "var(--t3)" }}>{i + 1}</td>
+                  <td><span className="tag" style={{ color: isBuy ? "var(--grn)" : "var(--red)" }}>{side}</span></td>
+                  <td className="mono">{price != null ? fmtUSD(price) : "—"}</td>
+                  <td className="mono">{qty != null ? fmtNum(qty, 4) : "—"}</td>
+                  <td className="mono" style={{ color: pnl != null ? (pnl >= 0 ? "var(--grn)" : "var(--red)") : undefined }}>{pnl != null ? fmtUSD(pnl) : "—"}</td>
+                  <td className="mono" style={{ color: pnlPct != null ? (pnlPct >= 0 ? "var(--grn)" : "var(--red)") : undefined }}>{pnlPct != null ? fmtNum(pnlPct, 2) + "%" : "—"}</td>
+                  <td className="mono" style={{ color: "var(--t3)" }}>{ts ? fmtDate(ts) : "—"}</td>
+                </tr>
+              );
+            })}
+          </tbody></table></div>
+        </>
+      )}
       {onUpdateNote && (<div className="notes-section"><div className="section-label">Notes</div><textarea className="notes-textarea" placeholder="Add notes about this backtest..." value={notes?.[bt.id] || ""} onChange={e => onUpdateNote(bt.id, e.target.value)} /></div>)}
     </>
   );
@@ -79,11 +146,11 @@ export function OptimizationDetailContent({ opt, onSelectBacktest, onViewStrateg
 }
 
 // Backtest detail modal — thin wrapper around BacktestDetailContent
-export function BacktestDetailModal({ bt, open, onClose, notes, onUpdateNote, onViewStrategy }) {
+export function BacktestDetailModal({ bt, open, onClose, notes, onUpdateNote }) {
   if (!bt) return null;
   return (
     <Modal open={open} onClose={onClose} title={`Backtest — ${bt.id}`} className="modal-lg">
-      <BacktestDetailContent bt={bt} notes={notes} onUpdateNote={onUpdateNote} onViewStrategy={onViewStrategy} />
+      <BacktestDetailContent bt={bt} notes={notes} onUpdateNote={onUpdateNote} />
     </Modal>
   );
 }
@@ -137,7 +204,7 @@ export function StrategiesPage({ strategies, indicators, loading, favorites, onT
   const filtered = useMemo(() => filterItems(strategies, q, cat, tag), [strategies, q, cat, tag]);
   const activeCount = [cat, tag].filter(Boolean).length;
   const clearFilters = () => { setCat(""); setTag(""); };
-  const { sortKey, sortDir, toggleSort, sortItems } = useSortable();
+  const { sortKey, sortDir, toggleSort, sortItems } = useSortable("name", "asc");
   const sorted = useMemo(() => sortItems(filtered, (item, key) => {
     if (key === "name") return item.name;
     if (key === "acronym") return item.acronym;
@@ -183,7 +250,7 @@ export function IndicatorsPage({ indicators, loading, favorites, onToggleFav }) 
   const filtered = useMemo(() => filterItems(indicators, q, cat, tag), [indicators, q, cat, tag]);
   const activeCount = [cat, tag].filter(Boolean).length;
   const clearFilters = () => { setCat(""); setTag(""); };
-  const { sortKey, sortDir, toggleSort, sortItems } = useSortable();
+  const { sortKey, sortDir, toggleSort, sortItems } = useSortable("name", "asc");
   const sorted = useMemo(() => sortItems(filtered, (item, key) => {
     if (key === "name") return item.name;
     if (key === "acronym") return item.acronym;
@@ -220,73 +287,56 @@ export function IndicatorsPage({ indicators, loading, favorites, onToggleFav }) 
 
 export function BacktestsPage({ backtests, strategies, indicators, loading, notes, onUpdateNote, onNew }) {
   const [selected, setSelected] = useState(null);
-  const { viewStrategy, openStrategy, closeStrategy } = useStrategyDrill(strategies);
+  const { viewStrategy, closeStrategy } = useStrategyDrill(strategies);
   const [q, setQ] = useState("");
   const [strategyFilter, setStrategyFilter] = useState("");
+  const [dateFilter, setDateFilter] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [minRoi, setMinRoi] = useState("");
-  const [maxDD, setMaxDD] = useState("");
-  const [minTrades, setMinTrades] = useState("");
-  const [minWinRate, setMinWinRate] = useState("");
-
-  const enriched = useMemo(() => backtests.map(bt => ({ bt, m: calcMetrics(bt) })), [backtests]);
 
   const filtered = useMemo(() => {
-    return enriched.filter(({ bt, m }) => {
-      if (q && !bt.strategy?.name?.toLowerCase().includes(q.toLowerCase()) && !bt.id.toLowerCase().includes(q.toLowerCase())) return false;
-      if (strategyFilter && bt.strategy?.id !== strategyFilter) return false;
-      if (m) {
-        if (minRoi !== "" && m.roi < parseFloat(minRoi)) return false;
-        if (maxDD !== "" && m.maxDD * 100 > parseFloat(maxDD)) return false;
-        if (minTrades !== "" && m.totalTrades < parseInt(minTrades)) return false;
-        if (minWinRate !== "" && m.winRate * 100 < parseFloat(minWinRate)) return false;
+    return backtests.filter(bt => {
+      if (q && !bt.id.toLowerCase().includes(q.toLowerCase())) return false;
+      if (strategyFilter && bt.backtestParameters?.strategy?.id !== strategyFilter) return false;
+      if (dateFilter) {
+        const btDate = new Date(bt.createdAt * 1000).toISOString().slice(0, 10);
+        if (btDate !== dateFilter) return false;
       }
       return true;
     });
-  }, [enriched, q, strategyFilter, minRoi, maxDD, minTrades, minWinRate]);
+  }, [backtests, q, strategyFilter, dateFilter]);
 
-  const { sortKey, sortDir, toggleSort, sortItems } = useSortable("id", "desc");
+  const { sortKey, sortDir, toggleSort, sortItems } = useSortable("date", "desc");
   const sorted = useMemo(() => sortItems(filtered, (item, key) => {
-    if (key === "id") return item.bt.id;
-    if (key === "strategy") return item.bt.strategy?.name || "";
-    if (key === "trades") return item.bt.trades?.length || 0;
-    if (key === "capital") return item.bt.backtestParameters?.capital || 0;
-    if (key === "date") return item.bt.createdAt;
-    if (key === "winRate") return item.m?.winRate ?? -1;
-    if (key === "roi") return item.m?.roi ?? -Infinity;
+    const m = item.metrics;
+    if (key === "id") return item.id;
+    if (key === "trades") return m?.totalTrades ?? 0;
+    if (key === "capital") return item.backtestParameters?.capital || 0;
+    if (key === "date") return item.createdAt;
+    if (key === "winRate") return m?.winRate ?? -1;
+    if (key === "roi") return m?.totalReturn ?? -Infinity;
+    if (key === "pnl") return m?.totalPnl ?? 0;
+    if (key === "profitFactor") return m?.profitFactor ?? 0;
+    if (key === "maxDrawdown") return m?.maxDrawdown ?? 0;
     return null;
   }), [filtered, sortKey, sortDir]);
 
-  const hasActiveFilters = minRoi !== "" || maxDD !== "" || minTrades !== "" || minWinRate !== "" || strategyFilter !== "";
-  const activeCount = [minRoi, maxDD, minTrades, minWinRate, strategyFilter].filter(v => v !== "").length;
-  const clearFilters = () => { setMinRoi(""); setMaxDD(""); setMinTrades(""); setMinWinRate(""); setStrategyFilter(""); };
+  const activeCount = [strategyFilter, dateFilter].filter(v => v !== "").length;
+  const clearFilters = () => { setStrategyFilter(""); setDateFilter(""); };
 
   if (loading) return <LoadingSpinner />;
-  if (!backtests?.length) return <div className="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></svg><p>No backtests yet. Go to Strategies and run one.</p></div>;
+
 
   return (
     <div>
       <PageHeader title="Backtests" count={filtered.length} total={backtests.length} label="backtests"
         action={<button className="btn btn-primary" onClick={onNew}>{I.play} New Backtest</button>} />
-      <SearchFilterBar search={q} onSearch={setQ} placeholder="Search by strategy or ID..." showAdvanced={showAdvanced} onToggleAdvanced={() => setShowAdvanced(!showAdvanced)} activeCount={activeCount}>
+      <SearchFilterBar search={q} onSearch={setQ} placeholder="Search by ID..." showAdvanced={showAdvanced} onToggleAdvanced={() => setShowAdvanced(!showAdvanced)} activeCount={activeCount}>
         <FilterPanel activeCount={activeCount} onClear={clearFilters}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, maxWidth: 400 }}>
             <StrategyFilterField value={strategyFilter} onChange={setStrategyFilter} strategies={strategies} />
             <div className="field" style={{ marginBottom: 0 }}>
-              <label className="field-label">Min ROI (%)</label>
-              <input type="number" placeholder="e.g. 5" value={minRoi} onChange={e => setMinRoi(e.target.value)} />
-            </div>
-            <div className="field" style={{ marginBottom: 0 }}>
-              <label className="field-label">Max Drawdown (%)</label>
-              <input type="number" placeholder="e.g. 20" value={maxDD} onChange={e => setMaxDD(e.target.value)} />
-            </div>
-            <div className="field" style={{ marginBottom: 0 }}>
-              <label className="field-label">Min Trades</label>
-              <input type="number" placeholder="e.g. 10" value={minTrades} onChange={e => setMinTrades(e.target.value)} />
-            </div>
-            <div className="field" style={{ marginBottom: 0 }}>
-              <label className="field-label">Min Win Rate (%)</label>
-              <input type="number" placeholder="e.g. 50" value={minWinRate} onChange={e => setMinWinRate(e.target.value)} />
+              <label className="field-label">Date</label>
+              <input type="date" value={dateFilter} onChange={e => setDateFilter(e.target.value)} />
             </div>
           </div>
         </FilterPanel>
@@ -294,31 +344,35 @@ export function BacktestsPage({ backtests, strategies, indicators, loading, note
       {filtered.length === 0 ? <div className="no-results">No backtests match your filters.</div> : (
         <div className="table-container">
           <table><thead><tr>
-            <SortableTh sortKey="id" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>ID</SortableTh>
-            <SortableTh sortKey="strategy" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Strategy</SortableTh>
+            <SortableTh sortKey="id" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort} style={{maxWidth:120}}>ID</SortableTh>
             <SortableTh sortKey="trades" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Trades</SortableTh>
             <SortableTh sortKey="capital" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Capital</SortableTh>
-            <SortableTh sortKey="date" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Date</SortableTh>
+            <SortableTh sortKey="pnl" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>P&L</SortableTh>
             <SortableTh sortKey="winRate" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Win Rate</SortableTh>
             <SortableTh sortKey="roi" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>ROI</SortableTh>
-            <th></th>
+            <SortableTh sortKey="profitFactor" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Profit Factor</SortableTh>
+            <SortableTh sortKey="maxDrawdown" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Max Drawdown</SortableTh>
+            <SortableTh sortKey="date" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>Date</SortableTh>
           </tr></thead><tbody>
-          {sorted.map(({ bt, m }) => (
+          {sorted.map(bt => {
+            const m = bt.metrics;
+            return (
             <tr key={bt.id} style={{ cursor: "pointer" }} onClick={() => setSelected(bt)}>
-              <td className="mono" style={{ color: "var(--t3)" }}>{bt.id}</td>
-              <td style={{ fontWeight: 500 }}>{bt.strategy?.name || "Unknown Strategy"}</td>
-              <td className="mono">{bt.trades?.length || 0}</td>
+              <td className="mono" style={{ color: "var(--t3)", maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{bt.id}</td>
+              <td className="mono">{m?.totalTrades ?? 0}</td>
               <td className="mono">{fmtUSD(bt.backtestParameters?.capital)}</td>
+              <td className="mono" style={{ color: (m?.totalPnl ?? 0) >= 0 ? "var(--grn)" : "var(--red)" }}>{m ? fmtUSD(m.totalPnl) : "—"}</td>
+              <td className="mono">{m ? fmtNum(m.winRate, 1) + "%" : "—"}</td>
+              <td className="mono" style={{ color: (m?.totalReturn ?? 0) >= 0 ? "var(--grn)" : "var(--red)", fontWeight: 600 }}>{m ? (m.totalReturn >= 0 ? "+" : "") + fmtNum(m.totalReturn, 1) + "%" : "—"}</td>
+              <td className="mono" style={{ color: (m?.profitFactor ?? 0) >= 1 ? "var(--grn)" : "var(--red)" }}>{m ? (m.profitFactor === 0 ? "—" : fmtNum(m.profitFactor)) : "—"}</td>
+              <td className="mono" style={{ color: "var(--red)" }}>{m ? fmtNum(m.maxDrawdown, 2) + "%" : "—"}</td>
               <td className="mono" style={{ color: "var(--t3)" }}>{fmtDate(bt.createdAt)}</td>
-              <td className="mono">{m ? fmtPct(m.winRate) : "—"}</td>
-              <td className="mono" style={{ color: m?.roi >= 0 ? "var(--grn)" : "var(--red)", fontWeight: 600 }}>{m ? (m.roi >= 0 ? "+" : "") + fmtNum(m.roi, 1) + "%" : "—"}</td>
-              <td style={{ textAlign: "right" }}><ExportDropdown /></td>
             </tr>
-          ))}
+          );})}
           </tbody></table>
         </div>
       )}
-      <BacktestDetailModal bt={selected} open={!!selected && !viewStrategy} onClose={() => setSelected(null)} notes={notes} onUpdateNote={onUpdateNote} onViewStrategy={openStrategy} />
+      <BacktestDetailModal bt={selected} open={!!selected && !viewStrategy} onClose={() => setSelected(null)} notes={notes} onUpdateNote={onUpdateNote} />
       <StrategyDetailModal strategy={viewStrategy} open={!!viewStrategy} onClose={closeStrategy} indicators={indicators} onBack={closeStrategy} />
     </div>
   );
@@ -340,7 +394,7 @@ export function OptimizationsPage({ optimizations, strategies, indicators, loadi
     });
   }, [optimizations, q, strategyFilter]);
 
-  const { sortKey, sortDir, toggleSort, sortItems } = useSortable("id", "desc");
+  const { sortKey, sortDir, toggleSort, sortItems } = useSortable("date", "desc");
   const sorted = useMemo(() => sortItems(filtered, (item, key) => {
     if (key === "id") return item.id;
     if (key === "strategy") return item.strategy?.name || "";
@@ -364,7 +418,7 @@ export function OptimizationsPage({ optimizations, strategies, indicators, loadi
   const showingBt = !!drillBt;
 
   if (loading) return <LoadingSpinner />;
-  if (!optimizations?.length) return <div className="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1"><circle cx="12" cy="12" r="3" /></svg><p>No optimizations yet. Go to Strategies and run one.</p></div>;
+
 
   return (
     <div>
@@ -406,7 +460,7 @@ export function OptimizationsPage({ optimizations, strategies, indicators, loadi
         drillBt={drillBt}
         drillTitle={`Backtest — ${drillBt?.id}`}
         onBack={backToOpt}
-        drillContent={drillBt && <BacktestDetailContent bt={drillBt} notes={notes} onUpdateNote={onUpdateNote} onViewStrategy={openStrategy} />}
+        drillContent={drillBt && <BacktestDetailContent bt={drillBt} notes={notes} onUpdateNote={onUpdateNote} />}
       >
         {selectedOpt && <OptimizationDetailContent opt={selectedOpt} onSelectBacktest={openBt} onViewStrategy={openStrategy} />}
       </DrillOverlay>
@@ -450,7 +504,7 @@ export function WalkForwardPage({ walkforwards, strategies, indicators, loading,
     return { passing, total: w.length, passRate: passing / w.length, avgRoi, avgWR, avgSharpe };
   };
 
-  const { sortKey, sortDir, toggleSort, sortItems } = useSortable("id", "desc");
+  const { sortKey, sortDir, toggleSort, sortItems } = useSortable("date", "desc");
   const enrichedFiltered = useMemo(() => filtered.map(wf => ({ wf, summary: getWfSummary(wf) })), [filtered]);
   const sorted = useMemo(() => sortItems(enrichedFiltered, (item, key) => {
     if (key === "id") return item.wf.id;
@@ -479,12 +533,7 @@ export function WalkForwardPage({ walkforwards, strategies, indicators, loading,
         </FilterPanel>
       </SearchFilterBar>
 
-      {!walkforwards.length ? (
-        <div className="empty-state">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1"><path d="M2 20h20" /><path d="M5 20v-8l4 4 4-8 4 4 3-6" /></svg>
-          <p>No walk-forward validations yet. Run one to test if your strategy survives out-of-sample.</p>
-        </div>
-      ) : filtered.length === 0 ? <div className="no-results">No validations match your filters.</div> : (
+      {filtered.length === 0 ? <div className="no-results">No validations match your filters.</div> : (
         <div className="table-container">
           <table><thead><tr>
             <SortableTh sortKey="id" currentKey={sortKey} currentDir={sortDir} onSort={toggleSort}>ID</SortableTh>
@@ -602,7 +651,7 @@ export function WalkForwardPage({ walkforwards, strategies, indicators, loading,
         drillBt={drillBt}
         drillTitle={`Window Backtest — ${drillBt?.id}`}
         onBack={backToWf}
-        drillContent={drillBt && <BacktestDetailContent bt={drillBt} notes={notes} onUpdateNote={onUpdateNote} onViewStrategy={openStrategy} />}
+        drillContent={drillBt && <BacktestDetailContent bt={drillBt} notes={notes} onUpdateNote={onUpdateNote} />}
       >
         {selected && <WalkForwardDetailContent wf={selected} onSelectWindow={(w) => setDrillBt(w.backtest)} onViewStrategy={openStrategy} />}
       </DrillOverlay>

@@ -20,7 +20,7 @@ func NewHttpServer(serviceName string, handler http.Handler, jwtService jwt.JwtS
 	// Apply middleware chain
 	middlewareChain := MiddlewareChain(
 		CorsMiddleware(),
-		JwtMiddleware(jwtService, skipAuth),
+		// JwtMiddleware(jwtService, skipAuth),
 		PrometheusMiddleware(serviceName),
 	)
 	handler = middlewareChain(handler)

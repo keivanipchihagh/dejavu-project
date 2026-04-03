@@ -77,9 +77,9 @@ const MOCK = {
   symbols: [{ id: 1, name: "BTC/USDT" }, { id: 2, name: "ETH/USDT" }, { id: 3, name: "SOL/USDT" }],
   intervals: [{ id: "1m", name: "1 Minute" }, { id: "5m", name: "5 Minutes" }, { id: "15m", name: "15 Minutes" }, { id: "1h", name: "1 Hour" }, { id: "4h", name: "4 Hours" }, { id: "1d", name: "1 Day" }],
   backtests: [
-    { ...generateBacktestWithTrades("bt-001", 24, 10000, 0.1, 1711900000), strategy: { id: "1", name: "RSI Overbought/Oversold", acronym: "RSI-OB" } },
-    { ...generateBacktestWithTrades("bt-002", 18, 5000, 0.05, 1711800000), strategy: { id: "2", name: "MACD Crossover", acronym: "MACD-X" } },
-    { ...generateBacktestWithTrades("bt-003", 32, 20000, 0.1, 1711700000), strategy: { id: "5", name: "EMA Crossover", acronym: "EMA-X" } },
+    { ...generateBacktestWithTrades("bt-001", 24, 10000, 0.1, 1711900000), backtestParameters: { capital: 10000, commissionPtc: 0.1, strategy: { id: "1", name: "RSI Overbought/Oversold", acronym: "RSI-OB" } } },
+    { ...generateBacktestWithTrades("bt-002", 18, 5000, 0.05, 1711800000), backtestParameters: { capital: 5000, commissionPtc: 0.05, strategy: { id: "2", name: "MACD Crossover", acronym: "MACD-X" } } },
+    { ...generateBacktestWithTrades("bt-003", 32, 20000, 0.1, 1711700000), backtestParameters: { capital: 20000, commissionPtc: 0.1, strategy: { id: "5", name: "EMA Crossover", acronym: "EMA-X" } } },
   ],
   optimizations: [
     {
@@ -134,9 +134,9 @@ async function fetchJson(path) {
   return res.json();
 }
 
-/** Indicators and strategies always load from the backend so the pages stay in sync with Artemis. Other paths use mock when USE_MOCK is true. */
+/** Indicators, strategies, and backtests always load from the backend. Other paths use mock when USE_MOCK is true. */
 export async function api(path) {
-  if (path === "/indicators" || path === "/strategies") return fetchJson(path);
+  if (path === "/indicators" || path === "/strategies" || path === "/backtests") return fetchJson(path);
   if (USE_MOCK) return mockApi(path);
   return fetchJson(path);
 }

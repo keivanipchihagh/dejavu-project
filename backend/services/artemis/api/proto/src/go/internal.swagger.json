@@ -450,6 +450,65 @@
         "createdAt": {
           "type": "string",
           "format": "int64"
+        },
+        "metrics": {
+          "$ref": "#/definitions/artemisBacktestMetrics"
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisPosition"
+          }
+        }
+      }
+    },
+    "artemisBacktestMetrics": {
+      "type": "object",
+      "properties": {
+        "totalTrades": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "winningTrades": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "losingTrades": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "winRate": {
+          "type": "number",
+          "format": "double"
+        },
+        "totalPnl": {
+          "type": "number",
+          "format": "double"
+        },
+        "totalReturn": {
+          "type": "number",
+          "format": "double"
+        },
+        "avgTradePnl": {
+          "type": "number",
+          "format": "double"
+        },
+        "profitFactor": {
+          "type": "number",
+          "format": "double"
+        },
+        "largestWin": {
+          "type": "number",
+          "format": "double"
+        },
+        "largestLoss": {
+          "type": "number",
+          "format": "double"
+        },
+        "maxDrawdown": {
+          "type": "number",
+          "format": "double"
         }
       }
     },
@@ -463,6 +522,17 @@
         "commissionPtc": {
           "type": "number",
           "format": "double"
+        },
+        "slippage": {
+          "type": "number",
+          "format": "double"
+        },
+        "riskPerTrade": {
+          "type": "number",
+          "format": "double"
+        },
+        "strategy": {
+          "$ref": "#/definitions/artemisStrategy"
         }
       }
     },
@@ -743,6 +813,82 @@
         }
       }
     },
+    "artemisOrder": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/artemisOrderSide"
+        },
+        "type": {
+          "$ref": "#/definitions/artemisOrderType"
+        },
+        "status": {
+          "$ref": "#/definitions/artemisOrderStatus"
+        },
+        "quantity": {
+          "type": "number",
+          "format": "double"
+        },
+        "price": {
+          "type": "number",
+          "format": "double"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
+        },
+        "filledAt": {
+          "type": "string",
+          "format": "int64"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "int64"
+        },
+        "trades": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisTrade"
+          }
+        }
+      }
+    },
+    "artemisOrderSide": {
+      "type": "string",
+      "enum": [
+        "ORDER_SIDE_UNSPECIFIED",
+        "ORDER_SIDE_BUY",
+        "ORDER_SIDE_SELL"
+      ],
+      "default": "ORDER_SIDE_UNSPECIFIED"
+    },
+    "artemisOrderStatus": {
+      "type": "string",
+      "enum": [
+        "ORDER_STATUS_UNSPECIFIED",
+        "ORDER_STATUS_PENDING",
+        "ORDER_STATUS_FILLED",
+        "ORDER_STATUS_CANCELLED",
+        "ORDER_STATUS_REJECTED",
+        "ORDER_STATUS_EXPIRED"
+      ],
+      "default": "ORDER_STATUS_UNSPECIFIED"
+    },
+    "artemisOrderType": {
+      "type": "string",
+      "enum": [
+        "ORDER_TYPE_UNSPECIFIED",
+        "ORDER_TYPE_MARKET",
+        "ORDER_TYPE_LIMIT",
+        "ORDER_TYPE_STOP",
+        "ORDER_TYPE_STOP_LIMIT"
+      ],
+      "default": "ORDER_TYPE_UNSPECIFIED"
+    },
     "artemisParameter": {
       "type": "object",
       "properties": {
@@ -787,6 +933,36 @@
         "PARAMETER_SELECT"
       ],
       "default": "PARAMETER_TYPE_UNSPECIFIED"
+    },
+    "artemisPosition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "entryOrder": {
+          "$ref": "#/definitions/artemisOrder"
+        },
+        "exitOrder": {
+          "$ref": "#/definitions/artemisOrder"
+        },
+        "pnl": {
+          "type": "number",
+          "format": "double"
+        },
+        "pnlPct": {
+          "type": "number",
+          "format": "double"
+        },
+        "openedAt": {
+          "type": "string",
+          "format": "int64"
+        },
+        "closedAt": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
     },
     "artemisRunBacktestRequest": {
       "type": "object",
@@ -995,6 +1171,33 @@
         },
         "name": {
           "type": "string"
+        }
+      }
+    },
+    "artemisTrade": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/artemisOrderSide"
+        },
+        "quantity": {
+          "type": "number",
+          "format": "double"
+        },
+        "price": {
+          "type": "number",
+          "format": "double"
+        },
+        "commission": {
+          "type": "number",
+          "format": "double"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
         }
       }
     },

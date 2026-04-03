@@ -118,6 +118,12 @@ func (h *Handler) ListBacktests(ctx context.Context) ([]models.Backtest, error) 
 
 // RunBacktest runs a backtest
 func (h *Handler) RunBacktest(ctx context.Context, strategyId string, parameters *structpb.Struct, backtestParameters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Backtest, error) {
+	// Look up strategy and attach to parameters
+	strategy, ok := strategies.Registry[strategyId]
+	if !ok {
+		return nil, pkg.ErrStrategyNotFound
+	}
+	backtestParameters.Strategy = strategy.BaseStrategy
 	// Run strategy
 	signals, err := h.RunStrategy(ctx, strategyId, parameters, candlesticks)
 	if err != nil {

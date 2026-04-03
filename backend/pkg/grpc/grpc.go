@@ -22,7 +22,7 @@ func NewGrpcServer(serviceName string, jwtService jwt.JwtService, skipAuth SkipA
 
 	server := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
-			unaryJwtInterceptor(jwtService, skipAuth),
+			// unaryJwtInterceptor(jwtService, skipAuth),
 			unaryPrometheusInterceptor(serviceName, metrics),
 		),
 	)

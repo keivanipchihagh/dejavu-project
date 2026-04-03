@@ -24,7 +24,69 @@ func backtestParametersToProto(backtestParameters models.BacktestParameters) *pb
 	return &pb.BacktestParameters{
 		Capital:       backtestParameters.Capital,
 		CommissionPtc: backtestParameters.CommissionPtc,
+		Slippage:      backtestParameters.Slippage,
+		RiskPerTrade:  backtestParameters.RiskPerTrade,
+		Strategy:      strategyToProto(&backtestParameters.Strategy),
 	}
+}
+
+// metricsToProto converts backtest metrics model to proto
+func metricsToProto(m models.BacktestMetrics) *pb.BacktestMetrics {
+	return &pb.BacktestMetrics{
+		TotalTrades:   int32(m.TotalTrades),
+		WinningTrades: int32(m.WinningTrades),
+		LosingTrades:  int32(m.LosingTrades),
+		WinRate:       m.WinRate,
+		TotalPnl:      m.TotalPnL,
+		TotalReturn:   m.TotalReturn,
+		AvgTradePnl:   m.AvgTradePnL,
+		ProfitFactor:  m.ProfitFactor,
+		LargestWin:    m.LargestWin,
+		LargestLoss:   m.LargestLoss,
+		MaxDrawdown:   m.MaxDrawdown,
+	}
+}
+
+// orderToProto converts order model to proto
+func orderToProto(order models.Order) *pb.Order {
+	o := &pb.Order{
+		Id:        order.Id.String(),
+		Side:      pb.OrderSide(order.Side + 1),
+		Type:      pb.OrderType(order.Type + 1),
+		Status:    pb.OrderStatus(order.Status + 1),
+		Quantity:  order.Quantity,
+		Price:     order.Price,
+		CreatedAt: order.CreatedAt.Unix(),
+	}
+	if order.FilledAt != nil {
+		o.FilledAt = order.FilledAt.Unix()
+	}
+	return o
+}
+
+// positionToProto converts position model to proto
+func positionToProto(position models.Position) *pb.Position {
+	p := &pb.Position{
+		Id:         position.Id.String(),
+		EntryOrder: orderToProto(position.EntryOrder),
+		Pnl:        position.PnL,
+		PnlPct:     position.PnLPct,
+		OpenedAt:   position.OpenedAt.Unix(),
+	}
+	if position.ExitOrder != nil {
+		p.ExitOrder = orderToProto(*position.ExitOrder)
+	}
+	if position.ClosedAt != nil {
+		p.ClosedAt = position.ClosedAt.Unix()
+	}
+	return p
+}
+
+// positionsToProto converts position models to proto
+func positionsToProto(positions []models.Position) []*pb.Position {
+	return lo.Map(positions, func(p models.Position, _ int) *pb.Position {
+		return positionToProto(p)
+	})
 }
 
 // backtestToProto converts backtest model to proto
@@ -38,11 +100,15 @@ func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 		candlesticks = append(candlesticks, candlestickToProto(candlestick))
 	}
 
+	metrics := backtest.Metrics()
+
 	return &pb.Backtest{
 		Id:                 backtest.Id.String(),
 		Candlesticks:       candlesticks,
 		BacktestParameters: backtestParametersToProto(backtest.Parameters),
 		CreatedAt:          backtest.CreatedAt.Unix(),
+		Metrics:            metricsToProto(metrics),
+		Positions:          positionsToProto(backtest.Positions),
 	}
 }
 
