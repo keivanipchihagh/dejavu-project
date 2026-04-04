@@ -151,9 +151,6 @@ services:
       start_period: 10s
     volumes:
       - ./.volume/timescaledb:/var/lib/postgresql/data
-      - ./.backups/pgdumps:/backups
-      - ./scripts:/scripts
-    command: ["/bin/sh", "-c", "echo '0 * * * * /bin/sh /scripts/pg/dump.sh' > /etc/crontabs/root && crond && exec docker-entrypoint.sh postgres"]
     networks:
       - dejavu
     mem_limit: 32MiB

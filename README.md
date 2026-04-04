@@ -2,27 +2,28 @@
 
 [![CI](https://github.com/keivanipchihagh/dejavu-project/actions/workflows/ci.yaml/badge.svg)](https://github.com/keivanipchihagh/dejavu-project/actions/workflows/ci.yaml)
 
+## Table of Content
+
+- [Agentic Coding](#agentic-coding)
+- [License](#license)
+
 ### Agentic Coding
 
-#### Setup GitHub MCPs
-Features are implemented based on GitHub issues. In order for agents to access Issues, Add GitHub PAT:
-
-##### Claude Setup:
-```
-claude mcp add --transport http github https://api.githubcopilot.com/mcp/ --header "Authorization: Bearer PAT"
-```
-
-##### Cursor Setup:
-Create the following file `.cursor/mcp.json`:
+To enable connectivity with GitHub MCP servers, create the files `.cursor/mcp.json` (for Cursor) and `.claude/mcp.json` (for Claude):
 ```
 {
-    "mcpServers": {
-      "github": {
-        "url": "https://api.githubcopilot.com/mcp/",
-        "headers": {
-          "Authorization": "Bearer PAT"
-        }
+  "mcpServers": {
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer GITHUB_PAT"
       }
     }
   }
+}
 ```
+
+> NOTE: Only select the tools essential for your current context to maintain clarity.
+
+## License
+This project is **proprietary** and **closed-source**. It is not licensed for public use. See [LICENSE](LICENSE).
