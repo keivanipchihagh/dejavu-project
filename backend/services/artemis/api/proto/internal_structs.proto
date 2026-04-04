@@ -196,3 +196,9 @@ message BacktestParameters {
     double risk_per_trade = 4;
     Strategy strategy     = 5;
 }
+
+message Wishlist {
+    string id         = 1;
+    string email      = 2;
+    int64  created_at = 3;
+}

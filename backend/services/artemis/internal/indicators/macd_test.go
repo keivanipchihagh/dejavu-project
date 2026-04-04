@@ -99,7 +99,7 @@ func TestMacd_Values(t *testing.T) {
 	assert.NoError(t, err)
 
 	// Indices 0..3 of MACD should be 0 (slow period - 1 = 4, so valid from index 4)
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		assert.Equal(t, 0.0, output.Macd[i], "MACD should be 0 at index %d", i)
 	}
 
@@ -115,7 +115,7 @@ func TestMacd_Values(t *testing.T) {
 
 	// Signal should be ~1.0 as well (EMA of constant 1.0 = 1.0)
 	// Signal starts at index 4 + 3 - 1 = 6
-	for i := 0; i < 6; i++ {
+	for i := range 6 {
 		assert.Equal(t, 0.0, output.Signal[i], "Signal should be 0 at index %d", i)
 	}
 	for i := 6; i < 10; i++ {

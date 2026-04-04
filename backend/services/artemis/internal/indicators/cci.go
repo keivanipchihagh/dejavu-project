@@ -50,7 +50,7 @@ func (c *Cci) Run(parameters CciParameters, candlesticks []models.CandleStick) (
 
 	// Typical price
 	tp := make([]float64, n)
-	for j := 0; j < n; j++ {
+	for j := range n {
 		tp[j] = (highs[j] + lows[j] + closes[j]) / 3.0
 	}
 

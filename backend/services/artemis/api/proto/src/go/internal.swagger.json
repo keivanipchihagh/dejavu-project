@@ -421,6 +421,40 @@
           "ArtemisService"
         ]
       }
+    },
+    "/api/v1/wishlists": {
+      "post": {
+        "summary": "Wishlist",
+        "operationId": "ArtemisService_CreateWishlist",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/artemisCreateWishlistRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
     }
   },
   "definitions": {
@@ -609,6 +643,17 @@
           "format": "int64"
         }
       }
+    },
+    "artemisCreateWishlistRequest": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "email"
+      ]
     },
     "artemisGetBacktestResponse": {
       "type": "object",

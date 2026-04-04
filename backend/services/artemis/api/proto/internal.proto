@@ -95,6 +95,13 @@ service ArtemisService {
             get: "/api/v1/intervals"
         };
     }
+    // Wishlist
+    rpc CreateWishlist (CreateWishlistRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/v1/wishlists"
+            body: "*"
+        };
+    }
     // Health
     rpc Health (google.protobuf.Empty) returns (google.protobuf.Empty) {
         option (google.api.http) = {
@@ -252,4 +259,12 @@ message ListBrokersResponse {
 
 message ListSymbolsResponse {
     repeated Symbol symbols = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: CreateWishlist
+//-----------------------------------------------------------------------------
+
+message CreateWishlistRequest {
+    string email = 1 [(google.api.field_behavior) = REQUIRED];
 }

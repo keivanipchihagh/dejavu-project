@@ -36,6 +36,26 @@ func (m *MockArtemisServiceClient) EXPECT() *MockArtemisServiceClientMockRecorde
 	return m.recorder
 }
 
+// CreateWishlist mocks base method.
+func (m *MockArtemisServiceClient) CreateWishlist(ctx context.Context, in *CreateWishlistRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "CreateWishlist", varargs...)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateWishlist indicates an expected call of CreateWishlist.
+func (mr *MockArtemisServiceClientMockRecorder) CreateWishlist(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateWishlist", reflect.TypeOf((*MockArtemisServiceClient)(nil).CreateWishlist), varargs...)
+}
+
 // GetBacktest mocks base method.
 func (m *MockArtemisServiceClient) GetBacktest(ctx context.Context, in *GetBacktestRequest, opts ...grpc.CallOption) (*GetBacktestResponse, error) {
 	m.ctrl.T.Helper()
@@ -357,6 +377,21 @@ func NewMockArtemisServiceServer(ctrl *gomock.Controller) *MockArtemisServiceSer
 // EXPECT returns an object that allows the caller to indicate expected use.
 func (m *MockArtemisServiceServer) EXPECT() *MockArtemisServiceServerMockRecorder {
 	return m.recorder
+}
+
+// CreateWishlist mocks base method.
+func (m *MockArtemisServiceServer) CreateWishlist(arg0 context.Context, arg1 *CreateWishlistRequest) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateWishlist", arg0, arg1)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateWishlist indicates an expected call of CreateWishlist.
+func (mr *MockArtemisServiceServerMockRecorder) CreateWishlist(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateWishlist", reflect.TypeOf((*MockArtemisServiceServer)(nil).CreateWishlist), arg0, arg1)
 }
 
 // GetBacktest mocks base method.

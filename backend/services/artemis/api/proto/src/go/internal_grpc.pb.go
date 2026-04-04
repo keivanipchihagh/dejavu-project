@@ -36,6 +36,7 @@ const (
 	ArtemisService_ListBrokers_FullMethodName       = "/artemis.ArtemisService/ListBrokers"
 	ArtemisService_ListSymbols_FullMethodName       = "/artemis.ArtemisService/ListSymbols"
 	ArtemisService_ListIntervals_FullMethodName     = "/artemis.ArtemisService/ListIntervals"
+	ArtemisService_CreateWishlist_FullMethodName    = "/artemis.ArtemisService/CreateWishlist"
 	ArtemisService_Health_FullMethodName            = "/artemis.ArtemisService/Health"
 )
 
@@ -65,6 +66,8 @@ type ArtemisServiceClient interface {
 	ListSymbols(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListSymbolsResponse, error)
 	// Intervals
 	ListIntervals(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIntervalsResponse, error)
+	// Wishlist
+	CreateWishlist(ctx context.Context, in *CreateWishlistRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Health
 	Health(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
@@ -217,6 +220,16 @@ func (c *artemisServiceClient) ListIntervals(ctx context.Context, in *emptypb.Em
 	return out, nil
 }
 
+func (c *artemisServiceClient) CreateWishlist(ctx context.Context, in *CreateWishlistRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ArtemisService_CreateWishlist_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *artemisServiceClient) Health(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
@@ -253,6 +266,8 @@ type ArtemisServiceServer interface {
 	ListSymbols(context.Context, *emptypb.Empty) (*ListSymbolsResponse, error)
 	// Intervals
 	ListIntervals(context.Context, *emptypb.Empty) (*ListIntervalsResponse, error)
+	// Wishlist
+	CreateWishlist(context.Context, *CreateWishlistRequest) (*emptypb.Empty, error)
 	// Health
 	Health(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	mustEmbedUnimplementedArtemisServiceServer()
@@ -303,6 +318,9 @@ func (UnimplementedArtemisServiceServer) ListSymbols(context.Context, *emptypb.E
 }
 func (UnimplementedArtemisServiceServer) ListIntervals(context.Context, *emptypb.Empty) (*ListIntervalsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListIntervals not implemented")
+}
+func (UnimplementedArtemisServiceServer) CreateWishlist(context.Context, *CreateWishlistRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateWishlist not implemented")
 }
 func (UnimplementedArtemisServiceServer) Health(context.Context, *emptypb.Empty) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Health not implemented")
@@ -572,6 +590,24 @@ func _ArtemisService_ListIntervals_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ArtemisService_CreateWishlist_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateWishlistRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).CreateWishlist(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_CreateWishlist_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).CreateWishlist(ctx, req.(*CreateWishlistRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ArtemisService_Health_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(emptypb.Empty)
 	if err := dec(in); err != nil {
@@ -652,6 +688,10 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListIntervals",
 			Handler:    _ArtemisService_ListIntervals_Handler,
+		},
+		{
+			MethodName: "CreateWishlist",
+			Handler:    _ArtemisService_CreateWishlist_Handler,
 		},
 		{
 			MethodName: "Health",

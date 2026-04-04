@@ -25,6 +25,7 @@ type Handler struct {
 	intervalRepo     repositories.IntervalRepository
 	backtestRepo     repositories.BacktestRepository
 	optimizationRepo repositories.OptimizationRepository
+	wishlistRepo     repositories.WishlistRepository
 	logger           *logrus.Entry
 }
 
@@ -35,6 +36,7 @@ func NewHandler(
 	intervalRepo repositories.IntervalRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
+	wishlistRepo repositories.WishlistRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -43,6 +45,7 @@ func NewHandler(
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
+		wishlistRepo:     wishlistRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }
@@ -198,4 +201,9 @@ func (h *Handler) RunIndicator(ctx context.Context, id string, parameters *struc
 		return nil, err
 	}
 	return output, err
+}
+
+// CreateWishlist creates a new wishlist entry
+func (h *Handler) CreateWishlist(ctx context.Context, wishlist models.Wishlist) error {
+	return h.wishlistRepo.Create(ctx, wishlist)
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/Logo.jsx";
+import { API_BASE } from "../api/client.js";
 
 const stats = [
   { value: "99.9%", label: "Tick Accuracy" },
@@ -59,6 +60,32 @@ function AuthModal({ mode, onClose, onSwitch }) {
 
 export default function LandingPage() {
   const [authMode, setAuthMode] = useState(null);
+  const [waitlistEmail, setWaitlistEmail] = useState("");
+  const [waitlistStatus, setWaitlistStatus] = useState(null); // "loading" | "success" | "error"
+  const [waitlistMsg, setWaitlistMsg] = useState("");
+
+  const handleWaitlistSubmit = async (e) => {
+    e.preventDefault();
+    if (!waitlistEmail) return;
+    setWaitlistStatus("loading");
+    try {
+      const res = await fetch(`${API_BASE}/wishlists`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: waitlistEmail }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.message || `API ${res.status}`);
+      }
+      setWaitlistStatus("success");
+      setWaitlistMsg("You're on the list! We'll be in touch.");
+      setWaitlistEmail("");
+    } catch (err) {
+      setWaitlistStatus("error");
+      setWaitlistMsg(err.message);
+    }
+  };
 
   return (
     <div className="landing">
@@ -104,6 +131,39 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Waitlist */}
+      <section className="landing-waitlist">
+        <div className="landing-waitlist-inner">
+          <h2 className="landing-waitlist-title">Join the Waitlist</h2>
+          <p className="landing-waitlist-desc">
+            Be the first to know when we launch. Get early access to institutional-grade
+            strategy optimization tools.
+          </p>
+          <form className="landing-waitlist-form" onSubmit={handleWaitlistSubmit}>
+            <input
+              type="email"
+              className="landing-waitlist-input"
+              placeholder="you@example.com"
+              value={waitlistEmail}
+              onChange={(e) => setWaitlistEmail(e.target.value)}
+              required
+            />
+            <button
+              type="submit"
+              className="landing-btn-start"
+              disabled={waitlistStatus === "loading"}
+            >
+              {waitlistStatus === "loading" ? "Joining..." : "Join Waitlist"}
+            </button>
+          </form>
+          {waitlistMsg && (
+            <p className={`landing-waitlist-msg ${waitlistStatus === "success" ? "success" : "error"}`}>
+              {waitlistMsg}
+            </p>
+          )}
         </div>
       </section>
 

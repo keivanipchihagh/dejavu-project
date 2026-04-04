@@ -8,6 +8,7 @@ import (
 )
 
 var (
+	InternalError = status.Error(codes.Internal, "oops! something went wrong")
 	// Parameter
 	ErrInvalidParameters = status.Error(codes.InvalidArgument, "invalid parameters")
 	// OrderStatus
@@ -34,4 +35,6 @@ var (
 	ErrSymbolNotFound = status.Error(codes.NotFound, "symbol not found")
 	// Interval
 	ErrIntervalNotFound = status.Error(codes.NotFound, "interval not found")
+	// Wishlist
+	ErrWishlistInvalidEmail = status.Error(codes.InvalidArgument, "invalid email address")
 )
