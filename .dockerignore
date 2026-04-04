@@ -1,7 +1,11 @@
 .git
+.github
+.cursor
+.claude
+
 *.log
+
 ./vendor
+
 frontend/node_modules
 frontend/dist
-**/.env
-**/.env.*
