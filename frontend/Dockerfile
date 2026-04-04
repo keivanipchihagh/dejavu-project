@@ -1,4 +1,4 @@
-# Stage 1: Vite production build
+# Vite production build
 FROM node:24-alpine AS build
 WORKDIR /app
 
@@ -10,7 +10,7 @@ ARG VITE_API_BASE=/api/v1
 ENV VITE_API_BASE=$VITE_API_BASE
 RUN npm run build
 
-# Stage 2: serve static dist + proxy /api
+# Serve static dist + proxy /api
 FROM node:24-alpine AS production
 WORKDIR /app
 ENV NODE_ENV=production
