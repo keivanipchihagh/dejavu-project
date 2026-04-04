@@ -8,6 +8,4 @@ coverage_file="$coverage_dir/coverage.out"
 mkdir -p "$coverage_dir"
 
 go test -v -coverprofile="$coverage_file" -covermode=atomic ./backend/services/...
-
-echo "Coverage report generated: $coverage_file"
 echo "Tests completed."

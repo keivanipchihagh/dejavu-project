@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "$0")/../backend"
+
 # Ensure mockgen is on PATH (GOPATH/bin or GOBIN)
 export PATH="$(go env GOPATH)/bin:$(go env GOBIN):$PATH"
 

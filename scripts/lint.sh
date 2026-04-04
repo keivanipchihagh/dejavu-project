@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Running Go Fix"
-go fix ./...
-echo "Fixing completed."
+cd "$(dirname "$0")/../backend"
 
-echo "Running Go vet"
+go fix ./...
 go vet ./...
-echo "Linting completed."
+echo "Linting and vetting completed."
