@@ -69,7 +69,7 @@ export default function LandingPage() {
     if (!waitlistEmail) return;
     setWaitlistStatus("loading");
     try {
-      const res = await fetch(`${API_BASE}/wishlists`, {
+      const res = await fetch(`${API_BASE}/wishlists/create`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: waitlistEmail }),

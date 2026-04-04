@@ -16,7 +16,37 @@
     "application/json"
   ],
   "paths": {
-    "/api/v1/backtests": {
+    "/api/v1/backtests/get/{id}": {
+      "get": {
+        "operationId": "ArtemisService_GetBacktest",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisGetBacktestResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/backtests/list": {
       "get": {
         "operationId": "ArtemisService_ListBacktests",
         "responses": {
@@ -71,37 +101,7 @@
         ]
       }
     },
-    "/api/v1/backtests/{id}": {
-      "get": {
-        "operationId": "ArtemisService_GetBacktest",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/artemisGetBacktestResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "tags": [
-          "ArtemisService"
-        ]
-      }
-    },
-    "/api/v1/brokers": {
+    "/api/v1/brokers/list": {
       "get": {
         "summary": "Brokers",
         "operationId": "ArtemisService_ListBrokers",
@@ -124,7 +124,7 @@
         ]
       }
     },
-    "/api/v1/candlesticks": {
+    "/api/v1/candlesticks/list": {
       "post": {
         "summary": "Candlesticks",
         "operationId": "ArtemisService_ListCandlesticks",
@@ -181,7 +181,7 @@
         ]
       }
     },
-    "/api/v1/indicators": {
+    "/api/v1/indicators/list": {
       "get": {
         "summary": "Indicators",
         "operationId": "ArtemisService_ListIndicators",
@@ -236,7 +236,7 @@
         ]
       }
     },
-    "/api/v1/intervals": {
+    "/api/v1/intervals/list": {
       "get": {
         "summary": "Intervals",
         "operationId": "ArtemisService_ListIntervals",
@@ -259,7 +259,37 @@
         ]
       }
     },
-    "/api/v1/optimizations": {
+    "/api/v1/optimizations/get/{id}": {
+      "get": {
+        "operationId": "ArtemisService_GetOptimization",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisGetOptimizationResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/optimizations/list": {
       "get": {
         "summary": "Optimizations",
         "operationId": "ArtemisService_ListOptimizations",
@@ -314,37 +344,7 @@
         ]
       }
     },
-    "/api/v1/optimizations/{id}": {
-      "get": {
-        "operationId": "ArtemisService_GetOptimization",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/artemisGetOptimizationResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "tags": [
-          "ArtemisService"
-        ]
-      }
-    },
-    "/api/v1/strategies": {
+    "/api/v1/strategies/list": {
       "get": {
         "summary": "Strategies",
         "operationId": "ArtemisService_ListStrategies",
@@ -399,7 +399,7 @@
         ]
       }
     },
-    "/api/v1/symbols": {
+    "/api/v1/symbols/list": {
       "get": {
         "summary": "Symbols",
         "operationId": "ArtemisService_ListSymbols",
@@ -422,7 +422,7 @@
         ]
       }
     },
-    "/api/v1/wishlists": {
+    "/api/v1/wishlists/create": {
       "post": {
         "summary": "Wishlist",
         "operationId": "ArtemisService_CreateWishlist",

@@ -475,7 +475,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/GetBacktest", runtime.WithHTTPPathPattern("/api/v1/backtests/{id}"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/GetBacktest", runtime.WithHTTPPathPattern("/api/v1/backtests/get/{id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -500,7 +500,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListBacktests", runtime.WithHTTPPathPattern("/api/v1/backtests"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListBacktests", runtime.WithHTTPPathPattern("/api/v1/backtests/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -525,7 +525,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListCandlesticks", runtime.WithHTTPPathPattern("/api/v1/candlesticks"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListCandlesticks", runtime.WithHTTPPathPattern("/api/v1/candlesticks/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -550,7 +550,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListOptimizations", runtime.WithHTTPPathPattern("/api/v1/optimizations"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListOptimizations", runtime.WithHTTPPathPattern("/api/v1/optimizations/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -575,7 +575,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/GetOptimization", runtime.WithHTTPPathPattern("/api/v1/optimizations/{id}"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/GetOptimization", runtime.WithHTTPPathPattern("/api/v1/optimizations/get/{id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -625,7 +625,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListIndicators", runtime.WithHTTPPathPattern("/api/v1/indicators"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListIndicators", runtime.WithHTTPPathPattern("/api/v1/indicators/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -675,7 +675,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListStrategies", runtime.WithHTTPPathPattern("/api/v1/strategies"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListStrategies", runtime.WithHTTPPathPattern("/api/v1/strategies/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -725,7 +725,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListBrokers", runtime.WithHTTPPathPattern("/api/v1/brokers"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListBrokers", runtime.WithHTTPPathPattern("/api/v1/brokers/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -750,7 +750,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListSymbols", runtime.WithHTTPPathPattern("/api/v1/symbols"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListSymbols", runtime.WithHTTPPathPattern("/api/v1/symbols/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -775,7 +775,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListIntervals", runtime.WithHTTPPathPattern("/api/v1/intervals"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListIntervals", runtime.WithHTTPPathPattern("/api/v1/intervals/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -800,7 +800,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/CreateWishlist", runtime.WithHTTPPathPattern("/api/v1/wishlists"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/CreateWishlist", runtime.WithHTTPPathPattern("/api/v1/wishlists/create"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -911,7 +911,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/GetBacktest", runtime.WithHTTPPathPattern("/api/v1/backtests/{id}"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/GetBacktest", runtime.WithHTTPPathPattern("/api/v1/backtests/get/{id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -933,7 +933,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListBacktests", runtime.WithHTTPPathPattern("/api/v1/backtests"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListBacktests", runtime.WithHTTPPathPattern("/api/v1/backtests/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -955,7 +955,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListCandlesticks", runtime.WithHTTPPathPattern("/api/v1/candlesticks"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListCandlesticks", runtime.WithHTTPPathPattern("/api/v1/candlesticks/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -977,7 +977,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListOptimizations", runtime.WithHTTPPathPattern("/api/v1/optimizations"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListOptimizations", runtime.WithHTTPPathPattern("/api/v1/optimizations/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -999,7 +999,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/GetOptimization", runtime.WithHTTPPathPattern("/api/v1/optimizations/{id}"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/GetOptimization", runtime.WithHTTPPathPattern("/api/v1/optimizations/get/{id}"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1043,7 +1043,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListIndicators", runtime.WithHTTPPathPattern("/api/v1/indicators"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListIndicators", runtime.WithHTTPPathPattern("/api/v1/indicators/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1087,7 +1087,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListStrategies", runtime.WithHTTPPathPattern("/api/v1/strategies"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListStrategies", runtime.WithHTTPPathPattern("/api/v1/strategies/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1131,7 +1131,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListBrokers", runtime.WithHTTPPathPattern("/api/v1/brokers"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListBrokers", runtime.WithHTTPPathPattern("/api/v1/brokers/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1153,7 +1153,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListSymbols", runtime.WithHTTPPathPattern("/api/v1/symbols"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListSymbols", runtime.WithHTTPPathPattern("/api/v1/symbols/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1175,7 +1175,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListIntervals", runtime.WithHTTPPathPattern("/api/v1/intervals"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListIntervals", runtime.WithHTTPPathPattern("/api/v1/intervals/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1197,7 +1197,7 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/CreateWishlist", runtime.WithHTTPPathPattern("/api/v1/wishlists"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/CreateWishlist", runtime.WithHTTPPathPattern("/api/v1/wishlists/create"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
@@ -1241,33 +1241,33 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 var (
 	pattern_ArtemisService_RunBacktest_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "backtests", "run"}, ""))
 
-	pattern_ArtemisService_GetBacktest_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3}, []string{"api", "v1", "backtests", "id"}, ""))
+	pattern_ArtemisService_GetBacktest_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 1, 0, 4, 1, 5, 4}, []string{"api", "v1", "backtests", "get", "id"}, ""))
 
-	pattern_ArtemisService_ListBacktests_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "backtests"}, ""))
+	pattern_ArtemisService_ListBacktests_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "backtests", "list"}, ""))
 
-	pattern_ArtemisService_ListCandlesticks_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "candlesticks"}, ""))
+	pattern_ArtemisService_ListCandlesticks_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "candlesticks", "list"}, ""))
 
-	pattern_ArtemisService_ListOptimizations_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "optimizations"}, ""))
+	pattern_ArtemisService_ListOptimizations_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "optimizations", "list"}, ""))
 
-	pattern_ArtemisService_GetOptimization_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 1, 0, 4, 1, 5, 3}, []string{"api", "v1", "optimizations", "id"}, ""))
+	pattern_ArtemisService_GetOptimization_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3, 1, 0, 4, 1, 5, 4}, []string{"api", "v1", "optimizations", "get", "id"}, ""))
 
 	pattern_ArtemisService_RunOptimization_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "optimizations", "run"}, ""))
 
-	pattern_ArtemisService_ListIndicators_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "indicators"}, ""))
+	pattern_ArtemisService_ListIndicators_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "indicators", "list"}, ""))
 
 	pattern_ArtemisService_RunIndicator_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "indicators", "run"}, ""))
 
-	pattern_ArtemisService_ListStrategies_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "strategies"}, ""))
+	pattern_ArtemisService_ListStrategies_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "strategies", "list"}, ""))
 
 	pattern_ArtemisService_RunStrategy_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "strategies", "run"}, ""))
 
-	pattern_ArtemisService_ListBrokers_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "brokers"}, ""))
+	pattern_ArtemisService_ListBrokers_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "brokers", "list"}, ""))
 
-	pattern_ArtemisService_ListSymbols_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "symbols"}, ""))
+	pattern_ArtemisService_ListSymbols_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "symbols", "list"}, ""))
 
-	pattern_ArtemisService_ListIntervals_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "intervals"}, ""))
+	pattern_ArtemisService_ListIntervals_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "intervals", "list"}, ""))
 
-	pattern_ArtemisService_CreateWishlist_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "wishlists"}, ""))
+	pattern_ArtemisService_CreateWishlist_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "wishlists", "create"}, ""))
 
 	pattern_ArtemisService_Health_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "health"}, ""))
 )

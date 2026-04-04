@@ -39,22 +39,22 @@ export default function StudioPage() {
   useEffect(() => {
     setLoading(true);
     Promise.all([
-      api("/strategies").catch((e) => {
+      api("/strategies/list").catch((e) => {
         console.warn("Failed to load strategies from API", e);
         return { strategies: [] };
       }),
-      api("/indicators").catch((e) => {
+      api("/indicators/list").catch((e) => {
         console.warn("Failed to load indicators from API", e);
         return { indicators: [] };
       }),
-      api("/brokers"),
-      api("/symbols"),
-      api("/intervals"),
-      api("/backtests").catch((e) => {
+      api("/brokers/list"),
+      api("/symbols/list"),
+      api("/intervals/list"),
+      api("/backtests/list").catch((e) => {
         console.warn("Failed to load backtests from API", e);
         return { backtests: [] };
       }),
-      api("/optimizations"),
+      api("/optimizations/list"),
       api("/walkforwards"),
     ])
       .then(([s, i, b, sy, iv, bt, op, wf]) => {

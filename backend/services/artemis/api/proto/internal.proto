@@ -21,30 +21,30 @@ service ArtemisService {
     };
     rpc GetBacktest (GetBacktestRequest) returns (GetBacktestResponse)  {
         option (google.api.http) = {
-            get: "/api/v1/backtests/{id}"
+            get: "/api/v1/backtests/get/{id}"
         };
     }
     rpc ListBacktests (google.protobuf.Empty) returns (ListBacktestsResponse)  {
         option (google.api.http) = {
-            get: "/api/v1/backtests"
+            get: "/api/v1/backtests/list"
         };
     }
     // Candlesticks
     rpc ListCandlesticks (ListCandlesticksRequest) returns (ListCandlesticksResponse) {
         option (google.api.http) = {
-            post: "/api/v1/candlesticks"
+            post: "/api/v1/candlesticks/list"
             body: "*"
         };
     }
     // Optimizations
     rpc ListOptimizations (google.protobuf.Empty) returns (ListOptimizationsResponse) {
         option (google.api.http) = {
-            get: "/api/v1/optimizations"
+            get: "/api/v1/optimizations/list"
         };
     }
     rpc GetOptimization (GetOptimizationRequest) returns (GetOptimizationResponse)  {
         option (google.api.http) = {
-            get: "/api/v1/optimizations/{id}"
+            get: "/api/v1/optimizations/get/{id}"
         };
     }
     rpc RunOptimization (RunOptimizationRequest) returns (RunOptimizationResponse) {
@@ -56,7 +56,7 @@ service ArtemisService {
     // Indicators
     rpc ListIndicators (google.protobuf.Empty) returns (ListIndicatorsResponse) {
         option (google.api.http) = {
-            get: "/api/v1/indicators"
+            get: "/api/v1/indicators/list"
         };
     }
     rpc RunIndicator (RunIndicatorRequest) returns (RunIndicatorResponse) {
@@ -68,7 +68,7 @@ service ArtemisService {
     // Strategies
     rpc ListStrategies (google.protobuf.Empty) returns (ListStrategiesResponse) {
         option (google.api.http) = {
-            get: "/api/v1/strategies"
+            get: "/api/v1/strategies/list"
         };
     }
     rpc RunStrategy (RunStrategyRequest) returns (RunStrategyResponse) {
@@ -80,25 +80,25 @@ service ArtemisService {
     // Brokers
     rpc ListBrokers (google.protobuf.Empty) returns (ListBrokersResponse) {
         option (google.api.http) = {
-            get: "/api/v1/brokers"
+            get: "/api/v1/brokers/list"
         };
     }
     // Symbols
     rpc ListSymbols (google.protobuf.Empty) returns (ListSymbolsResponse) {
         option (google.api.http) = {
-            get: "/api/v1/symbols"
+            get: "/api/v1/symbols/list"
         };
     }
     // Intervals
     rpc ListIntervals (google.protobuf.Empty) returns (ListIntervalsResponse) {
         option (google.api.http) = {
-            get: "/api/v1/intervals"
+            get: "/api/v1/intervals/list"
         };
     }
     // Wishlist
     rpc CreateWishlist (CreateWishlistRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            post: "/api/v1/wishlists"
+            post: "/api/v1/wishlists/create"
             body: "*"
         };
     }

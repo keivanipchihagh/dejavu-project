@@ -126,13 +126,13 @@ export const MOCK = {
 export function mockApi(path) {
   return new Promise((resolve) => {
     setTimeout(() => {
-      if (path === "/strategies") resolve({ strategies: MOCK.strategies });
-      else if (path === "/indicators") resolve({ indicators: MOCK.indicators });
-      else if (path === "/brokers") resolve({ brokers: MOCK.brokers });
-      else if (path === "/symbols") resolve({ symbols: MOCK.symbols });
-      else if (path === "/intervals") resolve({ intervals: MOCK.intervals });
-      else if (path === "/backtests") resolve({ backtests: MOCK.backtests });
-      else if (path === "/optimizations") resolve({ optimizations: MOCK.optimizations });
+      if (path === "/strategies/list") resolve({ strategies: MOCK.strategies });
+      else if (path === "/indicators/list") resolve({ indicators: MOCK.indicators });
+      else if (path === "/brokers/list") resolve({ brokers: MOCK.brokers });
+      else if (path === "/symbols/list") resolve({ symbols: MOCK.symbols });
+      else if (path === "/intervals/list") resolve({ intervals: MOCK.intervals });
+      else if (path === "/backtests/list") resolve({ backtests: MOCK.backtests });
+      else if (path === "/optimizations/list") resolve({ optimizations: MOCK.optimizations });
       else if (path === "/walkforwards") resolve({ walkforwards: MOCK.walkforwards });
       else resolve({});
     }, 200);
