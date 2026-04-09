@@ -26,9 +26,19 @@ func NewCci() *Cci {
 			Id:          "cci",
 			Name:        "Commodity Channel Index",
 			Acronym:     "CCI",
-			Description: `CCI uses typical price—(high + low + close) / 3—and compares the current bar's typical price to the average typical price over the lookback. That difference is normalized by the mean absolute deviation from that average and a constant (0.015) so most values fall in a familiar bounded range around zero.
+			Description: `**Commodity Channel Index (CCI)** uses **typical price** — (high + low + close) / 3 — and compares the current bar's typical price to the average over the lookback. The difference is normalized by the **mean absolute deviation** and a constant (0.015) so most values fall in a bounded range around zero.
 
-It measures how unusually high or low today's typical price is versus its recent central tendency. Readings above +100 or below −100 are often used as strength or weakness thresholds; crossing back toward zero can indicate mean reversion or a fading impulse. CCI can stay elevated in strong trends, so context and confirmation matter.`,
+CCI measures how unusually high or low today's typical price is versus its recent central tendency:
+
+- Readings above **+100** suggest strength
+- Readings below **-100** suggest weakness
+- Crossing back toward **zero** can indicate mean reversion or fading impulse
+- CCI can stay elevated in strong trends — context and confirmation matter
+
+**References**
+
+- [CCI – Investopedia](https://www.investopedia.com/terms/c/commoditychannelindex.asp)
+- [CCI – StockCharts](https://school.stockcharts.com/doku.php?id=technical_indicators:commodity_channel_index_cci)`,
 			Category:    "Momentum",
 			Tags:        []string{"momentum", "oscillator", "cyclical"},
 			Parameters:  models.ExtractParameterSchema[CciParameters](),

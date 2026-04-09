@@ -27,9 +27,18 @@ func NewSma() *Sma {
 			Id:      "sma",
 			Name:    "Simple Moving Average",
 			Acronym: "SMA",
-			Description: `The simple moving average sums the last N prices and divides by N, giving each bar in the window equal weight. Each new bar drops the oldest observation and adds the newest, so the line tracks the rolling average level of the chosen field.
+			Description: `**Simple Moving Average (SMA)** sums the last N prices and divides by N, giving each bar **equal weight**. Each new bar drops the oldest observation and adds the newest, tracking the rolling average level.
 
-It measures the consensus price over the window: price above the SMA often reads as short-term strength relative to that average; below, weakness. SMAs are smooth but lag turns because every point in the window counts equally; crossovers between two SMAs of different lengths are a classic trend-following construct.`,
+SMA measures the consensus price over the window:
+
+- Price **above the SMA** reads as short-term strength relative to the average
+- Price **below** suggests weakness
+- SMAs are smooth but **lag turns** because every point counts equally
+- **Crossovers** between two SMAs of different lengths are a classic trend-following signal
+
+**References**
+
+- [SMA – Investopedia](https://www.investopedia.com/terms/s/sma.asp)`,
 			Category:   "Trend",
 			Tags:       []string{"trend", "moving-average", "smoothing"},
 			Parameters: models.ExtractParameterSchema[SmaParameters](),
@@ -74,9 +83,18 @@ func NewEma() *Ema {
 			Id:      "ema",
 			Name:    "Exponential Moving Average",
 			Acronym: "EMA",
-			Description: `An exponential moving average applies a constant smoothing factor (here, tied to the period) so the newest price influences the result more than older prices, while still retaining memory of the full series. It updates recursively from a seeded average over the first N bars, reacting faster than an SMA of the same length.
+			Description: `**Exponential Moving Average (EMA)** applies a constant **smoothing factor** so the newest price influences the result more than older prices, while retaining memory of the full series. It reacts faster than an SMA of the same length.
 
-It measures the recent equilibrium price with less lag than an SMA, so turns appear sooner but the line is also more sensitive to noise. Traders use EMA slope and crossovers (e.g., fast vs. slow EMA) to infer trend and use EMAs as dynamic support or resistance, especially on higher timeframes.`,
+EMA measures the recent equilibrium price with **less lag** than an SMA:
+
+- **Turns appear sooner** but the line is also more sensitive to noise
+- **EMA slope** indicates trend direction and strength
+- **Fast vs. slow EMA crossovers** are widely used for trend signals
+- EMAs serve as **dynamic support/resistance**, especially on higher timeframes
+
+**References**
+
+- [EMA – Investopedia](https://www.investopedia.com/terms/e/ema.asp)`,
 			Category:   "Trend",
 			Tags:       []string{"trend", "moving-average", "smoothing"},
 			Parameters: models.ExtractParameterSchema[EmaParameters](),
@@ -125,9 +143,17 @@ func NewSmma() *Smma {
 			Id:      "smma",
 			Name:    "Smoothed Moving Average",
 			Acronym: "SMMA",
-			Description: `The smoothed moving average (SMMA), related to Wilder's RMA, updates by blending the prior SMMA with the new price using a fixed recurrence—effectively a long memory smoother with slower decay than an EMA of comparable period. It is seeded from the simple average of the first window, then each step pulls the line toward new data gradually.
+			Description: `**Smoothed Moving Average (SMMA)**, related to Wilder's RMA, updates by blending the prior SMMA with the new price using a fixed recurrence — a **long memory smoother** with slower decay than an EMA of comparable period. It is seeded from the simple average of the first window.
 
-It measures a very stable central tendency, emphasizing persistence over responsiveness. That makes it useful when you want less whipsaw than an EMA and a line that represents a slow-moving fair value; RSI and ATR-style smoothing often use the same family of update rules.`,
+SMMA measures a very **stable central tendency**, emphasizing persistence over responsiveness:
+
+- Less **whipsaw** than an EMA
+- Represents a **slow-moving fair value** line
+- RSI and ATR-style smoothing use the same family of update rules
+
+**References**
+
+- [Smoothed Moving Average – FXCM](https://www.fxcm.com/markets/insights/smoothed-moving-average/)`,
 			Category:   "Trend",
 			Tags:       []string{"trend", "moving-average", "smoothing"},
 			Parameters: models.ExtractParameterSchema[SmmaParameters](),
@@ -176,9 +202,16 @@ func NewWma() *Wma {
 			Id:      "wma",
 			Name:    "Weighted Moving Average",
 			Acronym: "WMA",
-			Description: `The weighted moving average multiplies each price in the window by a linear weight (oldest gets weight 1, newest gets weight N) and divides by the sum of weights. Recent closes dominate the value, but older bars still contribute in a fixed proportion unlike the exponential decay of an EMA.
+			Description: `**Weighted Moving Average (WMA)** multiplies each price in the window by a **linear weight** (oldest gets weight 1, newest gets weight N) and divides by the sum of weights. Recent closes dominate but older bars still contribute in a fixed proportion, unlike the exponential decay of an EMA.
 
-It measures directional bias with stronger emphasis on the latest action than an SMA, while remaining deterministic and easy to reason about window-by-window. Steep WMA versus flat price can highlight urgency in the recent leg; comparing WMA to SMA or EMA of the same period shows whether short-term flow is ahead of or behind the broader average.`,
+WMA measures directional bias with stronger emphasis on the **latest action** than an SMA:
+
+- Steep WMA versus flat price highlights urgency in the recent leg
+- Comparing WMA to **SMA or EMA** of the same period shows whether short-term flow is ahead of or behind the broader average
+
+**References**
+
+- [WMA – Investopedia](https://www.investopedia.com/articles/technical/060401.asp)`,
 			Category:   "Trend",
 			Tags:       []string{"trend", "moving-average", "smoothing"},
 			Parameters: models.ExtractParameterSchema[WmaParameters](),

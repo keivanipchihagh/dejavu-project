@@ -27,9 +27,20 @@ func NewRsi() *Rsi {
 			Id:          "rsi",
 			Name:        "Relative Strength Index",
 			Acronym:     "RSI",
-			Description: `RSI compares average gains to average losses over a fixed lookback: each period, up-moves contribute to average gain and down-moves to average loss (Wilder-style smoothing updates those averages). The ratio is mapped to a 0–100 scale so strong buying pressure pushes the line up and strong selling pressure pulls it down.
+			Description: `**Relative Strength Index (RSI)** compares average gains to average losses over a fixed lookback using **Wilder-style smoothing**. The ratio is mapped to a **0–100 scale** — strong buying pressure pushes the line up, strong selling pressure pulls it down.
 
-It measures how aggressively price has risen versus fallen recently, not trend direction by itself. Readings above about 70 and below about 30 are often treated as overbought and oversold, but in strong trends RSI can stay stretched; divergences (price makes a new extreme while RSI does not) and crosses back through the midline (50) are common ways traders add context.`,
+RSI measures how aggressively price has risen versus fallen recently, not trend direction by itself. Common interpretation:
+
+- Readings above **70** are often treated as **overbought**
+- Readings below **30** as **oversold**
+- In strong trends, RSI can stay stretched for extended periods
+- **Divergences** (price makes a new extreme while RSI does not) add context
+- Crosses through the **midline (50)** suggest shifts in momentum
+
+**References**
+
+- [RSI – Investopedia](https://www.investopedia.com/terms/r/rsi.asp)
+- [RSI – Fidelity](https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/RSI)`,
 			Category:    "Momentum",
 			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
 			Parameters:  models.ExtractParameterSchema[RsiParameters](),

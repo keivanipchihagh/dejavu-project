@@ -103,9 +103,7 @@ func NewProducer(config ProducerConfig) *KafkaProducer {
 // startAsyncWorker starts the background worker goroutine that processes messages
 // from the async channel. This worker runs continuously until the producer is closed.
 func (p *KafkaProducer) startAsyncWorker() {
-	p.asyncWg.Add(1)
-	go func() {
-		defer p.asyncWg.Done()
+	p.asyncWg.Go(func() {
 
 		for {
 			select {
@@ -123,7 +121,7 @@ func (p *KafkaProducer) startAsyncWorker() {
 				}
 			}
 		}
-	}()
+	})
 }
 
 // ProduceAsync sends a message asynchronously to Kafka. The message is queued

@@ -1,3 +1,4 @@
+import ReactMarkdown from "react-markdown";
 import { PARAM_TYPE_LABELS } from "../constants.jsx";
 
 export function DetailTagRow({ children }) {
@@ -12,7 +13,7 @@ export function EntityHeader({ acronym, description, category, tags }) {
   return (
     <>
       <div className="detail-acronym">{acronym}</div>
-      <div className="detail-description">{description}</div>
+      <div className="detail-description"><ReactMarkdown>{description}</ReactMarkdown></div>
       {tags?.length > 0 && (
         <div className="detail-section">
           <div className="detail-section-title">Tags</div>

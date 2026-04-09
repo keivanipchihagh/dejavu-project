@@ -32,9 +32,20 @@ func NewIchimoku() *Ichimoku {
 			Id:      "ichimoku",
 			Name:    "Ichimoku Cloud",
 			Acronym: "ICHI",
-			Description: `Ichimoku combines several lines derived from midpoints of highs and lows over different periods: Tenkan-sen (conversion) reacts faster; Kijun-sen (base) is slower. Senkou Span A and B form the "cloud" ahead of price when plotted with displacement; their thickness and order color the future bias. Chikou span is the current price shifted backward so you compare today's action to past levels.
+			Description: `**Ichimoku Cloud** combines several lines derived from midpoints of highs and lows over different periods. **Tenkan-sen** (conversion) reacts faster; **Kijun-sen** (base) is slower. **Senkou Span A** and **B** form the "cloud" ahead of price; their thickness and order indicate future bias. **Chikou span** is the current price shifted backward for comparison.
 
-It measures trend, equilibrium, and likely support/resistance in one view: price above a thick bullish cloud often supports uptrend narratives; below a bearish cloud, the opposite. Crosses of Tenkan and Kijun, price relative to the cloud, and Chikou versus historical price are common interpretation anchors. This implementation computes mid-range lines from the selected price field for each component.`,
+It measures trend, equilibrium, and support/resistance in one view:
+
+- Price above a thick **bullish cloud** supports uptrend narratives
+- Price below a **bearish cloud** suggests downtrend
+- **Tenkan/Kijun crosses** generate entry signals
+- **Price relative to the cloud** defines the trend bias
+- **Chikou versus historical price** confirms momentum
+
+**References**
+
+- [Ichimoku Cloud – Investopedia](https://www.investopedia.com/terms/i/ichimoku-cloud.asp)
+- [Ichimoku – StockCharts](https://school.stockcharts.com/doku.php?id=technical_indicators:ichimoku_cloud)`,
 			Category:   "Trend",
 			Tags:       []string{"trend", "support", "resistance", "cloud"},
 			Parameters: models.ExtractParameterSchema[IchimokuParameters](),

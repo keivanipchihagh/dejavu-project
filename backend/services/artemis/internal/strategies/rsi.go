@@ -26,7 +26,18 @@ func NewRsi() *Rsi {
 		Strategy: models.Strategy{
 			Name:        "Relative Strength Index",
 			Acronym:     "RSI",
-			Description: "Momentum oscillator that measures the speed and magnitude of recent price changes to identify overbought and oversold conditions.",
+			Description: `**RSI Strategy** generates trading signals based on the **Relative Strength Index** crossing overbought and oversold thresholds.
+
+**Signal logic:**
+
+- **Buy** when RSI crosses below the **oversold** level (default 30) — price may be undervalued
+- **Sell** when RSI crosses above the **overbought** level (default 70) — price may be overextended
+
+This is a **mean-reversion** approach that works best in range-bound markets. In strong trending markets, RSI can remain overbought or oversold for extended periods.
+
+**References**
+
+- [RSI Trading Strategy – Investopedia](https://www.investopedia.com/terms/r/rsi.asp)`,
 			Category:    "Momentum",
 			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
 			Parameters:  models.ExtractParameterSchema[RsiParameters](),

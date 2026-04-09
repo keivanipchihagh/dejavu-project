@@ -29,9 +29,19 @@ func NewMacd() *Macd {
 			Id:          "macd",
 			Name:        "Moving Average Convergence Divergence",
 			Acronym:     "MACD",
-			Description: `MACD is built from two EMAs of the same price series: a faster EMA minus a slower EMA forms the MACD line, which tracks how short-term momentum differs from longer-term momentum. A third EMA of the MACD line—the signal line—smooths those swings; the histogram is simply MACD minus signal, highlighting acceleration and deceleration of that spread.
+			Description: `**MACD (Moving Average Convergence Divergence)** is built from two EMAs of the same price series: a **faster EMA** minus a **slower EMA** forms the MACD line, tracking how short-term momentum differs from longer-term momentum. A third EMA of the MACD line — the **signal line** — smooths those swings. The **histogram** is MACD minus signal, highlighting acceleration and deceleration.
 
-It measures convergence and divergence of moving averages, i.e., whether near-term trend strength is catching up to or falling behind the broader trend. Traders often watch signal-line crossovers, zero-line crosses (MACD above/below zero), histogram expansion or contraction, and divergence versus price to judge trend continuation or exhaustion.`,
+MACD measures convergence and divergence of moving averages. Common signals:
+
+- **Signal-line crossovers** — MACD crossing above/below the signal line
+- **Zero-line crosses** — MACD moving above/below zero indicates trend shift
+- **Histogram expansion/contraction** — shows momentum acceleration
+- **Divergence versus price** — can signal trend exhaustion
+
+**References**
+
+- [MACD – Investopedia](https://www.investopedia.com/terms/m/macd.asp)
+- [MACD – StockCharts](https://school.stockcharts.com/doku.php?id=technical_indicators:moving_average_convergence_divergence_macd)`,
 			Category:    "Trend",
 			Tags:        []string{"trend", "momentum", "moving-average"},
 			Parameters:  models.ExtractParameterSchema[MacdParameters](),

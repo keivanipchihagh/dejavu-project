@@ -25,9 +25,18 @@ func NewAtr() *Atr {
 			Id:      "atr",
 			Name:    "Average True Range",
 			Acronym: "ATR",
-			Description: `Average True Range starts from the true range of each bar: the greatest of the current high–low range, the distance from the prior close to the current high, and the distance from the prior close to the current low. Those true ranges are then smoothed (typically with a Wilder-style average) so single spikes do not dominate.
+			Description: `**Average True Range (ATR)** starts from the **true range** of each bar: the greatest of the current high–low range, the distance from the prior close to the current high, and the distance from the prior close to the current low. Those true ranges are smoothed with a **Wilder-style average**.
 
-ATR measures how far price typically moves per bar in absolute terms, not whether direction is up or down. Larger ATR implies wider stops or position sizing adjustments; comparing ATR across time shows whether volatility is rising or falling. It is not a timing signal on its own but a scale for risk and for setting expectations on range.`,
+ATR measures how far price typically moves per bar in absolute terms, not direction:
+
+- Larger ATR implies wider stops or position sizing adjustments
+- Comparing ATR across time shows whether **volatility is rising or falling**
+- It is not a timing signal — it is a **scale for risk** and range expectations
+
+**References**
+
+- [ATR – Investopedia](https://www.investopedia.com/terms/a/atr.asp)
+- [ATR – StockCharts](https://school.stockcharts.com/doku.php?id=technical_indicators:average_true_range_atr)`,
 			Category:   "Volatility",
 			Tags:       []string{"volatility", "range", "true-range"},
 			Parameters: models.ExtractParameterSchema[AtrParameters](),

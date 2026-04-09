@@ -26,9 +26,19 @@ func NewStochastic() *Stochastic {
 			Id:          "stochastic",
 			Name:        "Stochastic Oscillator",
 			Acronym:     "STOCH",
-			Description: `The stochastic oscillator compares the latest close to the highest high and lowest low over a lookback window, scaling the result to 0–100. That raw line is %K; %D is a moving average of %K (often called the signal line), which smooths noise and highlights turns.
+			Description: `**Stochastic Oscillator** compares the latest close to the highest high and lowest low over a lookback window, scaling the result to **0–100**. The raw line is **%K**; **%D** is a moving average of %K (the signal line), which smooths noise and highlights turns.
 
-It measures where the close sits within the recent range—high %K means the market closed near the top of its range (strong short-term buying), low %K means near the bottom. Traders watch overbought/oversold zones (commonly 80/20), %K crossing %D, and divergences with price; in trends, signals against the trend may fail more often.`,
+It measures where the close sits within the recent range — high %K means the market closed near the top (strong buying), low %K means near the bottom:
+
+- **Overbought/oversold zones** are commonly set at 80/20
+- **%K crossing %D** generates trade signals
+- **Divergences with price** can indicate turning points
+- In strong trends, signals against the trend may fail more often
+
+**References**
+
+- [Stochastic Oscillator – Investopedia](https://www.investopedia.com/terms/s/stochasticoscillator.asp)
+- [Stochastic Oscillator – StockCharts](https://school.stockcharts.com/doku.php?id=technical_indicators:stochastic_oscillator_fast_slow_and_full)`,
 			Category:    "Momentum",
 			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
 			Parameters:  models.ExtractParameterSchema[StochasticParameters](),
