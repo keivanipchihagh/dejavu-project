@@ -24,13 +24,15 @@ type SmaOutput struct {
 func NewSma() *Sma {
 	return &Sma{
 		Base: models.Indicator{
-			Id:          "sma",
-			Name:        "Simple Moving Average",
-			Acronym:     "SMA",
-			Description: "Calculates the arithmetic mean of a given set of prices over a specific number of periods.",
-			Category:    "Trend",
-			Tags:        []string{"trend", "moving-average", "smoothing"},
-			Parameters:  models.ExtractParameterSchema[SmaParameters](),
+			Id:      "sma",
+			Name:    "Simple Moving Average",
+			Acronym: "SMA",
+			Description: `The simple moving average sums the last N prices and divides by N, giving each bar in the window equal weight. Each new bar drops the oldest observation and adds the newest, so the line tracks the rolling average level of the chosen field.
+
+It measures the consensus price over the window: price above the SMA often reads as short-term strength relative to that average; below, weakness. SMAs are smooth but lag turns because every point in the window counts equally; crossovers between two SMAs of different lengths are a classic trend-following construct.`,
+			Category:   "Trend",
+			Tags:       []string{"trend", "moving-average", "smoothing"},
+			Parameters: models.ExtractParameterSchema[SmaParameters](),
 		},
 	}
 }
@@ -69,13 +71,15 @@ type EmaOutput struct {
 func NewEma() *Ema {
 	return &Ema{
 		Base: models.Indicator{
-			Id:          "ema",
-			Name:        "Exponential Moving Average",
-			Acronym:     "EMA",
-			Description: "A weighted moving average that gives more significance to recent prices.",
-			Category:    "Trend",
-			Tags:        []string{"trend", "moving-average", "smoothing"},
-			Parameters:  models.ExtractParameterSchema[EmaParameters](),
+			Id:      "ema",
+			Name:    "Exponential Moving Average",
+			Acronym: "EMA",
+			Description: `An exponential moving average applies a constant smoothing factor (here, tied to the period) so the newest price influences the result more than older prices, while still retaining memory of the full series. It updates recursively from a seeded average over the first N bars, reacting faster than an SMA of the same length.
+
+It measures the recent equilibrium price with less lag than an SMA, so turns appear sooner but the line is also more sensitive to noise. Traders use EMA slope and crossovers (e.g., fast vs. slow EMA) to infer trend and use EMAs as dynamic support or resistance, especially on higher timeframes.`,
+			Category:   "Trend",
+			Tags:       []string{"trend", "moving-average", "smoothing"},
+			Parameters: models.ExtractParameterSchema[EmaParameters](),
 		},
 	}
 }
@@ -118,13 +122,15 @@ type SmmaOutput struct {
 func NewSmma() *Smma {
 	return &Smma{
 		Base: models.Indicator{
-			Id:          "smma",
-			Name:        "Smoothed Moving Average",
-			Acronym:     "SMMA",
-			Description: "A smoothed moving average that applies equal weight to all prices in the calculation.",
-			Category:    "Trend",
-			Tags:        []string{"trend", "moving-average", "smoothing"},
-			Parameters:  models.ExtractParameterSchema[SmmaParameters](),
+			Id:      "smma",
+			Name:    "Smoothed Moving Average",
+			Acronym: "SMMA",
+			Description: `The smoothed moving average (SMMA), related to Wilder's RMA, updates by blending the prior SMMA with the new price using a fixed recurrence—effectively a long memory smoother with slower decay than an EMA of comparable period. It is seeded from the simple average of the first window, then each step pulls the line toward new data gradually.
+
+It measures a very stable central tendency, emphasizing persistence over responsiveness. That makes it useful when you want less whipsaw than an EMA and a line that represents a slow-moving fair value; RSI and ATR-style smoothing often use the same family of update rules.`,
+			Category:   "Trend",
+			Tags:       []string{"trend", "moving-average", "smoothing"},
+			Parameters: models.ExtractParameterSchema[SmmaParameters](),
 		},
 	}
 }
@@ -167,13 +173,15 @@ type WmaOutput struct {
 func NewWma() *Wma {
 	return &Wma{
 		Base: models.Indicator{
-			Id:          "wma",
-			Name:        "Weighted Moving Average",
-			Acronym:     "WMA",
-			Description: "A moving average that assigns linearly increasing weights to more recent prices.",
-			Category:    "Trend",
-			Tags:        []string{"trend", "moving-average", "smoothing"},
-			Parameters:  models.ExtractParameterSchema[WmaParameters](),
+			Id:      "wma",
+			Name:    "Weighted Moving Average",
+			Acronym: "WMA",
+			Description: `The weighted moving average multiplies each price in the window by a linear weight (oldest gets weight 1, newest gets weight N) and divides by the sum of weights. Recent closes dominate the value, but older bars still contribute in a fixed proportion unlike the exponential decay of an EMA.
+
+It measures directional bias with stronger emphasis on the latest action than an SMA, while remaining deterministic and easy to reason about window-by-window. Steep WMA versus flat price can highlight urgency in the recent leg; comparing WMA to SMA or EMA of the same period shows whether short-term flow is ahead of or behind the broader average.`,
+			Category:   "Trend",
+			Tags:       []string{"trend", "moving-average", "smoothing"},
+			Parameters: models.ExtractParameterSchema[WmaParameters](),
 		},
 	}
 }

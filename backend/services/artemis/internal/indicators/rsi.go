@@ -27,7 +27,9 @@ func NewRsi() *Rsi {
 			Id:          "rsi",
 			Name:        "Relative Strength Index",
 			Acronym:     "RSI",
-			Description: "Momentum oscillator that measures the speed and magnitude of recent price changes to evaluate overbought or oversold conditions.",
+			Description: `RSI compares average gains to average losses over a fixed lookback: each period, up-moves contribute to average gain and down-moves to average loss (Wilder-style smoothing updates those averages). The ratio is mapped to a 0–100 scale so strong buying pressure pushes the line up and strong selling pressure pulls it down.
+
+It measures how aggressively price has risen versus fallen recently, not trend direction by itself. Readings above about 70 and below about 30 are often treated as overbought and oversold, but in strong trends RSI can stay stretched; divergences (price makes a new extreme while RSI does not) and crosses back through the midline (50) are common ways traders add context.`,
 			Category:    "Momentum",
 			Tags:        []string{"momentum", "oscillator", "overbought", "oversold"},
 			Parameters:  models.ExtractParameterSchema[RsiParameters](),

@@ -29,7 +29,9 @@ func NewMacd() *Macd {
 			Id:          "macd",
 			Name:        "Moving Average Convergence Divergence",
 			Acronym:     "MACD",
-			Description: "Trend-following momentum indicator that shows the relationship between two exponential moving averages.",
+			Description: `MACD is built from two EMAs of the same price series: a faster EMA minus a slower EMA forms the MACD line, which tracks how short-term momentum differs from longer-term momentum. A third EMA of the MACD line—the signal line—smooths those swings; the histogram is simply MACD minus signal, highlighting acceleration and deceleration of that spread.
+
+It measures convergence and divergence of moving averages, i.e., whether near-term trend strength is catching up to or falling behind the broader trend. Traders often watch signal-line crossovers, zero-line crosses (MACD above/below zero), histogram expansion or contraction, and divergence versus price to judge trend continuation or exhaustion.`,
 			Category:    "Trend",
 			Tags:        []string{"trend", "momentum", "moving-average"},
 			Parameters:  models.ExtractParameterSchema[MacdParameters](),

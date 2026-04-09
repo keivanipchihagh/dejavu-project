@@ -29,13 +29,15 @@ type IchimokuOutput struct {
 func NewIchimoku() *Ichimoku {
 	return &Ichimoku{
 		Base: models.Indicator{
-			Id:          "ichimoku",
-			Name:        "Ichimoku Cloud",
-			Acronym:     "ICHI",
-			Description: "A comprehensive indicator that defines support and resistance, identifies trend direction, gauges momentum, and provides trading signals.",
-			Category:    "Trend",
-			Tags:        []string{"trend", "support", "resistance", "cloud"},
-			Parameters:  models.ExtractParameterSchema[IchimokuParameters](),
+			Id:      "ichimoku",
+			Name:    "Ichimoku Cloud",
+			Acronym: "ICHI",
+			Description: `Ichimoku combines several lines derived from midpoints of highs and lows over different periods: Tenkan-sen (conversion) reacts faster; Kijun-sen (base) is slower. Senkou Span A and B form the "cloud" ahead of price when plotted with displacement; their thickness and order color the future bias. Chikou span is the current price shifted backward so you compare today's action to past levels.
+
+It measures trend, equilibrium, and likely support/resistance in one view: price above a thick bullish cloud often supports uptrend narratives; below a bearish cloud, the opposite. Crosses of Tenkan and Kijun, price relative to the cloud, and Chikou versus historical price are common interpretation anchors. This implementation computes mid-range lines from the selected price field for each component.`,
+			Category:   "Trend",
+			Tags:       []string{"trend", "support", "resistance", "cloud"},
+			Parameters: models.ExtractParameterSchema[IchimokuParameters](),
 		},
 	}
 }

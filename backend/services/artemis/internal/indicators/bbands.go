@@ -30,7 +30,9 @@ func NewBbands() *Bbands {
 			Id:          "bbands",
 			Name:        "Bollinger Bands",
 			Acronym:     "BB",
-			Description: "Volatility indicator consisting of a middle band (SMA) and upper/lower bands at standard deviation intervals.",
+			Description: `Bollinger Bands place a simple moving average at the center and draw upper and lower bands at a multiple of the rolling standard deviation of price over the same window. As volatility expands, the bands widen; as it contracts, they narrow—so the envelope adapts to the market rather than using fixed percentage offsets.
+
+They measure relative high and low: price near the upper band suggests strength within the window (or overextension, depending on context); near the lower band, weakness or oversold conditions. Squeezes (narrow bands) flag potential breakouts; moves that close outside the bands can signal continuation or exhaustion, often confirmed with other tools.`,
 			Category:    "Volatility",
 			Tags:        []string{"volatility", "bands", "standard-deviation"},
 			Parameters:  models.ExtractParameterSchema[BbandsParameters](),
