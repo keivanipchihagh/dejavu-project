@@ -23,6 +23,8 @@ func SkipJwtForPath(path string) bool {
 		return true
 	case "/api/v1/wishlists":
 		return true
+	case "/api/v1/newsletters":
+		return true
 	default:
 		return false
 	}
@@ -35,6 +37,8 @@ func SkipJwtForMethod(fullMethod string) bool {
 	case pb.ArtemisService_Health_FullMethodName:
 		return true
 	case pb.ArtemisService_CreateWishlist_FullMethodName:
+		return true
+	case pb.ArtemisService_CreateNewsletter_FullMethodName:
 		return true
 	default:
 		return false

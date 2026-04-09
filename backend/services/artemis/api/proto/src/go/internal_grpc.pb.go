@@ -37,6 +37,7 @@ const (
 	ArtemisService_ListSymbols_FullMethodName       = "/artemis.ArtemisService/ListSymbols"
 	ArtemisService_ListIntervals_FullMethodName     = "/artemis.ArtemisService/ListIntervals"
 	ArtemisService_CreateWishlist_FullMethodName    = "/artemis.ArtemisService/CreateWishlist"
+	ArtemisService_CreateNewsletter_FullMethodName  = "/artemis.ArtemisService/CreateNewsletter"
 	ArtemisService_Health_FullMethodName            = "/artemis.ArtemisService/Health"
 )
 
@@ -68,6 +69,8 @@ type ArtemisServiceClient interface {
 	ListIntervals(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIntervalsResponse, error)
 	// Wishlist
 	CreateWishlist(ctx context.Context, in *CreateWishlistRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// Newsletter
+	CreateNewsletter(ctx context.Context, in *CreateNewsletterRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Health
 	Health(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
@@ -230,6 +233,16 @@ func (c *artemisServiceClient) CreateWishlist(ctx context.Context, in *CreateWis
 	return out, nil
 }
 
+func (c *artemisServiceClient) CreateNewsletter(ctx context.Context, in *CreateNewsletterRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ArtemisService_CreateNewsletter_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *artemisServiceClient) Health(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
@@ -268,6 +281,8 @@ type ArtemisServiceServer interface {
 	ListIntervals(context.Context, *emptypb.Empty) (*ListIntervalsResponse, error)
 	// Wishlist
 	CreateWishlist(context.Context, *CreateWishlistRequest) (*emptypb.Empty, error)
+	// Newsletter
+	CreateNewsletter(context.Context, *CreateNewsletterRequest) (*emptypb.Empty, error)
 	// Health
 	Health(context.Context, *emptypb.Empty) (*emptypb.Empty, error)
 	mustEmbedUnimplementedArtemisServiceServer()
@@ -321,6 +336,9 @@ func (UnimplementedArtemisServiceServer) ListIntervals(context.Context, *emptypb
 }
 func (UnimplementedArtemisServiceServer) CreateWishlist(context.Context, *CreateWishlistRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateWishlist not implemented")
+}
+func (UnimplementedArtemisServiceServer) CreateNewsletter(context.Context, *CreateNewsletterRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateNewsletter not implemented")
 }
 func (UnimplementedArtemisServiceServer) Health(context.Context, *emptypb.Empty) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Health not implemented")
@@ -608,6 +626,24 @@ func _ArtemisService_CreateWishlist_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ArtemisService_CreateNewsletter_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateNewsletterRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).CreateNewsletter(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_CreateNewsletter_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).CreateNewsletter(ctx, req.(*CreateNewsletterRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ArtemisService_Health_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(emptypb.Empty)
 	if err := dec(in); err != nil {
@@ -692,6 +728,10 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateWishlist",
 			Handler:    _ArtemisService_CreateWishlist_Handler,
+		},
+		{
+			MethodName: "CreateNewsletter",
+			Handler:    _ArtemisService_CreateNewsletter_Handler,
 		},
 		{
 			MethodName: "Health",

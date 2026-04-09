@@ -36,6 +36,26 @@ func (m *MockArtemisServiceClient) EXPECT() *MockArtemisServiceClientMockRecorde
 	return m.recorder
 }
 
+// CreateNewsletter mocks base method.
+func (m *MockArtemisServiceClient) CreateNewsletter(ctx context.Context, in *CreateNewsletterRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "CreateNewsletter", varargs...)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateNewsletter indicates an expected call of CreateNewsletter.
+func (mr *MockArtemisServiceClientMockRecorder) CreateNewsletter(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateNewsletter", reflect.TypeOf((*MockArtemisServiceClient)(nil).CreateNewsletter), varargs...)
+}
+
 // CreateWishlist mocks base method.
 func (m *MockArtemisServiceClient) CreateWishlist(ctx context.Context, in *CreateWishlistRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	m.ctrl.T.Helper()
@@ -377,6 +397,21 @@ func NewMockArtemisServiceServer(ctrl *gomock.Controller) *MockArtemisServiceSer
 // EXPECT returns an object that allows the caller to indicate expected use.
 func (m *MockArtemisServiceServer) EXPECT() *MockArtemisServiceServerMockRecorder {
 	return m.recorder
+}
+
+// CreateNewsletter mocks base method.
+func (m *MockArtemisServiceServer) CreateNewsletter(arg0 context.Context, arg1 *CreateNewsletterRequest) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateNewsletter", arg0, arg1)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateNewsletter indicates an expected call of CreateNewsletter.
+func (mr *MockArtemisServiceServerMockRecorder) CreateNewsletter(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateNewsletter", reflect.TypeOf((*MockArtemisServiceServer)(nil).CreateNewsletter), arg0, arg1)
 }
 
 // CreateWishlist mocks base method.

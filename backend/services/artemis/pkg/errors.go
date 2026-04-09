@@ -37,4 +37,6 @@ var (
 	ErrIntervalNotFound = status.Error(codes.NotFound, "interval not found")
 	// Wishlist
 	ErrWishlistInvalidEmail = status.Error(codes.InvalidArgument, "invalid email address")
+	// Newsletter
+	ErrNewsletterInvalidEmail = status.Error(codes.InvalidArgument, "invalid email address")
 )

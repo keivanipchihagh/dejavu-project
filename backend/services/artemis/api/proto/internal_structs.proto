@@ -202,3 +202,9 @@ message Wishlist {
     string email      = 2;
     int64  created_at = 3;
 }
+
+message Newsletter {
+    string id         = 1;
+    string email      = 2;
+    int64  created_at = 3;
+}

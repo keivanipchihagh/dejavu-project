@@ -13,6 +13,7 @@ type Handler struct {
 	backtestRepo     repositories.BacktestRepository
 	optimizationRepo repositories.OptimizationRepository
 	wishlistRepo     repositories.WishlistRepository
+	newsletterRepo   repositories.NewsletterRepository
 	logger           *logrus.Entry
 }
 
@@ -24,6 +25,7 @@ func NewHandler(
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
 	wishlistRepo repositories.WishlistRepository,
+	newsletterRepo repositories.NewsletterRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -33,6 +35,7 @@ func NewHandler(
 		optimizationRepo: optimizationRepo,
 		intervalRepo:     intervalRepo,
 		wishlistRepo:     wishlistRepo,
+		newsletterRepo:   newsletterRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }

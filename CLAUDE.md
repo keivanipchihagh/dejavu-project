@@ -56,6 +56,33 @@ dejavu-project/
 └── scripts/                          # Shell scripts called by Makefile
 ```
 
+## Adding a New Data Model & Repository
+Data models represent database tables. Use them if you need to persist data.
+Each data model must have a repository to communicate with the database.
+For each repository, create mocks using `make mocks` and write tests.
+Patterns & files:
+- data model: `pkg/models/{name}.go`
+- repository: `pkg/repositories/{name}.go`
+- repository mock: `pkg/repositories/{name}_mock.go`
+- repository test: `pkg/repositories/{name}_test.go`
+
+## Adding a New API
+All APIs require JWT by default. To make one public, add it to `SkipJwtForPath` and `SkipJwtForMethod` in `api/api.go`.
+Each API must have a protobuf service and messages to represent the request and response.
+APIs only handle transport and validation. Business logic is handled by the handler. Write tests for handler methods.
+Patterns & files:
+- api: `api/{name}.go`
+- proto service: `api/proto/internal.proto`
+- proto messages: `api/proto/internal_structs.proto`
+- handler: `internal/handler/{name}.go`
+- handler test: `internal/handler/{name}_test.go`
+
+## Error Handling
+Every error should be a `status.Error` with a gRPC status code.
+All APIs return generic errors. Use the `pkg/errors.go` to return domain-specific errors.
+Patterns & files:
+- error: `pkg/errors.go`
+
 ## Build & Run
 ```bash
 make proto          # Regenerate proto Go files (uses Docker protoc)
