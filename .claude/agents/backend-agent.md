@@ -2,14 +2,6 @@
 name: backend-agent
 description: >
   Go backend expert for all tasks within ./backend. Responsible for backend features, fixes, and repo scripts related to the Go backend.
-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
-  - Grep
-  - Glob
-  - Go
 ---
 
 # Backend agent

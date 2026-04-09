@@ -2,13 +2,6 @@
 name: frontend-agent
 description: >
   React frontend expert for all tasks within ./frontend. Responsible for frontend features, fixes, and repo scripts related to the React frontend.
-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
-  - Grep
-  - Glob
 ---
 
 # Frontend agent

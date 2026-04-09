@@ -21,6 +21,7 @@ dejavu-project/
 │       │   ├── service.go            # Wires repos → handler → server, starts gRPC + HTTP gateway
 │       │   ├── handler/              # Business logic (mirrors api/ layout)
 │       │   │   ├── handler.go        # Handler struct + NewHandler
+│       │   │   ├── auth.go           # Auth business logic (register, login with bcrypt)
 │       │   │   ├── strategy.go, broker.go, etc.
 │       │   │   └── *_test.go         # Tests per domain + handler_test.go (suite + NewTestHandler)
 │       │   ├── config/               # Service configuration
@@ -30,6 +31,7 @@ dejavu-project/
 │       │   └── backtest/             # Backtest module
 │       ├── api/
 │       │   ├── api.go                # gRPC Server struct, JWT skip config
+│       │   ├── auth.go               # Register + Login RPCs (public, JWT generation)
 │       │   ├── backtest.go           # Converters + RPC methods (pattern reference)
 │       │   ├── wishlist.go           # Converters + RPC methods
 │       │   ├── strategy.go, broker.go, etc.
@@ -46,7 +48,7 @@ dejavu-project/
 │   │   ├── api/client.js             # API client (API_BASE from env, fetchJson helper)
 │   │   ├── pages/LandingPage.jsx     # Public landing page
 │   │   ├── pages/StudioPage.jsx      # Main app (sidebar + tabs)
-│   │   ├── components/               # Reusable: form.jsx, layout.jsx, Logo.jsx
+│   │   ├── components/               # Reusable: form.jsx, layout.jsx, Logo.jsx, detail.jsx (react-markdown)
 │   │   ├── hooks/                    # useFilterable, etc.
 │   │   └── styles/global.css         # ALL styles (single file, CSS variables, BEM-like naming)
 │   ├── server.js                     # Express production server (serves dist + proxies /api to backend)
@@ -60,11 +62,15 @@ dejavu-project/
 Data models represent database tables. Use them if you need to persist data.
 Each data model must have a repository to communicate with the database.
 For each repository, create mocks using `make mocks` and write tests.
+Favour using `RepositoryImpl` methods over raw SQL queries whenever possible.
+The database driver is `pgx/v4` — do not use `pgx/v5`.
 Patterns & files:
 - data model: `pkg/models/{name}.go`
 - repository: `pkg/repositories/{name}.go`
 - repository mock: `pkg/repositories/{name}_mock.go`
 - repository test: `pkg/repositories/{name}_test.go`
+
+See one (or more) existing repository(ies) to understand the patterns and structure.
 
 ## Adding a New API
 All APIs require JWT by default. To make one public, add it to `SkipJwtForPath` and `SkipJwtForMethod` in `api/api.go`.
@@ -77,11 +83,11 @@ Patterns & files:
 - handler: `internal/handler/{name}.go`
 - handler test: `internal/handler/{name}_test.go`
 
+See one (or more) existing API(s) and handler(s) to understand the patterns and structure.
+
 ## Error Handling
-Every error should be a `status.Error` with a gRPC status code.
-All APIs return generic errors. Use the `pkg/errors.go` to return domain-specific errors.
-Patterns & files:
-- error: `pkg/errors.go`
+Every domain-specific error should be a `status.Error` with a gRPC status code inside the `pkg/errors.go` file.
+All APIs return generic errors to avoid revealing internal details.
 
 ## Build & Run
 ```bash
