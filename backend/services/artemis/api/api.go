@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 
+	"github.com/dejavu-project/pkg/jwt"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	handlers "github.com/dejavu-project/services/artemis/internal/handler"
 	"github.com/sirupsen/logrus"
@@ -11,8 +12,9 @@ import (
 
 type Server struct {
 	pb.UnimplementedArtemisServiceServer
-	handler *handlers.Handler
-	logger  *logrus.Entry
+	handler    *handlers.Handler
+	jwtService jwt.JwtService
+	logger     *logrus.Entry
 }
 
 // SkipJwtForPath returns true for HTTP paths that should not require JWT (public endpoints).
@@ -24,6 +26,10 @@ func SkipJwtForPath(path string) bool {
 	case "/api/v1/wishlists":
 		return true
 	case "/api/v1/newsletters":
+		return true
+	case "/api/v1/auth/register":
+		return true
+	case "/api/v1/auth/login":
 		return true
 	default:
 		return false
@@ -40,16 +46,21 @@ func SkipJwtForMethod(fullMethod string) bool {
 		return true
 	case pb.ArtemisService_CreateNewsletter_FullMethodName:
 		return true
+	case pb.ArtemisService_Register_FullMethodName:
+		return true
+	case pb.ArtemisService_Login_FullMethodName:
+		return true
 	default:
 		return false
 	}
 }
 
 // NewServer creates a new handler
-func NewServer(handler *handlers.Handler) *Server {
+func NewServer(handler *handlers.Handler, jwtService jwt.JwtService) *Server {
 	return &Server{
-		handler: handler,
-		logger:  logrus.WithField("module", "server"),
+		handler:    handler,
+		jwtService: jwtService,
+		logger:     logrus.WithField("module", "server"),
 	}
 }
 

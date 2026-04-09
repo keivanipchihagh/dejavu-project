@@ -12,13 +12,67 @@ const stats = [
 
 function AuthModal({ mode, onClose, onSwitch }) {
   const isLogin = mode === "login";
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [status, setStatus] = useState(null);
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async () => {
+    setStatus("loading");
+    setMessage("");
+    try {
+      if (isLogin) {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        if (!res.ok) {
+          const body = await res.json().catch(() => null);
+          throw new Error(body?.message || `API ${res.status}`);
+        }
+        const data = await res.json();
+        localStorage.setItem("token", data.accessToken);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        window.location.href = "/studio";
+      } else {
+        const res = await fetch(`${API_BASE}/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ firstName, lastName, email, password }),
+        });
+        if (!res.ok) {
+          const body = await res.json().catch(() => null);
+          throw new Error(body?.message || `API ${res.status}`);
+        }
+        setStatus("success");
+        setMessage("Account created! Please login.");
+        setTimeout(() => onSwitch(), 1500);
+      }
+    } catch (err) {
+      setStatus("error");
+      setMessage(err.message);
+    }
+  };
+
+  const handleSwitch = () => {
+    setStatus(null);
+    setMessage("");
+    setEmail("");
+    setPassword("");
+    setFirstName("");
+    setLastName("");
+    onSwitch();
+  };
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal modal-md" onClick={(e) => e.stopPropagation()}>
+      <form className="modal modal-md" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
         <div className="modal-header">
           <h3>{isLogin ? "Login" : "Create Account"}</h3>
-          <button className="modal-close" onClick={onClose}>
+          <button type="button" className="modal-close" onClick={onClose}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
           </button>
         </div>
@@ -27,33 +81,41 @@ function AuthModal({ mode, onClose, onSwitch }) {
             <div className="field-row">
               <div className="field">
                 <label className="field-label">First Name</label>
-                <input type="text" placeholder="John" />
+                <input type="text" placeholder="John" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
               </div>
               <div className="field">
                 <label className="field-label">Last Name</label>
-                <input type="text" placeholder="Doe" />
+                <input type="text" placeholder="Doe" value={lastName} onChange={(e) => setLastName(e.target.value)} />
               </div>
             </div>
           )}
           <div className="field">
             <label className="field-label">Email</label>
-            <input type="email" placeholder="you@example.com" />
+            <input type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="field">
             <label className="field-label">Password</label>
-            <input type="password" placeholder="••••••••" />
+            <input type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
+          {message && (
+            <p className={`landing-waitlist-msg ${status === "success" ? "success" : "error"}`}>{message}</p>
+          )}
         </div>
         <div className="modal-footer" style={{ flexDirection: "column", alignItems: "stretch", gap: "12px" }}>
-          <button className="btn btn-primary" style={{ width: "100%", justifyContent: "center", padding: "10px" }}>
-            {isLogin ? "Login" : "Create Account"}
+          <button
+            type="submit"
+            className="btn btn-primary"
+            style={{ width: "100%", justifyContent: "center", padding: "10px" }}
+            disabled={status === "loading"}
+          >
+            {status === "loading" ? "Please wait..." : isLogin ? "Login" : "Create Account"}
           </button>
           <p className="auth-switch">
             {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-            <button onClick={onSwitch}>{isLogin ? "Register" : "Login"}</button>
+            <button type="button" onClick={handleSwitch}>{isLogin ? "Register" : "Login"}</button>
           </p>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

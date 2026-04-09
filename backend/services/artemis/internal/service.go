@@ -64,11 +64,12 @@ func (s *Service) Start(service *service.Service) {
 	optimizationRepo := repositories.NewOptimizationRepository(service.Name, postgresClient)
 	wishlistRepo := repositories.NewWishlistRepository(service.Name, postgresClient)
 	newsletterRepo := repositories.NewNewsletterRepository(service.Name, postgresClient)
+	userRepo := repositories.NewUserRepository(service.Name, postgresClient)
 	// Initialize modules
-	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo, wishlistRepo, newsletterRepo)
+	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo, wishlistRepo, newsletterRepo, userRepo)
 
 	// Initialie Handlers
-	server := api.NewServer(handler)
+	server := api.NewServer(handler, jwtService)
 
 	// Initialize registries
 	indicators.InitRegistry()

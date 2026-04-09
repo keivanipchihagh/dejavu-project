@@ -21,6 +21,7 @@ type HandlerTestSuite struct {
 	optimizationRepo *repositories.MockOptimizationRepository
 	wishlistRepo     *repositories.MockWishlistRepository
 	newsletterRepo   *repositories.MockNewsletterRepository
+	userRepo         *repositories.MockUserRepository
 }
 
 // setupHandlerTestSuite creates a new test suite with all mocks
@@ -35,6 +36,7 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 	optimizationRepo := repositories.NewMockOptimizationRepository(ctrl)
 	wishlistRepo := repositories.NewMockWishlistRepository(ctrl)
 	newsletterRepo := repositories.NewMockNewsletterRepository(ctrl)
+	userRepo := repositories.NewMockUserRepository(ctrl)
 
 	handler := NewTestHandler(
 		candlestickRepo,
@@ -45,6 +47,7 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		optimizationRepo,
 		wishlistRepo,
 		newsletterRepo,
+		userRepo,
 	)
 
 	return &HandlerTestSuite{
@@ -58,6 +61,7 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		intervalRepo:     intervalRepo,
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,
+		userRepo:         userRepo,
 	}
 }
 
@@ -75,6 +79,7 @@ func NewTestHandler(
 	optimizationRepo repositories.OptimizationRepository,
 	wishlistRepo repositories.WishlistRepository,
 	newsletterRepo repositories.NewsletterRepository,
+	userRepo repositories.UserRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -85,6 +90,7 @@ func NewTestHandler(
 		intervalRepo:     intervalRepo,
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,
+		userRepo:         userRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }

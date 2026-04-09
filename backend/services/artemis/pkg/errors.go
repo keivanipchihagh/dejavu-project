@@ -39,4 +39,10 @@ var (
 	ErrWishlistInvalidEmail = status.Error(codes.InvalidArgument, "invalid email address")
 	// Newsletter
 	ErrNewsletterInvalidEmail = status.Error(codes.InvalidArgument, "invalid email address")
+	// Auth
+	ErrAuthInvalidEmail       = status.Error(codes.InvalidArgument, "invalid email address")
+	ErrAuthInvalidPassword    = status.Error(codes.InvalidArgument, "password must be at least 8 characters with uppercase, lowercase, number, and special character")
+	ErrAuthInvalidName        = status.Error(codes.InvalidArgument, "first name and last name are required")
+	ErrAuthEmailExists        = status.Error(codes.AlreadyExists, "email already exists")
+	ErrAuthInvalidCredentials = status.Error(codes.Unauthenticated, "invalid email or password")
 )

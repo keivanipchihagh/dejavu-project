@@ -115,6 +115,19 @@ service ArtemisService {
             get: "/api/v1/health"
         };
     }
+    // Auth
+    rpc Register (RegisterRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/v1/auth/register"
+            body: "*"
+        };
+    }
+    rpc Login (LoginRequest) returns (LoginResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/auth/login"
+            body: "*"
+        };
+    }
 }
 
 //-----------------------------------------------------------------------------
@@ -282,4 +295,25 @@ message CreateWishlistRequest {
 
 message CreateNewsletterRequest {
     string email = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+//-----------------------------------------------------------------------------
+// Messages: Auth
+//-----------------------------------------------------------------------------
+
+message RegisterRequest {
+    string first_name = 1 [(google.api.field_behavior) = REQUIRED];
+    string last_name  = 2 [(google.api.field_behavior) = REQUIRED];
+    string email      = 3 [(google.api.field_behavior) = REQUIRED];
+    string password   = 4 [(google.api.field_behavior) = REQUIRED];
+}
+
+message LoginRequest {
+    string email    = 1 [(google.api.field_behavior) = REQUIRED];
+    string password = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+message LoginResponse {
+    string access_token = 1;
+    User user           = 2;
 }

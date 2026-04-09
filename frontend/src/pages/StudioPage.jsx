@@ -11,6 +11,14 @@ import { OptimizationsPage } from "./OptimizationsPage.jsx";
 import { WalkForwardPage } from "./WalkForwardPage.jsx";
 
 export default function StudioPage() {
+  const [authed, setAuthed] = useState(!!localStorage.getItem("token"));
+
+  useEffect(() => {
+    if (!localStorage.getItem("token")) {
+      window.location.href = "/";
+    }
+  }, []);
+
   const [page, setPage] = useState("indicators");
   const [strategies, setStrategies] = useState([]);
   const [indicators, setIndicators] = useState([]);
@@ -47,15 +55,30 @@ export default function StudioPage() {
         console.warn("Failed to load indicators from API", e);
         return { indicators: [] };
       }),
-      api("/brokers/list"),
-      api("/symbols/list"),
-      api("/intervals/list"),
+      api("/brokers/list").catch((e) => {
+        console.warn("Failed to load brokers from API", e);
+        return { brokers: [] };
+      }),
+      api("/symbols/list").catch((e) => {
+        console.warn("Failed to load symbols from API", e);
+        return { symbols: [] };
+      }),
+      api("/intervals/list").catch((e) => {
+        console.warn("Failed to load intervals from API", e);
+        return { intervals: [] };
+      }),
       api("/backtests/list").catch((e) => {
         console.warn("Failed to load backtests from API", e);
         return { backtests: [] };
       }),
-      api("/optimizations/list"),
-      api("/walkforwards"),
+      api("/optimizations/list").catch((e) => {
+        console.warn("Failed to load optimizations from API", e);
+        return { optimizations: [] };
+      }),
+      api("/walkforwards").catch((e) => {
+        console.warn("Failed to load walkforwards from API", e);
+        return { walkforwards: [] };
+      }),
     ])
       .then(([s, i, b, sy, iv, bt, op, wf]) => {
         setStrategies(s.strategies || []);
@@ -69,6 +92,8 @@ export default function StudioPage() {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  if (!authed) return null;
 
   return (
     <div className="app" data-theme={theme}>
@@ -97,11 +122,19 @@ export default function StudioPage() {
                 <>
                   <div style={{ position: "fixed", inset: 0, zIndex: 99 }} onClick={() => setMenuOpen(false)} />
                   <div className="dropdown">
+                    <button className="dropdown-item" onClick={() => { setMenuOpen(false); /* TODO: account page */ }}>
+                      {I.user}
+                      <span>Account</span>
+                    </button>
                     <a href="https://dejavu.keivanipchihagh.com" target="_blank" rel="noopener noreferrer" className="dropdown-item" style={{ textDecoration: "none" }} onClick={() => setMenuOpen(false)}>
                       {I.about}
                       <span>About Us</span>
                       {I.extLink}
                     </a>
+                    <button className="dropdown-item" onClick={() => { localStorage.removeItem("token"); localStorage.removeItem("user"); window.location.href = "/"; }}>
+                      {I.logout}
+                      <span>Log Out</span>
+                    </button>
                   </div>
                 </>
               )}

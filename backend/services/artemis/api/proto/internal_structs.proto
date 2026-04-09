@@ -208,3 +208,11 @@ message Newsletter {
     string email      = 2;
     int64  created_at = 3;
 }
+
+message User {
+    int64 id          = 1;
+    string first_name = 2;
+    string last_name  = 3;
+    string email      = 4;
+    int64  created_at = 5;
+}
