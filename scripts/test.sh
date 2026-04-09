@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-coverage_dir="./.coverage"
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$script_dir/.." && pwd)"
+coverage_dir="$root/.coverage"
 coverage_file="$coverage_dir/coverage.out"
 
-# Create coverage directory if it doesn't exist
 mkdir -p "$coverage_dir"
 
-go test -v -coverprofile="$coverage_file" -covermode=atomic ./backend/services/...
+cd "$root/backend"
+go test -v -coverprofile="$coverage_file" -covermode=atomic ./services/...
 echo "Tests completed."

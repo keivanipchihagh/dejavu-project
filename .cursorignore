@@ -1,1 +1,6 @@
 ./volume
+./backups
+./coverage
+./githooks
+./github
+./logs

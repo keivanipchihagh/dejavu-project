@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+echo "pre-commit: proto..."
+bash ./scripts/proto.sh
+
+echo "pre-commit: mocks..."
+bash ./scripts/mocks.sh
+
+echo "pre-commit: lint..."
+bash ./scripts/lint.sh
+
+echo "pre-commit: test..."
+bash ./scripts/test.sh
+
+echo "pre-commit: OK"

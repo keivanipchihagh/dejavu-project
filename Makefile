@@ -12,3 +12,6 @@ test:
 
 lint:
 	bash ./scripts/lint.sh
+
+hooks:
+	git config core.hooksPath .githooks
