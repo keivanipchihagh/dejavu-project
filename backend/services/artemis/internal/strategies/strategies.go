@@ -34,6 +34,12 @@ func RegisterStrategy[P any](strategy models.Strategy, run func(P, []models.Cand
 func InitRegistry() {
 	rsi := NewRsi()
 	RegisterStrategy(rsi.Strategy, rsi.Run)
+	macdCrossover := NewMacdCrossover()
+	RegisterStrategy(macdCrossover.Strategy, macdCrossover.Run)
+	bbandsBreakout := NewBbandsBreakout()
+	RegisterStrategy(bbandsBreakout.Strategy, bbandsBreakout.Run)
+	maCrossover := NewMaCrossover()
+	RegisterStrategy(maCrossover.Strategy, maCrossover.Run)
 }
 
 func Run(name string, parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {

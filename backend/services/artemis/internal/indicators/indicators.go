@@ -58,6 +58,12 @@ func InitRegistry() {
 	RegisterIndicator(cci.Base, cci.Run)
 	atr := NewAtr()
 	RegisterIndicator(atr.Base, atr.Run)
+	adx := NewAdx()
+	RegisterIndicator(adx.Base, adx.Run)
+	psar := NewPsar()
+	RegisterIndicator(psar.Base, psar.Run)
+	obv := NewObv()
+	RegisterIndicator(obv.Base, obv.Run)
 }
 
 func Run(id string, parameters *structpb.Struct, candlesticks []models.CandleStick) (map[string][]float64, error) {
