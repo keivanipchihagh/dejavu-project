@@ -9,6 +9,7 @@ import (
 )
 
 func TestCalcDirectionalMovement(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{High: 50, Low: 45},
 		{High: 52, Low: 46}, // upMove=2, downMove=-1 → +DM=2, -DM=0
@@ -44,6 +45,7 @@ func TestCalcDirectionalMovement(t *testing.T) {
 }
 
 func TestCalcTrueRange(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{High: 50, Low: 45, Close: 48},
 		{High: 52, Low: 46, Close: 51}, // TR = max(6, |52-48|=4, |46-48|=2) = 6
@@ -61,6 +63,7 @@ func TestCalcTrueRange(t *testing.T) {
 }
 
 func TestWilderSmooth(t *testing.T) {
+	t.Parallel()
 	// Simple values: indices 1..3 = {6, 9, 4}, period=3
 	// Seed = sum(6+9+4) = 19, smoothed[3] = 19
 	// smoothed[4] = 19 - 19/3 + 5 = 19 - 6.333 + 5 = 17.667
@@ -76,6 +79,7 @@ func TestWilderSmooth(t *testing.T) {
 }
 
 func TestCalcDI(t *testing.T) {
+	t.Parallel()
 	smoothedDM := []float64{0, 0, 0, 10}
 	smoothedTR := []float64{0, 0, 0, 20}
 
@@ -86,6 +90,7 @@ func TestCalcDI(t *testing.T) {
 }
 
 func TestCalcDI_ZeroTR(t *testing.T) {
+	t.Parallel()
 	smoothedDM := []float64{5}
 	smoothedTR := []float64{0}
 
@@ -94,6 +99,7 @@ func TestCalcDI_ZeroTR(t *testing.T) {
 }
 
 func TestCalcDX(t *testing.T) {
+	t.Parallel()
 	plusDI := []float64{30.0}
 	minusDI := []float64{10.0}
 
@@ -104,6 +110,7 @@ func TestCalcDX(t *testing.T) {
 }
 
 func TestCalcDX_ZeroSum(t *testing.T) {
+	t.Parallel()
 	plusDI := []float64{0.0}
 	minusDI := []float64{0.0}
 
@@ -112,6 +119,7 @@ func TestCalcDX_ZeroSum(t *testing.T) {
 }
 
 func TestAdx_Run(t *testing.T) {
+	t.Parallel()
 	// Trending upward market for ADX calculation
 	candles := []models.CandleStick{
 		{High: 50, Low: 45, Close: 48},
@@ -148,6 +156,7 @@ func TestAdx_Run(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			adx := NewAdx()
 			output, err := adx.Run(AdxParameters{Period: test.period}, test.candles)
 			if test.expectedErr != nil {
@@ -173,6 +182,7 @@ func TestAdx_Run(t *testing.T) {
 }
 
 func TestAdx_TrendingMarket(t *testing.T) {
+	t.Parallel()
 	// Strong consistent uptrend: +DI should dominate -DI
 	candles := []models.CandleStick{
 		{High: 50, Low: 45, Close: 48},
@@ -202,6 +212,7 @@ func TestAdx_TrendingMarket(t *testing.T) {
 }
 
 func TestAdx_RangeboundMarket(t *testing.T) {
+	t.Parallel()
 	// Oscillating market: high and low alternate, no consistent direction
 	candles := []models.CandleStick{
 		{High: 52, Low: 48, Close: 50},

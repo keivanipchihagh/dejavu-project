@@ -9,6 +9,7 @@ import (
 )
 
 func TestStochastic_Run(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{High: 50, Low: 45, Close: 48},
 		{High: 51, Low: 46, Close: 49},
@@ -45,6 +46,7 @@ func TestStochastic_Run(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			stoch := NewStochastic()
 			output, err := stoch.Run(StochasticParameters{
 				KPeriod: test.kPeriod,
@@ -74,6 +76,7 @@ func TestStochastic_Run(t *testing.T) {
 }
 
 func TestStochastic_Values(t *testing.T) {
+	t.Parallel()
 	// Simple case: close at highest high => K=100
 	candles := []models.CandleStick{
 		{High: 50, Low: 40, Close: 45},
@@ -88,6 +91,7 @@ func TestStochastic_Values(t *testing.T) {
 }
 
 func TestStochastic_CloseAtLow(t *testing.T) {
+	t.Parallel()
 	// Close at lowest low => K=0
 	candles := []models.CandleStick{
 		{High: 50, Low: 40, Close: 45},

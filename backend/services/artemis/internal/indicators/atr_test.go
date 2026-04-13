@@ -9,6 +9,7 @@ import (
 )
 
 func TestAtr_Run(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{High: 48.70, Low: 47.79, Close: 48.16},
 		{High: 48.72, Low: 48.14, Close: 48.61},
@@ -43,6 +44,7 @@ func TestAtr_Run(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			atr := NewAtr()
 			output, err := atr.Run(AtrParameters{Period: test.period}, test.candles)
 			if test.expectedErr != nil {
@@ -65,6 +67,7 @@ func TestAtr_Run(t *testing.T) {
 }
 
 func TestAtr_Values(t *testing.T) {
+	t.Parallel()
 	// Constant range candles: high-low=2, close=prev close, so TR=2 always
 	candles := make([]models.CandleStick, 10)
 	for i := range candles {

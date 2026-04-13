@@ -10,6 +10,7 @@ import (
 )
 
 func TestMacd_Run(t *testing.T) {
+	t.Parallel()
 	// 30 candles with linearly increasing close prices
 	candles := make([]models.CandleStick, 30)
 	for i := range candles {
@@ -62,6 +63,7 @@ func TestMacd_Run(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			macd := NewMacd()
 			params := MacdParameters{
 				FastPeriod:   test.fastPeriod,
@@ -83,6 +85,7 @@ func TestMacd_Run(t *testing.T) {
 }
 
 func TestMacd_Values(t *testing.T) {
+	t.Parallel()
 	// 10 candles, fast=3, slow=5, signal=3
 	candles := []models.CandleStick{
 		{Close: 10}, {Close: 11}, {Close: 12}, {Close: 13}, {Close: 14},
@@ -129,6 +132,7 @@ func TestMacd_Values(t *testing.T) {
 }
 
 func TestMacd_NonLinearData(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{Close: 10}, {Close: 12}, {Close: 11}, {Close: 15}, {Close: 13},
 		{Close: 17}, {Close: 14}, {Close: 18}, {Close: 16}, {Close: 20},

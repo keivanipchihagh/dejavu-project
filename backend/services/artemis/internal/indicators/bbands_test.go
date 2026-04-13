@@ -9,6 +9,7 @@ import (
 )
 
 func TestBbands_Run(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{Close: 10}, {Close: 11}, {Close: 12}, {Close: 13}, {Close: 14},
 		{Close: 15}, {Close: 16}, {Close: 17}, {Close: 18}, {Close: 19},
@@ -37,6 +38,7 @@ func TestBbands_Run(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			bb := NewBbands()
 			output, err := bb.Run(BbandsParameters{
 				Period:    test.period,
@@ -62,6 +64,7 @@ func TestBbands_Run(t *testing.T) {
 }
 
 func TestBbands_ConstantPrice(t *testing.T) {
+	t.Parallel()
 	// All same price: stddev=0, so upper=middle=lower=price
 	candles := make([]models.CandleStick, 10)
 	for i := range candles {
@@ -80,6 +83,7 @@ func TestBbands_ConstantPrice(t *testing.T) {
 }
 
 func TestBbands_Symmetry(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{Close: 10}, {Close: 12}, {Close: 11}, {Close: 13}, {Close: 14},
 		{Close: 12}, {Close: 15}, {Close: 11}, {Close: 13}, {Close: 14},

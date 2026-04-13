@@ -7,6 +7,7 @@ import (
 )
 
 func TestIchimoku_CalculateMidpoint(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name     string
 		values   []float64
@@ -19,6 +20,7 @@ func TestIchimoku_CalculateMidpoint(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			result := calculateMidpoint(test.values, test.period)
 			assert.Equal(t, test.expected, result)
 		})
@@ -26,6 +28,7 @@ func TestIchimoku_CalculateMidpoint(t *testing.T) {
 }
 
 func TestIchimoku_CalculateSenkouSpanA(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name      string
 		tenkanSen []float64
@@ -38,6 +41,7 @@ func TestIchimoku_CalculateSenkouSpanA(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			result := calculateSenkouSpanA(test.tenkanSen, test.kijunSen)
 			assert.Equal(t, test.expected, result)
 		})
@@ -45,6 +49,7 @@ func TestIchimoku_CalculateSenkouSpanA(t *testing.T) {
 }
 
 func TestIchimoku_CalculateChikouSpan(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name     string
 		values   []float64
@@ -57,6 +62,7 @@ func TestIchimoku_CalculateChikouSpan(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			result := calculateChikouSpan(test.values, test.period)
 			assert.Equal(t, test.expected, result)
 		})

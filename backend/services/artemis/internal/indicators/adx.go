@@ -111,7 +111,7 @@ func wilderSmooth(values []float64, period int) []float64 {
 func calcDI(smoothedDM, smoothedTR []float64) []float64 {
 	n := len(smoothedDM)
 	di := make([]float64, n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		if smoothedTR[i] == 0 {
 			di[i] = 0
 		} else {
@@ -126,7 +126,7 @@ func calcDI(smoothedDM, smoothedTR []float64) []float64 {
 func calcDX(plusDI, minusDI []float64) []float64 {
 	n := len(plusDI)
 	dx := make([]float64, n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		sum := plusDI[i] + minusDI[i]
 		if sum == 0 {
 			dx[i] = 0

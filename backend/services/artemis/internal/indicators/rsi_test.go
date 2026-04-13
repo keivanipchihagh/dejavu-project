@@ -9,6 +9,7 @@ import (
 )
 
 func TestRsi_CalculateRSI(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name     string
 		avgGain  float64
@@ -21,6 +22,7 @@ func TestRsi_CalculateRSI(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			rsiValue := calculateRSI(test.avgGain, test.avgLoss)
 			assert.Equal(t, test.rsiValue, rsiValue)
 		})
@@ -28,6 +30,7 @@ func TestRsi_CalculateRSI(t *testing.T) {
 }
 
 func TestRsi_CalculateGains(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name     string
 		values   []float64
@@ -41,6 +44,7 @@ func TestRsi_CalculateGains(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			result := calculateGains(test.values)
 			assert.Equal(t, test.expected, result)
 		})
@@ -48,6 +52,7 @@ func TestRsi_CalculateGains(t *testing.T) {
 }
 
 func TestRsi_CalculateLosses(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name     string
 		values   []float64
@@ -61,6 +66,7 @@ func TestRsi_CalculateLosses(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			result := calculateLosses(test.values)
 			assert.Equal(t, test.expected, result)
 		})
@@ -68,6 +74,7 @@ func TestRsi_CalculateLosses(t *testing.T) {
 }
 
 func TestRsi_Run(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name         string
 		candlesticks []models.CandleStick
@@ -112,6 +119,7 @@ func TestRsi_Run(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			rsi := NewRsi()
 			parameters := RsiParameters{
 				Period: test.period,

@@ -9,12 +9,14 @@ import (
 )
 
 func TestCompareClose(t *testing.T) {
+	t.Parallel()
 	assert.Equal(t, 1, compareClose(11, 10))
 	assert.Equal(t, -1, compareClose(9, 10))
 	assert.Equal(t, 0, compareClose(10, 10))
 }
 
 func TestCalcObvStep(t *testing.T) {
+	t.Parallel()
 	// Up day: add volume
 	assert.InDelta(t, 300.0, calcObvStep(100, 1, 200), 0.01)
 	// Down day: subtract volume
@@ -24,6 +26,7 @@ func TestCalcObvStep(t *testing.T) {
 }
 
 func TestObv_Run(t *testing.T) {
+	t.Parallel()
 	// Hand-calculated:
 	// OBV[0] = 0
 	// OBV[1] = 0 + 200 = 200    (close 11 > 10, up)
@@ -51,6 +54,7 @@ func TestObv_Run(t *testing.T) {
 }
 
 func TestObv_Run_AllUp(t *testing.T) {
+	t.Parallel()
 	// All up closes: OBV should be cumulative sum of volumes
 	// OBV[0]=0, OBV[1]=100, OBV[2]=200, OBV[3]=300
 	candles := []models.CandleStick{
@@ -71,6 +75,7 @@ func TestObv_Run_AllUp(t *testing.T) {
 }
 
 func TestObv_Run_AllDown(t *testing.T) {
+	t.Parallel()
 	// All down closes: OBV should be negative cumulative sum of volumes
 	// OBV[0]=0, OBV[1]=-100, OBV[2]=-200, OBV[3]=-300
 	candles := []models.CandleStick{
@@ -91,6 +96,7 @@ func TestObv_Run_AllDown(t *testing.T) {
 }
 
 func TestObv_Run_FlatCloses(t *testing.T) {
+	t.Parallel()
 	// All equal closes: OBV should stay at 0
 	candles := []models.CandleStick{
 		{Close: 50, Volume: 1000},
@@ -108,6 +114,7 @@ func TestObv_Run_FlatCloses(t *testing.T) {
 }
 
 func TestObv_Run_InsufficientCandles(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{Close: 10, Volume: 100},
 	}
@@ -118,6 +125,7 @@ func TestObv_Run_InsufficientCandles(t *testing.T) {
 }
 
 func TestObv_Run_ZeroVolume(t *testing.T) {
+	t.Parallel()
 	// Zero volume should not change OBV
 	candles := []models.CandleStick{
 		{Close: 10, Volume: 0},
@@ -135,6 +143,7 @@ func TestObv_Run_ZeroVolume(t *testing.T) {
 }
 
 func TestObv_Run_LargeVolumes(t *testing.T) {
+	t.Parallel()
 	// Verify accumulation with large volumes
 	// OBV[0]=0, OBV[1]=1_000_000, OBV[2]=1_000_000-500_000=500_000
 	candles := []models.CandleStick{

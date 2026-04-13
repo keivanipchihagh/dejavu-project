@@ -17,6 +17,7 @@ var maCandlesticks = []models.CandleStick{
 // ---- SMA ----
 
 func TestSma_Run(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name        string
 		candles     []models.CandleStick
@@ -62,6 +63,7 @@ func TestSma_Run(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			sma := NewSma()
 			output, err := sma.Run(SmaParameters{Period: test.period, Field: test.field}, test.candles)
 			if test.expectedErr != nil {
@@ -79,6 +81,7 @@ func TestSma_Run(t *testing.T) {
 // ---- EMA ----
 
 func TestEma_Run(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name        string
 		candles     []models.CandleStick
@@ -115,6 +118,7 @@ func TestEma_Run(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			ema := NewEma()
 			output, err := ema.Run(EmaParameters{Period: test.period, Field: test.field}, test.candles)
 			if test.expectedErr != nil {
@@ -132,6 +136,7 @@ func TestEma_Run(t *testing.T) {
 // ---- SMMA ----
 
 func TestSmma_Run(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name        string
 		candles     []models.CandleStick
@@ -160,6 +165,7 @@ func TestSmma_Run(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			smma := NewSmma()
 			output, err := smma.Run(SmmaParameters{Period: test.period, Field: test.field}, test.candles)
 			if test.expectedErr != nil {
@@ -177,6 +183,7 @@ func TestSmma_Run(t *testing.T) {
 // ---- WMA ----
 
 func TestWma_Run(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name        string
 		candles     []models.CandleStick
@@ -214,6 +221,7 @@ func TestWma_Run(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			wma := NewWma()
 			output, err := wma.Run(WmaParameters{Period: test.period, Field: test.field}, test.candles)
 			if test.expectedErr != nil {

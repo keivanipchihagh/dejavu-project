@@ -9,6 +9,7 @@ import (
 )
 
 func TestCci_Run(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{High: 25.0, Low: 23.0, Close: 24.0},
 		{High: 26.0, Low: 24.0, Close: 25.0},
@@ -42,6 +43,7 @@ func TestCci_Run(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			cci := NewCci()
 			output, err := cci.Run(CciParameters{Period: test.period}, test.candles)
 			if test.expectedErr != nil {
@@ -60,6 +62,7 @@ func TestCci_Run(t *testing.T) {
 }
 
 func TestCci_ConstantPrice(t *testing.T) {
+	t.Parallel()
 	// Constant TP => mean deviation = 0 => CCI = 0
 	candles := make([]models.CandleStick, 10)
 	for i := range candles {
@@ -76,6 +79,7 @@ func TestCci_ConstantPrice(t *testing.T) {
 }
 
 func TestCci_RisingPrices(t *testing.T) {
+	t.Parallel()
 	// Steadily rising prices => latest TP > mean => CCI should be positive
 	candles := make([]models.CandleStick, 10)
 	for i := range candles {

@@ -7,6 +7,7 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
 	"github.com/golang/mock/gomock"
 	"github.com/sirupsen/logrus"
+	"go.uber.org/goleak"
 )
 
 // HandlerTestSuite contains all the mocks and handler
@@ -97,4 +98,8 @@ func NewTestHandler(
 
 func getTestContext() context.Context {
 	return context.Background()
+}
+
+func TestMain(m *testing.M) {
+	goleak.VerifyTestMain(m)
 }

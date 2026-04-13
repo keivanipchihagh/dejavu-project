@@ -9,6 +9,7 @@ import (
 )
 
 func TestInitPsarState_Bullish(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{High: 50, Low: 45, Close: 48},
 		{High: 52, Low: 46, Close: 50}, // close[1]=50 >= close[0]=48 → bullish
@@ -23,6 +24,7 @@ func TestInitPsarState_Bullish(t *testing.T) {
 }
 
 func TestInitPsarState_Bearish(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{High: 50, Low: 45, Close: 48},
 		{High: 49, Low: 44, Close: 46}, // close[1]=46 < close[0]=48 → bearish
@@ -37,6 +39,7 @@ func TestInitPsarState_Bearish(t *testing.T) {
 }
 
 func TestUpdateEpAndAf(t *testing.T) {
+	t.Parallel()
 	// New extreme reached: EP and AF should update
 	ep, af := updateEpAndAf(52.0, 0.02, 54.0, 0.02, 0.2)
 	assert.InDelta(t, 54.0, ep, 0.01)
@@ -54,6 +57,7 @@ func TestUpdateEpAndAf(t *testing.T) {
 }
 
 func TestCheckReversal(t *testing.T) {
+	t.Parallel()
 	// Bullish, low penetrates SAR → reversal
 	reversed, newSar := checkReversal(46.0, true, models.CandleStick{High: 50, Low: 44}, 52.0)
 	assert.True(t, reversed)
@@ -74,6 +78,7 @@ func TestCheckReversal(t *testing.T) {
 }
 
 func TestPsar_Run(t *testing.T) {
+	t.Parallel()
 	// Uptrending market
 	candles := []models.CandleStick{
 		{High: 50, Low: 45, Close: 48},
@@ -100,6 +105,7 @@ func TestPsar_Run(t *testing.T) {
 }
 
 func TestPsar_Run_Downtrend(t *testing.T) {
+	t.Parallel()
 	// Downtrending market
 	candles := []models.CandleStick{
 		{High: 62, Low: 56, Close: 58},
@@ -124,6 +130,7 @@ func TestPsar_Run_Downtrend(t *testing.T) {
 }
 
 func TestPsar_Run_Reversal(t *testing.T) {
+	t.Parallel()
 	// Market that starts up then reverses down
 	candles := []models.CandleStick{
 		{High: 50, Low: 45, Close: 48},
@@ -154,6 +161,7 @@ func TestPsar_Run_Reversal(t *testing.T) {
 }
 
 func TestPsar_Run_InsufficientCandles(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{High: 50, Low: 45, Close: 48},
 		{High: 52, Low: 46, Close: 51},
@@ -165,6 +173,7 @@ func TestPsar_Run_InsufficientCandles(t *testing.T) {
 }
 
 func TestPsar_Run_DifferentAfParams(t *testing.T) {
+	t.Parallel()
 	candles := []models.CandleStick{
 		{High: 50, Low: 45, Close: 48},
 		{High: 52, Low: 46, Close: 51},
@@ -187,6 +196,7 @@ func TestPsar_Run_DifferentAfParams(t *testing.T) {
 }
 
 func TestPsar_Run_HandCalculated(t *testing.T) {
+	t.Parallel()
 	// Hand calculation for bullish PSAR with af=0.02, inc=0.02, max=0.2
 	// Bar 0: H=50 L=45 C=48
 	// Bar 1: H=52 L=46 C=51 → bullish start, SAR=45, EP=52, AF=0.02

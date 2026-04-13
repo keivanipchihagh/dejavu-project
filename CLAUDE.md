@@ -36,9 +36,9 @@ dejavu-project/
 │       │   ├── wishlist.go           # Converters + RPC methods
 │       │   ├── strategy.go, broker.go, etc.
 │       │   └── proto/
-│       │       ├── internal.proto        # Service definition, RPC endpoints, request/response messages
+│       │       ├── internal.proto         # Service definition, RPC endpoints, request/response messages
 │       │       ├── internal_structs.proto # Shared message types (models)
-│       │       └── src/go/               # Generated Go code (do NOT edit)
+│       │       └── src/go/                # Generated Go code (do NOT edit)
 │       └── pkg/
 │           ├── errors.go             # All domain errors (gRPC status codes)
 │           ├── models/               # Domain models (structs + factory methods)
@@ -88,6 +88,15 @@ See one (or more) existing API(s) and handler(s) to understand the patterns and 
 ## Error Handling
 Every domain-specific error should be a `status.Error` with a gRPC status code inside the `pkg/errors.go` file.
 All APIs return generic errors to avoid revealing internal details.
+
+## Frontend Patterns
+- **Styles**: single `styles/global.css`, CSS variables (`--bg0`..`--bg4`, `--t1`..`--t3`, `--acc`, `--grn`, `--red`), BEM-like naming
+- **Icons**: `constants.jsx` exports `I` object with inline SVGs — use these before creating new ones
+- **Formatters**: `utils/format.js` (`fmtDate`, `fmtNum`, `fmtUSD`, `fmtPct`)
+- **Charts**: custom SVG in `components/charts.jsx` (`LineChart`, `CandlestickChart`, `EquityCurve`) — no external chart library
+- **Reusable components**: `components/detail.jsx` (MetricsGrid, DetailTagRow), `components/layout.jsx` (Modal, DrillOverlay), `components/shared.jsx` (LoadingSpinner, BackButton)
+- **Proto → JSON**: proto `snake_case` fields arrive as `camelCase` in frontend JSON (protobuf-js convention)
+- **Build check**: `cd frontend && npx vite build` to verify frontend compiles
 
 ## Build & Run
 ```bash
