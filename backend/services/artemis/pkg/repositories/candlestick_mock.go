@@ -63,3 +63,17 @@ func (mr *MockCandleStickRepositoryMockRecorder) List(ctx, broker, symbol, inter
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockCandleStickRepository)(nil).List), ctx, broker, symbol, interval, from, to)
 }
+
+// UpsertBatch mocks base method.
+func (m *MockCandleStickRepository) UpsertBatch(ctx context.Context, candles []models.CandleStick) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpsertBatch", ctx, candles)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpsertBatch indicates an expected call of UpsertBatch.
+func (mr *MockCandleStickRepositoryMockRecorder) UpsertBatch(ctx, candles interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpsertBatch", reflect.TypeOf((*MockCandleStickRepository)(nil).UpsertBatch), ctx, candles)
+}

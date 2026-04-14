@@ -3,8 +3,9 @@ package models
 import "fmt"
 
 type Symbol struct {
-	Id   int64  `json:"id"`
-	Name string `json:"name"`
+	Id      int64  `json:"id"`
+	Acronym string `json:"acronym"`
+	Name    string `json:"name"`
 }
 
 func (s *Symbol) String() string {

@@ -5,6 +5,7 @@ package repositories
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/services/artemis/pkg/models"
@@ -19,6 +20,7 @@ type CandleStickRepositoryImpl struct {
 
 type CandleStickRepository interface {
 	CreateBatch(ctx context.Context, candles []models.CandleStick) error
+	UpsertBatch(ctx context.Context, candles []models.CandleStick) error
 	List(ctx context.Context, broker, symbol string, interval artemisModels.Interval, from, to int64) ([]models.CandleStick, error)
 }
 
@@ -36,7 +38,7 @@ var (
 		"volume",
 		"number_of_trades",
 	}
-	candlestickPrimaryKeys = []string{"id"}
+	candlestickPrimaryKeys = []string{"broker", "symbol", "timestamp"}
 	candlestickTableName   = "candlesticks"
 	candlestickTableSchema = `
 		CREATE TABLE IF NOT EXISTS candlesticks (
@@ -54,6 +56,7 @@ var (
 		);
 		SELECT create_hypertable('candlesticks', 'timestamp', if_not_exists => TRUE);
 		SELECT add_retention_policy('candlesticks', INTERVAL '1 hour', if_not_exists => TRUE);
+		CREATE UNIQUE INDEX IF NOT EXISTS candlesticks_uq ON candlesticks (broker, symbol, timestamp);
 	`
 	candlestickAggregateTableSchema = `
 		DO $$
@@ -212,4 +215,51 @@ func (r *CandleStickRepositoryImpl) List(ctx context.Context, broker, symbol str
 
 func (r *CandleStickRepositoryImpl) CreateBatch(ctx context.Context, candles []models.CandleStick) error {
 	return r.repo.CreateBatch(ctx, candles)
+}
+
+func (r *CandleStickRepositoryImpl) UpsertBatch(ctx context.Context, candles []models.CandleStick) error {
+	if len(candles) == 0 {
+		return nil
+	}
+
+	// Build parameterized query for batch upsert.
+	// Each row needs 11 parameters; args grows as ($1,$2,...,$11), ($12,...,$22), ...
+	args := make([]any, 0, len(candles)*11)
+	placeholders := make([]string, 0, len(candles))
+	for i, c := range candles {
+		base := i * 11
+		placeholders = append(placeholders, fmt.Sprintf(
+			"($%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d)",
+			base+1, base+2, base+3, base+4, base+5,
+			base+6, base+7, base+8, base+9, base+10, base+11,
+		))
+		args = append(args,
+			c.EventTime, c.Broker, c.Symbol, c.Interval, c.Timestamp,
+			c.Open, c.High, c.Low, c.Close, c.Volume, c.NumberOfTrades,
+		)
+	}
+
+	query := fmt.Sprintf(`
+		INSERT INTO candlesticks
+			(event_time, broker, symbol, interval, timestamp, open, high, low, close, volume, number_of_trades)
+		VALUES %s
+		ON CONFLICT (broker, symbol, timestamp)
+		DO UPDATE SET
+			open             = EXCLUDED.open,
+			high             = EXCLUDED.high,
+			low              = EXCLUDED.low,
+			close            = EXCLUDED.close,
+			volume           = EXCLUDED.volume,
+			number_of_trades = EXCLUDED.number_of_trades,
+			event_time       = EXCLUDED.event_time
+		WHERE
+			candlesticks.close            != EXCLUDED.close
+			OR candlesticks.volume        != EXCLUDED.volume
+			OR candlesticks.high          != EXCLUDED.high
+			OR candlesticks.low           != EXCLUDED.low
+			OR candlesticks.number_of_trades != EXCLUDED.number_of_trades
+	`, strings.Join(placeholders, ","))
+
+	_, err := r.repo.Client.Exec(ctx, query, args...)
+	return err
 }
