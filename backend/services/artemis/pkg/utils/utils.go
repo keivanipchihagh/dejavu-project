@@ -10,7 +10,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/go-playground/validator/v10"
 	"google.golang.org/protobuf/encoding/protojson"
-	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -86,8 +85,8 @@ func BuildParameters(params any) ([]*pb.Parameter, error) {
 
 	defs := []*pb.Parameter{}
 
-	for i := 0; i < t.NumField(); i++ {
-		f := t.Field(i)
+	for f := range t.Fields() {
+		f := f
 
 		name := f.Tag.Get("json")
 		defVal := f.Tag.Get("default")
@@ -130,17 +129,17 @@ func BuildParameters(params any) ([]*pb.Parameter, error) {
 			nc := &pb.NumericConstraints{}
 			if minTag != "" {
 				if v, err := strconv.ParseFloat(minTag, 64); err == nil {
-					nc.Min = *proto.Float64(v)
+					nc.Min = *new(v)
 				}
 			}
 			if maxTag != "" {
 				if v, err := strconv.ParseFloat(maxTag, 64); err == nil {
-					nc.Max = *proto.Float64(v)
+					nc.Max = *new(v)
 				}
 			}
 			if stepTag != "" {
 				if v, err := strconv.ParseFloat(stepTag, 64); err == nil {
-					nc.Step = *proto.Float64(v)
+					nc.Step = *new(v)
 				}
 			}
 			param.Numeric = nc

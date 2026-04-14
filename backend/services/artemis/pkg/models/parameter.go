@@ -45,8 +45,8 @@ func extractFields(t reflect.Type) []ParameterField {
 	}
 
 	var fields []ParameterField
-	for i := 0; i < t.NumField(); i++ {
-		f := t.Field(i)
+	for f := range t.Fields() {
+		f := f
 
 		// Flatten embedded structs
 		if f.Anonymous {
