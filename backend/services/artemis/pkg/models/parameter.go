@@ -46,7 +46,6 @@ func extractFields(t reflect.Type) []ParameterField {
 
 	var fields []ParameterField
 	for f := range t.Fields() {
-		f := f
 
 		// Flatten embedded structs
 		if f.Anonymous {

@@ -86,7 +86,6 @@ func BuildParameters(params any) ([]*pb.Parameter, error) {
 	defs := []*pb.Parameter{}
 
 	for f := range t.Fields() {
-		f := f
 
 		name := f.Tag.Get("json")
 		defVal := f.Tag.Get("default")
