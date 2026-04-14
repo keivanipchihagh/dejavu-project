@@ -46,6 +46,35 @@ services:
     networks:
       - dejavu
 
+  athena:
+    <<: *logging
+    image: dejavu-backend-athena:latest
+    container_name: dejavu-backend-athena
+    restart: always
+    labels:
+      app: athena
+      env: prod
+    expose:
+      - "80"
+      - "50051"
+    build:
+      context: .
+      dockerfile: ./backend/services/athena/deployment/Dockerfile
+    mem_limit: 64MiB
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    env_file:
+      - ./backend/services/athena/.env
+    networks:
+      - dejavu
+
   frontend:
     <<: *logging
     image: dejavu-frontend:latest

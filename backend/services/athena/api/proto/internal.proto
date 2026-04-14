@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+//go:generate mockgen -source=internal_grpc.pb.go -destination=internal_grpc_mock.pb.go -package=pb
+package athena;
+
+option go_package = "github.com/dejavu-project/services/athena/api/proto/src/go;pb";
+
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+
+service AthenaService {
+    rpc Health (google.protobuf.Empty) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            get: "/api/v1/health"
+        };
+    };
+}
