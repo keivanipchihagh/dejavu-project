@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/dejavu-project/pkg/configs"
-	"github.com/jackc/pgx/v4/pgxpool"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // PGXDatabase is a wrapper around pgxpool.Pool that provides a managed
@@ -33,7 +33,7 @@ func NewPostgresClient(ctx context.Context, cfg configs.PostgresConfig) (*Postgr
 	config.MinConns = cfg.MinConns
 
 	// Establish the connection pool
-	pool, err := pgxpool.ConnectConfig(ctx, config)
+	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
 		return nil, fmt.Errorf("unable to create connection pool: %w", err)
 	}
