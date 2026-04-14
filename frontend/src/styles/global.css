@@ -159,8 +159,24 @@ select option{background:var(--bg1);color:var(--t1)}
 .metric-value.pos{color:var(--grn)}
 .metric-value.neg{color:var(--red)}
 
-/* Equity curve */
-.equity-curve{width:100%;height:80px;margin-bottom:20px;border-radius:var(--r);overflow:hidden;background:var(--bg0);border:1px solid var(--brd2);padding:8px}
+/* Reusable line chart */
+.line-chart{width:100%;margin-bottom:20px;border-radius:var(--rl);overflow:visible;background:var(--bg0);border:1px solid var(--brd2);padding:8px;position:relative}
+.line-chart__tooltip{position:absolute;background:var(--bg1);border:1px solid var(--brd);border-radius:var(--r);padding:6px 10px;pointer-events:none;z-index:10;box-shadow:var(--shadow);white-space:nowrap}
+.line-chart__tooltip-value{font-family:var(--mono);font-size:13px;font-weight:600}
+.line-chart__tooltip-date{font-size:10px;color:var(--t3);margin-top:2px}
+
+/* Candlestick chart */
+.candle-chart{position:relative;background:var(--bg0);border:1px solid var(--brd2);border-radius:var(--rl);padding:8px 0;margin-bottom:20px;overflow:visible}
+.candle-chart__tooltip{position:absolute;background:var(--bg1);border:1px solid var(--brd);border-radius:var(--r);padding:8px 12px;pointer-events:none;z-index:10;box-shadow:var(--shadow);white-space:nowrap;min-width:140px}
+.candle-chart__tooltip-date{font-size:10px;color:var(--t3);margin-bottom:6px;font-family:var(--mono)}
+.candle-chart__tooltip-grid{display:grid;grid-template-columns:16px 1fr;gap:2px 8px;font-size:12px}
+.candle-chart__tooltip-label{color:var(--t3);font-size:10px;font-weight:600}
+.candle-chart__tooltip-pos{color:var(--grn)}
+.candle-chart__tooltip-neg{color:var(--red)}
+.candle-chart__tooltip-vol{font-size:10px;color:var(--t3);margin-top:4px;font-family:var(--mono)}
+.candle-chart__tooltip-signal{font-size:10px;font-weight:600;margin-top:4px;padding:2px 6px;border-radius:3px;display:inline-block}
+.candle-chart__tooltip-signal.candle-chart__tooltip-pos{background:var(--grn1);color:var(--grn)}
+.candle-chart__tooltip-signal.candle-chart__tooltip-neg{background:var(--red1);color:var(--red)}
 
 /* Trade list in backtest modal */
 .trade-row{display:grid;grid-template-columns:32px 60px 1fr 1fr 90px 80px;gap:8px;align-items:center;padding:8px 12px;border-radius:var(--r);font-size:12px;font-family:var(--mono);color:var(--t2)}
@@ -169,6 +185,45 @@ select option{background:var(--bg1);color:var(--t1)}
 .trade-side{font-size:10px;font-weight:600;padding:2px 6px;border-radius:3px;text-align:center}
 .trade-side.buy{color:var(--grn);background:var(--grn1)}
 .trade-side.sell{color:var(--red);background:var(--red1)}
+
+/* Backtest modal tabs */
+.bt-tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--brd2);padding-bottom:0}
+.bt-tab{background:none;border:none;padding:8px 16px;font-size:13px;font-weight:500;font-family:var(--sans);color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;margin-bottom:-1px}
+.bt-tab:hover{color:var(--t1)}
+.bt-tab--active{color:var(--acc);border-bottom-color:var(--acc)}
+
+/* Backtest modal header */
+.bt-modal-title{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.bt-modal-title__icon{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:var(--r);background:var(--acc1);color:var(--acc);flex-shrink:0}
+.bt-modal-title__main{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--t1)}
+.bt-modal-title__sub{font-size:11px;color:var(--t3);font-weight:400;margin-top:1px}
+.bt-modal-title__badge{font-family:var(--mono);font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;margin-left:auto;flex-shrink:0}
+.bt-modal-title__badge.pos{color:var(--grn);background:var(--grn1)}
+.bt-modal-title__badge.neg{color:var(--red);background:var(--red1)}
+
+/* Backtest hero metric cards */
+.bt-hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.bt-hero-card{background:var(--bg0);border:1px solid var(--brd2);border-radius:var(--rl);padding:14px 16px;position:relative;overflow:hidden}
+.bt-hero-card--pos{border-left:3px solid var(--grn)}
+.bt-hero-card--neg{border-left:3px solid var(--red)}
+.bt-hero-card__header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.bt-hero-card__label{font-size:11px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.04em}
+.bt-hero-card__icon{display:flex;align-items:center;opacity:.4}
+.bt-hero-card__icon--pos{color:var(--grn)}
+.bt-hero-card__icon--neg{color:var(--red)}
+.bt-hero-card__value{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:-.02em}
+.bt-hero-card__sub{font-size:11px;margin-top:4px}
+.bt-hero-card__sub--pos{color:var(--grn)}
+.bt-hero-card__sub--neg{color:var(--red)}
+
+/* Backtest stats row (Risk Metrics + Trade Statistics) */
+.bt-stats-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.bt-stats-box{background:var(--bg0);border:1px solid var(--brd2);border-radius:var(--rl);padding:16px}
+.bt-stats-box__title{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:12px}
+.bt-stats-box__row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--brd2)}
+.bt-stats-box__row:last-child{border-bottom:none}
+.bt-stats-box__label{font-size:12px;color:var(--t3)}
+.bt-stats-box__value{font-size:13px;font-weight:600}
 
 /* Clickable list items */
 .list-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--brd2);cursor:pointer;transition:background .1s}
