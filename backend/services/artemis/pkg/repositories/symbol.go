@@ -28,6 +28,7 @@ var (
 		"id",
 		"acronym",
 		"name",
+		"enabled",
 	}
 	symbolPrimaryKeys = []string{"id"}
 	symbolTableName   = "symbols"
@@ -35,7 +36,8 @@ var (
 		CREATE TABLE IF NOT EXISTS symbols (
 			id      BIGINT      PRIMARY KEY,
 			acronym VARCHAR(8)  NOT NULL UNIQUE,
-			name    VARCHAR(16) NOT NULL UNIQUE
+			name    VARCHAR(16) NOT NULL UNIQUE,
+			enabled BOOLEAN     NOT NULL DEFAULT false
 		);
 	`
 )
@@ -65,7 +67,7 @@ func (r *SymbolRepositoryImpl) CreateOrUpdate(ctx context.Context, symbol models
 
 func (r *SymbolRepositoryImpl) Get(ctx context.Context, id int32) (*models.Symbol, error) {
 	var symbol models.Symbol
-	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &symbol); err != nil {
+	if err := r.repo.Get(ctx, postgres.Fields{"id": id, "enabled": true}, &symbol); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}
@@ -76,6 +78,6 @@ func (r *SymbolRepositoryImpl) Get(ctx context.Context, id int32) (*models.Symbo
 
 func (r *SymbolRepositoryImpl) List(ctx context.Context) ([]models.Symbol, error) {
 	var symbols []models.Symbol
-	err := r.repo.List(ctx, postgres.Fields{}, &symbols)
+	err := r.repo.List(ctx, postgres.Fields{"enabled": true}, &symbols)
 	return symbols, err
 }

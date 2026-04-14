@@ -27,13 +27,15 @@ var (
 	brokerColumns = []string{
 		"id",
 		"name",
+		"enabled",
 	}
 	brokerPrimaryKeys = []string{"id"}
 	brokerTableName   = "brokers"
 	brokerTableSchema = `
 		CREATE TABLE IF NOT EXISTS brokers (
-			id   BIGINT       PRIMARY KEY,
-			name VARCHAR(255) NOT NULL UNIQUE
+			id      BIGINT       PRIMARY KEY,
+			name    VARCHAR(255) NOT NULL UNIQUE,
+			enabled BOOLEAN      NOT NULL DEFAULT false
 		);
 	`
 )
@@ -63,7 +65,7 @@ func (r *BrokerRepositoryImpl) CreateOrUpdate(ctx context.Context, broker models
 
 func (r *BrokerRepositoryImpl) Get(ctx context.Context, id int32) (*models.Broker, error) {
 	var broker models.Broker
-	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &broker); err != nil {
+	if err := r.repo.Get(ctx, postgres.Fields{"id": id, "enabled": true}, &broker); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}
@@ -74,6 +76,6 @@ func (r *BrokerRepositoryImpl) Get(ctx context.Context, id int32) (*models.Broke
 
 func (r *BrokerRepositoryImpl) List(ctx context.Context) ([]models.Broker, error) {
 	var brokers []models.Broker
-	err := r.repo.List(ctx, postgres.Fields{}, &brokers)
+	err := r.repo.List(ctx, postgres.Fields{"enabled": true}, &brokers)
 	return brokers, err
 }

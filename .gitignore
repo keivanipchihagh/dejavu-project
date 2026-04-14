@@ -41,3 +41,4 @@ mcp.json
 # Node / Vite (frontend)
 node_modules/
 dist/
+.vite/

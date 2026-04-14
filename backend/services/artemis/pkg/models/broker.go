@@ -3,8 +3,9 @@ package models
 import "fmt"
 
 type Broker struct {
-	Id   int64  `json:"id"`
-	Name string `json:"name"`
+	Id      int64  `json:"id"`
+	Name    string `json:"name"`
+	Enabled bool   `json:"enabled"`
 }
 
 func (b *Broker) String() string {
