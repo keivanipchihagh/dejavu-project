@@ -46,6 +46,9 @@ jobs:
     with:
       service: artemis
     secrets: inherit
+    permissions:
+      packages: write
+      contents: write
 
   # ─── Athena ───────────────────────────────────────────────────────────────────
 
@@ -56,6 +59,9 @@ jobs:
     with:
       service: athena
     secrets: inherit
+    permissions:
+      packages: write
+      contents: write
 
   # ─── Frontend ─────────────────────────────────────────────────────────────────
 
