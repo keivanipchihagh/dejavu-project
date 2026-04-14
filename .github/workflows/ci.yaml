@@ -1,4 +1,3 @@
-# .github/workflows/ci.yml
 name: CI
 
 on:
@@ -11,80 +10,333 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
-  GO_VERSION: '1.24'
+  GO_VERSION: '1.25'
 
 jobs:
-  setup:
-    name: setup
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      service: ${{ steps.get_service_name.outputs.service }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+  # ─── Change Detection ─────────────────────────────────────────────────────────
 
-      - name: Setup Go
-        uses: actions/setup-go@v4
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      artemis: ${{ steps.filter.outputs.artemis }}
+      athena:  ${{ steps.filter.outputs.athena }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            artemis:
+              - 'backend/services/artemis/**'
+              - 'backend/pkg/**'
+            athena:
+              - 'backend/services/athena/**'
+              - 'backend/pkg/**'
+            frontend:
+              - 'frontend/**'
+
+  # ─── Artemis ──────────────────────────────────────────────────────────────────
+
+  artemis-test:
+    name: Test (artemis)
+    needs: changes
+    if: needs.changes.outputs.artemis == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
+          cache-dependency-path: backend/go.sum
+      - run: ./scripts/test.sh artemis
 
-      - id: get_service_name
-        name: Extract service name
-        run: |
-          SERVICE="$(./scripts/utils/get_service_name.sh "${{ github.event.head_commit.message }}")"
-          echo "service=$SERVICE" >> $GITHUB_OUTPUT
+  artemis-security:
+    name: Security (artemis)
+    needs: changes
+    if: needs.changes.outputs.artemis == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: backend/go.sum
+      - run: go install golang.org/x/vuln/cmd/govulncheck@latest
+      - run: govulncheck ./...
+        working-directory: backend
 
-  lint:
-    name: Lint
-    needs: setup
-    uses: ./.github/workflows/lint.yaml
-    with:
-      service: ${{ needs.setup.outputs.service }}
-      go-version: '1.24'
-
-  test:
-    name: Test
-    needs: setup
-    uses: ./.github/workflows/test.yaml
-    with:
-      service: ${{ needs.setup.outputs.service }}
-      go-version: '1.24'
-
-  security:
-    name: Security
-    needs: setup
-    uses: ./.github/workflows/security.yaml
-    with:
-      service: ${{ needs.setup.outputs.service }}
-      go-version: '1.24'
-
-  build:
-    name: Build
-    needs: [setup, lint, test, security]
+  artemis-build:
+    name: Build (artemis)
+    needs: [artemis-test, artemis-security]
+    if: needs.artemis-test.result == 'success' && needs.artemis-security.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       packages: write
       contents: read
-    uses: ./.github/workflows/build.yaml
-    with:
-      service: ${{ needs.setup.outputs.service }}
+    outputs:
+      image-tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: version
+        run: echo "tag=v0.0.${{ github.run_number }}" >> $GITHUB_OUTPUT
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}/artemis
+          tags: |
+            type=raw,value=latest
+            type=raw,value=${{ steps.version.outputs.tag }}
+      - uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./backend/services/artemis/deployment/Dockerfile
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
 
-  # deploy:
-  #   name: Deploy
-  #   needs: [setup, build]
-  #   if: success() && needs.build.result == 'success'
-  #   permissions:
-  #     packages: read
-  #     contents: read
-  #   uses: ./.github/workflows/deploy.yaml
-  #   with:
-  #     service: ${{ needs.setup.outputs.service }}
-  #     environment: 'production'
-  #   secrets:
-  #     SERVER_PRIVATE_KEY: ${{ secrets.SERVER_PRIVATE_KEY }}
-  #     SERVER_HOST: ${{ secrets.SERVER_HOST }}
-  #     SERVER_USER: ${{ secrets.SERVER_USER }}
-  #     SERVER_PORT: ${{ secrets.SERVER_PORT }}
+  artemis-release:
+    name: Release (artemis)
+    needs: artemis-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.artemis-build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: artemis/${{ needs.artemis-build.outputs.image-tag }}
+          name: "artemis ${{ needs.artemis-build.outputs.image-tag }}"
+          body: |
+            ## artemis ${{ needs.artemis-build.outputs.image-tag }}
+
+            ```
+            ghcr.io/${{ github.repository }}/artemis:${{ needs.artemis-build.outputs.image-tag }}
+            ghcr.io/${{ github.repository }}/artemis:latest
+            ```
+          make_latest: false
+
+  artemis-deploy:
+    name: Deploy (artemis)
+    needs: artemis-release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.artemis-release.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Deploy
+        run: echo "Deploy artemis ${{ needs.artemis-build.outputs.image-tag }} — not yet implemented"
+
+  # ─── Athena ───────────────────────────────────────────────────────────────────
+
+  athena-test:
+    name: Test (athena)
+    needs: changes
+    if: needs.changes.outputs.athena == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: backend/go.sum
+      - run: ./scripts/test.sh athena
+
+  athena-security:
+    name: Security (athena)
+    needs: changes
+    if: needs.changes.outputs.athena == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+          cache-dependency-path: backend/go.sum
+      - run: go install golang.org/x/vuln/cmd/govulncheck@latest
+      - run: govulncheck ./...
+        working-directory: backend
+
+  athena-build:
+    name: Build (athena)
+    needs: [athena-test, athena-security]
+    if: needs.athena-test.result == 'success' && needs.athena-security.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      packages: write
+      contents: read
+    outputs:
+      image-tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: version
+        run: echo "tag=v0.0.${{ github.run_number }}" >> $GITHUB_OUTPUT
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}/athena
+          tags: |
+            type=raw,value=latest
+            type=raw,value=${{ steps.version.outputs.tag }}
+      - uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./backend/services/athena/deployment/Dockerfile
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
+
+  athena-release:
+    name: Release (athena)
+    needs: athena-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.athena-build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: athena/${{ needs.athena-build.outputs.image-tag }}
+          name: "athena ${{ needs.athena-build.outputs.image-tag }}"
+          body: |
+            ## athena ${{ needs.athena-build.outputs.image-tag }}
+
+            ```
+            ghcr.io/${{ github.repository }}/athena:${{ needs.athena-build.outputs.image-tag }}
+            ghcr.io/${{ github.repository }}/athena:latest
+            ```
+          make_latest: false
+
+  athena-deploy:
+    name: Deploy (athena)
+    needs: athena-release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.athena-release.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Deploy
+        run: echo "Deploy athena ${{ needs.athena-build.outputs.image-tag }} — not yet implemented"
+
+  # ─── Frontend ─────────────────────────────────────────────────────────────────
+
+  frontend-lint:
+    name: Lint (frontend)
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run lint
+        working-directory: frontend
+
+  frontend-build:
+    name: Build (frontend)
+    needs: frontend-lint
+    if: needs.frontend-lint.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      packages: write
+      contents: read
+    outputs:
+      image-tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: version
+        run: echo "tag=v0.0.${{ github.run_number }}" >> $GITHUB_OUTPUT
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}/frontend
+          tags: |
+            type=raw,value=latest
+            type=raw,value=${{ steps.version.outputs.tag }}
+      - uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          file: ./frontend/deployment/Dockerfile
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64
+
+  frontend-release:
+    name: Release (frontend)
+    needs: frontend-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.frontend-build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: frontend/${{ needs.frontend-build.outputs.image-tag }}
+          name: "frontend ${{ needs.frontend-build.outputs.image-tag }}"
+          body: |
+            ## frontend ${{ needs.frontend-build.outputs.image-tag }}
+
+            ```
+            ghcr.io/${{ github.repository }}/frontend:${{ needs.frontend-build.outputs.image-tag }}
+            ghcr.io/${{ github.repository }}/frontend:latest
+            ```
+          make_latest: false
+
+  frontend-deploy:
+    name: Deploy (frontend)
+    needs: frontend-release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.frontend-release.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Deploy
+        run: echo "Deploy frontend ${{ needs.frontend-build.outputs.image-tag }} — not yet implemented"
