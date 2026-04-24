@@ -23,6 +23,7 @@ type OptimizationRepository interface {
 	Create(ctx context.Context, optimization models.Optimization) error
 	List(ctx context.Context) ([]models.Optimization, error)
 	Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error)
+	Delete(ctx context.Context, id uuid.UUID) error
 }
 
 var (
@@ -86,4 +87,8 @@ func (r *OptimizationRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*mo
 		return nil, err
 	}
 	return &optimization, nil
+}
+
+func (r *OptimizationRepositoryImpl) Delete(ctx context.Context, id uuid.UUID) error {
+	return r.repo.Delete(ctx, postgres.Fields{"id": id})
 }

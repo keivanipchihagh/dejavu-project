@@ -167,6 +167,37 @@
         ]
       }
     },
+    "/api/v1/backtests/{id}": {
+      "delete": {
+        "operationId": "ArtemisService_DeleteBacktest",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
     "/api/v1/brokers/list": {
       "get": {
         "summary": "Brokers",
@@ -437,6 +468,37 @@
             "schema": {
               "$ref": "#/definitions/artemisRunOptimizationRequest"
             }
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/optimizations/{id}": {
+      "delete": {
+        "operationId": "ArtemisService_DeleteOptimization",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
           }
         ],
         "tags": [

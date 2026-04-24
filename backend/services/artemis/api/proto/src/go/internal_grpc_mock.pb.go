@@ -76,6 +76,46 @@ func (mr *MockArtemisServiceClientMockRecorder) CreateWishlist(ctx, in interface
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateWishlist", reflect.TypeOf((*MockArtemisServiceClient)(nil).CreateWishlist), varargs...)
 }
 
+// DeleteBacktest mocks base method.
+func (m *MockArtemisServiceClient) DeleteBacktest(ctx context.Context, in *DeleteBacktestRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeleteBacktest", varargs...)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteBacktest indicates an expected call of DeleteBacktest.
+func (mr *MockArtemisServiceClientMockRecorder) DeleteBacktest(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteBacktest", reflect.TypeOf((*MockArtemisServiceClient)(nil).DeleteBacktest), varargs...)
+}
+
+// DeleteOptimization mocks base method.
+func (m *MockArtemisServiceClient) DeleteOptimization(ctx context.Context, in *DeleteOptimizationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeleteOptimization", varargs...)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteOptimization indicates an expected call of DeleteOptimization.
+func (mr *MockArtemisServiceClientMockRecorder) DeleteOptimization(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOptimization", reflect.TypeOf((*MockArtemisServiceClient)(nil).DeleteOptimization), varargs...)
+}
+
 // GetBacktest mocks base method.
 func (m *MockArtemisServiceClient) GetBacktest(ctx context.Context, in *GetBacktestRequest, opts ...grpc.CallOption) (*GetBacktestResponse, error) {
 	m.ctrl.T.Helper()
@@ -467,6 +507,36 @@ func (m *MockArtemisServiceServer) CreateWishlist(arg0 context.Context, arg1 *Cr
 func (mr *MockArtemisServiceServerMockRecorder) CreateWishlist(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateWishlist", reflect.TypeOf((*MockArtemisServiceServer)(nil).CreateWishlist), arg0, arg1)
+}
+
+// DeleteBacktest mocks base method.
+func (m *MockArtemisServiceServer) DeleteBacktest(arg0 context.Context, arg1 *DeleteBacktestRequest) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteBacktest", arg0, arg1)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteBacktest indicates an expected call of DeleteBacktest.
+func (mr *MockArtemisServiceServerMockRecorder) DeleteBacktest(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteBacktest", reflect.TypeOf((*MockArtemisServiceServer)(nil).DeleteBacktest), arg0, arg1)
+}
+
+// DeleteOptimization mocks base method.
+func (m *MockArtemisServiceServer) DeleteOptimization(arg0 context.Context, arg1 *DeleteOptimizationRequest) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteOptimization", arg0, arg1)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteOptimization indicates an expected call of DeleteOptimization.
+func (mr *MockArtemisServiceServerMockRecorder) DeleteOptimization(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOptimization", reflect.TypeOf((*MockArtemisServiceServer)(nil).DeleteOptimization), arg0, arg1)
 }
 
 // GetBacktest mocks base method.

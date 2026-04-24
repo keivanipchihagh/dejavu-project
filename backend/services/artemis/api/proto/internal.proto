@@ -29,6 +29,11 @@ service ArtemisService {
             get: "/api/v1/backtests/list"
         };
     }
+    rpc DeleteBacktest (DeleteBacktestRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/v1/backtests/{id}"
+        };
+    }
     // Candlesticks
     rpc ListCandlesticks (ListCandlesticksRequest) returns (ListCandlesticksResponse) {
         option (google.api.http) = {
@@ -51,6 +56,11 @@ service ArtemisService {
         option (google.api.http) = {
             post: "/api/v1/optimizations/run"
             body: "*"
+        };
+    }
+    rpc DeleteOptimization (DeleteOptimizationRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/v1/optimizations/{id}"
         };
     }
     // Indicators
@@ -316,4 +326,20 @@ message LoginRequest {
 message LoginResponse {
     string access_token = 1;
     User user           = 2;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: DeleteBacktest
+//-----------------------------------------------------------------------------
+
+message DeleteBacktestRequest {
+    string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+//-----------------------------------------------------------------------------
+// Messages: DeleteOptimization
+//-----------------------------------------------------------------------------
+
+message DeleteOptimizationRequest {
+    string id = 1 [(google.api.field_behavior) = REQUIRED];
 }

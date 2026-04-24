@@ -23,6 +23,7 @@ type BacktestRepository interface {
 	Create(ctx context.Context, backtest models.Backtest) error
 	List(ctx context.Context) ([]models.Backtest, error)
 	Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error)
+	Delete(ctx context.Context, id uuid.UUID) error
 }
 
 var (
@@ -94,4 +95,8 @@ func (r *BacktestRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*models
 		return nil, err
 	}
 	return &backtest, nil
+}
+
+func (r *BacktestRepositoryImpl) Delete(ctx context.Context, id uuid.UUID) error {
+	return r.repo.Delete(ctx, postgres.Fields{"id": id})
 }

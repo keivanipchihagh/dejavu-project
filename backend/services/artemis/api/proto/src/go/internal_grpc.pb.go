@@ -22,25 +22,27 @@ import (
 const _ = grpc.SupportPackageIsVersion8
 
 const (
-	ArtemisService_RunBacktest_FullMethodName       = "/artemis.ArtemisService/RunBacktest"
-	ArtemisService_GetBacktest_FullMethodName       = "/artemis.ArtemisService/GetBacktest"
-	ArtemisService_ListBacktests_FullMethodName     = "/artemis.ArtemisService/ListBacktests"
-	ArtemisService_ListCandlesticks_FullMethodName  = "/artemis.ArtemisService/ListCandlesticks"
-	ArtemisService_ListOptimizations_FullMethodName = "/artemis.ArtemisService/ListOptimizations"
-	ArtemisService_GetOptimization_FullMethodName   = "/artemis.ArtemisService/GetOptimization"
-	ArtemisService_RunOptimization_FullMethodName   = "/artemis.ArtemisService/RunOptimization"
-	ArtemisService_ListIndicators_FullMethodName    = "/artemis.ArtemisService/ListIndicators"
-	ArtemisService_RunIndicator_FullMethodName      = "/artemis.ArtemisService/RunIndicator"
-	ArtemisService_ListStrategies_FullMethodName    = "/artemis.ArtemisService/ListStrategies"
-	ArtemisService_RunStrategy_FullMethodName       = "/artemis.ArtemisService/RunStrategy"
-	ArtemisService_ListBrokers_FullMethodName       = "/artemis.ArtemisService/ListBrokers"
-	ArtemisService_ListSymbols_FullMethodName       = "/artemis.ArtemisService/ListSymbols"
-	ArtemisService_ListIntervals_FullMethodName     = "/artemis.ArtemisService/ListIntervals"
-	ArtemisService_CreateWishlist_FullMethodName    = "/artemis.ArtemisService/CreateWishlist"
-	ArtemisService_CreateNewsletter_FullMethodName  = "/artemis.ArtemisService/CreateNewsletter"
-	ArtemisService_Health_FullMethodName            = "/artemis.ArtemisService/Health"
-	ArtemisService_Register_FullMethodName          = "/artemis.ArtemisService/Register"
-	ArtemisService_Login_FullMethodName             = "/artemis.ArtemisService/Login"
+	ArtemisService_RunBacktest_FullMethodName        = "/artemis.ArtemisService/RunBacktest"
+	ArtemisService_GetBacktest_FullMethodName        = "/artemis.ArtemisService/GetBacktest"
+	ArtemisService_ListBacktests_FullMethodName      = "/artemis.ArtemisService/ListBacktests"
+	ArtemisService_DeleteBacktest_FullMethodName     = "/artemis.ArtemisService/DeleteBacktest"
+	ArtemisService_ListCandlesticks_FullMethodName   = "/artemis.ArtemisService/ListCandlesticks"
+	ArtemisService_ListOptimizations_FullMethodName  = "/artemis.ArtemisService/ListOptimizations"
+	ArtemisService_GetOptimization_FullMethodName    = "/artemis.ArtemisService/GetOptimization"
+	ArtemisService_RunOptimization_FullMethodName    = "/artemis.ArtemisService/RunOptimization"
+	ArtemisService_DeleteOptimization_FullMethodName = "/artemis.ArtemisService/DeleteOptimization"
+	ArtemisService_ListIndicators_FullMethodName     = "/artemis.ArtemisService/ListIndicators"
+	ArtemisService_RunIndicator_FullMethodName       = "/artemis.ArtemisService/RunIndicator"
+	ArtemisService_ListStrategies_FullMethodName     = "/artemis.ArtemisService/ListStrategies"
+	ArtemisService_RunStrategy_FullMethodName        = "/artemis.ArtemisService/RunStrategy"
+	ArtemisService_ListBrokers_FullMethodName        = "/artemis.ArtemisService/ListBrokers"
+	ArtemisService_ListSymbols_FullMethodName        = "/artemis.ArtemisService/ListSymbols"
+	ArtemisService_ListIntervals_FullMethodName      = "/artemis.ArtemisService/ListIntervals"
+	ArtemisService_CreateWishlist_FullMethodName     = "/artemis.ArtemisService/CreateWishlist"
+	ArtemisService_CreateNewsletter_FullMethodName   = "/artemis.ArtemisService/CreateNewsletter"
+	ArtemisService_Health_FullMethodName             = "/artemis.ArtemisService/Health"
+	ArtemisService_Register_FullMethodName           = "/artemis.ArtemisService/Register"
+	ArtemisService_Login_FullMethodName              = "/artemis.ArtemisService/Login"
 )
 
 // ArtemisServiceClient is the client API for ArtemisService service.
@@ -51,12 +53,14 @@ type ArtemisServiceClient interface {
 	RunBacktest(ctx context.Context, in *RunBacktestRequest, opts ...grpc.CallOption) (*RunBacktestResponse, error)
 	GetBacktest(ctx context.Context, in *GetBacktestRequest, opts ...grpc.CallOption) (*GetBacktestResponse, error)
 	ListBacktests(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListBacktestsResponse, error)
+	DeleteBacktest(ctx context.Context, in *DeleteBacktestRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Candlesticks
 	ListCandlesticks(ctx context.Context, in *ListCandlesticksRequest, opts ...grpc.CallOption) (*ListCandlesticksResponse, error)
 	// Optimizations
 	ListOptimizations(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListOptimizationsResponse, error)
 	GetOptimization(ctx context.Context, in *GetOptimizationRequest, opts ...grpc.CallOption) (*GetOptimizationResponse, error)
 	RunOptimization(ctx context.Context, in *RunOptimizationRequest, opts ...grpc.CallOption) (*RunOptimizationResponse, error)
+	DeleteOptimization(ctx context.Context, in *DeleteOptimizationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Indicators
 	ListIndicators(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIndicatorsResponse, error)
 	RunIndicator(ctx context.Context, in *RunIndicatorRequest, opts ...grpc.CallOption) (*RunIndicatorResponse, error)
@@ -118,6 +122,16 @@ func (c *artemisServiceClient) ListBacktests(ctx context.Context, in *emptypb.Em
 	return out, nil
 }
 
+func (c *artemisServiceClient) DeleteBacktest(ctx context.Context, in *DeleteBacktestRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ArtemisService_DeleteBacktest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *artemisServiceClient) ListCandlesticks(ctx context.Context, in *ListCandlesticksRequest, opts ...grpc.CallOption) (*ListCandlesticksResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListCandlesticksResponse)
@@ -152,6 +166,16 @@ func (c *artemisServiceClient) RunOptimization(ctx context.Context, in *RunOptim
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(RunOptimizationResponse)
 	err := c.cc.Invoke(ctx, ArtemisService_RunOptimization_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *artemisServiceClient) DeleteOptimization(ctx context.Context, in *DeleteOptimizationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ArtemisService_DeleteOptimization_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -286,12 +310,14 @@ type ArtemisServiceServer interface {
 	RunBacktest(context.Context, *RunBacktestRequest) (*RunBacktestResponse, error)
 	GetBacktest(context.Context, *GetBacktestRequest) (*GetBacktestResponse, error)
 	ListBacktests(context.Context, *emptypb.Empty) (*ListBacktestsResponse, error)
+	DeleteBacktest(context.Context, *DeleteBacktestRequest) (*emptypb.Empty, error)
 	// Candlesticks
 	ListCandlesticks(context.Context, *ListCandlesticksRequest) (*ListCandlesticksResponse, error)
 	// Optimizations
 	ListOptimizations(context.Context, *emptypb.Empty) (*ListOptimizationsResponse, error)
 	GetOptimization(context.Context, *GetOptimizationRequest) (*GetOptimizationResponse, error)
 	RunOptimization(context.Context, *RunOptimizationRequest) (*RunOptimizationResponse, error)
+	DeleteOptimization(context.Context, *DeleteOptimizationRequest) (*emptypb.Empty, error)
 	// Indicators
 	ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error)
 	RunIndicator(context.Context, *RunIndicatorRequest) (*RunIndicatorResponse, error)
@@ -329,6 +355,9 @@ func (UnimplementedArtemisServiceServer) GetBacktest(context.Context, *GetBackte
 func (UnimplementedArtemisServiceServer) ListBacktests(context.Context, *emptypb.Empty) (*ListBacktestsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListBacktests not implemented")
 }
+func (UnimplementedArtemisServiceServer) DeleteBacktest(context.Context, *DeleteBacktestRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteBacktest not implemented")
+}
 func (UnimplementedArtemisServiceServer) ListCandlesticks(context.Context, *ListCandlesticksRequest) (*ListCandlesticksResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListCandlesticks not implemented")
 }
@@ -340,6 +369,9 @@ func (UnimplementedArtemisServiceServer) GetOptimization(context.Context, *GetOp
 }
 func (UnimplementedArtemisServiceServer) RunOptimization(context.Context, *RunOptimizationRequest) (*RunOptimizationResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RunOptimization not implemented")
+}
+func (UnimplementedArtemisServiceServer) DeleteOptimization(context.Context, *DeleteOptimizationRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteOptimization not implemented")
 }
 func (UnimplementedArtemisServiceServer) ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListIndicators not implemented")
@@ -444,6 +476,24 @@ func _ArtemisService_ListBacktests_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ArtemisService_DeleteBacktest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteBacktestRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).DeleteBacktest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_DeleteBacktest_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).DeleteBacktest(ctx, req.(*DeleteBacktestRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ArtemisService_ListCandlesticks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListCandlesticksRequest)
 	if err := dec(in); err != nil {
@@ -512,6 +562,24 @@ func _ArtemisService_RunOptimization_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ArtemisServiceServer).RunOptimization(ctx, req.(*RunOptimizationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArtemisService_DeleteOptimization_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteOptimizationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).DeleteOptimization(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_DeleteOptimization_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).DeleteOptimization(ctx, req.(*DeleteOptimizationRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -752,6 +820,10 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ArtemisService_ListBacktests_Handler,
 		},
 		{
+			MethodName: "DeleteBacktest",
+			Handler:    _ArtemisService_DeleteBacktest_Handler,
+		},
+		{
 			MethodName: "ListCandlesticks",
 			Handler:    _ArtemisService_ListCandlesticks_Handler,
 		},
@@ -766,6 +838,10 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RunOptimization",
 			Handler:    _ArtemisService_RunOptimization_Handler,
+		},
+		{
+			MethodName: "DeleteOptimization",
+			Handler:    _ArtemisService_DeleteOptimization_Handler,
 		},
 		{
 			MethodName: "ListIndicators",

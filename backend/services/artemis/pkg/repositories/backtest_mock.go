@@ -50,6 +50,20 @@ func (mr *MockBacktestRepositoryMockRecorder) Create(ctx, backtest interface{}) 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockBacktestRepository)(nil).Create), ctx, backtest)
 }
 
+// Delete mocks base method.
+func (m *MockBacktestRepository) Delete(ctx context.Context, id uuid.UUID) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Delete", ctx, id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Delete indicates an expected call of Delete.
+func (mr *MockBacktestRepositoryMockRecorder) Delete(ctx, id interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockBacktestRepository)(nil).Delete), ctx, id)
+}
+
 // Get mocks base method.
 func (m *MockBacktestRepository) Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
 	m.ctrl.T.Helper()

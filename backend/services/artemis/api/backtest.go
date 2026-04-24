@@ -160,6 +160,19 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 	return &resp, nil
 }
 
+// DeleteBacktest deletes a backtest
+func (s *Server) DeleteBacktest(ctx context.Context, req *pb.DeleteBacktestRequest) (*emptypb.Empty, error) {
+	id, err := uuid.Parse(req.Id)
+	if err != nil {
+		return nil, pkg.ErrBacktestInvalidId
+	}
+	if err := s.handler.DeleteBacktest(ctx, id); err != nil {
+		return nil, err
+	}
+	s.cacheDelete(ctx, s.cacheKey("backtest", req.Id))
+	return &emptypb.Empty{}, nil
+}
+
 // ListBacktests returns a list of backtests
 func (s *Server) ListBacktests(ctx context.Context, req *emptypb.Empty) (*pb.ListBacktestsResponse, error) {
 	backtests, err := s.handler.ListBacktests(ctx)

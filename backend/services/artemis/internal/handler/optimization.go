@@ -42,3 +42,8 @@ func (h *Handler) ListOptimizations(ctx context.Context) ([]models.Optimization,
 func (h *Handler) GetOptimization(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
 	return h.optimizationRepo.Get(ctx, id)
 }
+
+// DeleteOptimization deletes an optimization
+func (h *Handler) DeleteOptimization(ctx context.Context, id uuid.UUID) error {
+	return h.optimizationRepo.Delete(ctx, id)
+}

@@ -50,6 +50,20 @@ func (mr *MockOptimizationRepositoryMockRecorder) Create(ctx, optimization inter
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockOptimizationRepository)(nil).Create), ctx, optimization)
 }
 
+// Delete mocks base method.
+func (m *MockOptimizationRepository) Delete(ctx context.Context, id uuid.UUID) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Delete", ctx, id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Delete indicates an expected call of Delete.
+func (mr *MockOptimizationRepositoryMockRecorder) Delete(ctx, id interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockOptimizationRepository)(nil).Delete), ctx, id)
+}
+
 // Get mocks base method.
 func (m *MockOptimizationRepository) Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
 	m.ctrl.T.Helper()

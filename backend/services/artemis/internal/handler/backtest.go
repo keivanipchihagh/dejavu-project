@@ -21,6 +21,11 @@ func (h *Handler) ListBacktests(ctx context.Context) ([]models.Backtest, error) 
 	return h.backtestRepo.List(ctx)
 }
 
+// DeleteBacktest deletes a backtest
+func (h *Handler) DeleteBacktest(ctx context.Context, id uuid.UUID) error {
+	return h.backtestRepo.Delete(ctx, id)
+}
+
 // RunBacktest runs a backtest
 func (h *Handler) RunBacktest(ctx context.Context, strategyId string, parameters *structpb.Struct, backtestParameters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Backtest, error) {
 	strategy, ok := strategies.Registry[strategyId]

@@ -62,6 +62,19 @@ func (s *Server) ListOptimizations(ctx context.Context, req *emptypb.Empty) (*pb
 	}, nil
 }
 
+// DeleteOptimization deletes an optimization
+func (s *Server) DeleteOptimization(ctx context.Context, req *pb.DeleteOptimizationRequest) (*emptypb.Empty, error) {
+	id, err := uuid.Parse(req.Id)
+	if err != nil {
+		return nil, pkg.ErrOptimizationInvalidId
+	}
+	if err := s.handler.DeleteOptimization(ctx, id); err != nil {
+		return nil, err
+	}
+	s.cacheDelete(ctx, s.cacheKey("optimization", req.Id))
+	return &emptypb.Empty{}, nil
+}
+
 // GetOptimization returns an optimization
 func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationRequest) (*pb.GetOptimizationResponse, error) {
 	id, err := uuid.Parse(req.Id)
