@@ -30,9 +30,10 @@ services:
       context: .
       dockerfile: ./backend/services/artemis/deployment/Dockerfile
     mem_limit: 16MiB
+    cpus: 0.5
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/api/v1/health"]
-      interval: 30s
+      interval: 10s
       timeout: 10s
       retries: 3
       start_period: 5s
@@ -55,24 +56,19 @@ services:
       app: athena
       env: prod
     expose:
-      - "80"    # HTTP
-      - "50051" # gRPC
       - "9090"  # Prometheus
     build:
       context: .
       dockerfile: ./backend/services/athena/deployment/Dockerfile
     mem_limit: 64MiB
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80/api/v1/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
+    cpus: 0.5
     depends_on:
       timescaledb:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     env_file:
-      - ./backend/services/athena/.env
+      - .env
     networks:
       - dejavu
 
@@ -91,7 +87,7 @@ services:
       - ${FRONTEND_PORT:-8080}:80
     build:
       context: ./frontend
-      dockerfile: Dockerfile
+      dockerfile: ./deployment/Dockerfile
       args:
         VITE_API_BASE: /api/v1
     healthcheck:
@@ -107,6 +103,7 @@ services:
       retries: 3
       start_period: 10s
     mem_limit: 128MiB
+    cpus: 0.5
     networks:
       - dejavu
 
@@ -128,6 +125,7 @@ services:
       retries: 3
       start_period: 10s
     mem_limit: 16MiB
+    cpus: 0.5
     volumes:
       - ./.volume/redis/data:/data
     networks:
@@ -135,7 +133,7 @@ services:
 
   redis-exporter:
     <<: *logging
-    image: oliver006/redis_exporter:v1.81.0
+    image: oliver006/redis_exporter:v1.81.0-alpine
     container_name: dejavu-redis-exporter
     restart: always
     environment:
@@ -152,6 +150,7 @@ services:
       retries: 3
       start_period: 10s
     mem_limit: 8MiB
+    cpus: 0.25
     depends_on:
       redis:
         condition: service_healthy
@@ -184,6 +183,7 @@ services:
     networks:
       - dejavu
     mem_limit: 32MiB
+    cpus: 1.0
 
   timescaledb-exporter:
     <<: *logging
@@ -206,6 +206,7 @@ services:
       retries: 3
       start_period: 10s
     mem_limit: 8MiB
+    cpus: 0.25
     depends_on:
       timescaledb:
         condition: service_healthy

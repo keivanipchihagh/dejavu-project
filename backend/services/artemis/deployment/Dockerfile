@@ -14,7 +14,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o main services/artemis/main.go
 
-FROM gcr.io/distroless/static-debian12
+FROM alpine:3.21
 
 COPY --from=builder /app/main /main
 
