@@ -2,19 +2,26 @@ package api
 
 import (
 	"context"
+	"fmt"
+	"strings"
+	"time"
 
 	"github.com/dejavu-project/pkg/jwt"
+	pkgRedis "github.com/dejavu-project/pkg/redis"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	handlers "github.com/dejavu-project/services/artemis/internal/handler"
 	"github.com/sirupsen/logrus"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 type Server struct {
 	pb.UnimplementedArtemisServiceServer
-	handler    *handlers.Handler
-	jwtService jwt.JwtService
-	logger     *logrus.Entry
+	handler     *handlers.Handler
+	jwtService  jwt.JwtService
+	redisClient *pkgRedis.RedisClient
+	appVersion  string
+	logger      *logrus.Entry
 }
 
 // SkipJwtForPath returns true for HTTP paths that should not require JWT (public endpoints).
@@ -37,11 +44,52 @@ func SkipJwtForPath(path string) bool {
 }
 
 // NewServer creates a new handler
-func NewServer(handler *handlers.Handler, jwtService jwt.JwtService) *Server {
+func NewServer(handler *handlers.Handler, jwtService jwt.JwtService, redisClient *pkgRedis.RedisClient, appVersion string) *Server {
 	return &Server{
-		handler:    handler,
-		jwtService: jwtService,
-		logger:     logrus.WithField("module", "server"),
+		handler:     handler,
+		jwtService:  jwtService,
+		redisClient: redisClient,
+		appVersion:  appVersion,
+		logger:      logrus.WithField("module", "server"),
+	}
+}
+
+func (s *Server) cacheKey(parts ...string) string {
+	return fmt.Sprintf("%s:%s", s.appVersion, strings.Join(parts, ":"))
+}
+
+// cacheGet gets a message from the cache.
+func (s *Server) cacheGet(ctx context.Context, key string, dst proto.Message) bool {
+	data, err := s.redisClient.Get(ctx, key).Bytes()
+	if err != nil {
+		if err != pkgRedis.Nil {
+			s.logger.WithError(err).Error("cache get failed")
+		}
+		return false
+	}
+	if err := proto.Unmarshal(data, dst); err != nil {
+		s.logger.WithError(err).Error("cache unmarshal failed")
+		return false
+	}
+	return true
+}
+
+// cacheDelete deletes a message from the cache.
+func (s *Server) cacheDelete(ctx context.Context, key string) {
+	if err := s.redisClient.Del(ctx, key).Err(); err != nil {
+		s.logger.WithError(err).Error("cache delete failed")
+	}
+}
+
+// cacheSet sets a message in the cache.
+func (s *Server) cacheSet(ctx context.Context, key string, msg proto.Message, ttl time.Duration) {
+	data, err := proto.Marshal(msg)
+	if err != nil {
+		s.logger.WithError(err).Error("cache marshal failed")
+		return
+	}
+	if err := s.redisClient.Set(ctx, key, data, ttl).Err(); err != nil {
+		s.logger.WithError(err).Error("cache set failed")
 	}
 }
 

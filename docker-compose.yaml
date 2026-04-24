@@ -29,6 +29,8 @@ services:
     build:
       context: .
       dockerfile: ./backend/services/artemis/deployment/Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION}
     mem_limit: 16MiB
     cpus: 0.5
     healthcheck:

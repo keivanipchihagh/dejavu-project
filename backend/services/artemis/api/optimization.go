@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg"
@@ -10,6 +11,8 @@ import (
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
+
+const optimizationCacheTTL = 60 * time.Second
 
 // optimizationToProto converts optimization model to proto
 func optimizationToProto(optimization *models.Optimization) *pb.Optimization {
@@ -65,11 +68,18 @@ func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationReq
 	if err != nil {
 		return nil, pkg.ErrOptimizationInvalidId
 	}
+
+	key := s.cacheKey("optimization", req.Id)
+	var resp pb.GetOptimizationResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
 	optimization, err := s.handler.GetOptimization(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	return &pb.GetOptimizationResponse{
-		Optimization: optimizationToProto(optimization),
-	}, nil
+	resp = pb.GetOptimizationResponse{Optimization: optimizationToProto(optimization)}
+	s.cacheSet(ctx, key, &resp, optimizationCacheTTL)
+	return &resp, nil
 }

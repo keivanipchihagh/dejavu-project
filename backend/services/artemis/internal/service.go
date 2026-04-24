@@ -10,6 +10,7 @@ import (
 	"github.com/dejavu-project/pkg/jwt"
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
+	pkgRedis "github.com/dejavu-project/pkg/redis"
 	"github.com/dejavu-project/pkg/service"
 	"github.com/dejavu-project/services/artemis/api"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
@@ -55,6 +56,13 @@ func (s *Service) Start(service *service.Service) {
 		logrus.Fatalf("failed to initialize JWT service: %v", err)
 	}
 
+	// Initialize Redis client
+	redisClient, err := pkgRedis.NewRedisClient(cfg.Redis)
+	if err != nil {
+		logrus.Fatalf("failed to create redis client: %v", err)
+	}
+	defer redisClient.Close()
+
 	// Initialize repositories
 	backtestRepo := repositories.NewBacktestRepository(service.Name, postgresClient)
 	candlestickRepo := repositories.NewCandleStickRepository(service.Name, postgresClient)
@@ -69,7 +77,7 @@ func (s *Service) Start(service *service.Service) {
 	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo, wishlistRepo, newsletterRepo, userRepo)
 
 	// Initialie Handlers
-	server := api.NewServer(handler, jwtService)
+	server := api.NewServer(handler, jwtService, redisClient, cfg.App.Version)
 
 	// Initialize registries
 	indicators.InitRegistry()

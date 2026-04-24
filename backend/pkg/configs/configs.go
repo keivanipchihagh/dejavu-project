@@ -58,6 +58,10 @@ type HttpServerConfig struct {
 	Port int    `envconfig:"port"`
 }
 
+type AppConfig struct {
+	Version string `envconfig:"app_version"`
+}
+
 type JwtConfig struct {
 	SecretKey       string        `envconfig:"secret_key"`
 	AccessTokenTTL  time.Duration `envconfig:"access_token_ttl"`

@@ -12,6 +12,8 @@ type Config struct {
 	Logger     configs.LoggerConfig     `envconfig:"logger"`
 	Postgres   configs.PostgresConfig   `envconfig:"postgres"`
 	Jwt        configs.JwtConfig        `envconfig:"jwt"`
+	Redis      configs.RedisConfig      `envconfig:"redis"`
+	App        configs.AppConfig        `envconfig:"app"`
 }
 
 func NewConfig() (Config, error) {

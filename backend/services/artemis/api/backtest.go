@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg"
@@ -10,6 +11,8 @@ import (
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
+
+const backtestCacheTTL = 60 * time.Second
 
 // backtestParametersToModel converts backtest parameters proto to model
 func backtestParametersToModel(backtestParameters *pb.BacktestParameters) models.BacktestParameters {
@@ -141,13 +144,20 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 	if err != nil {
 		return nil, pkg.ErrBacktestInvalidId
 	}
+
+	key := s.cacheKey("backtest", req.Id)
+	var resp pb.GetBacktestResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
 	backtest, err := s.handler.GetBacktest(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	return &pb.GetBacktestResponse{
-		Backtest: backtestToProto(backtest),
-	}, nil
+	resp = pb.GetBacktestResponse{Backtest: backtestToProto(backtest)}
+	s.cacheSet(ctx, key, &resp, backtestCacheTTL)
+	return &resp, nil
 }
 
 // ListBacktests returns a list of backtests

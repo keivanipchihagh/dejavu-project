@@ -13,6 +13,7 @@ type Config struct {
 	Postgres configs.PostgresConfig `envconfig:"postgres"`
 	Redis    configs.RedisConfig    `envconfig:"redis"`
 	Ingester IngesterConfig         `envconfig:"pipeline"`
+	App      configs.AppConfig      `envconfig:"app"`
 }
 
 type IngesterConfig struct {
