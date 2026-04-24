@@ -33,4 +33,6 @@ var (
 	ErrAuthInvalidCredentials = status.Error(codes.Unauthenticated, "invalid email or password")
 	ErrJwtUnauthenticated     = status.Error(codes.Unauthenticated, "unauthenticated")
 	ErrJwtUnauthorized        = status.Error(codes.Unauthenticated, "unauthorized")
+	ErrAlertNotFound          = status.Error(codes.NotFound, "alert not found")
+	ErrAlertInvalidId         = status.Error(codes.InvalidArgument, "invalid alert id")
 )

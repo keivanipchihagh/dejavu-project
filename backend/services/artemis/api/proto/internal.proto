@@ -115,6 +115,34 @@ service ArtemisService {
             get: "/api/v1/intervals/list"
         };
     }
+    // Alerts
+    rpc CreateAlert (CreateAlertRequest) returns (CreateAlertResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/alerts"
+            body: "*"
+        };
+    }
+    rpc ListAlerts (google.protobuf.Empty) returns (ListAlertsResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/alerts"
+        };
+    }
+    rpc GetAlert (GetAlertRequest) returns (GetAlertResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/alerts/{id}"
+        };
+    }
+    rpc UpdateAlert (UpdateAlertRequest) returns (UpdateAlertResponse) {
+        option (google.api.http) = {
+            put: "/api/v1/alerts/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteAlert (DeleteAlertRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/v1/alerts/{id}"
+        };
+    }
     // Wishlist
     rpc CreateWishlist (CreateWishlistRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
@@ -375,5 +403,51 @@ message DeleteBacktestRequest {
 //-----------------------------------------------------------------------------
 
 message DeleteOptimizationRequest {
+    string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+//-----------------------------------------------------------------------------
+// Messages: Alerts
+//-----------------------------------------------------------------------------
+
+message CreateAlertRequest {
+    string strategy_id                = 1 [(google.api.field_behavior) = REQUIRED];
+    string broker                     = 2 [(google.api.field_behavior) = REQUIRED];
+    string symbol                     = 3 [(google.api.field_behavior) = REQUIRED];
+    string interval                   = 4 [(google.api.field_behavior) = REQUIRED];
+    google.protobuf.Struct parameters = 5;
+}
+
+message CreateAlertResponse {
+    Alert alert = 1;
+}
+
+message ListAlertsResponse {
+    repeated Alert alerts = 1;
+}
+
+message GetAlertRequest {
+    string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetAlertResponse {
+    Alert alert = 1;
+}
+
+message UpdateAlertRequest {
+    string id                         = 1 [(google.api.field_behavior) = REQUIRED];
+    string strategy_id                = 2;
+    string broker                     = 3;
+    string symbol                     = 4;
+    string interval                   = 5;
+    google.protobuf.Struct parameters = 6;
+    bool   active                     = 7;
+}
+
+message UpdateAlertResponse {
+    Alert alert = 1;
+}
+
+message DeleteAlertRequest {
     string id = 1 [(google.api.field_behavior) = REQUIRED];
 }

@@ -15,6 +15,7 @@ type Handler struct {
 	wishlistRepo     repositories.WishlistRepository
 	newsletterRepo   repositories.NewsletterRepository
 	userRepo         repositories.UserRepository
+	alertRepo        repositories.AlertRepository
 	logger           *logrus.Entry
 }
 
@@ -28,6 +29,7 @@ func NewHandler(
 	wishlistRepo repositories.WishlistRepository,
 	newsletterRepo repositories.NewsletterRepository,
 	userRepo repositories.UserRepository,
+	alertRepo repositories.AlertRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -39,6 +41,7 @@ func NewHandler(
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,
 		userRepo:         userRepo,
+		alertRepo:        alertRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }

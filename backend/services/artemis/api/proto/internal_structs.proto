@@ -4,6 +4,7 @@ package artemis;
 
 option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 
+
 enum OrderSide {
     ORDER_SIDE_UNSPECIFIED = 0;
     ORDER_SIDE_BUY         = 1;
@@ -215,4 +216,14 @@ message User {
     string last_name  = 3;
     string email      = 4;
     int64  created_at = 5;
+}
+
+message Alert {
+    string id          = 1;
+    string strategy_id = 2;
+    string broker      = 3;
+    string symbol      = 4;
+    string interval    = 5;
+    string parameters  = 6;
+    bool   active      = 7;
 }

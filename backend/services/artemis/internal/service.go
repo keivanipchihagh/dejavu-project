@@ -73,8 +73,9 @@ func (s *Service) Start(service *service.Service) {
 	wishlistRepo := repositories.NewWishlistRepository(service.Name, postgresClient)
 	newsletterRepo := repositories.NewNewsletterRepository(service.Name, postgresClient)
 	userRepo := repositories.NewUserRepository(service.Name, postgresClient)
+	alertRepo := repositories.NewAlertRepository(service.Name, postgresClient)
 	// Initialize modules
-	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo, wishlistRepo, newsletterRepo, userRepo)
+	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo, wishlistRepo, newsletterRepo, userRepo, alertRepo)
 
 	// Initialie Handlers
 	server := api.NewServer(handler, jwtService, redisClient, cfg.App.Version)

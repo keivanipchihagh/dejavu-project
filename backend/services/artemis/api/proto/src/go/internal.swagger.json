@@ -16,6 +16,154 @@
     "application/json"
   ],
   "paths": {
+    "/api/v1/alerts": {
+      "get": {
+        "operationId": "ArtemisService_ListAlerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisListAlertsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "ArtemisService"
+        ]
+      },
+      "post": {
+        "summary": "Alerts",
+        "operationId": "ArtemisService_CreateAlert",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisCreateAlertResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/artemisCreateAlertRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/alerts/{id}": {
+      "get": {
+        "operationId": "ArtemisService_GetAlert",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisGetAlertResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      },
+      "delete": {
+        "operationId": "ArtemisService_DeleteAlert",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      },
+      "put": {
+        "operationId": "ArtemisService_UpdateAlert",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisUpdateAlertResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ArtemisServiceUpdateAlertBody"
+            }
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "ArtemisService_Login",
@@ -680,6 +828,55 @@
     }
   },
   "definitions": {
+    "ArtemisServiceUpdateAlertBody": {
+      "type": "object",
+      "properties": {
+        "strategyId": {
+          "type": "string"
+        },
+        "broker": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "interval": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "active": {
+          "type": "boolean"
+        }
+      }
+    },
+    "artemisAlert": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "strategyId": {
+          "type": "string"
+        },
+        "broker": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "interval": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        }
+      }
+    },
     "artemisBacktest": {
       "type": "object",
       "properties": {
@@ -866,6 +1063,40 @@
         }
       }
     },
+    "artemisCreateAlertRequest": {
+      "type": "object",
+      "properties": {
+        "strategyId": {
+          "type": "string"
+        },
+        "broker": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "interval": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "strategyId",
+        "broker",
+        "symbol",
+        "interval"
+      ]
+    },
+    "artemisCreateAlertResponse": {
+      "type": "object",
+      "properties": {
+        "alert": {
+          "$ref": "#/definitions/artemisAlert"
+        }
+      }
+    },
     "artemisCreateNewsletterRequest": {
       "type": "object",
       "properties": {
@@ -887,6 +1118,14 @@
       "required": [
         "email"
       ]
+    },
+    "artemisGetAlertResponse": {
+      "type": "object",
+      "properties": {
+        "alert": {
+          "$ref": "#/definitions/artemisAlert"
+        }
+      }
     },
     "artemisGetBacktestResponse": {
       "type": "object",
@@ -961,6 +1200,18 @@
         },
         "name": {
           "type": "string"
+        }
+      }
+    },
+    "artemisListAlertsResponse": {
+      "type": "object",
+      "properties": {
+        "alerts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisAlert"
+          }
         }
       }
     },
@@ -1541,6 +1792,14 @@
         "createdAt": {
           "type": "string",
           "format": "int64"
+        }
+      }
+    },
+    "artemisUpdateAlertResponse": {
+      "type": "object",
+      "properties": {
+        "alert": {
+          "$ref": "#/definitions/artemisAlert"
         }
       }
     },

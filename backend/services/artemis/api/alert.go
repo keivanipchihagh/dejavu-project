@@ -1,0 +1,128 @@
+package api
+
+import (
+	"context"
+	"encoding/json"
+
+	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/pkg"
+	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/google/uuid"
+	"google.golang.org/protobuf/types/known/emptypb"
+	"google.golang.org/protobuf/types/known/structpb"
+)
+
+// alertToProto converts alert model to proto
+func alertToProto(alert *models.Alert) *pb.Alert {
+	return &pb.Alert{
+		Id:         alert.Id.String(),
+		StrategyId: alert.StrategyId,
+		Broker:     alert.Broker,
+		Symbol:     alert.Symbol,
+		Interval:   alert.Interval,
+		Parameters: string(alert.Parameters),
+		Active:     alert.Active,
+	}
+}
+
+// structToRawMessage marshals a proto Struct to json.RawMessage
+func structToRawMessage(s *structpb.Struct) json.RawMessage {
+	if s == nil {
+		return json.RawMessage("{}")
+	}
+	b, err := s.MarshalJSON()
+	if err != nil {
+		return json.RawMessage("{}")
+	}
+	return b
+}
+
+// CreateAlert creates a new alert
+func (s *Server) CreateAlert(ctx context.Context, req *pb.CreateAlertRequest) (*pb.CreateAlertResponse, error) {
+	alert, err := s.handler.CreateAlert(ctx, models.Alert{
+		StrategyId: req.StrategyId,
+		Broker:     req.Broker,
+		Symbol:     req.Symbol,
+		Interval:   req.Interval,
+		Parameters: structToRawMessage(req.Parameters),
+		Active:     true,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &pb.CreateAlertResponse{Alert: alertToProto(alert)}, nil
+}
+
+// ListAlerts returns all alerts
+func (s *Server) ListAlerts(ctx context.Context, req *emptypb.Empty) (*pb.ListAlertsResponse, error) {
+	alerts, err := s.handler.ListAlerts(ctx)
+	if err != nil {
+		return nil, err
+	}
+	protoAlerts := make([]*pb.Alert, 0, len(alerts))
+	for i := range alerts {
+		protoAlerts = append(protoAlerts, alertToProto(&alerts[i]))
+	}
+	return &pb.ListAlertsResponse{Alerts: protoAlerts}, nil
+}
+
+// GetAlert returns an alert by id
+func (s *Server) GetAlert(ctx context.Context, req *pb.GetAlertRequest) (*pb.GetAlertResponse, error) {
+	id, err := uuid.Parse(req.Id)
+	if err != nil {
+		return nil, pkg.ErrAlertInvalidId
+	}
+	alert, err := s.handler.GetAlert(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.GetAlertResponse{Alert: alertToProto(alert)}, nil
+}
+
+// UpdateAlert updates an existing alert
+func (s *Server) UpdateAlert(ctx context.Context, req *pb.UpdateAlertRequest) (*pb.UpdateAlertResponse, error) {
+	id, err := uuid.Parse(req.Id)
+	if err != nil {
+		return nil, pkg.ErrAlertInvalidId
+	}
+
+	existing, err := s.handler.GetAlert(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if req.StrategyId != "" {
+		existing.StrategyId = req.StrategyId
+	}
+	if req.Broker != "" {
+		existing.Broker = req.Broker
+	}
+	if req.Symbol != "" {
+		existing.Symbol = req.Symbol
+	}
+	if req.Interval != "" {
+		existing.Interval = req.Interval
+	}
+	if req.Parameters != nil {
+		existing.Parameters = structToRawMessage(req.Parameters)
+	}
+	existing.Active = req.Active
+
+	alert, err := s.handler.UpdateAlert(ctx, *existing)
+	if err != nil {
+		return nil, err
+	}
+	return &pb.UpdateAlertResponse{Alert: alertToProto(alert)}, nil
+}
+
+// DeleteAlert deletes an alert by id
+func (s *Server) DeleteAlert(ctx context.Context, req *pb.DeleteAlertRequest) (*emptypb.Empty, error) {
+	id, err := uuid.Parse(req.Id)
+	if err != nil {
+		return nil, pkg.ErrAlertInvalidId
+	}
+	if err := s.handler.DeleteAlert(ctx, id); err != nil {
+		return nil, err
+	}
+	return &emptypb.Empty{}, nil
+}

@@ -1,0 +1,102 @@
+package repositories
+
+//go:generate mockgen -source=alert.go -destination=alert_mock.go -package=repositories
+
+import (
+	"context"
+	"errors"
+
+	"github.com/dejavu-project/pkg/postgres"
+	"github.com/dejavu-project/services/artemis/pkg"
+	"github.com/dejavu-project/services/artemis/pkg/models"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/sirupsen/logrus"
+)
+
+type AlertRepositoryImpl struct {
+	repo   *postgres.RepositoryImpl[models.Alert]
+	logger *logrus.Entry
+}
+
+type AlertRepository interface {
+	Create(ctx context.Context, alert models.Alert) error
+	List(ctx context.Context) ([]models.Alert, error)
+	Get(ctx context.Context, id uuid.UUID) (*models.Alert, error)
+	Update(ctx context.Context, alert models.Alert) error
+	Delete(ctx context.Context, id uuid.UUID) error
+}
+
+var (
+	alertColumns = []string{
+		"id",
+		"strategy_id",
+		"broker",
+		"symbol",
+		"interval",
+		"parameters",
+		"active",
+	}
+	alertPrimaryKeys = []string{"id"}
+	alertTableName   = "alerts"
+	alertTableSchema = `
+		CREATE TABLE IF NOT EXISTS alerts (
+			id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+			strategy_id VARCHAR(64) NOT NULL,
+			broker      VARCHAR(16) NOT NULL,
+			symbol      VARCHAR(16) NOT NULL,
+			interval    VARCHAR(4)  NOT NULL,
+			parameters  JSONB       NOT NULL DEFAULT '{}',
+			active      BOOLEAN     NOT NULL DEFAULT TRUE
+		);
+	`
+)
+
+func NewAlertRepository(serviceName string, client *postgres.PostgresClient) AlertRepository {
+	repo := AlertRepositoryImpl{
+		repo: &postgres.RepositoryImpl[models.Alert]{
+			ServiceName: serviceName,
+			Client:      client,
+			TableName:   alertTableName,
+			Columns:     alertColumns,
+			PrimaryKeys: alertPrimaryKeys,
+			TableSchema: alertTableSchema,
+		},
+		logger: logrus.WithField("repository", alertTableName),
+	}
+	if err := repo.repo.InitTable(context.Background()); err != nil {
+		panic(err)
+	}
+	return &repo
+}
+
+func (r *AlertRepositoryImpl) Create(ctx context.Context, alert models.Alert) error {
+	return r.repo.Create(ctx, alert)
+}
+
+func (r *AlertRepositoryImpl) List(ctx context.Context) ([]models.Alert, error) {
+	var alerts []models.Alert
+	if err := r.repo.List(ctx, postgres.Fields{}, &alerts); err != nil {
+		return nil, err
+	}
+	return alerts, nil
+}
+
+func (r *AlertRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*models.Alert, error) {
+	var alert models.Alert
+	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &alert); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, pkg.ErrAlertNotFound
+		}
+		return nil, err
+	}
+	return &alert, nil
+}
+
+func (r *AlertRepositoryImpl) Update(ctx context.Context, alert models.Alert) error {
+	return r.repo.CreateOrUpdate(ctx, alert)
+}
+
+func (r *AlertRepositoryImpl) Delete(ctx context.Context, id uuid.UUID) error {
+	return r.repo.Delete(ctx, postgres.Fields{"id": id})
+}
