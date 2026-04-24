@@ -4,73 +4,28 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/athena/pkg/backoff"
 	"github.com/gorilla/websocket"
-	"github.com/sirupsen/logrus"
 )
 
-const (
-	brokerName   = "nobitex"
-	pingInterval = 20 * time.Second
-	pingTimeout  = 30 * time.Second
-)
-
-// NobitexBroker streams OHLCV data from Nobitex WebSocket.
-// Nobitex uses a Centrifugo-based WebSocket protocol.
-type NobitexBroker struct {
-	wsURL             string
-	restURL           string
-	apiToken          string
-	symbols           []string
-	nativeToCanonical map[string]string
-	logger            *logrus.Entry
-}
-
-// NewNobitexBroker creates a broker for the given native Nobitex symbols (e.g. "BTCUSDT").
-// It derives the canonical name by stripping the "USDT" suffix.
-func NewNobitexBroker(wsURL, restURL, apiToken string, syms []string) *NobitexBroker {
-	m := make(map[string]string, len(syms))
-	for _, native := range syms {
-		m[strings.ToUpper(native)] = strings.TrimSuffix(strings.ToUpper(native), "USDT")
-	}
-	return &NobitexBroker{
-		wsURL:             wsURL,
-		restURL:           restURL,
-		apiToken:          apiToken,
-		symbols:           syms,
-		nativeToCanonical: m,
-		logger:            logrus.WithField("broker", brokerName),
-	}
-}
-
-func (b *NobitexBroker) Name() string {
-	return brokerName
-}
-
-// Subscribe connects to Nobitex WebSocket and forwards OHLCV events with automatic reconnect.
-func (b *NobitexBroker) Subscribe(ctx context.Context, out chan<- models.CandleStick) error {
+// Subscribe connects to Nobitex and forwards candles, reconnects on failure.
+func (b *Broker) Subscribe(ctx context.Context, out chan<- models.CandleStick) error {
 	bk := backoff.New()
-
 	for {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-
-		connectedAt := time.Now()
-		err := b.connectAndRead(ctx, out)
-
+		start := time.Now()
+		err := b.run(ctx, out)
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-
-		if time.Since(connectedAt) >= backoff.StableThreshold {
+		if time.Since(start) >= backoff.StableThreshold {
 			bk.Reset()
 		}
-
 		b.logger.WithError(err).Warn("connection lost, reconnecting")
 		select {
 		case <-ctx.Done():
@@ -80,167 +35,120 @@ func (b *NobitexBroker) Subscribe(ctx context.Context, out chan<- models.CandleS
 	}
 }
 
-// centrifugoPush is a server push message.
-type centrifugoPush struct {
-	Channel string          `json:"channel"`
-	Pub     json.RawMessage `json:"pub,omitempty"`
-}
-
-// ohlcData is the OHLCV payload from Nobitex.
-type ohlcData struct {
-	Market     string  `json:"market"`
-	Resolution int     `json:"resolution"` // 1 = 1 minute
-	Open       float64 `json:"open"`
-	High       float64 `json:"high"`
-	Low        float64 `json:"low"`
-	Close      float64 `json:"close"`
-	Volume     float64 `json:"volume"`
-	Timestamp  int64   `json:"timestamp"` // Unix seconds
-}
-
-func (b *NobitexBroker) connectAndRead(ctx context.Context, out chan<- models.CandleStick) error {
-	header := map[string][]string{}
-	if b.apiToken != "" {
-		header["Authorization"] = []string{"Token " + b.apiToken}
-	}
-
-	b.logger.WithField("url", b.wsURL).Info("connecting")
-	conn, _, err := websocket.DefaultDialer.DialContext(ctx, b.wsURL, header)
+// run opens one WebSocket connection, subscribes, and reads until error or ctx done.
+func (b *Broker) run(ctx context.Context, out chan<- models.CandleStick) error {
+	conn, _, err := websocket.DefaultDialer.DialContext(ctx, wsURL, nil)
 	if err != nil {
 		return fmt.Errorf("dial: %w", err)
 	}
 	defer conn.Close()
-	b.logger.Info("connected")
+	b.logger.Debugf("connected to %s", wsURL)
 
-	// Send connect command (Centrifugo protocol).
-	connectCmd, _ := json.Marshal(map[string]any{
-		"connect": map[string]any{
-			"token": b.apiToken,
-		},
-		"id": 1,
-	})
-	if err := conn.WriteMessage(websocket.TextMessage, connectCmd); err != nil {
-		return fmt.Errorf("connect cmd: %w", err)
+	if err := send(conn, map[string]any{"connect": map[string]any{}, "id": 1}); err != nil {
+		return fmt.Errorf("connect: %w", err)
 	}
-
-	// Subscribe to OHLC channels for each symbol.
-	for i, sym := range b.symbols {
-		subCmd, _ := json.Marshal(map[string]any{
-			"subscribe": map[string]any{
-				"channel": "market-data-v2-ohlc-" + strings.ToLower(sym) + "-1",
-			},
-			"id": i + 2,
-		})
-		if err := conn.WriteMessage(websocket.TextMessage, subCmd); err != nil {
-			return fmt.Errorf("subscribe %s: %w", sym, err)
-		}
-	}
-
-	exitCh := make(chan error, 2)
-
-	// Ping goroutine — defensive: if no pong within timeout, reconnect.
-	go func() {
-		ticker := time.NewTicker(pingInterval)
-		defer ticker.Stop()
-		conn.SetPongHandler(func(string) error {
-			return conn.SetReadDeadline(time.Now().Add(pingTimeout))
-		})
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				if err := conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(5*time.Second)); err != nil {
-					exitCh <- fmt.Errorf("ping: %w", err)
-					return
-				}
-				// Extend read deadline on each ping sent.
-				if err := conn.SetReadDeadline(time.Now().Add(pingTimeout)); err != nil {
-					exitCh <- fmt.Errorf("set deadline: %w", err)
-					return
-				}
-			}
-		}
-	}()
-
-	// Read goroutine.
-	go func() {
-		exitCh <- b.readLoop(conn, out)
-	}()
-
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	case err := <-exitCh:
+	if err := b.subscribeAll(conn); err != nil {
 		return err
 	}
+	return b.readLoop(ctx, conn, out)
 }
 
-func (b *NobitexBroker) readLoop(conn *websocket.Conn, out chan<- models.CandleStick) error {
+// subscribeAll sends one Centrifugo subscribe command per symbol.
+func (b *Broker) subscribeAll(conn *websocket.Conn) error {
+	id := 2
+	for _, symbol := range b.symbols {
+		channel := b.candleChannel(symbol.Acronym)
+		msg := map[string]any{"subscribe": map[string]any{"channel": channel}, "id": id}
+		if err := send(conn, msg); err != nil {
+			return fmt.Errorf("subscribe %s: %w", channel, err)
+		}
+		id++
+		b.logger.Debugf("subscribed to %s", channel)
+	}
+	return nil
+}
+
+// readLoop reads frames until the connection errors or ctx is cancelled.
+func (b *Broker) readLoop(ctx context.Context, conn *websocket.Conn, out chan<- models.CandleStick) error {
+	if err := conn.SetReadDeadline(time.Now().Add(readDeadline)); err != nil {
+		return err
+	}
 	for {
-		_, msg, err := conn.ReadMessage()
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		_, message, err := conn.ReadMessage()
 		if err != nil {
 			return fmt.Errorf("read: %w", err)
 		}
+		_ = conn.SetReadDeadline(time.Now().Add(readDeadline))
 
-		// Nobitex/Centrifugo sends a wrapper with a "push" field.
-		var wrapper struct {
-			Push *centrifugoPush `json:"push,omitempty"`
-		}
-		if err := json.Unmarshal(msg, &wrapper); err != nil || wrapper.Push == nil {
-			continue
-		}
-
-		push := wrapper.Push
-		// Only handle OHLC channels.
-		if !strings.Contains(push.Channel, "ohlc") {
-			continue
-		}
-
-		var pubWrapper struct {
-			Data json.RawMessage `json:"data"`
-		}
-		if err := json.Unmarshal(push.Pub, &pubWrapper); err != nil {
-			b.logger.WithError(err).Debug("failed to parse pub wrapper")
-			continue
-		}
-
-		var ohlc ohlcData
-		if err := json.Unmarshal(pubWrapper.Data, &ohlc); err != nil {
-			b.logger.WithError(err).Debug("failed to parse ohlc data")
-			continue
-		}
-
-		// Only process 1-minute resolution.
-		if ohlc.Resolution != 1 {
-			continue
-		}
-
-		canonical, ok := b.nativeToCanonical[strings.ToUpper(ohlc.Market)]
-		if !ok {
-			b.logger.WithField("market", ohlc.Market).Debug("unknown market, skipping")
-			continue
-		}
-
-		candle := models.CandleStick{
-			EventTime:      time.Now().UTC(),
-			Broker:         brokerName,
-			Symbol:         canonical,
-			Interval:       "1m",
-			Timestamp:      time.Unix(ohlc.Timestamp, 0).UTC(),
-			Open:           ohlc.Open,
-			High:           ohlc.High,
-			Low:            ohlc.Low,
-			Close:          ohlc.Close,
-			Volume:         ohlc.Volume,
-			NumberOfTrades: 0, // Nobitex doesn't provide trade count in OHLC WS
-		}
-
-		select {
-		case out <- candle:
-		default:
-			b.logger.Warn("candleCh full, dropping candle")
+		if err := b.handleFrame(conn, message, out); err != nil {
+			return err
 		}
 	}
 }
 
+// handleFrame dispatches a single frame: replies to Centrifugo pings and
+// forwards candle pushes.
+func (b *Broker) handleFrame(conn *websocket.Conn, message []byte, out chan<- models.CandleStick) error {
+	if isPing(message) {
+		if err := send(conn, map[string]any{}); err != nil {
+			return fmt.Errorf("pong: %w", err)
+		}
+		return nil
+	}
+
+	candlestick := b.parseCandle(message)
+	if candlestick == nil {
+		return nil
+	}
+	select {
+	case out <- *candlestick:
+	default:
+		b.logger.Warn("candle channel full, dropping")
+	}
+	return nil
+}
+
+// parseCandle decodes a server push frame into a CandleStick.
+// Returns nil for non-push frames, unknown markets, or malformed payloads.
+func (b *Broker) parseCandle(message []byte) *models.CandleStick {
+	var f frame
+	if err := json.Unmarshal(message, &f); err != nil || f.Push.Channel == "" {
+		b.logger.WithError(err).Debug("failed to parse frame")
+		return nil
+	}
+
+	native, ok := parseMarket(f.Push.Channel)
+	if !ok {
+		b.logger.Debugf("unknown market: %s", f.Push.Channel)
+		return nil
+	}
+	canonical, ok := b.nativeToCanonical(native)
+	if !ok {
+		b.logger.Debugf("unknown canonical symbol: %s", native)
+		return nil
+	}
+
+	// Nobitex encodes the candle payload as a JSON-string inside the data field
+	// (i.e. data is "\"{ ... }\""). Unquote it first; if data is already an
+	// object, use it as-is.
+	raw := []byte(f.Push.Pub.Data)
+	if len(raw) > 0 && raw[0] == '"' {
+		var inner string
+		if err := json.Unmarshal(raw, &inner); err != nil {
+			b.logger.WithError(err).Debug("failed to unquote candle data")
+			return nil
+		}
+		raw = []byte(inner)
+	}
+	var c candle
+	if err := json.Unmarshal(raw, &c); err != nil {
+		b.logger.WithError(err).Debug("failed to parse candle data")
+		return nil
+	}
+	cs := c.toCandleStick(canonical)
+	b.logger.Debugf("parsed candlestick: %s", cs.String())
+	return &cs
+}

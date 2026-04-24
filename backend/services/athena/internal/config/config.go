@@ -11,13 +11,17 @@ import (
 type Config struct {
 	Logger   configs.LoggerConfig   `envconfig:"logger"`
 	Postgres configs.PostgresConfig `envconfig:"postgres"`
-	Pipeline PipelineConfig         `envconfig:"pipeline"`
+	Redis    configs.RedisConfig    `envconfig:"redis"`
+	Ingester IngesterConfig         `envconfig:"pipeline"`
 }
 
-type PipelineConfig struct {
-	BufferSize     int           `envconfig:"buffer_size"      default:"1000"`
-	FlushInterval  time.Duration `envconfig:"flush_interval"   default:"5s"`
-	FlushBatchSize int           `envconfig:"flush_batch_size" default:"100"`
+type IngesterConfig struct {
+	FlushInterval  time.Duration `envconfig:"flush_interval"`
+	FlushBatchSize int           `envconfig:"flush_batch_size"`
+	StreamKey      string        `envconfig:"stream_key"`
+	ConsumerGroup  string        `envconfig:"consumer_group"`
+	ConsumerName   string        `envconfig:"consumer_name"`
+	StreamMaxLen   int64         `envconfig:"stream_max_len"`
 }
 
 func NewConfig() (Config, error) {

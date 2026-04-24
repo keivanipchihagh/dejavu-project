@@ -1,6 +1,7 @@
 package models
 
 import (
+	"fmt"
 	"time"
 )
 
@@ -60,4 +61,8 @@ type CandleStick struct {
 	// during this candlestick period. This provides insight into market
 	// activity and liquidity. Note that not all exchanges provide this data.
 	NumberOfTrades int64 `json:"number_of_trades"`
+}
+
+func (cs CandleStick) String() string {
+	return fmt.Sprintf("CandleStick{Timestamp: %s, Symbol: %s, Broker: %s}", cs.Timestamp, cs.Symbol, cs.Broker)
 }

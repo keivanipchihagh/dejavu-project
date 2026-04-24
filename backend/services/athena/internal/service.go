@@ -1,36 +1,22 @@
 package internal
 
 import (
-	"context"
-	"fmt"
-	"time"
-
-	pkgGrpc "github.com/dejavu-project/pkg/grpc"
-	pkgHttp "github.com/dejavu-project/pkg/http"
-	"github.com/dejavu-project/pkg/jwt"
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
+	pkgredis "github.com/dejavu-project/pkg/redis"
 	"github.com/dejavu-project/pkg/service"
 	artemisModels "github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
-	"github.com/dejavu-project/services/athena/api"
-	pb "github.com/dejavu-project/services/athena/api/proto/src/go"
+	"github.com/dejavu-project/services/athena/internal/ingester"
 	"github.com/dejavu-project/services/athena/internal/brokers"
-	"github.com/dejavu-project/services/athena/internal/brokers/kucoin"
 	"github.com/dejavu-project/services/athena/internal/brokers/nobitex"
 	"github.com/dejavu-project/services/athena/internal/config"
-	"github.com/dejavu-project/services/athena/internal/handler"
-	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"github.com/sirupsen/logrus"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 // Service implements the athena lifecycle.
 type Service struct {
-	grpcServer *pkgGrpc.GrpcServer
-	httpServer *pkgHttp.HttpServer
-	svc        *service.Service
+	svc *service.Service
 }
 
 func (s *Service) Start(svc *service.Service) {
@@ -49,9 +35,9 @@ func (s *Service) Start(svc *service.Service) {
 		logrus.Fatalf("failed to create postgres client: %v", err)
 	}
 
-	jwtService, err := jwt.NewJwt(cfg.Jwt)
+	redisClient, err := pkgredis.NewRedisClient(cfg.Redis)
 	if err != nil {
-		logrus.Fatalf("failed to initialize JWT service: %v", err)
+		logrus.Fatalf("failed to create redis client: %v", err)
 	}
 
 	// Init repositories
@@ -66,125 +52,50 @@ func (s *Service) Start(svc *service.Service) {
 	}
 
 	// Load enabled brokers
-	Brokers, err := brokerRepo.List(svc.Ctx)
+	dbBrokers, err := brokerRepo.List(svc.Ctx)
 	if err != nil {
 		logrus.Fatalf("failed to load brokers: %v", err)
 	}
 
 	// Build active broker list
-	activeBrokers := buildBrokers(cfg, symbols, Brokers)
+	activeBrokers := buildBrokers(symbols, dbBrokers)
 	if len(activeBrokers) == 0 {
 		logrus.Warn("no brokers enabled — athena will only serve health checks")
 	}
 
-	// Shared ingestion channel (buffered to absorb short database write spikes).
-	candleCh := make(chan artemisModels.CandleStick, cfg.Pipeline.BufferSize)
+	ing := ingester.New(redisClient, candlestickRepo, cfg.Ingester)
 
-	// Start aggregator — single goroutine owns the batch.
-	go runAggregator(svc.Ctx, candleCh, candlestickRepo, cfg.Pipeline)
+	// Start ingester — reads from Redis Stream and batch-upserts into TimescaleDB.
+	go ing.Run(svc.Ctx)
 
-	// Start each broker's WebSocket loop.
+	// Start each broker's WebSocket loop; each broker publishes candles to Redis Stream.
 	for _, b := range activeBrokers {
 		go func() {
-			if err := b.Subscribe(svc.Ctx, candleCh); err != nil && svc.Ctx.Err() == nil {
+			out := make(chan artemisModels.CandleStick)
+			go func() {
+				for cs := range out {
+					if err := ing.Publish(svc.Ctx, cs); err != nil && svc.Ctx.Err() == nil {
+						logrus.WithError(err).Warn("failed to publish candle to stream")
+					}
+				}
+			}()
+			if err := b.Subscribe(svc.Ctx, out); err != nil && svc.Ctx.Err() == nil {
 				logrus.WithError(err).Errorf("broker %s exited unexpectedly", b.Name())
 			}
 		}()
 	}
-
-	// gRPC + HTTP gateway (health check only in v1).
-	h := handler.NewHandler()
-	server := api.NewServer(h, jwtService)
-
-	s.grpcServer = pkgGrpc.NewGrpcServer(svc.Name, jwtService)
-	pb.RegisterAthenaServiceServer(s.grpcServer.Server, server)
-
-	grpcAddr := fmt.Sprintf("%s:%d", cfg.GrpcServer.Host, cfg.GrpcServer.Port)
-	httpAddr := fmt.Sprintf("%s:%d", cfg.HttpServer.Host, cfg.HttpServer.Port)
-
-	s.grpcServer.Start(grpcAddr)
-	s.startHTTPGateway(grpcAddr, httpAddr, jwtService)
 }
 
 func (s *Service) Close() {
-	s.httpServer.Close()
-	s.grpcServer.Close()
-}
-
-func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.JwtService) {
-	mux := runtime.NewServeMux()
-	opts := []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}
-
-	time.Sleep(3 * time.Second)
-
-	ctx := context.Background()
-	if err := pb.RegisterAthenaServiceHandlerFromEndpoint(ctx, mux, grpcAddr, opts); err != nil {
-		logrus.Fatalf("failed to register gateway: %v", err)
-	}
-
-	s.httpServer = pkgHttp.NewHttpServer(s.svc.Name, mux, jwtService, api.SkipJwtForPath)
-	s.httpServer.Start(httpAddr)
 }
 
 // buildBrokers constructs broker adapters for each broker that is enabled in the DB.
-func buildBrokers(cfg config.Config, symbols []artemisModels.Symbol, dbBrokers []artemisModels.Broker) []brokers.Broker {
+func buildBrokers(symbols []artemisModels.Symbol, dbBrokers []artemisModels.Broker) []brokers.Broker {
 	var active []brokers.Broker
-
 	for _, b := range dbBrokers {
-		if b.Name == "kucoin" {
-			if syms := kucoin.MapSymbols(symbols); len(syms) > 0 {
-				active = append(active, kucoin.NewKuCoinBroker(cfg.KuCoin.RestUrl, syms))
-			}
-		}
-		if b.Name == "nobitex" {
-			if syms := nobitex.MapSymbols(symbols); len(syms) > 0 {
-				active = append(active, nobitex.NewNobitexBroker(
-					cfg.Nobitex.WsUrl, cfg.Nobitex.RestUrl, cfg.Nobitex.ApiToken, syms,
-				))
-			}
+		if b.Name == "Nobitex" {
+			active = append(active, nobitex.NewNobitexBroker(symbols))
 		}
 	}
-
 	return active
-}
-
-// runAggregator batches candles from all brokers and upserts them into TimescaleDB.
-// It runs as a single goroutine to avoid mutex overhead on the batch slice.
-// On DB error it logs and drops the batch — gap-fill (v2) will recover missing data.
-func runAggregator(
-	ctx context.Context,
-	candleCh <-chan artemisModels.CandleStick,
-	repo repositories.CandleStickRepository,
-	cfg config.PipelineConfig,
-) {
-	buf := make([]artemisModels.CandleStick, 0, cfg.FlushBatchSize)
-	ticker := time.NewTicker(cfg.FlushInterval)
-	defer ticker.Stop()
-
-	flush := func() {
-		if len(buf) == 0 {
-			return
-		}
-		if err := repo.UpsertBatch(ctx, buf); err != nil {
-			logrus.WithError(err).Errorf("failed to upsert %d candles, dropping batch", len(buf))
-		} else {
-			logrus.WithField("count", len(buf)).Debug("upserted candlestick batch")
-		}
-		buf = buf[:0]
-	}
-
-	for {
-		select {
-		case <-ctx.Done():
-			flush()
-			return
-		case candle := <-candleCh:
-			buf = append(buf, candle)
-			if len(buf) >= cfg.FlushBatchSize {
-				flush()
-			}
-		case <-ticker.C:
-			flush()
-		}
-	}
 }
