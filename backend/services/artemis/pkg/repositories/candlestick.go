@@ -55,7 +55,7 @@ var (
 			number_of_trades BIGINT                      NOT NULL
 		);
 		SELECT create_hypertable('candlesticks', 'timestamp', if_not_exists => TRUE);
-		SELECT add_retention_policy('candlesticks', INTERVAL '1 hour', if_not_exists => TRUE);
+		SELECT add_retention_policy('candlesticks', INTERVAL '1 day', if_not_exists => TRUE);
 		CREATE UNIQUE INDEX IF NOT EXISTS candlesticks_uq ON candlesticks (broker, symbol, timestamp);
 	`
 	candlestickAggregateTableSchema = `
@@ -87,7 +87,6 @@ var (
 						time_bucket('%s', timestamp) AS timestamp,
 						broker,
 						symbol,
-						interval,
 						FIRST(open, timestamp) AS open,
 						MAX(high) AS high,
 						MIN(low) AS low,
@@ -96,7 +95,7 @@ var (
 						SUM(number_of_trades) AS number_of_trades,
 						MIN(event_time) AS event_time
 					FROM %I
-					GROUP BY time_bucket('%s', timestamp), broker, symbol, interval
+					GROUP BY time_bucket('%s', timestamp), broker, symbol
 					WITH NO DATA;
 				$sql$, v.name, v.bucket, v.source, v.bucket);
 
@@ -119,7 +118,7 @@ var (
 				-- Enable compression
 				EXECUTE format(
 					'ALTER MATERIALIZED VIEW %I
-						SET (timescaledb.compress = true, timescaledb.compress_segmentby = ''broker, symbol'');
+						SET (timescaledb.compress = true, timescaledb.compress_segmentby = ''broker,symbol'');
 					', v.name
 				);
 
@@ -160,29 +159,28 @@ func NewCandleStickRepository(serviceName string, client *postgres.PostgresClien
 func (r *CandleStickRepositoryImpl) List(ctx context.Context, broker, symbol string, interval artemisModels.Interval, from, to int64) ([]models.CandleStick, error) {
 	var candlesticks []models.CandleStick
 
-	query := `
+	query := fmt.Sprintf(`
 		SELECT
-			MIN(event_time) AS event_time,
-			time_bucket($1, "timestamp") AS timestamp,
+			event_time,
+			timestamp,
 			broker,
 			symbol,
-			FIRST(interval, "timestamp") AS interval,
-			FIRST(open, "timestamp") AS open,
-			MAX(high) AS high,
-			MIN(low) AS low,
-			LAST(close, "timestamp") AS close,
-			SUM(volume) AS volume,
-			SUM(number_of_trades) AS number_of_trades
+			open,
+			high,
+			low,
+			close,
+			volume,
+			number_of_trades
 		FROM candlesticks_%s
-		WHERE "timestamp" >= TO_TIMESTAMP($2)
-			AND "timestamp" <= TO_TIMESTAMP($3)
-			AND broker = $4
-			AND symbol = $5
-		GROUP BY timestamp, broker, symbol
+		WHERE "timestamp" >= TO_TIMESTAMP($1)
+			AND "timestamp" <= TO_TIMESTAMP($2)
+			AND broker = $3
+			AND symbol = $4
+		ORDER BY timestamp ASC
 		LIMIT 1000;
-	`
-	query = fmt.Sprintf(query, interval.ParentId)
-	rows, err := r.repo.Client.Query(ctx, query, interval.Name, from, to, broker, symbol)
+	`, interval.ParentId)
+
+	rows, err := r.repo.Client.Query(ctx, query, from, to, broker, symbol)
 	if err != nil {
 		return nil, err
 	}
@@ -190,12 +188,12 @@ func (r *CandleStickRepositoryImpl) List(ctx context.Context, broker, symbol str
 	defer rows.Close()
 	for rows.Next() {
 		var candlestick models.CandleStick
+		candlestick.Interval = interval.Id
 		if err := rows.Scan(
 			&candlestick.EventTime,
 			&candlestick.Timestamp,
 			&candlestick.Broker,
 			&candlestick.Symbol,
-			&candlestick.Interval,
 			&candlestick.Open,
 			&candlestick.High,
 			&candlestick.Low,
