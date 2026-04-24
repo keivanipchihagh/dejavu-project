@@ -76,7 +76,7 @@ func (s *Service) Start(service *service.Service) {
 	strategies.InitRegistry()
 
 	// Start gRPC server
-	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService, api.SkipJwtForMethod)
+	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService)
 	pb.RegisterArtemisServiceServer(s.grpcServer.Server, server)
 
 	grpcAddr := fmt.Sprintf("%s:%d", cfg.GrpcServer.Host, cfg.GrpcServer.Port)

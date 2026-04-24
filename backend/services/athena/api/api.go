@@ -22,11 +22,6 @@ func SkipJwtForPath(path string) bool {
 	return path == "/api/v1/health"
 }
 
-// SkipJwtForMethod returns true for gRPC full methods that should not require JWT.
-func SkipJwtForMethod(fullMethod string) bool {
-	return fullMethod == pb.AthenaService_Health_FullMethodName
-}
-
 func NewServer(h *handler.Handler, jwtService jwt.JwtService) *Server {
 	return &Server{
 		handler:    h,

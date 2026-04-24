@@ -96,7 +96,7 @@ func (s *Service) Start(svc *service.Service) {
 	h := handler.NewHandler()
 	server := api.NewServer(h, jwtService)
 
-	s.grpcServer = pkgGrpc.NewGrpcServer(svc.Name, jwtService, api.SkipJwtForMethod)
+	s.grpcServer = pkgGrpc.NewGrpcServer(svc.Name, jwtService)
 	pb.RegisterAthenaServiceServer(s.grpcServer.Server, server)
 
 	grpcAddr := fmt.Sprintf("%s:%d", cfg.GrpcServer.Host, cfg.GrpcServer.Port)

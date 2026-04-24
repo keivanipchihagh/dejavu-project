@@ -36,25 +36,6 @@ func SkipJwtForPath(path string) bool {
 	}
 }
 
-// SkipJwtForMethod returns true for gRPC full methods that should not require JWT (public methods).
-// Define public methods here so auth policy lives next to the API.
-func SkipJwtForMethod(fullMethod string) bool {
-	switch fullMethod {
-	case pb.ArtemisService_Health_FullMethodName:
-		return true
-	case pb.ArtemisService_CreateWishlist_FullMethodName:
-		return true
-	case pb.ArtemisService_CreateNewsletter_FullMethodName:
-		return true
-	case pb.ArtemisService_Register_FullMethodName:
-		return true
-	case pb.ArtemisService_Login_FullMethodName:
-		return true
-	default:
-		return false
-	}
-}
-
 // NewServer creates a new handler
 func NewServer(handler *handlers.Handler, jwtService jwt.JwtService) *Server {
 	return &Server{

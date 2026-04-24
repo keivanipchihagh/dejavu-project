@@ -21,9 +21,9 @@ services:
       env: prod
       <<: *prometheus-labels
     expose:
-      - "9090"
-      - "80"
-      - "50051"
+      - "9090"  # Prometheus
+      - "80"    # HTTP
+      - "50051" # gRPC
     ports:
       - 80:80
     build:
@@ -55,8 +55,9 @@ services:
       app: athena
       env: prod
     expose:
-      - "80"
-      - "50051"
+      - "80"    # HTTP
+      - "50051" # gRPC
+      - "9090"  # Prometheus
     build:
       context: .
       dockerfile: ./backend/services/athena/deployment/Dockerfile
