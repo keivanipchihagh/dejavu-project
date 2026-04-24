@@ -2,12 +2,15 @@ package api
 
 import (
 	"context"
+	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
+
+const indicatorCacheTTL = 1 * time.Hour
 
 // converts list of floats to proto
 func ValuesToProto(values []float64) *pb.Series {
@@ -67,30 +70,39 @@ func parametersToProto(params []models.ParameterField) []*pb.Parameter {
 	})
 }
 
-// indicatorToProto converts indicator model to proto
+// indicatorToProto converts indicator model to proto (full)
 func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
-	return &pb.Indicator{
-		Id:          indicator.Id,
-		Name:        indicator.Name,
-		Acronym:     indicator.Acronym,
-		Description: indicator.Description,
-		Category:    indicator.Category,
-		Tags:        indicator.Tags,
-		Parameters:  parametersToProto(indicator.Parameters),
+	proto := &pb.Indicator{
+		Id:      indicator.Id,
+		Name:    indicator.Name,
+		Acronym: indicator.Acronym,
 	}
+	if indicator.Description != "" {
+		proto.Description = indicator.Description
+	}
+	if indicator.Category != "" {
+		proto.Category = indicator.Category
+	}
+	if indicator.Tags != nil {
+		proto.Tags = indicator.Tags
+	}
+	if indicator.Parameters != nil {
+		proto.Parameters = parametersToProto(indicator.Parameters)
+	}
+	return proto
 }
 
-// indicatorsToProto converts indicator models to proto
+// indicatorsToProto converts indicator models to proto (summary: Id, Name, Acronym only)
 func indicatorsToProto(indicators []models.Indicator) []*pb.Indicator {
 	if indicators == nil {
 		return []*pb.Indicator{}
 	}
-	return lo.Map(indicators, func(indicator models.Indicator, _ int) *pb.Indicator {
-		return indicatorToProto(&indicator)
+	return lo.Map(indicators, func(ind models.Indicator, _ int) *pb.Indicator {
+		return &pb.Indicator{Id: ind.Id, Name: ind.Name, Acronym: ind.Acronym}
 	})
 }
 
-// ListIndicators returns a list of indicators
+// ListIndicators returns a list of indicators with Id, Name, and Acronym only
 func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.ListIndicatorsResponse, error) {
 	indicators, err := s.handler.ListIndicators(ctx)
 	if err != nil {
@@ -99,6 +111,23 @@ func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.Li
 	return &pb.ListIndicatorsResponse{
 		Indicators: indicatorsToProto(indicators),
 	}, nil
+}
+
+// GetIndicator returns an indicator by id
+func (s *Server) GetIndicator(ctx context.Context, req *pb.GetIndicatorRequest) (*pb.GetIndicatorResponse, error) {
+	key := s.cacheKey("indicator", req.Id)
+	var resp pb.GetIndicatorResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
+	indicator, err := s.handler.GetIndicator(ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	resp = pb.GetIndicatorResponse{Indicator: indicatorToProto(indicator)}
+	s.cacheSet(ctx, key, &resp, indicatorCacheTTL)
+	return &resp, nil
 }
 
 // RunIndicator runs an indicator

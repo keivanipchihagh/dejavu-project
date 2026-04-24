@@ -74,6 +74,15 @@ func Run(id string, parameters *structpb.Struct, candlesticks []models.CandleSti
 	return indicator.Runner(parameters, candlesticks)
 }
 
+func GetIndicator(id string) (*models.Indicator, error) {
+	indicator, ok := Registry[id]
+	if !ok {
+		return nil, pkg.ErrIndicatorNotFound
+	}
+	ind := indicator.Indicator
+	return &ind, nil
+}
+
 func ListIndicators() []models.Indicator {
 	indicators := make([]models.Indicator, 0, len(Registry))
 	for _, ind := range Registry {

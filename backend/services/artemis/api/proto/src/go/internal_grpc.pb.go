@@ -32,8 +32,10 @@ const (
 	ArtemisService_RunOptimization_FullMethodName    = "/artemis.ArtemisService/RunOptimization"
 	ArtemisService_DeleteOptimization_FullMethodName = "/artemis.ArtemisService/DeleteOptimization"
 	ArtemisService_ListIndicators_FullMethodName     = "/artemis.ArtemisService/ListIndicators"
+	ArtemisService_GetIndicator_FullMethodName       = "/artemis.ArtemisService/GetIndicator"
 	ArtemisService_RunIndicator_FullMethodName       = "/artemis.ArtemisService/RunIndicator"
 	ArtemisService_ListStrategies_FullMethodName     = "/artemis.ArtemisService/ListStrategies"
+	ArtemisService_GetStrategy_FullMethodName        = "/artemis.ArtemisService/GetStrategy"
 	ArtemisService_RunStrategy_FullMethodName        = "/artemis.ArtemisService/RunStrategy"
 	ArtemisService_ListBrokers_FullMethodName        = "/artemis.ArtemisService/ListBrokers"
 	ArtemisService_ListSymbols_FullMethodName        = "/artemis.ArtemisService/ListSymbols"
@@ -63,9 +65,11 @@ type ArtemisServiceClient interface {
 	DeleteOptimization(ctx context.Context, in *DeleteOptimizationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Indicators
 	ListIndicators(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIndicatorsResponse, error)
+	GetIndicator(ctx context.Context, in *GetIndicatorRequest, opts ...grpc.CallOption) (*GetIndicatorResponse, error)
 	RunIndicator(ctx context.Context, in *RunIndicatorRequest, opts ...grpc.CallOption) (*RunIndicatorResponse, error)
 	// Strategies
 	ListStrategies(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListStrategiesResponse, error)
+	GetStrategy(ctx context.Context, in *GetStrategyRequest, opts ...grpc.CallOption) (*GetStrategyResponse, error)
 	RunStrategy(ctx context.Context, in *RunStrategyRequest, opts ...grpc.CallOption) (*RunStrategyResponse, error)
 	// Brokers
 	ListBrokers(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListBrokersResponse, error)
@@ -192,6 +196,16 @@ func (c *artemisServiceClient) ListIndicators(ctx context.Context, in *emptypb.E
 	return out, nil
 }
 
+func (c *artemisServiceClient) GetIndicator(ctx context.Context, in *GetIndicatorRequest, opts ...grpc.CallOption) (*GetIndicatorResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetIndicatorResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_GetIndicator_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *artemisServiceClient) RunIndicator(ctx context.Context, in *RunIndicatorRequest, opts ...grpc.CallOption) (*RunIndicatorResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(RunIndicatorResponse)
@@ -206,6 +220,16 @@ func (c *artemisServiceClient) ListStrategies(ctx context.Context, in *emptypb.E
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListStrategiesResponse)
 	err := c.cc.Invoke(ctx, ArtemisService_ListStrategies_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *artemisServiceClient) GetStrategy(ctx context.Context, in *GetStrategyRequest, opts ...grpc.CallOption) (*GetStrategyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetStrategyResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_GetStrategy_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -320,9 +344,11 @@ type ArtemisServiceServer interface {
 	DeleteOptimization(context.Context, *DeleteOptimizationRequest) (*emptypb.Empty, error)
 	// Indicators
 	ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error)
+	GetIndicator(context.Context, *GetIndicatorRequest) (*GetIndicatorResponse, error)
 	RunIndicator(context.Context, *RunIndicatorRequest) (*RunIndicatorResponse, error)
 	// Strategies
 	ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error)
+	GetStrategy(context.Context, *GetStrategyRequest) (*GetStrategyResponse, error)
 	RunStrategy(context.Context, *RunStrategyRequest) (*RunStrategyResponse, error)
 	// Brokers
 	ListBrokers(context.Context, *emptypb.Empty) (*ListBrokersResponse, error)
@@ -376,11 +402,17 @@ func (UnimplementedArtemisServiceServer) DeleteOptimization(context.Context, *De
 func (UnimplementedArtemisServiceServer) ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListIndicators not implemented")
 }
+func (UnimplementedArtemisServiceServer) GetIndicator(context.Context, *GetIndicatorRequest) (*GetIndicatorResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetIndicator not implemented")
+}
 func (UnimplementedArtemisServiceServer) RunIndicator(context.Context, *RunIndicatorRequest) (*RunIndicatorResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RunIndicator not implemented")
 }
 func (UnimplementedArtemisServiceServer) ListStrategies(context.Context, *emptypb.Empty) (*ListStrategiesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListStrategies not implemented")
+}
+func (UnimplementedArtemisServiceServer) GetStrategy(context.Context, *GetStrategyRequest) (*GetStrategyResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetStrategy not implemented")
 }
 func (UnimplementedArtemisServiceServer) RunStrategy(context.Context, *RunStrategyRequest) (*RunStrategyResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RunStrategy not implemented")
@@ -602,6 +634,24 @@ func _ArtemisService_ListIndicators_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ArtemisService_GetIndicator_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetIndicatorRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).GetIndicator(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_GetIndicator_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).GetIndicator(ctx, req.(*GetIndicatorRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ArtemisService_RunIndicator_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RunIndicatorRequest)
 	if err := dec(in); err != nil {
@@ -634,6 +684,24 @@ func _ArtemisService_ListStrategies_Handler(srv interface{}, ctx context.Context
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ArtemisServiceServer).ListStrategies(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArtemisService_GetStrategy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetStrategyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).GetStrategy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_GetStrategy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).GetStrategy(ctx, req.(*GetStrategyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -848,12 +916,20 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ArtemisService_ListIndicators_Handler,
 		},
 		{
+			MethodName: "GetIndicator",
+			Handler:    _ArtemisService_GetIndicator_Handler,
+		},
+		{
 			MethodName: "RunIndicator",
 			Handler:    _ArtemisService_RunIndicator_Handler,
 		},
 		{
 			MethodName: "ListStrategies",
 			Handler:    _ArtemisService_ListStrategies_Handler,
+		},
+		{
+			MethodName: "GetStrategy",
+			Handler:    _ArtemisService_GetStrategy_Handler,
 		},
 		{
 			MethodName: "RunStrategy",

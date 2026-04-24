@@ -24,6 +24,7 @@ func NewRsi() *Rsi {
 	return &Rsi{
 		indicator: indicators.NewRsi(),
 		Strategy: models.Strategy{
+			Id:          "rsi",
 			Name:        "Relative Strength Index",
 			Acronym:     "RSI",
 			Description: `**RSI Strategy** generates trading signals based on the **Relative Strength Index** crossing overbought and oversold thresholds.

@@ -92,6 +92,7 @@ func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationReq
 	if err != nil {
 		return nil, err
 	}
+
 	resp = pb.GetOptimizationResponse{Optimization: optimizationToProto(optimization)}
 	s.cacheSet(ctx, key, &resp, optimizationCacheTTL)
 	return &resp, nil

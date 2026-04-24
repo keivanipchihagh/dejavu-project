@@ -278,6 +278,36 @@
         ]
       }
     },
+    "/api/v1/indicators/get/{id}": {
+      "get": {
+        "operationId": "ArtemisService_GetIndicator",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisGetIndicatorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
     "/api/v1/indicators/list": {
       "get": {
         "summary": "Indicators",
@@ -484,6 +514,36 @@
             "schema": {
               "type": "object",
               "properties": {}
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/strategies/get/{id}": {
+      "get": {
+        "operationId": "ArtemisService_GetStrategy",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisGetStrategyResponse"
             }
           },
           "default": {
@@ -836,11 +896,27 @@
         }
       }
     },
+    "artemisGetIndicatorResponse": {
+      "type": "object",
+      "properties": {
+        "indicator": {
+          "$ref": "#/definitions/artemisIndicator"
+        }
+      }
+    },
     "artemisGetOptimizationResponse": {
       "type": "object",
       "properties": {
         "optimization": {
           "$ref": "#/definitions/artemisOptimization"
+        }
+      }
+    },
+    "artemisGetStrategyResponse": {
+      "type": "object",
+      "properties": {
+        "strategy": {
+          "$ref": "#/definitions/artemisStrategy"
         }
       }
     },

@@ -27,6 +27,7 @@ func NewMaCrossover() *MaCrossover {
 		sma: indicators.NewSma(),
 		ema: indicators.NewEma(),
 		Strategy: models.Strategy{
+			Id:      "ma_crossover",
 			Name:    "Moving Average Crossover",
 			Acronym: "MA-X",
 			Description: `**Moving Average Crossover Strategy** generates signals when a fast moving average crosses a slow moving average.

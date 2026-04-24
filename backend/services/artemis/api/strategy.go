@@ -2,12 +2,15 @@ package api
 
 import (
 	"context"
+	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
+
+const strategyCacheTTL = 1 * time.Hour
 
 // signalToProto converts signal model to proto
 func signalToProto(signal models.Signal) *pb.Signal {
@@ -28,30 +31,39 @@ func signalsToProto(signals []models.Signal) []*pb.Signal {
 	})
 }
 
-// strategyToProto converts strategy model to proto
+// strategyToProto converts strategy model to proto (full)
 func strategyToProto(strategy *models.Strategy) *pb.Strategy {
-	return &pb.Strategy{
-		Id:          strategy.Id,
-		Name:        strategy.Name,
-		Acronym:     strategy.Acronym,
-		Description: strategy.Description,
-		Category:    strategy.Category,
-		Tags:        strategy.Tags,
-		Parameters:  parametersToProto(strategy.Parameters),
+	proto := &pb.Strategy{
+		Id:      strategy.Id,
+		Name:    strategy.Name,
+		Acronym: strategy.Acronym,
 	}
+	if strategy.Description != "" {
+		proto.Description = strategy.Description
+	}
+	if strategy.Category != "" {
+		proto.Category = strategy.Category
+	}
+	if strategy.Tags != nil {
+		proto.Tags = strategy.Tags
+	}
+	if strategy.Parameters != nil {
+		proto.Parameters = parametersToProto(strategy.Parameters)
+	}
+	return proto
 }
 
-// strategiesToProto converts strategy models to proto
+// strategiesToProto converts strategy models to proto (summary: Id, Name, Acronym only)
 func strategiesToProto(strategies []models.Strategy) []*pb.Strategy {
 	if strategies == nil {
 		return []*pb.Strategy{}
 	}
-	return lo.Map(strategies, func(strategy models.Strategy, _ int) *pb.Strategy {
-		return strategyToProto(&strategy)
+	return lo.Map(strategies, func(s models.Strategy, _ int) *pb.Strategy {
+		return &pb.Strategy{Id: s.Id, Name: s.Name, Acronym: s.Acronym}
 	})
 }
 
-// ListStrategies returns a list of strategies
+// ListStrategies returns a list of strategies with Id, Name, and Acronym only
 func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.ListStrategiesResponse, error) {
 	strategies, err := s.handler.ListStrategies(ctx)
 	if err != nil {
@@ -60,6 +72,23 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 	return &pb.ListStrategiesResponse{
 		Strategies: strategiesToProto(strategies),
 	}, nil
+}
+
+// GetStrategy returns a strategy by id
+func (s *Server) GetStrategy(ctx context.Context, req *pb.GetStrategyRequest) (*pb.GetStrategyResponse, error) {
+	key := s.cacheKey("strategy", req.Id)
+	var resp pb.GetStrategyResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
+	strategy, err := s.handler.GetStrategy(ctx, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	resp = pb.GetStrategyResponse{Strategy: strategyToProto(strategy)}
+	s.cacheSet(ctx, key, &resp, strategyCacheTTL)
+	return &resp, nil
 }
 
 // RunStrategy runs a strategy

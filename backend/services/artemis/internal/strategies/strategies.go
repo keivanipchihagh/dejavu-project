@@ -19,7 +19,7 @@ var Registry = make(map[string]Strategy)
 
 // RegisterStrategy registers a strategy that uses typed parameters P.
 func RegisterStrategy[P any](strategy models.Strategy, run func(P, []models.CandleStick) ([]models.Signal, error)) {
-	Registry[strategy.Name] = Strategy{
+	Registry[strategy.Id] = Strategy{
 		BaseStrategy: strategy,
 		Runner: func(parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
 			parsed, err := utils.ParseParameters[P](parameters)
@@ -42,12 +42,21 @@ func InitRegistry() {
 	RegisterStrategy(maCrossover.Strategy, maCrossover.Run)
 }
 
-func Run(name string, parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
-	strategy, ok := Registry[name]
+func Run(id string, parameters *structpb.Struct, candlesticks []models.CandleStick) ([]models.Signal, error) {
+	strategy, ok := Registry[id]
 	if !ok {
 		return nil, pkg.ErrStrategyNotFound
 	}
 	return strategy.Runner(parameters, candlesticks)
+}
+
+func GetStrategy(id string) (*models.Strategy, error) {
+	strategy, ok := Registry[id]
+	if !ok {
+		return nil, pkg.ErrStrategyNotFound
+	}
+	s := strategy.BaseStrategy
+	return &s, nil
 }
 
 func ListStrategies() []models.Strategy {

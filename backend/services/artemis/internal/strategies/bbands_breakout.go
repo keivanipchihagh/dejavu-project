@@ -22,6 +22,7 @@ func NewBbandsBreakout() *BbandsBreakout {
 	return &BbandsBreakout{
 		indicator: indicators.NewBbands(),
 		Strategy: models.Strategy{
+			Id:      "bbands_breakout",
 			Name:    "Bollinger Bands Breakout",
 			Acronym: "BB-BO",
 			Description: `**Bollinger Bands Breakout Strategy** generates mean-reversion signals when price touches or crosses the Bollinger Bands.

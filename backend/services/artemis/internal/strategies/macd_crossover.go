@@ -22,6 +22,7 @@ func NewMacdCrossover() *MacdCrossover {
 	return &MacdCrossover{
 		indicator: indicators.NewMacd(),
 		Strategy: models.Strategy{
+			Id:      "macd_crossover",
 			Name:    "MACD Crossover",
 			Acronym: "MACD-X",
 			Description: `**MACD Crossover Strategy** generates trading signals when the MACD line crosses the signal line.

@@ -69,6 +69,11 @@ service ArtemisService {
             get: "/api/v1/indicators/list"
         };
     }
+    rpc GetIndicator (GetIndicatorRequest) returns (GetIndicatorResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/indicators/get/{id}"
+        };
+    }
     rpc RunIndicator (RunIndicatorRequest) returns (RunIndicatorResponse) {
         option (google.api.http) = {
             post: "/api/v1/indicators/run"
@@ -79,6 +84,11 @@ service ArtemisService {
     rpc ListStrategies (google.protobuf.Empty) returns (ListStrategiesResponse) {
         option (google.api.http) = {
             get: "/api/v1/strategies/list"
+        };
+    }
+    rpc GetStrategy (GetStrategyRequest) returns (GetStrategyResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/strategies/get/{id}"
         };
     }
     rpc RunStrategy (RunStrategyRequest) returns (RunStrategyResponse) {
@@ -190,6 +200,30 @@ message RunStrategyResponse {
 
 message ListIndicatorsResponse {
     repeated Indicator indicators = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: GetIndicator
+//-----------------------------------------------------------------------------
+
+message GetIndicatorRequest {
+    string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetIndicatorResponse {
+    Indicator indicator = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: GetStrategy
+//-----------------------------------------------------------------------------
+
+message GetStrategyRequest {
+    string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetStrategyResponse {
+    Strategy strategy = 1;
 }
 
 //-----------------------------------------------------------------------------
