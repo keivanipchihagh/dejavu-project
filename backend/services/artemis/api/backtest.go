@@ -14,27 +14,27 @@ import (
 
 const backtestCacheTTL = 60 * time.Second
 
-// backtestParametersToModel converts backtest parameters proto to model
-func backtestParametersToModel(backtestParameters *pb.BacktestParameters) models.BacktestParameters {
+// backtestParametersProtoToModel converts backtest parameters proto to model
+func backtestParametersProtoToModel(backtestParameters *pb.BacktestParameters) models.BacktestParameters {
 	return models.BacktestParameters{
 		Capital:       backtestParameters.Capital,
 		CommissionPtc: backtestParameters.CommissionPtc,
 	}
 }
 
-// backtestParametersToProto converts backtest parameters model to proto
-func backtestParametersToProto(backtestParameters models.BacktestParameters) *pb.BacktestParameters {
+// backtestParametersModelToProto converts backtest parameters model to proto
+func backtestParametersModelToProto(backtestParameters models.BacktestParameters) *pb.BacktestParameters {
 	return &pb.BacktestParameters{
 		Capital:       backtestParameters.Capital,
 		CommissionPtc: backtestParameters.CommissionPtc,
 		Slippage:      backtestParameters.Slippage,
 		RiskPerTrade:  backtestParameters.RiskPerTrade,
-		Strategy:      strategyToProto(&backtestParameters.Strategy),
+		Strategy:      strategyModelToProto(&backtestParameters.Strategy),
 	}
 }
 
-// metricsToProto converts backtest metrics model to proto
-func metricsToProto(m models.BacktestMetrics) *pb.BacktestMetrics {
+// metricsModelToProto converts backtest metrics model to proto
+func metricsModelToProto(m models.BacktestMetrics) *pb.BacktestMetrics {
 	return &pb.BacktestMetrics{
 		TotalTrades:   int32(m.TotalTrades),
 		WinningTrades: int32(m.WinningTrades),
@@ -50,8 +50,8 @@ func metricsToProto(m models.BacktestMetrics) *pb.BacktestMetrics {
 	}
 }
 
-// orderToProto converts order model to proto
-func orderToProto(order models.Order) *pb.Order {
+// orderModelToProto converts order model to proto
+func orderModelToProto(order models.Order) *pb.Order {
 	o := &pb.Order{
 		Id:        order.Id.String(),
 		Side:      pb.OrderSide(order.Side + 1),
@@ -67,17 +67,17 @@ func orderToProto(order models.Order) *pb.Order {
 	return o
 }
 
-// positionToProto converts position model to proto
-func positionToProto(position models.Position) *pb.Position {
+// positionModelToProto converts position model to proto
+func positionModelToProto(position models.Position) *pb.Position {
 	p := &pb.Position{
 		Id:         position.Id.String(),
-		EntryOrder: orderToProto(position.EntryOrder),
+		EntryOrder: orderModelToProto(position.EntryOrder),
 		Pnl:        position.PnL,
 		PnlPct:     position.PnLPct,
 		OpenedAt:   position.OpenedAt.Unix(),
 	}
 	if position.ExitOrder != nil {
-		p.ExitOrder = orderToProto(*position.ExitOrder)
+		p.ExitOrder = orderModelToProto(*position.ExitOrder)
 	}
 	if position.ClosedAt != nil {
 		p.ClosedAt = position.ClosedAt.Unix()
@@ -85,22 +85,22 @@ func positionToProto(position models.Position) *pb.Position {
 	return p
 }
 
-// positionsToProto converts position models to proto
-func positionsToProto(positions []models.Position) []*pb.Position {
+// positionModelsToProto converts position models to proto
+func positionModelsToProto(positions []models.Position) []*pb.Position {
 	return lo.Map(positions, func(p models.Position, _ int) *pb.Position {
-		return positionToProto(p)
+		return positionModelToProto(p)
 	})
 }
 
-// backtestToProto converts backtest model to proto
-func backtestToProto(backtest *models.Backtest) *pb.Backtest {
+// backtestModelToProto converts backtest model to proto
+func backtestModelToProto(backtest *models.Backtest) *pb.Backtest {
 	if backtest == nil {
 		return &pb.Backtest{}
 	}
 
 	var candlesticks []*pb.Candlestick
 	for _, candlestick := range backtest.Candlesticks {
-		candlesticks = append(candlesticks, candlestickToProto(candlestick))
+		candlesticks = append(candlesticks, candlestickModelToProto(candlestick))
 	}
 
 	metrics := backtest.Metrics()
@@ -108,35 +108,36 @@ func backtestToProto(backtest *models.Backtest) *pb.Backtest {
 	return &pb.Backtest{
 		Id:                 backtest.Id.String(),
 		Candlesticks:       candlesticks,
-		BacktestParameters: backtestParametersToProto(backtest.Parameters),
+		BacktestParameters: backtestParametersModelToProto(backtest.Parameters),
 		CreatedAt:          backtest.CreatedAt.Unix(),
-		Metrics:            metricsToProto(metrics),
-		Positions:          positionsToProto(backtest.Positions),
+		Metrics:            metricsModelToProto(metrics),
+		Positions:          positionModelsToProto(backtest.Positions),
 	}
 }
 
-// backtestsToProto converts backtest models to proto
-func backtestsToProto(backtests []models.Backtest) []*pb.Backtest {
+// backtestModelsToProto converts backtest models to proto
+func backtestModelsToProto(backtests []models.Backtest) []*pb.Backtest {
 	if backtests == nil {
 		return []*pb.Backtest{}
 	}
 	return lo.Map(backtests, func(backtest models.Backtest, _ int) *pb.Backtest {
-		return backtestToProto(&backtest)
+		return backtestModelToProto(&backtest)
 	})
 }
 
 // RunBacktest runs a backtest
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
-	candlesticks := candlesticksToModels(req.Candlesticks)
-	backtestParmaters := backtestParametersToModel(req.BacktestParameters)
-	backtest, err := s.handler.RunBacktest(ctx, req.StrategyId, req.Parameters, backtestParmaters, candlesticks)
+	candlesticks := candlestickProtosToModels(req.Candlesticks)
+	backtestParameters := backtestParametersProtoToModel(req.BacktestParameters)
+	backtest, err := s.handler.RunBacktest(ctx, req.StrategyId, req.Parameters, backtestParameters, candlesticks)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("backtest run failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
 	s.cacheDelete(ctx, s.cacheKey("backtests"))
 	return &pb.RunBacktestResponse{
-		Backtest: backtestToProto(backtest),
+		Backtest: backtestModelToProto(backtest),
 	}, nil
 }
 
@@ -155,10 +156,11 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 
 	backtest, err := s.handler.GetBacktest(ctx, id)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("backtest get failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
-	resp = pb.GetBacktestResponse{Backtest: backtestToProto(backtest)}
+	resp = pb.GetBacktestResponse{Backtest: backtestModelToProto(backtest)}
 	s.cacheSet(ctx, key, &resp, backtestCacheTTL)
 	return &resp, nil
 }
@@ -170,7 +172,8 @@ func (s *Server) DeleteBacktest(ctx context.Context, req *pb.DeleteBacktestReque
 		return nil, pkg.ErrBacktestInvalidId
 	}
 	if err := s.handler.DeleteBacktest(ctx, id); err != nil {
-		return nil, err
+		s.logger.Errorf("backtest delete failed: %s", err)
+		return nil, pkg.InternalError
 	}
 	s.cacheDelete(ctx, s.cacheKey("backtest", req.Id))
 	s.cacheDelete(ctx, s.cacheKey("backtests"))
@@ -187,10 +190,11 @@ func (s *Server) ListBacktests(ctx context.Context, req *emptypb.Empty) (*pb.Lis
 
 	backtests, err := s.handler.ListBacktests(ctx)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("backtest list failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
-	resp = pb.ListBacktestsResponse{Backtests: backtestsToProto(backtests)}
+	resp = pb.ListBacktestsResponse{Backtests: backtestModelsToProto(backtests)}
 	s.cacheSet(ctx, key, &resp, backtestCacheTTL)
 	return &resp, nil
 }

@@ -839,27 +839,13 @@
     "ArtemisServiceUpdateAlertBody": {
       "type": "object",
       "properties": {
-        "strategyId": {
-          "type": "string"
-        },
-        "brokerId": {
-          "type": "integer",
-          "format": "int32"
-        },
-        "symbolId": {
-          "type": "integer",
-          "format": "int32"
-        },
-        "intervalId": {
-          "type": "string"
-        },
-        "parameters": {
-          "type": "object"
-        },
-        "active": {
-          "type": "boolean"
+        "alert": {
+          "$ref": "#/definitions/artemisAlert"
         }
-      }
+      },
+      "required": [
+        "alert"
+      ]
     },
     "artemisAlert": {
       "type": "object",

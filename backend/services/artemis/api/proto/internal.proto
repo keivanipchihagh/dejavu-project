@@ -440,13 +440,8 @@ message GetAlertResponse {
 }
 
 message UpdateAlertRequest {
-    string id                         = 1 [(google.api.field_behavior) = REQUIRED];
-    string strategy_id                = 2;
-    int32  broker_id                  = 3;
-    int32  symbol_id                  = 4;
-    string interval_id                = 5;
-    google.protobuf.Struct parameters = 6;
-    bool   active                     = 7;
+    string id    = 1 [(google.api.field_behavior) = REQUIRED];
+    Alert  alert = 2 [(google.api.field_behavior) = REQUIRED];
 }
 
 message UpdateAlertResponse {

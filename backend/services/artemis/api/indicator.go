@@ -5,6 +5,7 @@ import (
 	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -12,15 +13,15 @@ import (
 
 const indicatorCacheTTL = 1 * time.Hour
 
-// converts list of floats to proto
-func ValuesToProto(values []float64) *pb.Series {
+// valuesToProto converts a list of floats to proto Series
+func valuesToProto(values []float64) *pb.Series {
 	return &pb.Series{
 		Values: values,
 	}
 }
 
-// parameterToProto converts a model ParameterField to proto Parameter
-func parameterToProto(p models.ParameterField) *pb.Parameter {
+// parameterModelToProto converts a model ParameterField to proto Parameter
+func parameterModelToProto(p models.ParameterField) *pb.Parameter {
 	param := &pb.Parameter{
 		Name:    p.Name,
 		Options: p.Options,
@@ -60,18 +61,18 @@ func parameterToProto(p models.ParameterField) *pb.Parameter {
 	return param
 }
 
-// parametersToProto converts model ParameterFields to proto Parameters
-func parametersToProto(params []models.ParameterField) []*pb.Parameter {
+// parameterModelsToProto converts model ParameterFields to proto Parameters
+func parameterModelsToProto(params []models.ParameterField) []*pb.Parameter {
 	if params == nil {
 		return nil
 	}
 	return lo.Map(params, func(p models.ParameterField, _ int) *pb.Parameter {
-		return parameterToProto(p)
+		return parameterModelToProto(p)
 	})
 }
 
-// indicatorToProto converts indicator model to proto (full)
-func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
+// indicatorModelToProto converts indicator model to proto (full)
+func indicatorModelToProto(indicator *models.Indicator) *pb.Indicator {
 	proto := &pb.Indicator{
 		Id:      indicator.Id,
 		Name:    indicator.Name,
@@ -87,13 +88,13 @@ func indicatorToProto(indicator *models.Indicator) *pb.Indicator {
 		proto.Tags = indicator.Tags
 	}
 	if indicator.Parameters != nil {
-		proto.Parameters = parametersToProto(indicator.Parameters)
+		proto.Parameters = parameterModelsToProto(indicator.Parameters)
 	}
 	return proto
 }
 
-// indicatorsToProto converts indicator models to proto (summary: Id, Name, Acronym only)
-func indicatorsToProto(indicators []models.Indicator) []*pb.Indicator {
+// indicatorModelsToProto converts indicator models to proto (summary: Id, Name, Acronym only)
+func indicatorModelsToProto(indicators []models.Indicator) []*pb.Indicator {
 	if indicators == nil {
 		return []*pb.Indicator{}
 	}
@@ -112,10 +113,11 @@ func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.Li
 
 	indicators, err := s.handler.ListIndicators(ctx)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("indicator list failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
-	resp = pb.ListIndicatorsResponse{Indicators: indicatorsToProto(indicators)}
+	resp = pb.ListIndicatorsResponse{Indicators: indicatorModelsToProto(indicators)}
 	s.cacheSet(ctx, key, &resp, indicatorCacheTTL)
 	return &resp, nil
 }
@@ -130,26 +132,27 @@ func (s *Server) GetIndicator(ctx context.Context, req *pb.GetIndicatorRequest) 
 
 	indicator, err := s.handler.GetIndicator(ctx, req.Id)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("indicator get failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
-	resp = pb.GetIndicatorResponse{Indicator: indicatorToProto(indicator)}
+	resp = pb.GetIndicatorResponse{Indicator: indicatorModelToProto(indicator)}
 	s.cacheSet(ctx, key, &resp, indicatorCacheTTL)
 	return &resp, nil
 }
 
 // RunIndicator runs an indicator
 func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) (*pb.RunIndicatorResponse, error) {
-	candlesticks := candlesticksToModels(req.Candlesticks)
+	candlesticks := candlestickProtosToModels(req.Candlesticks)
 	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, candlesticks)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("indicator run failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
 	outputs := make(map[string]*pb.Series)
 	for key, values := range valuesMap {
-		valuesProto := ValuesToProto(values)
-		outputs[key] = valuesProto
+		outputs[key] = valuesToProto(values)
 	}
 
 	return &pb.RunIndicatorResponse{

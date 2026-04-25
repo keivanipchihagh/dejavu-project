@@ -16,29 +16,6 @@ import (
 
 const alertCacheTTL = 5 * time.Minute
 
-// alertToProto converts alert model to proto
-func alertToProto(alert *models.Alert) *pb.Alert {
-	return &pb.Alert{
-		Id:         alert.Id.String(),
-		StrategyId: alert.StrategyId,
-		BrokerId:   alert.BrokerId,
-		SymbolId:   alert.SymbolId,
-		IntervalId: alert.IntervalId,
-		Parameters: string(alert.Parameters),
-		Active:     alert.Active,
-	}
-}
-
-// alertsToProto converts list of alert models to proto
-func alertsToProto(alerts []models.Alert) []*pb.Alert {
-	if alerts == nil {
-		return []*pb.Alert{}
-	}
-	return lo.Map(alerts, func(alert models.Alert, _ int) *pb.Alert {
-		return alertToProto(&alert)
-	})
-}
-
 // structToRawMessage marshals a proto Struct to json.RawMessage
 func structToRawMessage(s *structpb.Struct) json.RawMessage {
 	if s == nil {
@@ -51,21 +28,63 @@ func structToRawMessage(s *structpb.Struct) json.RawMessage {
 	return b
 }
 
-// CreateAlert creates a new alert
-func (s *Server) CreateAlert(ctx context.Context, req *pb.CreateAlertRequest) (*pb.CreateAlertResponse, error) {
-	alert, err := s.handler.CreateAlert(ctx, models.Alert{
+// alertModelToProto converts alert model to proto
+func alertModelToProto(alert *models.Alert) *pb.Alert {
+	return &pb.Alert{
+		Id:         alert.Id.String(),
+		StrategyId: alert.StrategyId,
+		BrokerId:   alert.BrokerId,
+		SymbolId:   alert.SymbolId,
+		IntervalId: alert.IntervalId,
+		Parameters: string(alert.Parameters),
+		Active:     alert.Active,
+	}
+}
+
+// alertModelsToProto converts list of alert models to proto
+func alertModelsToProto(alerts []models.Alert) []*pb.Alert {
+	if alerts == nil {
+		return []*pb.Alert{}
+	}
+	return lo.Map(alerts, func(alert models.Alert, _ int) *pb.Alert {
+		return alertModelToProto(&alert)
+	})
+}
+
+// createAlertRequestToModel converts a CreateAlertRequest to an Alert model
+func createAlertRequestToModel(req *pb.CreateAlertRequest) models.Alert {
+	return models.Alert{
 		StrategyId: req.StrategyId,
 		BrokerId:   req.BrokerId,
 		SymbolId:   req.SymbolId,
 		IntervalId: req.IntervalId,
 		Parameters: structToRawMessage(req.Parameters),
 		Active:     true,
-	})
+	}
+}
+
+// updateAlertRequestToModel converts an UpdateAlertRequest Alert proto to an Alert model
+func updateAlertRequestToModel(id uuid.UUID, req *pb.UpdateAlertRequest) models.Alert {
+	return models.Alert{
+		Id:         id,
+		StrategyId: req.Alert.StrategyId,
+		BrokerId:   req.Alert.BrokerId,
+		SymbolId:   req.Alert.SymbolId,
+		IntervalId: req.Alert.IntervalId,
+		Parameters: json.RawMessage(req.Alert.Parameters),
+		Active:     req.Alert.Active,
+	}
+}
+
+// CreateAlert creates a new alert
+func (s *Server) CreateAlert(ctx context.Context, req *pb.CreateAlertRequest) (*pb.CreateAlertResponse, error) {
+	alert, err := s.handler.CreateAlert(ctx, createAlertRequestToModel(req))
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("alert create failed: %s", err)
+		return nil, pkg.InternalError
 	}
 	s.cacheDelete(ctx, s.cacheKey("alerts"))
-	return &pb.CreateAlertResponse{Alert: alertToProto(alert)}, nil
+	return &pb.CreateAlertResponse{Alert: alertModelToProto(alert)}, nil
 }
 
 // ListAlerts returns all alerts
@@ -84,10 +103,11 @@ func (s *Server) ListAlerts(ctx context.Context, req *pb.ListAlertsRequest) (*pb
 
 	alerts, err := s.handler.ListAlerts(ctx, active)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("alert list failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
-	resp = pb.ListAlertsResponse{Alerts: alertsToProto(alerts)}
+	resp = pb.ListAlertsResponse{Alerts: alertModelsToProto(alerts)}
 	s.cacheSet(ctx, key, &resp, alertCacheTTL)
 	return &resp, nil
 }
@@ -107,10 +127,11 @@ func (s *Server) GetAlert(ctx context.Context, req *pb.GetAlertRequest) (*pb.Get
 
 	alert, err := s.handler.GetAlert(ctx, id)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("alert get failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
-	resp = pb.GetAlertResponse{Alert: alertToProto(alert)}
+	resp = pb.GetAlertResponse{Alert: alertModelToProto(alert)}
 	s.cacheSet(ctx, key, &resp, alertCacheTTL)
 	return &resp, nil
 }
@@ -122,35 +143,14 @@ func (s *Server) UpdateAlert(ctx context.Context, req *pb.UpdateAlertRequest) (*
 		return nil, pkg.ErrAlertInvalidId
 	}
 
-	existing, err := s.handler.GetAlert(ctx, id)
+	alert, err := s.handler.UpdateAlert(ctx, updateAlertRequestToModel(id, req))
 	if err != nil {
-		return nil, err
-	}
-
-	if req.StrategyId != "" {
-		existing.StrategyId = req.StrategyId
-	}
-	if req.BrokerId != 0 {
-		existing.BrokerId = req.BrokerId
-	}
-	if req.SymbolId != 0 {
-		existing.SymbolId = req.SymbolId
-	}
-	if req.IntervalId != "" {
-		existing.IntervalId = req.IntervalId
-	}
-	if req.Parameters != nil {
-		existing.Parameters = structToRawMessage(req.Parameters)
-	}
-	existing.Active = req.Active
-
-	alert, err := s.handler.UpdateAlert(ctx, *existing)
-	if err != nil {
-		return nil, err
+		s.logger.Errorf("alert update failed: %s", err)
+		return nil, pkg.InternalError
 	}
 	s.cacheDelete(ctx, s.cacheKey("alert", req.Id))
 	s.cacheDelete(ctx, s.cacheKey("alerts"))
-	return &pb.UpdateAlertResponse{Alert: alertToProto(alert)}, nil
+	return &pb.UpdateAlertResponse{Alert: alertModelToProto(alert)}, nil
 }
 
 // DeleteAlert deletes an alert by id
@@ -159,8 +159,10 @@ func (s *Server) DeleteAlert(ctx context.Context, req *pb.DeleteAlertRequest) (*
 	if err != nil {
 		return nil, pkg.ErrAlertInvalidId
 	}
+
 	if err := s.handler.DeleteAlert(ctx, id); err != nil {
-		return nil, err
+		s.logger.Errorf("alert delete failed: %s", err)
+		return nil, pkg.InternalError
 	}
 	s.cacheDelete(ctx, s.cacheKey("alert", req.Id))
 	s.cacheDelete(ctx, s.cacheKey("alerts"))

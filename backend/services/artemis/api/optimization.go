@@ -14,42 +14,43 @@ import (
 
 const optimizationCacheTTL = 60 * time.Second
 
-// optimizationToProto converts optimization model to proto
-func optimizationToProto(optimization *models.Optimization) *pb.Optimization {
+// optimizationModelToProto converts optimization model to proto
+func optimizationModelToProto(optimization *models.Optimization) *pb.Optimization {
 	var backtests []*pb.Backtest
 	for _, backtest := range optimization.Backtests {
-		backtests = append(backtests, backtestToProto(&backtest))
+		backtests = append(backtests, backtestModelToProto(&backtest))
 	}
 	return &pb.Optimization{
 		Id:        optimization.Id.String(),
-		Strategy:  strategyToProto(&optimization.Strategy),
+		Strategy:  strategyModelToProto(&optimization.Strategy),
 		Backtests: backtests,
 		CreatedAt: optimization.CreatedAt.Unix(),
 	}
 }
 
-// optimizationsToProto converts optimization models to proto
-func optimizationsToProto(optimizations []models.Optimization) []*pb.Optimization {
+// optimizationModelsToProto converts optimization models to proto
+func optimizationModelsToProto(optimizations []models.Optimization) []*pb.Optimization {
 	if optimizations == nil {
 		return []*pb.Optimization{}
 	}
 	return lo.Map(optimizations, func(optimization models.Optimization, _ int) *pb.Optimization {
-		return optimizationToProto(&optimization)
+		return optimizationModelToProto(&optimization)
 	})
 }
 
 // RunOptimization runs an optimization
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
-	candlesticks := candlesticksToModels(req.Candlesticks)
-	backtestParmaters := backtestParametersToModel(req.BacktestParameters)
-	optimization, err := s.handler.RunOptimization(ctx, req.StrategyId, req.Parameters, backtestParmaters, candlesticks)
+	candlesticks := candlestickProtosToModels(req.Candlesticks)
+	backtestParameters := backtestParametersProtoToModel(req.BacktestParameters)
+	optimization, err := s.handler.RunOptimization(ctx, req.StrategyId, req.Parameters, backtestParameters, candlesticks)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("optimization run failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
 	s.cacheDelete(ctx, s.cacheKey("optimizations"))
 	return &pb.RunOptimizationResponse{
-		Optimization: optimizationToProto(optimization),
+		Optimization: optimizationModelToProto(optimization),
 	}, nil
 }
 
@@ -63,10 +64,11 @@ func (s *Server) ListOptimizations(ctx context.Context, req *emptypb.Empty) (*pb
 
 	optimizations, err := s.handler.ListOptimizations(ctx)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("optimization list failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
-	resp = pb.ListOptimizationsResponse{Optimizations: optimizationsToProto(optimizations)}
+	resp = pb.ListOptimizationsResponse{Optimizations: optimizationModelsToProto(optimizations)}
 	s.cacheSet(ctx, key, &resp, optimizationCacheTTL)
 	return &resp, nil
 }
@@ -79,7 +81,8 @@ func (s *Server) DeleteOptimization(ctx context.Context, req *pb.DeleteOptimizat
 	}
 
 	if err := s.handler.DeleteOptimization(ctx, id); err != nil {
-		return nil, err
+		s.logger.Errorf("optimization delete failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
 	s.cacheDelete(ctx, s.cacheKey("optimization", req.Id))
@@ -102,10 +105,11 @@ func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationReq
 
 	optimization, err := s.handler.GetOptimization(ctx, id)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("optimization get failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
-	resp = pb.GetOptimizationResponse{Optimization: optimizationToProto(optimization)}
+	resp = pb.GetOptimizationResponse{Optimization: optimizationModelToProto(optimization)}
 	s.cacheSet(ctx, key, &resp, optimizationCacheTTL)
 	return &resp, nil
 }

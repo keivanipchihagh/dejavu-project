@@ -5,6 +5,7 @@ import (
 	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -12,8 +13,8 @@ import (
 
 const strategyCacheTTL = 1 * time.Hour
 
-// signalToProto converts signal model to proto
-func signalToProto(signal models.Signal) *pb.Signal {
+// signalModelToProto converts signal model to proto
+func signalModelToProto(signal models.Signal) *pb.Signal {
 	return &pb.Signal{
 		Id:        signal.Id.String(),
 		Side:      pb.SignalSide(signal.Side),
@@ -21,18 +22,18 @@ func signalToProto(signal models.Signal) *pb.Signal {
 	}
 }
 
-// signalsToProto converts signal models to proto
-func signalsToProto(signals []models.Signal) []*pb.Signal {
+// signalModelsToProto converts signal models to proto
+func signalModelsToProto(signals []models.Signal) []*pb.Signal {
 	if signals == nil {
 		return []*pb.Signal{}
 	}
 	return lo.Map(signals, func(signal models.Signal, _ int) *pb.Signal {
-		return signalToProto(signal)
+		return signalModelToProto(signal)
 	})
 }
 
-// strategyToProto converts strategy model to proto (full)
-func strategyToProto(strategy *models.Strategy) *pb.Strategy {
+// strategyModelToProto converts strategy model to proto (full)
+func strategyModelToProto(strategy *models.Strategy) *pb.Strategy {
 	proto := &pb.Strategy{
 		Id:      strategy.Id,
 		Name:    strategy.Name,
@@ -48,13 +49,13 @@ func strategyToProto(strategy *models.Strategy) *pb.Strategy {
 		proto.Tags = strategy.Tags
 	}
 	if strategy.Parameters != nil {
-		proto.Parameters = parametersToProto(strategy.Parameters)
+		proto.Parameters = parameterModelsToProto(strategy.Parameters)
 	}
 	return proto
 }
 
-// strategiesToProto converts strategy models to proto (summary: Id, Name, Acronym only)
-func strategiesToProto(strategies []models.Strategy) []*pb.Strategy {
+// strategyModelsToProto converts strategy models to proto (summary: Id, Name, Acronym only)
+func strategyModelsToProto(strategies []models.Strategy) []*pb.Strategy {
 	if strategies == nil {
 		return []*pb.Strategy{}
 	}
@@ -73,10 +74,11 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 
 	strategies, err := s.handler.ListStrategies(ctx)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("strategy list failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
-	resp = pb.ListStrategiesResponse{Strategies: strategiesToProto(strategies)}
+	resp = pb.ListStrategiesResponse{Strategies: strategyModelsToProto(strategies)}
 	s.cacheSet(ctx, key, &resp, strategyCacheTTL)
 	return &resp, nil
 }
@@ -91,23 +93,25 @@ func (s *Server) GetStrategy(ctx context.Context, req *pb.GetStrategyRequest) (*
 
 	strategy, err := s.handler.GetStrategy(ctx, req.Id)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("strategy get failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
-	resp = pb.GetStrategyResponse{Strategy: strategyToProto(strategy)}
+	resp = pb.GetStrategyResponse{Strategy: strategyModelToProto(strategy)}
 	s.cacheSet(ctx, key, &resp, strategyCacheTTL)
 	return &resp, nil
 }
 
 // RunStrategy runs a strategy
 func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*pb.RunStrategyResponse, error) {
-	candlesticks := candlesticksToModels(req.Candlesticks)
+	candlesticks := candlestickProtosToModels(req.Candlesticks)
 	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, candlesticks)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("strategy run failed: %s", err)
+		return nil, pkg.InternalError
 	}
 
 	return &pb.RunStrategyResponse{
-		Signals: signalsToProto(signals),
+		Signals: signalModelsToProto(signals),
 	}, nil
 }

@@ -5,12 +5,13 @@ import (
 	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/samber/lo"
 )
 
-// candlestickToProto converts candlestick model to proto
-func candlestickToProto(candlestick models.CandleStick) *pb.Candlestick {
+// candlestickModelToProto converts candlestick model to proto
+func candlestickModelToProto(candlestick models.CandleStick) *pb.Candlestick {
 	return &pb.Candlestick{
 		Timestamp: candlestick.Timestamp.Unix(),
 		BrokerId:  candlestick.BrokerId,
@@ -24,18 +25,18 @@ func candlestickToProto(candlestick models.CandleStick) *pb.Candlestick {
 	}
 }
 
-// candlesticksToProto converts candlestick models to proto
-func candlesticksToProto(candlesticks []models.CandleStick) []*pb.Candlestick {
+// candlestickModelsToProto converts candlestick models to proto
+func candlestickModelsToProto(candlesticks []models.CandleStick) []*pb.Candlestick {
 	if candlesticks == nil {
 		return []*pb.Candlestick{}
 	}
 	return lo.Map(candlesticks, func(candlestick models.CandleStick, _ int) *pb.Candlestick {
-		return candlestickToProto(candlestick)
+		return candlestickModelToProto(candlestick)
 	})
 }
 
-// candlestickToModel converts candlestick proto to model
-func candlestickToModel(candlestick *pb.Candlestick) models.CandleStick {
+// candlestickProtoToModel converts candlestick proto to model
+func candlestickProtoToModel(candlestick *pb.Candlestick) models.CandleStick {
 	return models.CandleStick{
 		Timestamp: time.Unix(candlestick.Timestamp, 0),
 		BrokerId:  candlestick.BrokerId,
@@ -49,13 +50,13 @@ func candlestickToModel(candlestick *pb.Candlestick) models.CandleStick {
 	}
 }
 
-// candlesticksToModels converts candlestick protos to models
-func candlesticksToModels(candlesticks []*pb.Candlestick) []models.CandleStick {
+// candlestickProtosToModels converts candlestick protos to models
+func candlestickProtosToModels(candlesticks []*pb.Candlestick) []models.CandleStick {
 	if candlesticks == nil {
 		return []models.CandleStick{}
 	}
 	return lo.Map(candlesticks, func(candlestick *pb.Candlestick, _ int) models.CandleStick {
-		return candlestickToModel(candlestick)
+		return candlestickProtoToModel(candlestick)
 	})
 }
 
@@ -63,10 +64,10 @@ func candlesticksToModels(candlesticks []*pb.Candlestick) []models.CandleStick {
 func (s *Server) ListCandlesticks(ctx context.Context, req *pb.ListCandlesticksRequest) (*pb.ListCandlesticksResponse, error) {
 	candlesticks, err := s.handler.ListCandlesticks(ctx, req.CandlestickSelector)
 	if err != nil {
-		s.logger.WithError(err).Error("Failed to get candlesticks")
-		return nil, err
+		s.logger.Errorf("candlestick list failed: %s", err)
+		return nil, pkg.InternalError
 	}
 	return &pb.ListCandlesticksResponse{
-		Candlesticks: candlesticksToProto(candlesticks),
+		Candlesticks: candlestickModelsToProto(candlesticks),
 	}, nil
 }

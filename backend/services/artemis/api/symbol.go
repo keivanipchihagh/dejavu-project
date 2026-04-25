@@ -5,6 +5,7 @@ import (
 	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -12,8 +13,8 @@ import (
 
 const symbolCacheTTL = 1 * time.Hour
 
-// symbolToProto converts symbol model to proto
-func symbolToProto(symbol *models.Symbol) *pb.Symbol {
+// symbolModelToProto converts symbol model to proto
+func symbolModelToProto(symbol *models.Symbol) *pb.Symbol {
 	if symbol == nil {
 		return &pb.Symbol{}
 	}
@@ -23,13 +24,13 @@ func symbolToProto(symbol *models.Symbol) *pb.Symbol {
 	}
 }
 
-// symbolsToProto converts list of symbol models to proto
-func symbolsToProto(symbols []models.Symbol) []*pb.Symbol {
+// symbolModelsToProto converts list of symbol models to proto
+func symbolModelsToProto(symbols []models.Symbol) []*pb.Symbol {
 	if symbols == nil {
 		return []*pb.Symbol{}
 	}
 	return lo.Map(symbols, func(symbol models.Symbol, _ int) *pb.Symbol {
-		return symbolToProto(&symbol)
+		return symbolModelToProto(&symbol)
 	})
 }
 
@@ -43,10 +44,10 @@ func (s *Server) ListSymbols(ctx context.Context, req *emptypb.Empty) (*pb.ListS
 
 	symbols, err := s.handler.ListSymbols(ctx)
 	if err != nil {
-		return nil, err
+		s.logger.Errorf("symbol list failed: %s", err)
+		return nil, pkg.InternalError
 	}
-
-	resp = pb.ListSymbolsResponse{Symbols: symbolsToProto(symbols)}
+	resp = pb.ListSymbolsResponse{Symbols: symbolModelsToProto(symbols)}
 	s.cacheSet(ctx, key, &resp, symbolCacheTTL)
 	return &resp, nil
 }

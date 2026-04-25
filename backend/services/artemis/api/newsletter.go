@@ -18,9 +18,8 @@ func (s *Server) CreateNewsletter(ctx context.Context, req *pb.CreateNewsletterR
 
 	newsletter := models.NewNewsletter(req.Email)
 	if err := s.handler.CreateNewsletter(ctx, *newsletter); err != nil {
-		// Database ignores duplicate emails
-		s.logger.Errorf("failed to create newsletter subscription for %s: %v", req.Email, err)
-		return nil, pkg.InternalError // return generic error message
+		s.logger.Errorf("newsletter create failed: %s", err)
+		return nil, pkg.InternalError
 	}
 	return &emptypb.Empty{}, nil
 }
