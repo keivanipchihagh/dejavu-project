@@ -133,6 +133,8 @@ func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*
 	if err != nil {
 		return nil, err
 	}
+
+	s.cacheDelete(ctx, s.cacheKey("backtests"))
 	return &pb.RunBacktestResponse{
 		Backtest: backtestToProto(backtest),
 	}, nil
@@ -155,6 +157,7 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 	if err != nil {
 		return nil, err
 	}
+
 	resp = pb.GetBacktestResponse{Backtest: backtestToProto(backtest)}
 	s.cacheSet(ctx, key, &resp, backtestCacheTTL)
 	return &resp, nil
@@ -170,16 +173,24 @@ func (s *Server) DeleteBacktest(ctx context.Context, req *pb.DeleteBacktestReque
 		return nil, err
 	}
 	s.cacheDelete(ctx, s.cacheKey("backtest", req.Id))
+	s.cacheDelete(ctx, s.cacheKey("backtests"))
 	return &emptypb.Empty{}, nil
 }
 
 // ListBacktests returns a list of backtests
 func (s *Server) ListBacktests(ctx context.Context, req *emptypb.Empty) (*pb.ListBacktestsResponse, error) {
+	key := s.cacheKey("backtests")
+	var resp pb.ListBacktestsResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
 	backtests, err := s.handler.ListBacktests(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return &pb.ListBacktestsResponse{
-		Backtests: backtestsToProto(backtests),
-	}, nil
+
+	resp = pb.ListBacktestsResponse{Backtests: backtestsToProto(backtests)}
+	s.cacheSet(ctx, key, &resp, backtestCacheTTL)
+	return &resp, nil
 }

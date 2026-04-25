@@ -104,13 +104,20 @@ func indicatorsToProto(indicators []models.Indicator) []*pb.Indicator {
 
 // ListIndicators returns a list of indicators with Id, Name, and Acronym only
 func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.ListIndicatorsResponse, error) {
+	key := s.cacheKey("indicators")
+	var resp pb.ListIndicatorsResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
 	indicators, err := s.handler.ListIndicators(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return &pb.ListIndicatorsResponse{
-		Indicators: indicatorsToProto(indicators),
-	}, nil
+
+	resp = pb.ListIndicatorsResponse{Indicators: indicatorsToProto(indicators)}
+	s.cacheSet(ctx, key, &resp, indicatorCacheTTL)
+	return &resp, nil
 }
 
 // GetIndicator returns an indicator by id
@@ -125,6 +132,7 @@ func (s *Server) GetIndicator(ctx context.Context, req *pb.GetIndicatorRequest) 
 	if err != nil {
 		return nil, err
 	}
+
 	resp = pb.GetIndicatorResponse{Indicator: indicatorToProto(indicator)}
 	s.cacheSet(ctx, key, &resp, indicatorCacheTTL)
 	return &resp, nil

@@ -3,14 +3,18 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
+	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/structpb"
 )
+
+const alertCacheTTL = 5 * time.Minute
 
 // alertToProto converts alert model to proto
 func alertToProto(alert *models.Alert) *pb.Alert {
@@ -23,6 +27,16 @@ func alertToProto(alert *models.Alert) *pb.Alert {
 		Parameters: string(alert.Parameters),
 		Active:     alert.Active,
 	}
+}
+
+// alertsToProto converts list of alert models to proto
+func alertsToProto(alerts []models.Alert) []*pb.Alert {
+	if alerts == nil {
+		return []*pb.Alert{}
+	}
+	return lo.Map(alerts, func(alert models.Alert, _ int) *pb.Alert {
+		return alertToProto(&alert)
+	})
 }
 
 // structToRawMessage marshals a proto Struct to json.RawMessage
@@ -50,25 +64,32 @@ func (s *Server) CreateAlert(ctx context.Context, req *pb.CreateAlertRequest) (*
 	if err != nil {
 		return nil, err
 	}
+	s.cacheDelete(ctx, s.cacheKey("alerts"))
 	return &pb.CreateAlertResponse{Alert: alertToProto(alert)}, nil
 }
 
 // ListAlerts returns all alerts
 func (s *Server) ListAlerts(ctx context.Context, req *pb.ListAlertsRequest) (*pb.ListAlertsResponse, error) {
+	key := s.cacheKey("alerts")
+	var resp pb.ListAlertsResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
 	var active *bool
 	if req.Active != nil {
 		v := req.Active.Value
 		active = &v
 	}
+
 	alerts, err := s.handler.ListAlerts(ctx, active)
 	if err != nil {
 		return nil, err
 	}
-	protoAlerts := make([]*pb.Alert, 0, len(alerts))
-	for i := range alerts {
-		protoAlerts = append(protoAlerts, alertToProto(&alerts[i]))
-	}
-	return &pb.ListAlertsResponse{Alerts: protoAlerts}, nil
+
+	resp = pb.ListAlertsResponse{Alerts: alertsToProto(alerts)}
+	s.cacheSet(ctx, key, &resp, alertCacheTTL)
+	return &resp, nil
 }
 
 // GetAlert returns an alert by id
@@ -77,11 +98,21 @@ func (s *Server) GetAlert(ctx context.Context, req *pb.GetAlertRequest) (*pb.Get
 	if err != nil {
 		return nil, pkg.ErrAlertInvalidId
 	}
+
+	key := s.cacheKey("alert", req.Id)
+	var resp pb.GetAlertResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
 	alert, err := s.handler.GetAlert(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	return &pb.GetAlertResponse{Alert: alertToProto(alert)}, nil
+
+	resp = pb.GetAlertResponse{Alert: alertToProto(alert)}
+	s.cacheSet(ctx, key, &resp, alertCacheTTL)
+	return &resp, nil
 }
 
 // UpdateAlert updates an existing alert
@@ -117,6 +148,8 @@ func (s *Server) UpdateAlert(ctx context.Context, req *pb.UpdateAlertRequest) (*
 	if err != nil {
 		return nil, err
 	}
+	s.cacheDelete(ctx, s.cacheKey("alert", req.Id))
+	s.cacheDelete(ctx, s.cacheKey("alerts"))
 	return &pb.UpdateAlertResponse{Alert: alertToProto(alert)}, nil
 }
 
@@ -129,5 +162,7 @@ func (s *Server) DeleteAlert(ctx context.Context, req *pb.DeleteAlertRequest) (*
 	if err := s.handler.DeleteAlert(ctx, id); err != nil {
 		return nil, err
 	}
+	s.cacheDelete(ctx, s.cacheKey("alert", req.Id))
+	s.cacheDelete(ctx, s.cacheKey("alerts"))
 	return &emptypb.Empty{}, nil
 }

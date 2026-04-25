@@ -2,12 +2,15 @@ package api
 
 import (
 	"context"
+	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
+
+const intervalCacheTTL = 1 * time.Hour
 
 // intervalToProto converts interval model to proto
 func intervalToProto(interval *models.Interval) *pb.Interval {
@@ -33,11 +36,18 @@ func intervalsToProto(intervals []models.Interval) []*pb.Interval {
 
 // ListIntervals returns a list of symbols
 func (s *Server) ListIntervals(ctx context.Context, req *emptypb.Empty) (*pb.ListIntervalsResponse, error) {
+	key := s.cacheKey("intervals")
+	var resp pb.ListIntervalsResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
 	intervals, err := s.handler.ListIntervals(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return &pb.ListIntervalsResponse{
-		Intervals: intervalsToProto(intervals),
-	}, nil
+
+	resp = pb.ListIntervalsResponse{Intervals: intervalsToProto(intervals)}
+	s.cacheSet(ctx, key, &resp, intervalCacheTTL)
+	return &resp, nil
 }

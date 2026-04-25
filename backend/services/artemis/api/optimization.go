@@ -46,6 +46,8 @@ func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationReq
 	if err != nil {
 		return nil, err
 	}
+
+	s.cacheDelete(ctx, s.cacheKey("optimizations"))
 	return &pb.RunOptimizationResponse{
 		Optimization: optimizationToProto(optimization),
 	}, nil
@@ -53,13 +55,20 @@ func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationReq
 
 // ListOptimizations returns a list of optimizations
 func (s *Server) ListOptimizations(ctx context.Context, req *emptypb.Empty) (*pb.ListOptimizationsResponse, error) {
+	key := s.cacheKey("optimizations")
+	var resp pb.ListOptimizationsResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
 	optimizations, err := s.handler.ListOptimizations(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return &pb.ListOptimizationsResponse{
-		Optimizations: optimizationsToProto(optimizations),
-	}, nil
+
+	resp = pb.ListOptimizationsResponse{Optimizations: optimizationsToProto(optimizations)}
+	s.cacheSet(ctx, key, &resp, optimizationCacheTTL)
+	return &resp, nil
 }
 
 // DeleteOptimization deletes an optimization
@@ -68,10 +77,13 @@ func (s *Server) DeleteOptimization(ctx context.Context, req *pb.DeleteOptimizat
 	if err != nil {
 		return nil, pkg.ErrOptimizationInvalidId
 	}
+
 	if err := s.handler.DeleteOptimization(ctx, id); err != nil {
 		return nil, err
 	}
+
 	s.cacheDelete(ctx, s.cacheKey("optimization", req.Id))
+	s.cacheDelete(ctx, s.cacheKey("optimizations"))
 	return &emptypb.Empty{}, nil
 }
 

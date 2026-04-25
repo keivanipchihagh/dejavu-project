@@ -65,13 +65,20 @@ func strategiesToProto(strategies []models.Strategy) []*pb.Strategy {
 
 // ListStrategies returns a list of strategies with Id, Name, and Acronym only
 func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.ListStrategiesResponse, error) {
+	key := s.cacheKey("strategies")
+	var resp pb.ListStrategiesResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
 	strategies, err := s.handler.ListStrategies(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return &pb.ListStrategiesResponse{
-		Strategies: strategiesToProto(strategies),
-	}, nil
+
+	resp = pb.ListStrategiesResponse{Strategies: strategiesToProto(strategies)}
+	s.cacheSet(ctx, key, &resp, strategyCacheTTL)
+	return &resp, nil
 }
 
 // GetStrategy returns a strategy by id
@@ -86,6 +93,7 @@ func (s *Server) GetStrategy(ctx context.Context, req *pb.GetStrategyRequest) (*
 	if err != nil {
 		return nil, err
 	}
+
 	resp = pb.GetStrategyResponse{Strategy: strategyToProto(strategy)}
 	s.cacheSet(ctx, key, &resp, strategyCacheTTL)
 	return &resp, nil
@@ -98,6 +106,7 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 	if err != nil {
 		return nil, err
 	}
+
 	return &pb.RunStrategyResponse{
 		Signals: signalsToProto(signals),
 	}, nil
