@@ -31,8 +31,8 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 			candles: []models.CandleStick{
 				{
 					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					Broker:         "bybit",
-					Symbol:         "BTCUSDT",
+					BrokerId:       1,
+					SymbolId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					Interval:       "1m",
 					Open:           50000.0,
@@ -44,8 +44,8 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 				},
 				{
 					EventTime:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
-					Broker:         "bybit",
-					Symbol:         "BTCUSDT",
+					BrokerId:       1,
+					SymbolId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
 					Interval:       "1m",
 					Open:           50050.0,
@@ -69,8 +69,8 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 			candles: []models.CandleStick{
 				{
 					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					Broker:         "kucoin",
-					Symbol:         "ETHUSDT",
+					BrokerId:       2,
+					SymbolId:       2,
 					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					Interval:       "5m",
 					Open:           3000.0,
@@ -117,10 +117,6 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 	}
 }
 
-// TestCandleStickRepositoryImpl_List tests 3 scenarios:
-// 1. Successful list with candlesticks
-// 2. Successful list with empty result
-// 3. Database error
 func TestCandleStickRepositoryImpl_List(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -130,8 +126,8 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 
 	tests := []struct {
 		name      string
-		broker    string
-		symbol    string
+		brokerId  int32
+		symbolId  int32
 		interval  artemisModels.Interval
 		from      int64
 		to        int64
@@ -140,22 +136,18 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 		wantErr   bool
 	}{
 		{
-			name:   "successful list with candlesticks",
-			broker: "bybit",
-			symbol: "BTCUSDT",
-			interval: artemisModels.Interval{
-				Id:       "1m",
-				Name:     "1 Minute",
-				ParentId: "1m",
-			},
-			from: 1672574400, // 2023-01-01 12:00:00 UTC
-			to:   1672578000, // 2023-01-01 13:00:00 UTC
+			name:     "successful list with candlesticks",
+			brokerId: 1,
+			symbolId: 1,
+			interval: artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"},
+			from:     1672574400,
+			to:       1672578000,
 			setupMock: func() {
 				expectedCandlesticks := []models.CandleStick{
 					{
 						EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-						Broker:         "bybit",
-						Symbol:         "BTCUSDT",
+						BrokerId:       1,
+						SymbolId:       1,
 						Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						Interval:       "1m",
 						Open:           50000.0,
@@ -167,8 +159,8 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 					},
 					{
 						EventTime:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
-						Broker:         "bybit",
-						Symbol:         "BTCUSDT",
+						BrokerId:       1,
+						SymbolId:       1,
 						Timestamp:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
 						Interval:       "1m",
 						Open:           50050.0,
@@ -180,15 +172,15 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 					},
 				}
 				mockRepo.EXPECT().
-					List(ctx, "bybit", "BTCUSDT", artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}, int64(1672574400), int64(1672578000)).
+					List(ctx, int32(1), int32(1), artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}, int64(1672574400), int64(1672578000)).
 					Return(expectedCandlesticks, nil).
 					Times(1)
 			},
 			want: []models.CandleStick{
 				{
 					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					Broker:         "bybit",
-					Symbol:         "BTCUSDT",
+					BrokerId:       1,
+					SymbolId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					Interval:       "1m",
 					Open:           50000.0,
@@ -200,8 +192,8 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 				},
 				{
 					EventTime:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
-					Broker:         "bybit",
-					Symbol:         "BTCUSDT",
+					BrokerId:       1,
+					SymbolId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
 					Interval:       "1m",
 					Open:           50050.0,
@@ -215,19 +207,15 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name:   "successful list with empty result",
-			broker: "kucoin",
-			symbol: "ETHUSDT",
-			interval: artemisModels.Interval{
-				Id:       "5m",
-				Name:     "5 Minutes",
-				ParentId: "5m",
-			},
-			from: 1672574400,
-			to:   1672578000,
+			name:     "successful list with empty result",
+			brokerId: 2,
+			symbolId: 2,
+			interval: artemisModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"},
+			from:     1672574400,
+			to:       1672578000,
 			setupMock: func() {
 				mockRepo.EXPECT().
-					List(ctx, "kucoin", "ETHUSDT", artemisModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"}, int64(1672574400), int64(1672578000)).
+					List(ctx, int32(2), int32(2), artemisModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"}, int64(1672574400), int64(1672578000)).
 					Return([]models.CandleStick{}, nil).
 					Times(1)
 			},
@@ -235,19 +223,15 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name:   "database error",
-			broker: "binance",
-			symbol: "ADAUSDT",
-			interval: artemisModels.Interval{
-				Id:       "15m",
-				Name:     "15 Minutes",
-				ParentId: "15m",
-			},
-			from: 1672574400,
-			to:   1672578000,
+			name:     "database error",
+			brokerId: 3,
+			symbolId: 3,
+			interval: artemisModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"},
+			from:     1672574400,
+			to:       1672578000,
 			setupMock: func() {
 				mockRepo.EXPECT().
-					List(ctx, "binance", "ADAUSDT", artemisModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"}, int64(1672574400), int64(1672578000)).
+					List(ctx, int32(3), int32(3), artemisModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"}, int64(1672574400), int64(1672578000)).
 					Return(nil, errors.New("database query error")).
 					Times(1)
 			},
@@ -260,7 +244,7 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
 
-			got, err := mockRepo.List(ctx, tt.broker, tt.symbol, tt.interval, tt.from, tt.to)
+			got, err := mockRepo.List(ctx, tt.brokerId, tt.symbolId, tt.interval, tt.from, tt.to)
 
 			if tt.wantErr {
 				assert.Error(t, err)
@@ -273,7 +257,6 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 	}
 }
 
-// TestCandleStickRepositoryImpl_Integration tests the complete workflow of creating and listing candlesticks
 func TestCandleStickRepositoryImpl_Integration(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -282,12 +265,11 @@ func TestCandleStickRepositoryImpl_Integration(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("complete workflow", func(t *testing.T) {
-		// Test data
 		candlesticks := []models.CandleStick{
 			{
 				EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-				Broker:         "bybit",
-				Symbol:         "BTCUSDT",
+				BrokerId:       1,
+				SymbolId:       1,
 				Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				Interval:       "1h",
 				Open:           50000.0,
@@ -299,38 +281,29 @@ func TestCandleStickRepositoryImpl_Integration(t *testing.T) {
 			},
 		}
 
-		interval := artemisModels.Interval{
-			Id:       "1h",
-			Name:     "1 Hour",
-			ParentId: "1h",
-		}
+		interval := artemisModels.Interval{Id: "1h", Name: "1 Hour", ParentId: "1h"}
 
-		// Setup expectations for complete workflow
 		gomock.InOrder(
-			// Create candlesticks
 			mockRepo.EXPECT().
 				CreateBatch(ctx, candlesticks).
 				Return(nil).
 				Times(1),
-			// List candlesticks
 			mockRepo.EXPECT().
-				List(ctx, "bybit", "BTCUSDT", interval, int64(1672574400), int64(1672578000)).
+				List(ctx, int32(1), int32(1), interval, int64(1672574400), int64(1672578000)).
 				Return(candlesticks, nil).
 				Times(1),
 		)
 
-		// Execute workflow
 		err := mockRepo.CreateBatch(ctx, candlesticks)
 		require.NoError(t, err)
 
-		retrievedCandlesticks, err := mockRepo.List(ctx, "bybit", "BTCUSDT", interval, 1672574400, 1672578000)
+		retrievedCandlesticks, err := mockRepo.List(ctx, int32(1), int32(1), interval, 1672574400, 1672578000)
 		require.NoError(t, err)
 		assert.Len(t, retrievedCandlesticks, 1)
 		assert.Equal(t, candlesticks[0], retrievedCandlesticks[0])
 	})
 }
 
-// TestCandleStickRepositoryImpl_EdgeCases tests edge cases and boundary conditions
 func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -339,13 +312,12 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("large batch creation", func(t *testing.T) {
-		// Create a large batch of candlesticks
 		var largeBatch []models.CandleStick
 		for i := range 1000 {
-			candlestick := models.CandleStick{
+			largeBatch = append(largeBatch, models.CandleStick{
 				EventTime:      time.Date(2023, 1, 1, 12, i/60, i%60, 0, time.UTC),
-				Broker:         "bybit",
-				Symbol:         "BTCUSDT",
+				BrokerId:       1,
+				SymbolId:       1,
 				Timestamp:      time.Date(2023, 1, 1, 12, i/60, i%60, 0, time.UTC),
 				Interval:       "1m",
 				Open:           50000.0 + float64(i),
@@ -354,8 +326,7 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 				Close:          50050.0 + float64(i),
 				Volume:         1.0 + float64(i)/1000,
 				NumberOfTrades: int64(100 + i),
-			}
-			largeBatch = append(largeBatch, candlestick)
+			})
 		}
 
 		mockRepo.EXPECT().
@@ -369,7 +340,6 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 
 	t.Run("different intervals", func(t *testing.T) {
 		intervals := []artemisModels.Interval{
-			{Id: "1s", Name: "1 Second", ParentId: "1s"},
 			{Id: "1m", Name: "1 Minute", ParentId: "1m"},
 			{Id: "5m", Name: "5 Minutes", ParentId: "5m"},
 			{Id: "1h", Name: "1 Hour", ParentId: "1h"},
@@ -379,33 +349,30 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 		for _, interval := range intervals {
 			t.Run("interval_"+interval.Id, func(t *testing.T) {
 				mockRepo.EXPECT().
-					List(ctx, "bybit", "BTCUSDT", interval, int64(1672574400), int64(1672578000)).
+					List(ctx, int32(1), int32(1), interval, int64(1672574400), int64(1672578000)).
 					Return([]models.CandleStick{}, nil).
 					Times(1)
 
-				_, err := mockRepo.List(ctx, "bybit", "BTCUSDT", interval, 1672574400, 1672578000)
+				_, err := mockRepo.List(ctx, int32(1), int32(1), interval, 1672574400, 1672578000)
 				assert.NoError(t, err)
 			})
 		}
 	})
 
 	t.Run("different brokers and symbols", func(t *testing.T) {
-		brokers := []string{"bybit", "kucoin", "binance"}
-		symbols := []string{"BTCUSDT", "ETHUSDT", "ADAUSDT", "SOLUSDT"}
+		pairs := []struct{ brokerId, symbolId int32 }{
+			{1, 1}, {1, 2}, {2, 1}, {2, 2},
+		}
 
-		for _, broker := range brokers {
-			for _, symbol := range symbols {
-				t.Run(broker+"_"+symbol, func(t *testing.T) {
-					interval := artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}
-					mockRepo.EXPECT().
-						List(ctx, broker, symbol, interval, int64(1672574400), int64(1672578000)).
-						Return([]models.CandleStick{}, nil).
-						Times(1)
+		for _, p := range pairs {
+			interval := artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}
+			mockRepo.EXPECT().
+				List(ctx, p.brokerId, p.symbolId, interval, int64(1672574400), int64(1672578000)).
+				Return([]models.CandleStick{}, nil).
+				Times(1)
 
-					_, err := mockRepo.List(ctx, broker, symbol, interval, 1672574400, 1672578000)
-					assert.NoError(t, err)
-				})
-			}
+			_, err := mockRepo.List(ctx, p.brokerId, p.symbolId, interval, 1672574400, 1672578000)
+			assert.NoError(t, err)
 		}
 	})
 }

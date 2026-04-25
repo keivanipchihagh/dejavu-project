@@ -130,6 +130,11 @@ func (b *Broker) parseCandle(message []byte) *models.CandleStick {
 		b.logger.Debugf("unknown canonical symbol: %s", native)
 		return nil
 	}
+	sym, ok := b.symbols[canonical]
+	if !ok {
+		b.logger.Debugf("no symbol record for canonical: %s", canonical)
+		return nil
+	}
 
 	// Nobitex encodes the candle payload as a JSON-string inside the data field
 	// (i.e. data is "\"{ ... }\""). Unquote it first; if data is already an
@@ -148,7 +153,7 @@ func (b *Broker) parseCandle(message []byte) *models.CandleStick {
 		b.logger.WithError(err).Debug("failed to parse candle data")
 		return nil
 	}
-	cs := c.toCandleStick(canonical)
+	cs := c.toCandleStick(b.id, sym.Id)
 	b.logger.Debugf("parsed candlestick: %s", cs.String())
 	return &cs
 }

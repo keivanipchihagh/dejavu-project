@@ -54,7 +54,7 @@ func (a *Alerting) OnCandle(ctx context.Context, cs artemisModels.CandleStick) {
 		}
 		// Evaluate interval against all alerts
 		for _, alert := range alertsResp.Alerts {
-			if alert.Broker != cs.Broker || alert.Symbol != cs.Symbol || alert.Interval != interval.Id {
+			if alert.BrokerId != cs.BrokerId || alert.SymbolId != cs.SymbolId || alert.IntervalId != interval.Id {
 				continue
 			}
 			a.logger.Debugf("evaluating alert %s for interval %s", alert.Id, interval.Id)
@@ -106,8 +106,8 @@ func (a *Alerting) evaluate(ctx context.Context, alert *pb.Alert, intervalId str
 	a.logger.WithFields(logrus.Fields{
 		"alert_id":    alert.Id,
 		"strategy_id": alert.StrategyId,
-		"broker":      alert.Broker,
-		"symbol":      alert.Symbol,
+		"broker_id":   alert.BrokerId,
+		"symbol_id":   alert.SymbolId,
 		"interval":    intervalId,
 		"signal_side": sig.Side,
 		"signal_time": sig.Timestamp,

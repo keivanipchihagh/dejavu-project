@@ -3,12 +3,34 @@ package handler
 import (
 	"context"
 
+	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/google/uuid"
 )
 
 // CreateAlert creates a new alert
 func (h *Handler) CreateAlert(ctx context.Context, alert models.Alert) (*models.Alert, error) {
+	if broker, err := h.brokerRepo.Get(ctx, alert.BrokerId); err != nil {
+		h.logger.WithError(err).Error("failed to get broker")
+		return nil, err
+	} else if broker == nil {
+		return nil, pkg.ErrBrokerNotFound
+	}
+
+	if symbol, err := h.symbolRepo.Get(ctx, alert.SymbolId); err != nil {
+		h.logger.WithError(err).Error("failed to get symbol")
+		return nil, err
+	} else if symbol == nil {
+		return nil, pkg.ErrSymbolNotFound
+	}
+
+	if interval, err := h.intervalRepo.Get(ctx, alert.IntervalId); err != nil {
+		h.logger.WithError(err).Error("failed to get interval")
+		return nil, err
+	} else if interval == nil {
+		return nil, pkg.ErrIntervalNotFound
+	}
+
 	alert.Id = uuid.New()
 	if err := h.alertRepo.Create(ctx, alert); err != nil {
 		h.logger.WithError(err).Error("failed to create alert")

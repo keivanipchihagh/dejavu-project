@@ -17,9 +17,9 @@ func alertToProto(alert *models.Alert) *pb.Alert {
 	return &pb.Alert{
 		Id:         alert.Id.String(),
 		StrategyId: alert.StrategyId,
-		Broker:     alert.Broker,
-		Symbol:     alert.Symbol,
-		Interval:   alert.Interval,
+		BrokerId:   alert.BrokerId,
+		SymbolId:   alert.SymbolId,
+		IntervalId: alert.IntervalId,
 		Parameters: string(alert.Parameters),
 		Active:     alert.Active,
 	}
@@ -41,9 +41,9 @@ func structToRawMessage(s *structpb.Struct) json.RawMessage {
 func (s *Server) CreateAlert(ctx context.Context, req *pb.CreateAlertRequest) (*pb.CreateAlertResponse, error) {
 	alert, err := s.handler.CreateAlert(ctx, models.Alert{
 		StrategyId: req.StrategyId,
-		Broker:     req.Broker,
-		Symbol:     req.Symbol,
-		Interval:   req.Interval,
+		BrokerId:   req.BrokerId,
+		SymbolId:   req.SymbolId,
+		IntervalId: req.IntervalId,
 		Parameters: structToRawMessage(req.Parameters),
 		Active:     true,
 	})
@@ -99,14 +99,14 @@ func (s *Server) UpdateAlert(ctx context.Context, req *pb.UpdateAlertRequest) (*
 	if req.StrategyId != "" {
 		existing.StrategyId = req.StrategyId
 	}
-	if req.Broker != "" {
-		existing.Broker = req.Broker
+	if req.BrokerId != 0 {
+		existing.BrokerId = req.BrokerId
 	}
-	if req.Symbol != "" {
-		existing.Symbol = req.Symbol
+	if req.SymbolId != 0 {
+		existing.SymbolId = req.SymbolId
 	}
-	if req.Interval != "" {
-		existing.Interval = req.Interval
+	if req.IntervalId != "" {
+		existing.IntervalId = req.IntervalId
 	}
 	if req.Parameters != nil {
 		existing.Parameters = structToRawMessage(req.Parameters)

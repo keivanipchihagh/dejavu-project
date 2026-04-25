@@ -113,7 +113,7 @@ func buildBrokers(symbols []artemisModels.Symbol, dbBrokers []artemisModels.Brok
 	var active []brokers.Broker
 	for _, b := range dbBrokers {
 		if b.Name == "Nobitex" {
-			active = append(active, nobitex.NewNobitexBroker(symbols))
+			active = append(active, nobitex.NewNobitexBroker(b.Id, symbols))
 		}
 	}
 	return active

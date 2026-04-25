@@ -9,12 +9,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func getMockBroker(id int64) *models.Broker {
+func getMockBroker(id int32) *models.Broker {
 	return &models.Broker{Id: id}
 }
 
 func getMockBrokers() []models.Broker {
-	id := rand.Int63()
+	id := int32(rand.Int31())
 	return []models.Broker{
 		*getMockBroker(id),
 		*getMockBroker(id),

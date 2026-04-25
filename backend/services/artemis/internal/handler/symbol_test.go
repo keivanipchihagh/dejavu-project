@@ -9,12 +9,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func getMockSymbol(id int64) *models.Symbol {
+func getMockSymbol(id int32) *models.Symbol {
 	return &models.Symbol{Id: id}
 }
 
 func getMockSymbols() []models.Symbol {
-	id := rand.Int63()
+	id := int32(rand.Int31())
 	return []models.Symbol{
 		*getMockSymbol(id),
 		*getMockSymbol(id),

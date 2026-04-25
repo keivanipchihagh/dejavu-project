@@ -401,8 +401,8 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 					Candlesticks: []models.CandleStick{
 						{
 							EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-							Broker:         "binance",
-							Symbol:         "BTCUSDT",
+							BrokerId:       1,
+							SymbolId:       1,
 							Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 							Interval:       "1d",
 							Open:           50000.0,

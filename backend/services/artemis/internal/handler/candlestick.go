@@ -32,7 +32,7 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickSelector *pb.
 	}
 	from := candlestickSelector.From
 	to := candlestickSelector.To
-	candlesticks, err := h.candlestickRepo.List(ctx, broker.Name, symbol.Name, *interval, from, to)
+	candlesticks, err := h.candlestickRepo.List(ctx, broker.Id, symbol.Id, *interval, from, to)
 	if err != nil {
 		return nil, err
 	}

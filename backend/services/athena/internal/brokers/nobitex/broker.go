@@ -23,18 +23,20 @@ const (
 )
 
 type Broker struct {
+	id      int32
 	symbols map[string]models.Symbol // keyed by canonical acronym (e.g. "BTC")
 	logger  *logrus.Entry
 }
 
 var _ brokers.Broker = (*Broker)(nil)
 
-func NewNobitexBroker(symbols []models.Symbol) *Broker {
+func NewNobitexBroker(id int32, symbols []models.Symbol) *Broker {
 	m := make(map[string]models.Symbol, len(symbols))
 	for _, s := range symbols {
 		m[s.Acronym] = s
 	}
 	return &Broker{
+		id:      id,
 		symbols: m,
 		logger:  logrus.WithField("broker", brokerName),
 	}
