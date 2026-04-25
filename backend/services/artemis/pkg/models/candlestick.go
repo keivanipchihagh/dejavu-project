@@ -18,12 +18,12 @@ type CandleStick struct {
 	// Broker identifies the source exchange (e.g., "binance", "bybit", "kucoin").
 	// This field helps track the origin of the data and can be used for
 	// exchange-specific processing or analysis.
-	Broker string `json:"broker"`
+	BrokerId int32 `json:"broker_id"`
 
 	// Symbol represents the trading pair (e.g., "BTCUSDT", "ETHUSDT").
 	// The format is typically BASEQUOTE where BASE is the asset being traded
 	// and QUOTE is the asset used for pricing.
-	Symbol string `json:"symbol"`
+	SymbolId int32 `json:"symbol_id"`
 
 	// Timestamp is the opening time of the candlestick period
 	// (in milliseconds since Unix epoch). This represents when the
@@ -64,5 +64,5 @@ type CandleStick struct {
 }
 
 func (cs CandleStick) String() string {
-	return fmt.Sprintf("CandleStick{Timestamp: %s, Symbol: %s, Broker: %s}", cs.Timestamp, cs.Symbol, cs.Broker)
+	return fmt.Sprintf("CandleStick{Timestamp: %s, SymbolId: %d, BrokerId: %d}", cs.Timestamp, cs.SymbolId, cs.BrokerId)
 }

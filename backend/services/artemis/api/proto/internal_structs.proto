@@ -43,15 +43,15 @@ enum SignalSide {
 }
 
 message Candlestick {
-    int64 timestamp = 1;
-    string broker   = 2;
-    string symbol   = 3;
-    string interval = 4;
-    double open     = 5;
-    double high     = 6;
-    double low      = 7;
-    double close    = 8;
-    double volume   = 9;
+    int64 timestamp  = 1;
+    int32 broker_id  = 2;
+    int32 symbol_id  = 3;
+    string interval  = 4;
+    double open      = 5;
+    double high      = 6;
+    double low       = 7;
+    double close     = 8;
+    double volume    = 9;
 }
 
 message Trade {
@@ -176,12 +176,12 @@ message CandlestickSelector {
 }
 
 message Symbol {
-    int64 id    = 1;
+    int32 id    = 1;
     string name = 2;
 }
 
 message Broker {
-    int64 id    = 1;
+    int32 id    = 1;
     string name = 2;
 }
 
@@ -222,9 +222,9 @@ message User {
 message Alert {
     string id          = 1;
     string strategy_id = 2;
-    string broker      = 3;
-    string symbol      = 4;
-    string interval    = 5;
+    int32  broker_id   = 3;
+    int32  symbol_id   = 4;
+    string interval_id = 5;
     string parameters  = 6;
     bool   active      = 7;
 }

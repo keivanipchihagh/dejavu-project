@@ -413,9 +413,9 @@ message DeleteOptimizationRequest {
 
 message CreateAlertRequest {
     string strategy_id                = 1 [(google.api.field_behavior) = REQUIRED];
-    string broker                     = 2 [(google.api.field_behavior) = REQUIRED];
-    string symbol                     = 3 [(google.api.field_behavior) = REQUIRED];
-    string interval                   = 4 [(google.api.field_behavior) = REQUIRED];
+    int32  broker_id                  = 2 [(google.api.field_behavior) = REQUIRED];
+    int32  symbol_id                  = 3 [(google.api.field_behavior) = REQUIRED];
+    string interval_id                = 4 [(google.api.field_behavior) = REQUIRED];
     google.protobuf.Struct parameters = 5;
 }
 
@@ -442,9 +442,9 @@ message GetAlertResponse {
 message UpdateAlertRequest {
     string id                         = 1 [(google.api.field_behavior) = REQUIRED];
     string strategy_id                = 2;
-    string broker                     = 3;
-    string symbol                     = 4;
-    string interval                   = 5;
+    int32  broker_id                  = 3;
+    int32  symbol_id                  = 4;
+    string interval_id                = 5;
     google.protobuf.Struct parameters = 6;
     bool   active                     = 7;
 }

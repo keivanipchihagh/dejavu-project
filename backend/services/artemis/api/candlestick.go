@@ -13,8 +13,8 @@ import (
 func candlestickToProto(candlestick models.CandleStick) *pb.Candlestick {
 	return &pb.Candlestick{
 		Timestamp: candlestick.Timestamp.Unix(),
-		Broker:    candlestick.Broker,
-		Symbol:    candlestick.Symbol,
+		BrokerId:  candlestick.BrokerId,
+		SymbolId:  candlestick.SymbolId,
 		Interval:  candlestick.Interval,
 		Open:      candlestick.Open,
 		High:      candlestick.High,
@@ -38,8 +38,8 @@ func candlesticksToProto(candlesticks []models.CandleStick) []*pb.Candlestick {
 func candlestickToModel(candlestick *pb.Candlestick) models.CandleStick {
 	return models.CandleStick{
 		Timestamp: time.Unix(candlestick.Timestamp, 0),
-		Broker:    candlestick.Broker,
-		Symbol:    candlestick.Symbol,
+		BrokerId:  candlestick.BrokerId,
+		SymbolId:  candlestick.SymbolId,
 		Interval:  candlestick.Interval,
 		Open:      candlestick.Open,
 		High:      candlestick.High,

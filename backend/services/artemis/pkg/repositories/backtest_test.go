@@ -34,8 +34,8 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 				Candlesticks: []models.CandleStick{
 					{
 						EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-						Broker:         "bybit",
-						Symbol:         "BTCUSDT",
+						BrokerId:       1,
+						SymbolId:       1,
 						Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						Interval:       "1m",
 						Open:           50000.0,
@@ -301,8 +301,8 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 			Candlesticks: []models.CandleStick{
 				{
 					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					Broker:         "bybit",
-					Symbol:         "BTCUSDT",
+					BrokerId:       1,
+					SymbolId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					Interval:       "1h",
 					Open:           50000.0,

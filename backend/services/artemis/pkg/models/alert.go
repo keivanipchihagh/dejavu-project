@@ -10,16 +10,16 @@ import (
 type Alert struct {
 	Id         uuid.UUID       `json:"id"`
 	StrategyId string          `json:"strategy_id"`
-	Broker     string          `json:"broker"`
-	Symbol     string          `json:"symbol"`
-	Interval   string          `json:"interval"`
+	BrokerId   int32           `json:"broker_id"`
+	SymbolId   int32           `json:"symbol_id"`
+	IntervalId string          `json:"interval_id"`
 	Parameters json.RawMessage `json:"parameters"`
 	Active     bool            `json:"active"`
 }
 
 func (a Alert) String() string {
 	return fmt.Sprintf(
-		"Alert{Id: %s, StrategyId: %s, Broker: %s, Symbol: %s, Interval: %s, Active: %t}",
-		a.Id, a.StrategyId, a.Broker, a.Symbol, a.Interval, a.Active,
+		"Alert{Id: %s, StrategyId: %s, BrokerId: %d, SymbolId: %d, IntervalId: %s, Active: %t}",
+		a.Id, a.StrategyId, a.BrokerId, a.SymbolId, a.IntervalId, a.Active,
 	)
 }

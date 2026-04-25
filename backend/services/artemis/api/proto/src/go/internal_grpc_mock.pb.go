@@ -36,6 +36,26 @@ func (m *MockArtemisServiceClient) EXPECT() *MockArtemisServiceClientMockRecorde
 	return m.recorder
 }
 
+// CreateAlert mocks base method.
+func (m *MockArtemisServiceClient) CreateAlert(ctx context.Context, in *CreateAlertRequest, opts ...grpc.CallOption) (*CreateAlertResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "CreateAlert", varargs...)
+	ret0, _ := ret[0].(*CreateAlertResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateAlert indicates an expected call of CreateAlert.
+func (mr *MockArtemisServiceClientMockRecorder) CreateAlert(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAlert", reflect.TypeOf((*MockArtemisServiceClient)(nil).CreateAlert), varargs...)
+}
+
 // CreateNewsletter mocks base method.
 func (m *MockArtemisServiceClient) CreateNewsletter(ctx context.Context, in *CreateNewsletterRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	m.ctrl.T.Helper()
@@ -74,6 +94,26 @@ func (mr *MockArtemisServiceClientMockRecorder) CreateWishlist(ctx, in interface
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]interface{}{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateWishlist", reflect.TypeOf((*MockArtemisServiceClient)(nil).CreateWishlist), varargs...)
+}
+
+// DeleteAlert mocks base method.
+func (m *MockArtemisServiceClient) DeleteAlert(ctx context.Context, in *DeleteAlertRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeleteAlert", varargs...)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteAlert indicates an expected call of DeleteAlert.
+func (mr *MockArtemisServiceClientMockRecorder) DeleteAlert(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteAlert", reflect.TypeOf((*MockArtemisServiceClient)(nil).DeleteAlert), varargs...)
 }
 
 // DeleteBacktest mocks base method.
@@ -116,6 +156,26 @@ func (mr *MockArtemisServiceClientMockRecorder) DeleteOptimization(ctx, in inter
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOptimization", reflect.TypeOf((*MockArtemisServiceClient)(nil).DeleteOptimization), varargs...)
 }
 
+// GetAlert mocks base method.
+func (m *MockArtemisServiceClient) GetAlert(ctx context.Context, in *GetAlertRequest, opts ...grpc.CallOption) (*GetAlertResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetAlert", varargs...)
+	ret0, _ := ret[0].(*GetAlertResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAlert indicates an expected call of GetAlert.
+func (mr *MockArtemisServiceClientMockRecorder) GetAlert(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAlert", reflect.TypeOf((*MockArtemisServiceClient)(nil).GetAlert), varargs...)
+}
+
 // GetBacktest mocks base method.
 func (m *MockArtemisServiceClient) GetBacktest(ctx context.Context, in *GetBacktestRequest, opts ...grpc.CallOption) (*GetBacktestResponse, error) {
 	m.ctrl.T.Helper()
@@ -134,6 +194,26 @@ func (mr *MockArtemisServiceClientMockRecorder) GetBacktest(ctx, in interface{},
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]interface{}{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBacktest", reflect.TypeOf((*MockArtemisServiceClient)(nil).GetBacktest), varargs...)
+}
+
+// GetIndicator mocks base method.
+func (m *MockArtemisServiceClient) GetIndicator(ctx context.Context, in *GetIndicatorRequest, opts ...grpc.CallOption) (*GetIndicatorResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetIndicator", varargs...)
+	ret0, _ := ret[0].(*GetIndicatorResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetIndicator indicates an expected call of GetIndicator.
+func (mr *MockArtemisServiceClientMockRecorder) GetIndicator(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetIndicator", reflect.TypeOf((*MockArtemisServiceClient)(nil).GetIndicator), varargs...)
 }
 
 // GetOptimization mocks base method.
@@ -156,6 +236,26 @@ func (mr *MockArtemisServiceClientMockRecorder) GetOptimization(ctx, in interfac
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOptimization", reflect.TypeOf((*MockArtemisServiceClient)(nil).GetOptimization), varargs...)
 }
 
+// GetStrategy mocks base method.
+func (m *MockArtemisServiceClient) GetStrategy(ctx context.Context, in *GetStrategyRequest, opts ...grpc.CallOption) (*GetStrategyResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetStrategy", varargs...)
+	ret0, _ := ret[0].(*GetStrategyResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetStrategy indicates an expected call of GetStrategy.
+func (mr *MockArtemisServiceClientMockRecorder) GetStrategy(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetStrategy", reflect.TypeOf((*MockArtemisServiceClient)(nil).GetStrategy), varargs...)
+}
+
 // Health mocks base method.
 func (m *MockArtemisServiceClient) Health(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	m.ctrl.T.Helper()
@@ -174,6 +274,26 @@ func (mr *MockArtemisServiceClientMockRecorder) Health(ctx, in interface{}, opts
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]interface{}{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Health", reflect.TypeOf((*MockArtemisServiceClient)(nil).Health), varargs...)
+}
+
+// ListAlerts mocks base method.
+func (m *MockArtemisServiceClient) ListAlerts(ctx context.Context, in *ListAlertsRequest, opts ...grpc.CallOption) (*ListAlertsResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListAlerts", varargs...)
+	ret0, _ := ret[0].(*ListAlertsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListAlerts indicates an expected call of ListAlerts.
+func (mr *MockArtemisServiceClientMockRecorder) ListAlerts(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAlerts", reflect.TypeOf((*MockArtemisServiceClient)(nil).ListAlerts), varargs...)
 }
 
 // ListBacktests mocks base method.
@@ -456,6 +576,26 @@ func (mr *MockArtemisServiceClientMockRecorder) RunStrategy(ctx, in interface{},
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunStrategy", reflect.TypeOf((*MockArtemisServiceClient)(nil).RunStrategy), varargs...)
 }
 
+// UpdateAlert mocks base method.
+func (m *MockArtemisServiceClient) UpdateAlert(ctx context.Context, in *UpdateAlertRequest, opts ...grpc.CallOption) (*UpdateAlertResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "UpdateAlert", varargs...)
+	ret0, _ := ret[0].(*UpdateAlertResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateAlert indicates an expected call of UpdateAlert.
+func (mr *MockArtemisServiceClientMockRecorder) UpdateAlert(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAlert", reflect.TypeOf((*MockArtemisServiceClient)(nil).UpdateAlert), varargs...)
+}
+
 // MockArtemisServiceServer is a mock of ArtemisServiceServer interface.
 type MockArtemisServiceServer struct {
 	ctrl     *gomock.Controller
@@ -477,6 +617,21 @@ func NewMockArtemisServiceServer(ctrl *gomock.Controller) *MockArtemisServiceSer
 // EXPECT returns an object that allows the caller to indicate expected use.
 func (m *MockArtemisServiceServer) EXPECT() *MockArtemisServiceServerMockRecorder {
 	return m.recorder
+}
+
+// CreateAlert mocks base method.
+func (m *MockArtemisServiceServer) CreateAlert(arg0 context.Context, arg1 *CreateAlertRequest) (*CreateAlertResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateAlert", arg0, arg1)
+	ret0, _ := ret[0].(*CreateAlertResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateAlert indicates an expected call of CreateAlert.
+func (mr *MockArtemisServiceServerMockRecorder) CreateAlert(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAlert", reflect.TypeOf((*MockArtemisServiceServer)(nil).CreateAlert), arg0, arg1)
 }
 
 // CreateNewsletter mocks base method.
@@ -509,6 +664,21 @@ func (mr *MockArtemisServiceServerMockRecorder) CreateWishlist(arg0, arg1 interf
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateWishlist", reflect.TypeOf((*MockArtemisServiceServer)(nil).CreateWishlist), arg0, arg1)
 }
 
+// DeleteAlert mocks base method.
+func (m *MockArtemisServiceServer) DeleteAlert(arg0 context.Context, arg1 *DeleteAlertRequest) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteAlert", arg0, arg1)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteAlert indicates an expected call of DeleteAlert.
+func (mr *MockArtemisServiceServerMockRecorder) DeleteAlert(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteAlert", reflect.TypeOf((*MockArtemisServiceServer)(nil).DeleteAlert), arg0, arg1)
+}
+
 // DeleteBacktest mocks base method.
 func (m *MockArtemisServiceServer) DeleteBacktest(arg0 context.Context, arg1 *DeleteBacktestRequest) (*emptypb.Empty, error) {
 	m.ctrl.T.Helper()
@@ -539,6 +709,21 @@ func (mr *MockArtemisServiceServerMockRecorder) DeleteOptimization(arg0, arg1 in
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOptimization", reflect.TypeOf((*MockArtemisServiceServer)(nil).DeleteOptimization), arg0, arg1)
 }
 
+// GetAlert mocks base method.
+func (m *MockArtemisServiceServer) GetAlert(arg0 context.Context, arg1 *GetAlertRequest) (*GetAlertResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAlert", arg0, arg1)
+	ret0, _ := ret[0].(*GetAlertResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAlert indicates an expected call of GetAlert.
+func (mr *MockArtemisServiceServerMockRecorder) GetAlert(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAlert", reflect.TypeOf((*MockArtemisServiceServer)(nil).GetAlert), arg0, arg1)
+}
+
 // GetBacktest mocks base method.
 func (m *MockArtemisServiceServer) GetBacktest(arg0 context.Context, arg1 *GetBacktestRequest) (*GetBacktestResponse, error) {
 	m.ctrl.T.Helper()
@@ -552,6 +737,21 @@ func (m *MockArtemisServiceServer) GetBacktest(arg0 context.Context, arg1 *GetBa
 func (mr *MockArtemisServiceServerMockRecorder) GetBacktest(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBacktest", reflect.TypeOf((*MockArtemisServiceServer)(nil).GetBacktest), arg0, arg1)
+}
+
+// GetIndicator mocks base method.
+func (m *MockArtemisServiceServer) GetIndicator(arg0 context.Context, arg1 *GetIndicatorRequest) (*GetIndicatorResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetIndicator", arg0, arg1)
+	ret0, _ := ret[0].(*GetIndicatorResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetIndicator indicates an expected call of GetIndicator.
+func (mr *MockArtemisServiceServerMockRecorder) GetIndicator(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetIndicator", reflect.TypeOf((*MockArtemisServiceServer)(nil).GetIndicator), arg0, arg1)
 }
 
 // GetOptimization mocks base method.
@@ -569,6 +769,21 @@ func (mr *MockArtemisServiceServerMockRecorder) GetOptimization(arg0, arg1 inter
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOptimization", reflect.TypeOf((*MockArtemisServiceServer)(nil).GetOptimization), arg0, arg1)
 }
 
+// GetStrategy mocks base method.
+func (m *MockArtemisServiceServer) GetStrategy(arg0 context.Context, arg1 *GetStrategyRequest) (*GetStrategyResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetStrategy", arg0, arg1)
+	ret0, _ := ret[0].(*GetStrategyResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetStrategy indicates an expected call of GetStrategy.
+func (mr *MockArtemisServiceServerMockRecorder) GetStrategy(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetStrategy", reflect.TypeOf((*MockArtemisServiceServer)(nil).GetStrategy), arg0, arg1)
+}
+
 // Health mocks base method.
 func (m *MockArtemisServiceServer) Health(arg0 context.Context, arg1 *emptypb.Empty) (*emptypb.Empty, error) {
 	m.ctrl.T.Helper()
@@ -582,6 +797,21 @@ func (m *MockArtemisServiceServer) Health(arg0 context.Context, arg1 *emptypb.Em
 func (mr *MockArtemisServiceServerMockRecorder) Health(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Health", reflect.TypeOf((*MockArtemisServiceServer)(nil).Health), arg0, arg1)
+}
+
+// ListAlerts mocks base method.
+func (m *MockArtemisServiceServer) ListAlerts(arg0 context.Context, arg1 *ListAlertsRequest) (*ListAlertsResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListAlerts", arg0, arg1)
+	ret0, _ := ret[0].(*ListAlertsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListAlerts indicates an expected call of ListAlerts.
+func (mr *MockArtemisServiceServerMockRecorder) ListAlerts(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAlerts", reflect.TypeOf((*MockArtemisServiceServer)(nil).ListAlerts), arg0, arg1)
 }
 
 // ListBacktests mocks base method.
@@ -792,6 +1022,21 @@ func (m *MockArtemisServiceServer) RunStrategy(arg0 context.Context, arg1 *RunSt
 func (mr *MockArtemisServiceServerMockRecorder) RunStrategy(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunStrategy", reflect.TypeOf((*MockArtemisServiceServer)(nil).RunStrategy), arg0, arg1)
+}
+
+// UpdateAlert mocks base method.
+func (m *MockArtemisServiceServer) UpdateAlert(arg0 context.Context, arg1 *UpdateAlertRequest) (*UpdateAlertResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateAlert", arg0, arg1)
+	ret0, _ := ret[0].(*UpdateAlertResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateAlert indicates an expected call of UpdateAlert.
+func (mr *MockArtemisServiceServerMockRecorder) UpdateAlert(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAlert", reflect.TypeOf((*MockArtemisServiceServer)(nil).UpdateAlert), arg0, arg1)
 }
 
 // mustEmbedUnimplementedArtemisServiceServer mocks base method.

@@ -3,7 +3,7 @@ package models
 import "fmt"
 
 type Broker struct {
-	Id      int64  `json:"id"`
+	Id      int32  `json:"id"`
 	Name    string `json:"name"`
 	Enabled bool   `json:"enabled"`
 }

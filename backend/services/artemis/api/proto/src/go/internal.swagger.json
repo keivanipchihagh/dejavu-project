@@ -842,13 +842,15 @@
         "strategyId": {
           "type": "string"
         },
-        "broker": {
-          "type": "string"
+        "brokerId": {
+          "type": "integer",
+          "format": "int32"
         },
-        "symbol": {
-          "type": "string"
+        "symbolId": {
+          "type": "integer",
+          "format": "int32"
         },
-        "interval": {
+        "intervalId": {
           "type": "string"
         },
         "parameters": {
@@ -868,13 +870,15 @@
         "strategyId": {
           "type": "string"
         },
-        "broker": {
-          "type": "string"
+        "brokerId": {
+          "type": "integer",
+          "format": "int32"
         },
-        "symbol": {
-          "type": "string"
+        "symbolId": {
+          "type": "integer",
+          "format": "int32"
         },
-        "interval": {
+        "intervalId": {
           "type": "string"
         },
         "parameters": {
@@ -1001,8 +1005,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string",
-          "format": "int64"
+          "type": "integer",
+          "format": "int32"
         },
         "name": {
           "type": "string"
@@ -1016,11 +1020,13 @@
           "type": "string",
           "format": "int64"
         },
-        "broker": {
-          "type": "string"
+        "brokerId": {
+          "type": "integer",
+          "format": "int32"
         },
-        "symbol": {
-          "type": "string"
+        "symbolId": {
+          "type": "integer",
+          "format": "int32"
         },
         "interval": {
           "type": "string"
@@ -1077,13 +1083,15 @@
         "strategyId": {
           "type": "string"
         },
-        "broker": {
-          "type": "string"
+        "brokerId": {
+          "type": "integer",
+          "format": "int32"
         },
-        "symbol": {
-          "type": "string"
+        "symbolId": {
+          "type": "integer",
+          "format": "int32"
         },
-        "interval": {
+        "intervalId": {
           "type": "string"
         },
         "parameters": {
@@ -1092,9 +1100,9 @@
       },
       "required": [
         "strategyId",
-        "broker",
-        "symbol",
-        "interval"
+        "brokerId",
+        "symbolId",
+        "intervalId"
       ]
     },
     "artemisCreateAlertResponse": {
@@ -1772,8 +1780,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string",
-          "format": "int64"
+          "type": "integer",
+          "format": "int32"
         },
         "name": {
           "type": "string"

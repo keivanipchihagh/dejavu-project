@@ -31,9 +31,9 @@ var (
 	alertColumns = []string{
 		"id",
 		"strategy_id",
-		"broker",
-		"symbol",
-		"interval",
+		"broker_id",
+		"symbol_id",
+		"interval_id",
 		"parameters",
 		"active",
 	}
@@ -43,9 +43,9 @@ var (
 		CREATE TABLE IF NOT EXISTS alerts (
 			id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
 			strategy_id VARCHAR(64) NOT NULL,
-			broker      VARCHAR(16) NOT NULL,
-			symbol      VARCHAR(16) NOT NULL,
-			interval    VARCHAR(4)  NOT NULL,
+			broker_id   INTEGER     NOT NULL,
+			symbol_id   INTEGER     NOT NULL,
+			interval_id VARCHAR(4)  NOT NULL,
 			parameters  JSONB       NOT NULL DEFAULT '{}',
 			active      BOOLEAN     NOT NULL DEFAULT TRUE
 		);

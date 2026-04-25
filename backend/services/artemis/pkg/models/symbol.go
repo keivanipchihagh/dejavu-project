@@ -3,7 +3,7 @@ package models
 import "fmt"
 
 type Symbol struct {
-	Id      int64  `json:"id"`
+	Id      int32  `json:"id"`
 	Acronym string `json:"acronym"`
 	Name    string `json:"name"`
 	Enabled bool   `json:"enabled"`
