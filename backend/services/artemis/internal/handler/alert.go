@@ -18,8 +18,8 @@ func (h *Handler) CreateAlert(ctx context.Context, alert models.Alert) (*models.
 }
 
 // ListAlerts returns all alerts
-func (h *Handler) ListAlerts(ctx context.Context) ([]models.Alert, error) {
-	alerts, err := h.alertRepo.List(ctx)
+func (h *Handler) ListAlerts(ctx context.Context, active *bool) ([]models.Alert, error) {
+	alerts, err := h.alertRepo.List(ctx, active)
 	if err != nil {
 		h.logger.WithError(err).Error("failed to list alerts")
 		return nil, err

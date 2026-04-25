@@ -9,6 +9,7 @@ import (
 	"github.com/sirupsen/logrus"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/structpb"
+	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 const candleWindow = 200
@@ -25,35 +26,38 @@ func New(artemis pb.ArtemisServiceClient) *Alerting {
 	}
 }
 
-// OnCandle is called for every 1m candle ingested. It checks which alert
-// intervals are closed by this candle and evaluates matching active alerts.
+// OnCandle is called for every candle published to the stream. It checks which alert
+// intervals are triggered by this candle and evaluates matching active alerts.
 func (a *Alerting) OnCandle(ctx context.Context, cs artemisModels.CandleStick) {
 	ts := cs.Timestamp.Unix()
 
+	// Get all intervals
 	intervalsResp, err := a.artemis.ListIntervals(ctx, &emptypb.Empty{})
 	if err != nil {
 		a.logger.WithError(err).Error("failed to list intervals")
 		return
 	}
+	a.logger.Debugf("listed %d intervals", len(intervalsResp.Intervals))
+
+	// Get all active alerts
+	alertsResp, err := a.artemis.ListAlerts(ctx, &pb.ListAlertsRequest{Active: wrapperspb.Bool(true)})
+	if err != nil {
+		a.logger.WithError(err).Error("failed to list alerts")
+		return
+	}
+	a.logger.Debugf("listed %d alerts", len(alertsResp.Alerts))
 
 	for _, interval := range intervalsResp.Intervals {
+		// Skip intervals with no duration or not triggered by this candle
 		if interval.Seconds == 0 || ts%interval.Seconds != 0 {
 			continue
 		}
-
-		alertsResp, err := a.artemis.ListAlerts(ctx, &emptypb.Empty{})
-		if err != nil {
-			a.logger.WithError(err).Error("failed to list alerts")
-			return
-		}
-
+		// Evaluate interval against all alerts
 		for _, alert := range alertsResp.Alerts {
-			if !alert.Active {
-				continue
-			}
 			if alert.Broker != cs.Broker || alert.Symbol != cs.Symbol || alert.Interval != interval.Id {
 				continue
 			}
+			a.logger.Debugf("evaluating alert %s for interval %s", alert.Id, interval.Id)
 			go a.evaluate(ctx, alert, interval.Id, ts, interval.Seconds)
 		}
 	}

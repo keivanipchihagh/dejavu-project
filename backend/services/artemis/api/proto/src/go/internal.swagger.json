@@ -33,6 +33,14 @@
             }
           }
         },
+        "parameters": [
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
         "tags": [
           "ArtemisService"
         ]

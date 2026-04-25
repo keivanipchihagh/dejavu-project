@@ -54,8 +54,13 @@ func (s *Server) CreateAlert(ctx context.Context, req *pb.CreateAlertRequest) (*
 }
 
 // ListAlerts returns all alerts
-func (s *Server) ListAlerts(ctx context.Context, req *emptypb.Empty) (*pb.ListAlertsResponse, error) {
-	alerts, err := s.handler.ListAlerts(ctx)
+func (s *Server) ListAlerts(ctx context.Context, req *pb.ListAlertsRequest) (*pb.ListAlertsResponse, error) {
+	var active *bool
+	if req.Active != nil {
+		v := req.Active.Value
+		active = &v
+	}
+	alerts, err := s.handler.ListAlerts(ctx, active)
 	if err != nil {
 		return nil, err
 	}

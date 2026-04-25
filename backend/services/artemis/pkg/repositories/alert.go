@@ -21,7 +21,7 @@ type AlertRepositoryImpl struct {
 
 type AlertRepository interface {
 	Create(ctx context.Context, alert models.Alert) error
-	List(ctx context.Context) ([]models.Alert, error)
+	List(ctx context.Context, active *bool) ([]models.Alert, error)
 	Get(ctx context.Context, id uuid.UUID) (*models.Alert, error)
 	Update(ctx context.Context, alert models.Alert) error
 	Delete(ctx context.Context, id uuid.UUID) error
@@ -74,9 +74,13 @@ func (r *AlertRepositoryImpl) Create(ctx context.Context, alert models.Alert) er
 	return r.repo.Create(ctx, alert)
 }
 
-func (r *AlertRepositoryImpl) List(ctx context.Context) ([]models.Alert, error) {
+func (r *AlertRepositoryImpl) List(ctx context.Context, active *bool) ([]models.Alert, error) {
 	var alerts []models.Alert
-	if err := r.repo.List(ctx, postgres.Fields{}, &alerts); err != nil {
+	fields := postgres.Fields{}
+	if active != nil {
+		fields["active"] = *active
+	}
+	if err := r.repo.List(ctx, fields, &alerts); err != nil {
 		return nil, err
 	}
 	return alerts, nil

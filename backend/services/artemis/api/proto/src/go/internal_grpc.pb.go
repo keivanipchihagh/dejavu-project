@@ -84,7 +84,7 @@ type ArtemisServiceClient interface {
 	ListIntervals(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIntervalsResponse, error)
 	// Alerts
 	CreateAlert(ctx context.Context, in *CreateAlertRequest, opts ...grpc.CallOption) (*CreateAlertResponse, error)
-	ListAlerts(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListAlertsResponse, error)
+	ListAlerts(ctx context.Context, in *ListAlertsRequest, opts ...grpc.CallOption) (*ListAlertsResponse, error)
 	GetAlert(ctx context.Context, in *GetAlertRequest, opts ...grpc.CallOption) (*GetAlertResponse, error)
 	UpdateAlert(ctx context.Context, in *UpdateAlertRequest, opts ...grpc.CallOption) (*UpdateAlertResponse, error)
 	DeleteAlert(ctx context.Context, in *DeleteAlertRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
@@ -297,7 +297,7 @@ func (c *artemisServiceClient) CreateAlert(ctx context.Context, in *CreateAlertR
 	return out, nil
 }
 
-func (c *artemisServiceClient) ListAlerts(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListAlertsResponse, error) {
+func (c *artemisServiceClient) ListAlerts(ctx context.Context, in *ListAlertsRequest, opts ...grpc.CallOption) (*ListAlertsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListAlertsResponse)
 	err := c.cc.Invoke(ctx, ArtemisService_ListAlerts_FullMethodName, in, out, cOpts...)
@@ -419,7 +419,7 @@ type ArtemisServiceServer interface {
 	ListIntervals(context.Context, *emptypb.Empty) (*ListIntervalsResponse, error)
 	// Alerts
 	CreateAlert(context.Context, *CreateAlertRequest) (*CreateAlertResponse, error)
-	ListAlerts(context.Context, *emptypb.Empty) (*ListAlertsResponse, error)
+	ListAlerts(context.Context, *ListAlertsRequest) (*ListAlertsResponse, error)
 	GetAlert(context.Context, *GetAlertRequest) (*GetAlertResponse, error)
 	UpdateAlert(context.Context, *UpdateAlertRequest) (*UpdateAlertResponse, error)
 	DeleteAlert(context.Context, *DeleteAlertRequest) (*emptypb.Empty, error)
@@ -496,7 +496,7 @@ func (UnimplementedArtemisServiceServer) ListIntervals(context.Context, *emptypb
 func (UnimplementedArtemisServiceServer) CreateAlert(context.Context, *CreateAlertRequest) (*CreateAlertResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateAlert not implemented")
 }
-func (UnimplementedArtemisServiceServer) ListAlerts(context.Context, *emptypb.Empty) (*ListAlertsResponse, error) {
+func (UnimplementedArtemisServiceServer) ListAlerts(context.Context, *ListAlertsRequest) (*ListAlertsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListAlerts not implemented")
 }
 func (UnimplementedArtemisServiceServer) GetAlert(context.Context, *GetAlertRequest) (*GetAlertResponse, error) {
@@ -879,7 +879,7 @@ func _ArtemisService_CreateAlert_Handler(srv interface{}, ctx context.Context, d
 }
 
 func _ArtemisService_ListAlerts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(emptypb.Empty)
+	in := new(ListAlertsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -891,7 +891,7 @@ func _ArtemisService_ListAlerts_Handler(srv interface{}, ctx context.Context, de
 		FullMethod: ArtemisService_ListAlerts_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ArtemisServiceServer).ListAlerts(ctx, req.(*emptypb.Empty))
+		return srv.(ArtemisServiceServer).ListAlerts(ctx, req.(*ListAlertsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
