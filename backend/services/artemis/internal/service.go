@@ -88,8 +88,8 @@ func (s *Service) Start(service *service.Service) {
 	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService)
 	pb.RegisterArtemisServiceServer(s.grpcServer.Server, server)
 
-	grpcAddr := fmt.Sprintf("%s:%d", cfg.GrpcServer.Host, cfg.GrpcServer.Port)
-	httpAddr := fmt.Sprintf("%s:%d", cfg.HttpServer.Host, cfg.HttpServer.Port)
+	grpcAddr := fmt.Sprintf("0.0.0.0:%d", cfg.GrpcServer.Port)
+	httpAddr := fmt.Sprintf("0.0.0.0:%d", cfg.HttpServer.Port)
 
 	s.grpcServer.Start(grpcAddr)
 	s.startHTTPGateway(grpcAddr, httpAddr, jwtService)

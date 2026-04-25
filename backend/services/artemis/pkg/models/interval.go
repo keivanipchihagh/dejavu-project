@@ -5,6 +5,7 @@ import "fmt"
 type Interval struct {
 	Id       string `json:"id"`
 	Name     string `json:"name"`
+	Seconds  int64  `json:"seconds"`
 	ParentId string `json:"parent_id"`
 }
 

@@ -1,26 +1,32 @@
 package internal
 
 import (
+	"fmt"
+
 	"github.com/dejavu-project/pkg/logger"
 	"github.com/dejavu-project/pkg/postgres"
 	pkgredis "github.com/dejavu-project/pkg/redis"
 	"github.com/dejavu-project/pkg/service"
+	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	artemisModels "github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/dejavu-project/services/artemis/pkg/repositories"
-	"github.com/dejavu-project/services/athena/internal/ingester"
 	"github.com/dejavu-project/services/athena/internal/brokers"
 	"github.com/dejavu-project/services/athena/internal/brokers/nobitex"
 	"github.com/dejavu-project/services/athena/internal/config"
+	"github.com/dejavu-project/services/athena/internal/alerting"
+	"github.com/dejavu-project/services/athena/internal/ingester"
 	"github.com/sirupsen/logrus"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
-// Service implements the athena lifecycle.
 type Service struct {
-	svc *service.Service
+	service *service.Service
+	conn    *grpc.ClientConn
 }
 
-func (s *Service) Start(svc *service.Service) {
-	s.svc = svc
+func (s *Service) Start(service *service.Service) {
+	s.service = service
 
 	cfg, err := config.NewConfig()
 	if err != nil {
@@ -30,7 +36,7 @@ func (s *Service) Start(svc *service.Service) {
 	logger.SetLogFormat(cfg.Logger.Format)
 	logger.SetLogLevel(cfg.Logger.Level)
 
-	postgresClient, err := postgres.NewPostgresClient(svc.Ctx, cfg.Postgres)
+	postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
 	if err != nil {
 		logrus.Fatalf("failed to create postgres client: %v", err)
 	}
@@ -41,18 +47,26 @@ func (s *Service) Start(svc *service.Service) {
 	}
 
 	// Init repositories
-	candlestickRepo := repositories.NewCandleStickRepository(svc.Name, postgresClient)
-	symbolRepo := repositories.NewSymbolRepository(svc.Name, postgresClient)
-	brokerRepo := repositories.NewBrokerRepository(svc.Name, postgresClient)
+	candlestickRepo := repositories.NewCandleStickRepository(service.Name, postgresClient)
+	symbolRepo := repositories.NewSymbolRepository(service.Name, postgresClient)
+	brokerRepo := repositories.NewBrokerRepository(service.Name, postgresClient)
+
+	// Connect to Artemis gRPC
+	artemisAddr := fmt.Sprintf("%s:%d", cfg.Artemis.GrpcHost, cfg.GrpcServer.Port)
+	s.conn, err = grpc.NewClient(artemisAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		logrus.Fatalf("failed to connect to artemis gRPC: %v", err)
+	}
+	artemisClient := pb.NewArtemisServiceClient(s.conn)
 
 	// Load enabled symbols
-	symbols, err := symbolRepo.List(svc.Ctx)
+	symbols, err := symbolRepo.List(service.Ctx)
 	if err != nil {
 		logrus.Fatalf("failed to load symbols: %v", err)
 	}
 
 	// Load enabled brokers
-	dbBrokers, err := brokerRepo.List(svc.Ctx)
+	dbBrokers, err := brokerRepo.List(service.Ctx)
 	if err != nil {
 		logrus.Fatalf("failed to load brokers: %v", err)
 	}
@@ -64,9 +78,10 @@ func (s *Service) Start(svc *service.Service) {
 	}
 
 	ing := ingester.New(redisClient, candlestickRepo, cfg.Ingester)
+	alert := alerting.New(artemisClient)
 
 	// Start ingester — reads from Redis Stream and batch-upserts into TimescaleDB.
-	go ing.Run(svc.Ctx)
+	go ing.Run(service.Ctx)
 
 	// Start each broker's WebSocket loop; each broker publishes candles to Redis Stream.
 	for _, b := range activeBrokers {
@@ -74,12 +89,13 @@ func (s *Service) Start(svc *service.Service) {
 			out := make(chan artemisModels.CandleStick)
 			go func() {
 				for cs := range out {
-					if err := ing.Publish(svc.Ctx, cs); err != nil && svc.Ctx.Err() == nil {
+					if err := ing.Publish(service.Ctx, cs); err != nil && service.Ctx.Err() == nil {
 						logrus.WithError(err).Warn("failed to publish candle to stream")
 					}
+					go alert.OnCandle(service.Ctx, cs)
 				}
 			}()
-			if err := b.Subscribe(svc.Ctx, out); err != nil && svc.Ctx.Err() == nil {
+			if err := b.Subscribe(service.Ctx, out); err != nil && service.Ctx.Err() == nil {
 				logrus.WithError(err).Errorf("broker %s exited unexpectedly", b.Name())
 			}
 		}()
@@ -87,6 +103,9 @@ func (s *Service) Start(svc *service.Service) {
 }
 
 func (s *Service) Close() {
+	if s.conn != nil {
+		s.conn.Close()
+	}
 }
 
 // buildBrokers constructs broker adapters for each broker that is enabled in the DB.

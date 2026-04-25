@@ -9,11 +9,18 @@ import (
 )
 
 type Config struct {
-	Logger   configs.LoggerConfig   `envconfig:"logger"`
-	Postgres configs.PostgresConfig `envconfig:"postgres"`
-	Redis    configs.RedisConfig    `envconfig:"redis"`
-	Ingester IngesterConfig         `envconfig:"pipeline"`
-	App      configs.AppConfig      `envconfig:"app"`
+	GrpcServer configs.GrpcServerConfig `envconfig:"grpc_server"`
+	HttpServer configs.HttpServerConfig `envconfig:"http_server"`
+	Logger     configs.LoggerConfig     `envconfig:"logger"`
+	Postgres   configs.PostgresConfig   `envconfig:"postgres"`
+	Redis      configs.RedisConfig      `envconfig:"redis"`
+	Ingester   IngesterConfig           `envconfig:"athena_ingester"`
+	App        configs.AppConfig        `envconfig:"app"`
+	Artemis    ArtemisConfig            `envconfig:"artemis"`
+}
+
+type ArtemisConfig struct {
+	GrpcHost string `envconfig:"grpc_host"`
 }
 
 type IngesterConfig struct {

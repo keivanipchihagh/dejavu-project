@@ -1,35 +1,22 @@
 # dejavu-project
 
-[![CI](https://github.com/keivanipchihagh/dejavu-project/actions/workflows/ci.yaml/badge.svg)](https://github.com/keivanipchihagh/dejavu-project/actions/workflows/ci.yaml)
+[CI](https://github.com/keivanipchihagh/dejavu-project/actions/workflows/ci.yaml)
 
 ## Table of Content
 
-- [Agentic Coding](#agentic-coding)
+- [Architecture](#architecture)
 - [License](#license)
 
-### Agentic Coding
+## Architecture
 
-To enable connectivity with GitHub MCP servers, create the files `.cursor/mcp.json` (for Cursor) and `.claude/mcp.json` (for Claude):
-```
-{
-  "mcpServers": {
-    "github": {
-      "url": "https://api.githubcopilot.com/mcp/",
-      "headers": {
-        "Authorization": "Bearer GITHUB_PAT"
-      }
-    }
-  }
-}
-```
+### Signal Alerting
 
-> NOTE: Only select the tools essential for your current context to maintain clarity.
+An **alert** is a strategy applied to a market (`broker + symbol + interval`). When the market produces a new candle at the alert's interval boundary, the strategy is evaluated and signal is produced.
 
-## TODO
+**Alert Trigger**
 
-### Candlestick API
+We ingest raw `1m` candles and publish them to a Redis Stream. A consumer listens to this stream and checks each incoming candle against a modulo on its timestamp to determine whether it satisfies the alert's trigger condition. Only candles that land on a boundary trigger evaluation — all others are discarded immediately. This means a `1d` alert fires exactly once per day regardless of the 1440 candles that pass through the stream.
 
-- **Pagination for `List`**: The candlestick `List` query has a hard `LIMIT 1000` with no pagination. For fine-grained intervals over long time ranges (e.g. 1m candles over a week = 10,080 rows), results are silently truncated. Add `limit`/`offset` parameters or enforce a max time-range per interval at the handler level, and return a `has_more` flag or total count so callers know when results are incomplete.
+**Caching Mechanism**
 
-## License
-This project is **proprietary** and **closed-source**. It is not licensed for public use. See [LICENSE](LICENSE).
+At each interval boundary, all alerts sharing the same `(broker, symbol, interval)` are triggered simultaneously. To minimize redundant database queries, the required candlestick window is cached in Redis for some time after the first alert fires. Subsequent alerts for the same market and interval reuse this cached data. This approach reduces DB queries at each boundary from `O(alerts)` to `O(unique markets)`, without any additional grouping logic. The only tradeoff is that the system must fetch enough candlesticks to satisfy the largest lookback period across all alerts in the group.

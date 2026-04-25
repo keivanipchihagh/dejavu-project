@@ -186,8 +186,9 @@ message Broker {
 }
 
 message Interval {
-    string id   = 1;
-    string name = 2;
+    string id      = 1;
+    string name    = 2;
+    int64  seconds = 3;
 }
 
 message BacktestParameters {

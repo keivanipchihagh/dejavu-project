@@ -15,8 +15,9 @@ func intervalToProto(interval *models.Interval) *pb.Interval {
 		return &pb.Interval{}
 	}
 	return &pb.Interval{
-		Id:   interval.Id,
-		Name: interval.Name,
+		Id:      interval.Id,
+		Name:    interval.Name,
+		Seconds: interval.Seconds,
 	}
 }
 

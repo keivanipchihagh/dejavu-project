@@ -1200,6 +1200,10 @@
         },
         "name": {
           "type": "string"
+        },
+        "seconds": {
+          "type": "string",
+          "format": "int64"
         }
       }
     },

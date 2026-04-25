@@ -27,13 +27,15 @@ var (
 	intervalColumns = []string{
 		"id",
 		"name",
+		"seconds",
 	}
 	intervalPrimaryKeys = []string{"id"}
 	intervalTableName   = "intervals"
 	intervalTableSchema = `
 		CREATE TABLE IF NOT EXISTS intervals (
-			id   VARCHAR(255) PRIMARY KEY,
-			name VARCHAR(255) UNIQUE NOT NULL
+			id      VARCHAR(255) PRIMARY KEY,
+			name    VARCHAR(255) UNIQUE NOT NULL,
+			seconds BIGINT        NOT NULL DEFAULT 0
 		);
 	`
 )

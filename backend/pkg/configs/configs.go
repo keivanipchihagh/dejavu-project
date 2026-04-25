@@ -49,13 +49,11 @@ type RedisConfig struct {
 }
 
 type GrpcServerConfig struct {
-	Host string `envconfig:"host"`
-	Port int    `envconfig:"port"`
+	Port int `envconfig:"port"`
 }
 
 type HttpServerConfig struct {
-	Host string `envconfig:"host"`
-	Port int    `envconfig:"port"`
+	Port int `envconfig:"port"`
 }
 
 type AppConfig struct {
