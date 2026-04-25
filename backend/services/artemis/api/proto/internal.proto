@@ -8,7 +8,6 @@ option go_package = "github.com/dejavu-project/services/artemis/pkg/pb;pb";
 import "internal_structs.proto";
 import "google/protobuf/struct.proto";
 import "google/protobuf/empty.proto";
-import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
 
@@ -424,7 +423,7 @@ message CreateAlertResponse {
 }
 
 message ListAlertsRequest {
-    google.protobuf.BoolValue active = 1;
+    optional bool active = 1;
 }
 
 message ListAlertsResponse {

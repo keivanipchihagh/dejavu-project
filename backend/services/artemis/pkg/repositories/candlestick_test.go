@@ -30,7 +30,6 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 			name: "successful create batch",
 			candles: []models.CandleStick{
 				{
-					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					BrokerId:       1,
 					SymbolId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -40,10 +39,8 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 					Low:            49900.0,
 					Close:          50050.0,
 					Volume:         1.5,
-					NumberOfTrades: 100,
 				},
 				{
-					EventTime:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
 					BrokerId:       1,
 					SymbolId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
@@ -53,7 +50,6 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 					Low:            50000.0,
 					Close:          50100.0,
 					Volume:         2.0,
-					NumberOfTrades: 150,
 				},
 			},
 			setupMock: func() {
@@ -68,7 +64,6 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 			name: "create batch with error",
 			candles: []models.CandleStick{
 				{
-					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					BrokerId:       2,
 					SymbolId:       2,
 					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -78,7 +73,6 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 					Low:            2900.0,
 					Close:          3050.0,
 					Volume:         10.0,
-					NumberOfTrades: 200,
 				},
 			},
 			setupMock: func() {
@@ -145,7 +139,6 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			setupMock: func() {
 				expectedCandlesticks := []models.CandleStick{
 					{
-						EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						BrokerId:       1,
 						SymbolId:       1,
 						Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -155,10 +148,8 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 						Low:            49900.0,
 						Close:          50050.0,
 						Volume:         1.5,
-						NumberOfTrades: 100,
 					},
 					{
-						EventTime:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
 						BrokerId:       1,
 						SymbolId:       1,
 						Timestamp:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
@@ -168,7 +159,6 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 						Low:            50000.0,
 						Close:          50100.0,
 						Volume:         2.0,
-						NumberOfTrades: 150,
 					},
 				}
 				mockRepo.EXPECT().
@@ -178,7 +168,6 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			},
 			want: []models.CandleStick{
 				{
-					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					BrokerId:       1,
 					SymbolId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -188,10 +177,8 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 					Low:            49900.0,
 					Close:          50050.0,
 					Volume:         1.5,
-					NumberOfTrades: 100,
 				},
 				{
-					EventTime:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
 					BrokerId:       1,
 					SymbolId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
@@ -201,7 +188,6 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 					Low:            50000.0,
 					Close:          50100.0,
 					Volume:         2.0,
-					NumberOfTrades: 150,
 				},
 			},
 			wantErr: false,
@@ -267,7 +253,6 @@ func TestCandleStickRepositoryImpl_Integration(t *testing.T) {
 	t.Run("complete workflow", func(t *testing.T) {
 		candlesticks := []models.CandleStick{
 			{
-				EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				BrokerId:       1,
 				SymbolId:       1,
 				Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -277,7 +262,6 @@ func TestCandleStickRepositoryImpl_Integration(t *testing.T) {
 				Low:            49000.0,
 				Close:          50500.0,
 				Volume:         100.0,
-				NumberOfTrades: 5000,
 			},
 		}
 
@@ -315,7 +299,6 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 		var largeBatch []models.CandleStick
 		for i := range 1000 {
 			largeBatch = append(largeBatch, models.CandleStick{
-				EventTime:      time.Date(2023, 1, 1, 12, i/60, i%60, 0, time.UTC),
 				BrokerId:       1,
 				SymbolId:       1,
 				Timestamp:      time.Date(2023, 1, 1, 12, i/60, i%60, 0, time.UTC),
@@ -325,7 +308,6 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 				Low:            49900.0 + float64(i),
 				Close:          50050.0 + float64(i),
 				Volume:         1.0 + float64(i)/1000,
-				NumberOfTrades: int64(100 + i),
 			})
 		}
 

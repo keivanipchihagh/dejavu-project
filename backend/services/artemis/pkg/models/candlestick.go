@@ -10,11 +10,6 @@ import (
 // It provides a standardized format for OHLCV (Open, High, Low, Close, Volume) data
 // along with metadata about the trading session.
 type CandleStick struct {
-	// EventTime is the timestamp when this candlestick event was received by the system
-	// (in milliseconds since Unix epoch). This is typically the server timestamp
-	// from the exchange API response.
-	EventTime time.Time `json:"event_time"`
-
 	// Broker identifies the source exchange (e.g., "binance", "bybit", "kucoin").
 	// This field helps track the origin of the data and can be used for
 	// exchange-specific processing or analysis.
@@ -56,11 +51,6 @@ type CandleStick struct {
 	// during this candlestick period. For example, if the symbol is BTCUSDT,
 	// this would be the total amount of BTC traded.
 	Volume float64 `json:"volume"`
-
-	// NumberOfTrades indicates the total number of trades that occurred
-	// during this candlestick period. This provides insight into market
-	// activity and liquidity. Note that not all exchanges provide this data.
-	NumberOfTrades int64 `json:"number_of_trades"`
 }
 
 func (cs CandleStick) String() string {

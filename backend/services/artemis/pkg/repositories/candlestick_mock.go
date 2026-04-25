@@ -50,7 +50,7 @@ func (mr *MockCandleStickRepositoryMockRecorder) CreateBatch(ctx, candles interf
 }
 
 // List mocks base method.
-func (m *MockCandleStickRepository) List(ctx context.Context, brokerId, symbolId int32, interval models.Interval, from, to int64) ([]models.CandleStick, error) {
+func (m *MockCandleStickRepository) List(ctx context.Context, brokerId, symbolId int32, interval models.Interval, from, to *int64) ([]models.CandleStick, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "List", ctx, brokerId, symbolId, interval, from, to)
 	ret0, _ := ret[0].([]models.CandleStick)

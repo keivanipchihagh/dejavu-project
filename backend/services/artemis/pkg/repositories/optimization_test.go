@@ -400,7 +400,6 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 					Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 					Candlesticks: []models.CandleStick{
 						{
-							EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 							BrokerId:       1,
 							SymbolId:       1,
 							Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -410,7 +409,6 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 							Low:            48000.0,
 							Close:          51000.0,
 							Volume:         100.0,
-							NumberOfTrades: 10000,
 						},
 					},
 					Parameters: models.BacktestParameters{

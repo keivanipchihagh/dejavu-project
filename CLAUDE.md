@@ -24,7 +24,7 @@ dejavu-project/
 │       │   ├── api/
 │       │   │   ├── api.go            # Server struct, SkipJwtForPath, SkipJwtForMethod
 │       │   │   ├── auth.go           # Register + Login RPCs (public)
-│       │   │   ├── backtest.go       # Backtest RPCs + proto↔model converters
+│       │   │   ├── backtest.go       # Backtest RPCs
 │       │   │   ├── broker.go, candlestick.go, indicator.go, interval.go
 │       │   │   ├── optimization.go, strategy.go, symbol.go, wishlist.go, newsletter.go
 │       │   │   └── proto/
@@ -98,5 +98,5 @@ docker compose build artemis athena frontend    # Build specific images
 ```
 
 ## Skills
-- Backend work → use the `backend` skill for patterns, conventions, and exchange API notes
+- Backend work → use the `backend-development` skill for patterns, conventions, and exchange API notes
 - Frontend work → use the `frontend` skill for style, component, and build patterns

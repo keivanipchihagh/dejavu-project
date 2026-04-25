@@ -21,12 +21,11 @@ type CandleStickRepositoryImpl struct {
 type CandleStickRepository interface {
 	CreateBatch(ctx context.Context, candles []models.CandleStick) error
 	UpsertBatch(ctx context.Context, candles []models.CandleStick) error
-	List(ctx context.Context, brokerId, symbolId int32, interval artemisModels.Interval, from, to int64) ([]models.CandleStick, error)
+	List(ctx context.Context, brokerId, symbolId int32, interval artemisModels.Interval, from, to *int64) ([]models.CandleStick, error)
 }
 
 var (
 	candlestickColumns = []string{
-		"event_time",
 		"broker_id",
 		"symbol_id",
 		"interval",
@@ -36,13 +35,11 @@ var (
 		"low",
 		"close",
 		"volume",
-		"number_of_trades",
 	}
 	candlestickPrimaryKeys = []string{"broker_id", "symbol_id", "timestamp"}
 	candlestickTableName   = "candlesticks"
 	candlestickTableSchema = `
 		CREATE TABLE IF NOT EXISTS candlesticks (
-			event_time       TIMESTAMP WITHOUT TIME ZONE NOT NULL,
 			broker_id        INTEGER                     NOT NULL,
 			symbol_id        INTEGER                     NOT NULL,
 			interval         VARCHAR(4)                  NOT NULL,
@@ -52,7 +49,6 @@ var (
 			low              DECIMAL(20,8)               NOT NULL,
 			close            DECIMAL(20,8)               NOT NULL,
 			volume           DECIMAL(20,8)               NOT NULL,
-			number_of_trades BIGINT                      NOT NULL
 		);
 		SELECT create_hypertable('candlesticks', 'timestamp', if_not_exists => TRUE);
 		SELECT add_retention_policy('candlesticks', INTERVAL '1 day', if_not_exists => TRUE);
@@ -91,9 +87,7 @@ var (
 						MAX(high) AS high,
 						MIN(low) AS low,
 						LAST(close, timestamp) AS close,
-						SUM(volume) AS volume,
-						SUM(number_of_trades) AS number_of_trades,
-						MIN(event_time) AS event_time
+						SUM(volume) AS volume
 					FROM %I
 					GROUP BY time_bucket('%s', timestamp), broker_id, symbol_id
 					WITH NO DATA;
@@ -156,12 +150,23 @@ func NewCandleStickRepository(serviceName string, client *postgres.PostgresClien
 	return &repo
 }
 
-func (r *CandleStickRepositoryImpl) List(ctx context.Context, brokerId, symbolId int32, interval artemisModels.Interval, from, to int64) ([]models.CandleStick, error) {
+func (r *CandleStickRepositoryImpl) List(ctx context.Context, brokerId, symbolId int32, interval artemisModels.Interval, from, to *int64) ([]models.CandleStick, error) {
 	var candlesticks []models.CandleStick
+
+	conditions := []string{`broker_id = $1`, `symbol_id = $2`}
+	args := []any{brokerId, symbolId}
+
+	if from != nil {
+		args = append(args, *from)
+		conditions = append(conditions, fmt.Sprintf(`"timestamp" >= TO_TIMESTAMP($%d)`, len(args)))
+	}
+	if to != nil {
+		args = append(args, *to)
+		conditions = append(conditions, fmt.Sprintf(`"timestamp" <= TO_TIMESTAMP($%d)`, len(args)))
+	}
 
 	query := fmt.Sprintf(`
 		SELECT
-			event_time,
 			timestamp,
 			broker_id,
 			symbol_id,
@@ -169,18 +174,14 @@ func (r *CandleStickRepositoryImpl) List(ctx context.Context, brokerId, symbolId
 			high,
 			low,
 			close,
-			volume,
-			number_of_trades
+			volume
 		FROM candlesticks_%s
-		WHERE "timestamp" >= TO_TIMESTAMP($1)
-			AND "timestamp" <= TO_TIMESTAMP($2)
-			AND broker_id = $3
-			AND symbol_id = $4
+		WHERE %s
 		ORDER BY timestamp ASC
 		LIMIT 1000;
-	`, interval.ParentId)
+	`, interval.ParentId, strings.Join(conditions, " AND "))
 
-	rows, err := r.repo.Client.Query(ctx, query, from, to, brokerId, symbolId)
+	rows, err := r.repo.Client.Query(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -190,7 +191,6 @@ func (r *CandleStickRepositoryImpl) List(ctx context.Context, brokerId, symbolId
 		var candlestick models.CandleStick
 		candlestick.Interval = interval.Id
 		if err := rows.Scan(
-			&candlestick.EventTime,
 			&candlestick.Timestamp,
 			&candlestick.BrokerId,
 			&candlestick.SymbolId,
@@ -199,7 +199,6 @@ func (r *CandleStickRepositoryImpl) List(ctx context.Context, brokerId, symbolId
 			&candlestick.Low,
 			&candlestick.Close,
 			&candlestick.Volume,
-			&candlestick.NumberOfTrades,
 		); err != nil {
 			return nil, err
 		}
@@ -221,41 +220,38 @@ func (r *CandleStickRepositoryImpl) UpsertBatch(ctx context.Context, candles []m
 	}
 
 	// Build parameterized query for batch upsert.
-	// Each row needs 11 parameters; args grows as ($1,$2,...,$11), ($12,...,$22), ...
-	args := make([]any, 0, len(candles)*11)
+	// Each row needs 9 parameters; args grows as ($1,$2,...,$9), ($10,...,$18), ...
+	args := make([]any, 0, len(candles)*9)
 	placeholders := make([]string, 0, len(candles))
 	for i, c := range candles {
-		base := i * 11
+		base := i * 9
 		placeholders = append(placeholders, fmt.Sprintf(
-			"($%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d)",
+			"($%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d)",
 			base+1, base+2, base+3, base+4, base+5,
-			base+6, base+7, base+8, base+9, base+10, base+11,
+			base+6, base+7, base+8, base+9,
 		))
 		args = append(args,
-			c.EventTime, c.BrokerId, c.SymbolId, c.Interval, c.Timestamp,
-			c.Open, c.High, c.Low, c.Close, c.Volume, c.NumberOfTrades,
+			c.BrokerId, c.SymbolId, c.Interval, c.Timestamp,
+			c.Open, c.High, c.Low, c.Close, c.Volume,
 		)
 	}
 
 	query := fmt.Sprintf(`
 		INSERT INTO candlesticks
-			(event_time, broker_id, symbol_id, interval, timestamp, open, high, low, close, volume, number_of_trades)
+			(broker_id, symbol_id, interval, timestamp, open, high, low, close, volume)
 		VALUES %s
 		ON CONFLICT (broker_id, symbol_id, timestamp)
 		DO UPDATE SET
-			open             = EXCLUDED.open,
-			high             = EXCLUDED.high,
-			low              = EXCLUDED.low,
-			close            = EXCLUDED.close,
-			volume           = EXCLUDED.volume,
-			number_of_trades = EXCLUDED.number_of_trades,
-			event_time       = EXCLUDED.event_time
+			open   = EXCLUDED.open,
+			high   = EXCLUDED.high,
+			low    = EXCLUDED.low,
+			close  = EXCLUDED.close,
+			volume = EXCLUDED.volume
 		WHERE
-			candlesticks.close            != EXCLUDED.close
-			OR candlesticks.volume        != EXCLUDED.volume
-			OR candlesticks.high          != EXCLUDED.high
-			OR candlesticks.low           != EXCLUDED.low
-			OR candlesticks.number_of_trades != EXCLUDED.number_of_trades
+			candlesticks.close  != EXCLUDED.close
+			OR candlesticks.volume != EXCLUDED.volume
+			OR candlesticks.high   != EXCLUDED.high
+			OR candlesticks.low    != EXCLUDED.low
 	`, strings.Join(placeholders, ","))
 
 	_, err := r.repo.Client.Exec(ctx, query, args...)

@@ -33,7 +33,6 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 				Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 				Candlesticks: []models.CandleStick{
 					{
-						EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						BrokerId:       1,
 						SymbolId:       1,
 						Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -43,7 +42,6 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 						Low:            49900.0,
 						Close:          50050.0,
 						Volume:         1.5,
-						NumberOfTrades: 100,
 					},
 				},
 				Parameters: models.BacktestParameters{
@@ -300,7 +298,6 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 			Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
 			Candlesticks: []models.CandleStick{
 				{
-					EventTime:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					BrokerId:       1,
 					SymbolId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -310,7 +307,6 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 					Low:            49000.0,
 					Close:          50500.0,
 					Volume:         10.0,
-					NumberOfTrades: 1000,
 				},
 			},
 			Parameters: models.BacktestParameters{

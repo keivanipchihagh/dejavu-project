@@ -9,10 +9,7 @@ import (
 	"github.com/sirupsen/logrus"
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/structpb"
-	"google.golang.org/protobuf/types/known/wrapperspb"
 )
-
-const candleWindow = 200
 
 type Alerting struct {
 	artemis pb.ArtemisServiceClient
@@ -40,7 +37,8 @@ func (a *Alerting) OnCandle(ctx context.Context, cs artemisModels.CandleStick) {
 	a.logger.Debugf("listed %d intervals", len(intervalsResp.Intervals))
 
 	// Get all active alerts
-	alertsResp, err := a.artemis.ListAlerts(ctx, &pb.ListAlertsRequest{Active: wrapperspb.Bool(true)})
+	activeTrue := true
+	alertsResp, err := a.artemis.ListAlerts(ctx, &pb.ListAlertsRequest{Active: &activeTrue})
 	if err != nil {
 		a.logger.WithError(err).Error("failed to list alerts")
 		return
@@ -58,21 +56,17 @@ func (a *Alerting) OnCandle(ctx context.Context, cs artemisModels.CandleStick) {
 				continue
 			}
 			a.logger.Debugf("evaluating alert %s for interval %s", alert.Id, interval.Id)
-			go a.evaluate(ctx, alert, interval.Id, ts, interval.Seconds)
+			go a.evaluate(ctx, alert, interval.Id, ts)
 		}
 	}
 }
 
 // evaluate fetches the candle window, runs the strategy, and fires only the
 // signal whose timestamp matches the current interval boundary.
-func (a *Alerting) evaluate(ctx context.Context, alert *pb.Alert, intervalId string, boundaryTs, secs int64) {
-	from := boundaryTs - int64(candleWindow)*secs
-
+func (a *Alerting) evaluate(ctx context.Context, alert *pb.Alert, intervalId string, timestamp int64) {
 	candlesResp, err := a.artemis.ListCandlesticks(ctx, &pb.ListCandlesticksRequest{
 		CandlestickSelector: &pb.CandlestickSelector{
 			IntervalId: intervalId,
-			From:       from,
-			To:         boundaryTs,
 		},
 	})
 	if err != nil {
@@ -100,7 +94,7 @@ func (a *Alerting) evaluate(ctx context.Context, alert *pb.Alert, intervalId str
 		return
 	}
 	sig := signals.Signals[len(signals.Signals)-1]
-	if sig.Timestamp != boundaryTs {
+	if sig.Timestamp != timestamp {
 		return
 	}
 	a.logger.WithFields(logrus.Fields{

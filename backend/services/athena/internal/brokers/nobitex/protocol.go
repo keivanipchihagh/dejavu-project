@@ -37,8 +37,7 @@ type candle struct {
 // toCandleStick converts the raw payload into the canonical CandleStick.
 func (c candle) toCandleStick(brokerId int32, symbolId int32) models.CandleStick {
 	return models.CandleStick{
-		EventTime: time.Now().UTC(),
-		BrokerId:  brokerId,
+		BrokerId: brokerId,
 		SymbolId:  symbolId,
 		Interval:  interval,
 		Timestamp: time.Unix(c.T, 0).UTC(),

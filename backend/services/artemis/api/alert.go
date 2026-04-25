@@ -95,13 +95,7 @@ func (s *Server) ListAlerts(ctx context.Context, req *pb.ListAlertsRequest) (*pb
 		return &resp, nil
 	}
 
-	var active *bool
-	if req.Active != nil {
-		v := req.Active.Value
-		active = &v
-	}
-
-	alerts, err := s.handler.ListAlerts(ctx, active)
+	alerts, err := s.handler.ListAlerts(ctx, req.Active)
 	if err != nil {
 		s.logger.Errorf("alert list failed: %s", err)
 		return nil, pkg.InternalError
