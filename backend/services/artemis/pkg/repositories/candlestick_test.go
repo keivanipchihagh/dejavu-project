@@ -30,26 +30,26 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 			name: "successful create batch",
 			candles: []models.CandleStick{
 				{
-					BrokerId:       1,
-					SymbolId:       1,
-					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					Interval:       "1m",
-					Open:           50000.0,
-					High:           50100.0,
-					Low:            49900.0,
-					Close:          50050.0,
-					Volume:         1.5,
+					BrokerId:  1,
+					SymbolId:  1,
+					Timestamp: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+					Interval:  "1m",
+					Open:      50000.0,
+					High:      50100.0,
+					Low:       49900.0,
+					Close:     50050.0,
+					Volume:    1.5,
 				},
 				{
-					BrokerId:       1,
-					SymbolId:       1,
-					Timestamp:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
-					Interval:       "1m",
-					Open:           50050.0,
-					High:           50150.0,
-					Low:            50000.0,
-					Close:          50100.0,
-					Volume:         2.0,
+					BrokerId:  1,
+					SymbolId:  1,
+					Timestamp: time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
+					Interval:  "1m",
+					Open:      50050.0,
+					High:      50150.0,
+					Low:       50000.0,
+					Close:     50100.0,
+					Volume:    2.0,
 				},
 			},
 			setupMock: func() {
@@ -64,15 +64,15 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 			name: "create batch with error",
 			candles: []models.CandleStick{
 				{
-					BrokerId:       2,
-					SymbolId:       2,
-					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					Interval:       "5m",
-					Open:           3000.0,
-					High:           3100.0,
-					Low:            2900.0,
-					Close:          3050.0,
-					Volume:         10.0,
+					BrokerId:  2,
+					SymbolId:  2,
+					Timestamp: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+					Interval:  "5m",
+					Open:      3000.0,
+					High:      3100.0,
+					Low:       2900.0,
+					Close:     3050.0,
+					Volume:    10.0,
 				},
 			},
 			setupMock: func() {
@@ -111,6 +111,8 @@ func TestCandleStickRepositoryImpl_CreateBatch(t *testing.T) {
 	}
 }
 
+func ptrInt64(v int64) *int64 { return &v }
+
 func TestCandleStickRepositoryImpl_List(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -118,13 +120,16 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 	mockRepo := NewMockCandleStickRepository(ctrl)
 	ctx := context.Background()
 
+	from := ptrInt64
+	to := ptrInt64
+
 	tests := []struct {
 		name      string
 		brokerId  int32
 		symbolId  int32
 		interval  artemisModels.Interval
-		from      int64
-		to        int64
+		from      *int64
+		to        *int64
 		setupMock func()
 		want      []models.CandleStick
 		wantErr   bool
@@ -134,60 +139,60 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			brokerId: 1,
 			symbolId: 1,
 			interval: artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"},
-			from:     1672574400,
-			to:       1672578000,
+			from:     from(1672574400),
+			to:       to(1672578000),
 			setupMock: func() {
 				expectedCandlesticks := []models.CandleStick{
 					{
-						BrokerId:       1,
-						SymbolId:       1,
-						Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-						Interval:       "1m",
-						Open:           50000.0,
-						High:           50100.0,
-						Low:            49900.0,
-						Close:          50050.0,
-						Volume:         1.5,
+						BrokerId:  1,
+						SymbolId:  1,
+						Timestamp: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+						Interval:  "1m",
+						Open:      50000.0,
+						High:      50100.0,
+						Low:       49900.0,
+						Close:     50050.0,
+						Volume:    1.5,
 					},
 					{
-						BrokerId:       1,
-						SymbolId:       1,
-						Timestamp:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
-						Interval:       "1m",
-						Open:           50050.0,
-						High:           50150.0,
-						Low:            50000.0,
-						Close:          50100.0,
-						Volume:         2.0,
+						BrokerId:  1,
+						SymbolId:  1,
+						Timestamp: time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
+						Interval:  "1m",
+						Open:      50050.0,
+						High:      50150.0,
+						Low:       50000.0,
+						Close:     50100.0,
+						Volume:    2.0,
 					},
 				}
 				mockRepo.EXPECT().
-					List(ctx, int32(1), int32(1), artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}, int64(1672574400), int64(1672578000)).
+					List(ctx, 1, 1, artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}, from(1672574400), to(1672578000)).
 					Return(expectedCandlesticks, nil).
 					Times(1)
 			},
 			want: []models.CandleStick{
 				{
-					BrokerId:       1,
-					SymbolId:       1,
-					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					Interval:       "1m",
-					Open:           50000.0,
-					High:           50100.0,
-					Low:            49900.0,
-					Close:          50050.0,
-					Volume:         1.5,
+					BrokerId:  1,
+					SymbolId:  1,
+					Timestamp: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+					Interval:  "1m",
+					Open:      50000.0,
+					High:      50100.0,
+					Low:       49900.0,
+					Close:     50050.0,
+					Volume:    1.5,
 				},
 				{
-					BrokerId:       1,
-					SymbolId:       1,
-					Timestamp:      time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
-					Interval:       "1m",
-					Open:           50050.0,
-					High:           50150.0,
-					Low:            50000.0,
-					Close:          50100.0,
-					Volume:         2.0,
+					BrokerId:  1,
+					SymbolId:  1,
+					Timestamp: time.Date(2023, 1, 1, 12, 1, 0, 0, time.UTC),
+					Interval:  "1m",
+					Open:      50050.0,
+					High:      50150.0,
+					Low:       50000.0,
+					Close:     50100.0,
+					Volume:    2.0,
 				},
 			},
 			wantErr: false,
@@ -197,11 +202,11 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			brokerId: 2,
 			symbolId: 2,
 			interval: artemisModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"},
-			from:     1672574400,
-			to:       1672578000,
+			from:     from(1672574400),
+			to:       to(1672578000),
 			setupMock: func() {
 				mockRepo.EXPECT().
-					List(ctx, int32(2), int32(2), artemisModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"}, int64(1672574400), int64(1672578000)).
+					List(ctx, int32(2), int32(2), artemisModels.Interval{Id: "5m", Name: "5 Minutes", ParentId: "5m"}, from(1672574400), to(1672578000)).
 					Return([]models.CandleStick{}, nil).
 					Times(1)
 			},
@@ -213,11 +218,11 @@ func TestCandleStickRepositoryImpl_List(t *testing.T) {
 			brokerId: 3,
 			symbolId: 3,
 			interval: artemisModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"},
-			from:     1672574400,
-			to:       1672578000,
+			from:     from(1672574400),
+			to:       to(1672578000),
 			setupMock: func() {
 				mockRepo.EXPECT().
-					List(ctx, int32(3), int32(3), artemisModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"}, int64(1672574400), int64(1672578000)).
+					List(ctx, int32(3), int32(3), artemisModels.Interval{Id: "15m", Name: "15 Minutes", ParentId: "15m"}, from(1672574400), to(1672578000)).
 					Return(nil, errors.New("database query error")).
 					Times(1)
 			},
@@ -253,15 +258,15 @@ func TestCandleStickRepositoryImpl_Integration(t *testing.T) {
 	t.Run("complete workflow", func(t *testing.T) {
 		candlesticks := []models.CandleStick{
 			{
-				BrokerId:       1,
-				SymbolId:       1,
-				Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-				Interval:       "1h",
-				Open:           50000.0,
-				High:           51000.0,
-				Low:            49000.0,
-				Close:          50500.0,
-				Volume:         100.0,
+				BrokerId:  1,
+				SymbolId:  1,
+				Timestamp: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+				Interval:  "1h",
+				Open:      50000.0,
+				High:      51000.0,
+				Low:       49000.0,
+				Close:     50500.0,
+				Volume:    100.0,
 			},
 		}
 
@@ -273,7 +278,7 @@ func TestCandleStickRepositoryImpl_Integration(t *testing.T) {
 				Return(nil).
 				Times(1),
 			mockRepo.EXPECT().
-				List(ctx, int32(1), int32(1), interval, int64(1672574400), int64(1672578000)).
+				List(ctx, 1, 1, interval, ptrInt64(1672574400), ptrInt64(1672578000)).
 				Return(candlesticks, nil).
 				Times(1),
 		)
@@ -281,7 +286,7 @@ func TestCandleStickRepositoryImpl_Integration(t *testing.T) {
 		err := mockRepo.CreateBatch(ctx, candlesticks)
 		require.NoError(t, err)
 
-		retrievedCandlesticks, err := mockRepo.List(ctx, int32(1), int32(1), interval, 1672574400, 1672578000)
+		retrievedCandlesticks, err := mockRepo.List(ctx, 1, 1, interval, ptrInt64(1672574400), ptrInt64(1672578000))
 		require.NoError(t, err)
 		assert.Len(t, retrievedCandlesticks, 1)
 		assert.Equal(t, candlesticks[0], retrievedCandlesticks[0])
@@ -299,15 +304,15 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 		var largeBatch []models.CandleStick
 		for i := range 1000 {
 			largeBatch = append(largeBatch, models.CandleStick{
-				BrokerId:       1,
-				SymbolId:       1,
-				Timestamp:      time.Date(2023, 1, 1, 12, i/60, i%60, 0, time.UTC),
-				Interval:       "1m",
-				Open:           50000.0 + float64(i),
-				High:           50100.0 + float64(i),
-				Low:            49900.0 + float64(i),
-				Close:          50050.0 + float64(i),
-				Volume:         1.0 + float64(i)/1000,
+				BrokerId:  1,
+				SymbolId:  1,
+				Timestamp: time.Date(2023, 1, 1, 12, i/60, i%60, 0, time.UTC),
+				Interval:  "1m",
+				Open:      50000.0 + float64(i),
+				High:      50100.0 + float64(i),
+				Low:       49900.0 + float64(i),
+				Close:     50050.0 + float64(i),
+				Volume:    1.0 + float64(i)/1000,
 			})
 		}
 
@@ -331,11 +336,11 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 		for _, interval := range intervals {
 			t.Run("interval_"+interval.Id, func(t *testing.T) {
 				mockRepo.EXPECT().
-					List(ctx, int32(1), int32(1), interval, int64(1672574400), int64(1672578000)).
+					List(ctx, 1, 1, interval, ptrInt64(1672574400), ptrInt64(1672578000)).
 					Return([]models.CandleStick{}, nil).
 					Times(1)
 
-				_, err := mockRepo.List(ctx, int32(1), int32(1), interval, 1672574400, 1672578000)
+				_, err := mockRepo.List(ctx, 1, 1, interval, ptrInt64(1672574400), ptrInt64(1672578000))
 				assert.NoError(t, err)
 			})
 		}
@@ -349,11 +354,11 @@ func TestCandleStickRepositoryImpl_EdgeCases(t *testing.T) {
 		for _, p := range pairs {
 			interval := artemisModels.Interval{Id: "1m", Name: "1 Minute", ParentId: "1m"}
 			mockRepo.EXPECT().
-				List(ctx, p.brokerId, p.symbolId, interval, int64(1672574400), int64(1672578000)).
+				List(ctx, p.brokerId, p.symbolId, interval, ptrInt64(1672574400), ptrInt64(1672578000)).
 				Return([]models.CandleStick{}, nil).
 				Times(1)
 
-			_, err := mockRepo.List(ctx, p.brokerId, p.symbolId, interval, 1672574400, 1672578000)
+			_, err := mockRepo.List(ctx, p.brokerId, p.symbolId, interval, ptrInt64(1672574400), ptrInt64(1672578000))
 			assert.NoError(t, err)
 		}
 	})

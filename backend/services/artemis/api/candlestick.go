@@ -10,6 +10,11 @@ import (
 	"github.com/samber/lo"
 )
 
+// candlestickCacheTTL is intentionally shorter than the 1m minimum interval —
+// the goal is burst absorption (multiple alerts hitting the same candle window
+// within seconds), not full-interval deduplication.
+const candlestickCacheTTL = 30 * time.Second
+
 // candlestickModelToProto converts candlestick model to proto
 func candlestickModelToProto(candlestick models.CandleStick) *pb.Candlestick {
 	return &pb.Candlestick{
@@ -62,12 +67,20 @@ func candlestickProtosToModels(candlesticks []*pb.Candlestick) []models.CandleSt
 
 // ListCandlesticks returns a list of candlesticks
 func (s *Server) ListCandlesticks(ctx context.Context, req *pb.ListCandlesticksRequest) (*pb.ListCandlesticksResponse, error) {
-	candlesticks, err := s.handler.ListCandlesticks(ctx, req.CandlestickSelector)
+	selector := req.CandlestickSelector
+	key := s.cacheKey("candlesticks", string(selector.BrokerId), string(selector.SymbolId), string(selector.IntervalId))
+	var resp pb.ListCandlesticksResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
+	candlesticks, err := s.handler.ListCandlesticks(ctx, selector)
 	if err != nil {
 		s.logger.Errorf("candlestick list failed: %s", err)
 		return nil, pkg.InternalError
 	}
-	return &pb.ListCandlesticksResponse{
-		Candlesticks: candlestickModelsToProto(candlesticks),
-	}, nil
+
+	resp = pb.ListCandlesticksResponse{Candlesticks: candlestickModelsToProto(candlesticks)}
+	s.cacheSet(ctx, key, &resp, candlestickCacheTTL)
+	return &resp, nil
 }
