@@ -23,6 +23,7 @@ func timeframeModelToProto(t *models.Timeframe) *pb.Timeframe {
 		Name:    t.Name,
 		Seconds: t.Seconds,
 		Enabled: t.Enabled,
+		Group:   t.Group,
 	}
 }
 

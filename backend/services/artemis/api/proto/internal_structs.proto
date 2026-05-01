@@ -194,6 +194,7 @@ message Timeframe {
     string name    = 3;
     int64  seconds = 4;
     bool   enabled = 5;
+    string group   = 6;
 }
 
 message BacktestParameters {

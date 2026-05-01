@@ -30,16 +30,18 @@ var (
 		"name",
 		"seconds",
 		"enabled",
+		`"group"`,
 	}
 	timeframePrimaryKeys = []string{"id"}
 	timeframeTableName   = "timeframes"
 	timeframeTableSchema = `
 		CREATE TABLE IF NOT EXISTS timeframes (
-			id      BIGINT       PRIMARY KEY,
-			acronym VARCHAR(8)   NOT NULL UNIQUE,
-			name    VARCHAR(255) NOT NULL UNIQUE,
-			seconds BIGINT       NOT NULL DEFAULT 0,
-			enabled BOOLEAN      NOT NULL DEFAULT true
+			id        BIGINT       PRIMARY KEY,
+			acronym   VARCHAR(8)   NOT NULL UNIQUE,
+			name      VARCHAR(255) NOT NULL UNIQUE,
+			seconds   BIGINT       NOT NULL DEFAULT 0,
+			enabled   BOOLEAN      NOT NULL DEFAULT true,
+			"group"   VARCHAR(32)  NOT NULL DEFAULT ''
 		);
 	`
 )

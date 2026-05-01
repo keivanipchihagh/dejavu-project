@@ -16,9 +16,10 @@ func GetFieldValue(entity any, fieldName string) any {
 		v = v.Elem()
 	}
 
-	f := v.FieldByName(strcase.ToCamel(fieldName))
+	name := strcase.ToCamel(unquoteColumn(fieldName))
+	f := v.FieldByName(name)
 	if !f.IsValid() {
-		panic(fmt.Sprintf("no such field '%s' in type %s", strcase.ToCamel(fieldName), v.Type().Name()))
+		panic(fmt.Sprintf("no such field '%s' in type %s", name, v.Type().Name()))
 	}
 
 	return f.Interface()
@@ -30,11 +31,22 @@ func GetFieldAddr(entity any, fieldName string) any {
 	if v.Kind() == reflect.Pointer {
 		v = v.Elem()
 	}
-	field := v.FieldByName(strcase.ToCamel(fieldName))
+	field := v.FieldByName(strcase.ToCamel(unquoteColumn(fieldName)))
 	if field.CanAddr() {
 		return field.Addr().Interface()
 	}
 	return nil
+}
+
+// unquoteColumn strips wrapping double quotes from a column name. Postgres
+// reserved words (e.g. "group", "user") have to be quoted in SQL, but the
+// Go struct field still uses the bare identifier — this lets the reflection
+// helpers find the right field for both quoted and unquoted column names.
+func unquoteColumn(col string) string {
+	if len(col) >= 2 && col[0] == '"' && col[len(col)-1] == '"' {
+		return col[1 : len(col)-1]
+	}
+	return col
 }
 
 // GetCallerFuncName returns the name of the function that called the current function
