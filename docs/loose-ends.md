@@ -106,11 +106,9 @@ Shows `9+` per code path; verify the position-absolute pulse-ring overlay still 
 
 *Effort: trivial verify.*
 
-### 16. Sidebar tooltip on the active item
+### 16. ~~Sidebar tooltip on the active item~~ ✅ done
 
-Click an item → it becomes active → hovering the same item re-shows the tooltip, slightly silly because the active state already says what page you're on. Suppress tooltip on the currently-active item.
-
-*Effort: XS.*
+`SidebarItem` uses `useMatch` to detect the active route and passes `label={null}` to `Tooltip` for that item; Tooltip already short-circuits when label is falsy.
 
 ### 17. Mock alert stream fires immediately
 
