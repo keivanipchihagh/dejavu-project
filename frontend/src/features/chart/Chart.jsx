@@ -112,19 +112,24 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
   const dragRef = useRef(null);
 
   // Non-passive wheel listener so we can stop the page from scrolling.
+  // Read pan + visibleCandles.length through refs so the listener
+  // attaches once instead of on every candle tick.
+  const wheelStateRef = useRef({ pan, hasCandles: visibleCandles.length > 0 });
+  wheelStateRef.current = { pan, hasCandles: visibleCandles.length > 0 };
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return undefined;
     const handler = (e) => {
-      if (!visibleCandles.length) return;
+      const { pan: p, hasCandles } = wheelStateRef.current;
+      if (!hasCandles) return;
       e.preventDefault();
       // Horizontal trackpad gestures use deltaX; vertical wheels use deltaY.
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      pan.panBy(-delta * pan.wheelSensitivity);
+      p.panBy(-delta * p.wheelSensitivity);
     };
     el.addEventListener('wheel', handler, { passive: false });
     return () => el.removeEventListener('wheel', handler);
-  }, [visibleCandles.length, pan]);
+  }, []);
 
   const onMouseDownDrag = (e) => {
     if (e.button !== 0) return;

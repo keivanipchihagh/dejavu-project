@@ -54,11 +54,9 @@ Hardcoded user data; no auth flow on the frontend yet.
 
 *Effort: M for full auth, XS to hide.*
 
-### 8. Wheel listener re-attaches on every candle tick
+### 8. ~~Wheel listener re-attaches on every candle tick~~ ✅ done
 
-`features/chart/Chart.jsx`'s non-passive wheel listener depends on `[visibleCandles.length, pan]`. Stable-ref pattern would attach once.
-
-*Effort: XS.*
+`Chart.jsx` now keeps `{ pan, hasCandles }` in a ref written on every render and reads it inside a stable handler. The wheel listener attaches once on mount.
 
 ### 9. `IndicatorDetailModal` and `StrategyDetailModal` are 95% the same code
 
