@@ -1,23 +1,14 @@
 import { Outlet } from 'react-router-dom';
 import Topbar from '../features/topbar/Topbar';
 import Sidebar from '../features/sidebar/Sidebar';
-import AlertsStack from '../features/alerts/AlertsStack';
-import IndicatorsCatalogModal from '../features/indicators/IndicatorsCatalogModal';
-import IndicatorDetailModal from '../features/indicators/IndicatorDetailModal';
-import StrategiesCatalogModal from '../features/strategies/StrategiesCatalogModal';
-import StrategyDetailModal from '../features/strategies/StrategyDetailModal';
 import Workbench from '../features/workbench/Workbench';
-import ToastsStack from '../features/toasts/ToastsStack';
+import AppOverlays from './AppOverlays';
 import styles from './AppLayout.module.css';
 
 /**
- * Persistent app frame: topbar across the full width, sidebar rail on the
- * left, and a single page slot on the right. The alerts stack and the
- * indicator/strategy modals float above everything and are mounted once
- * so they survive route changes.
- *
- * Each modal pair stacks: detail modal renders on top of the matching
- * catalog when both are open.
+ * Persistent app frame: topbar across the full width, sidebar rail on
+ * the left, page slot + bottom workbench on the right. Floating things
+ * (alerts, toasts, modals) live in <AppOverlays />.
  */
 export default function AppLayout() {
   return (
@@ -32,12 +23,7 @@ export default function AppLayout() {
           <Workbench />
         </main>
       </div>
-      <AlertsStack />
-      <ToastsStack />
-      <IndicatorsCatalogModal />
-      <IndicatorDetailModal />
-      <StrategiesCatalogModal />
-      <StrategyDetailModal />
+      <AppOverlays />
     </div>
   );
 }
