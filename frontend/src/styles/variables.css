@@ -62,6 +62,9 @@
   --z-tooltip:  60;
   --z-alerts:   70;
   --z-modal:    80;
+  /* Toasts surface errors from inside modals (e.g. login failure) so
+     they have to render above the modal backdrop. */
+  --z-toast:    90;
 
   /* ---------- Motion ---------- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

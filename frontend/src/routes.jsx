@@ -1,6 +1,11 @@
 /**
- * Single source of truth for the app's route table.
- * The sidebar rail derives nav items from here (those with `nav: true`).
+ * Single source of truth for the app's in-app route table (everything
+ * the user sees AFTER login). The sidebar rail derives nav items from
+ * here (those with `nav: true`).
+ *
+ * `/` is NOT in this table — App.jsx routes it directly:
+ *   - unauthenticated → Landing
+ *   - authenticated   → redirect to /dashboard
  *
  * To add a page later:
  *   1. drop a folder under src/pages/
@@ -17,18 +22,8 @@ import {
 } from './icons';
 
 import Dashboard from './pages/Dashboard/Dashboard';
-import Empty from './pages/Empty';
 
 export const routes = [
-  // Home is intentionally empty — reserved for a future landing page.
-  // The "Dashboard" nav item below is what brings the user to the chart.
-  {
-    path: '/',
-    label: 'Home',
-    element: <Empty />,
-    nav: false,
-    end: true,
-  },
   {
     path: '/dashboard',
     label: 'Dashboard',

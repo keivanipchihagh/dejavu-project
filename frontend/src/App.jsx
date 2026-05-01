@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { queryClient } from './lib/queryClient';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -43,6 +43,10 @@ function AuthRoutes() {
     <AppProviders>
       <Routes>
         <Route element={<AppLayout />}>
+          {/* `/` is the landing page for logged-out users; logged-in
+              users get bounced to /dashboard so the landing UI is never
+              visible from inside the app. */}
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
           {routes.map((r) => (
             <Route key={r.path} path={r.path} element={r.element} />
           ))}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Modal from '../../components/Modal/Modal';
 import { UserIcon } from '../../icons';
 import { useAuth } from '../../context/AuthContext';
@@ -22,6 +23,7 @@ export default function AuthModal({ mode, onClose, onSwitchMode }) {
 
   const { login, register } = useAuth();
   const { pushToast } = useToasts();
+  const navigate = useNavigate();
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -57,6 +59,10 @@ export default function AuthModal({ mode, onClose, onSwitchMode }) {
       } else {
         await login(email.trim(), password);
       }
+      // Always land on /dashboard after a successful login/register so
+      // the user starts inside the app proper, regardless of which URL
+      // the landing page was originally served at.
+      navigate('/dashboard', { replace: true });
       onClose();
     } catch (err) {
       // Surface the backend's message verbatim — it knows whether

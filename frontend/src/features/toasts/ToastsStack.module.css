@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column-reverse;  /* newest visually on top */
   gap: var(--sp-3);
-  z-index: var(--z-alerts);
+  z-index: var(--z-toast);
   width: 320px;
   max-width: calc(100vw - var(--sp-9));
   pointer-events: none;
