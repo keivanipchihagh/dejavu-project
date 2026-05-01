@@ -1,0 +1,169 @@
+/**
+ * Normalizers that convert artemis proto-shaped JSON into the flat
+ * shape the frontend already uses everywhere.
+ *
+ * Why both layers? The proto's `Parameter` uses a oneof for the default
+ * (default_int / default_float / default_bool / default_string), which
+ * comes through as separate camelCase keys on the wire. The UI just
+ * wants `param.default` regardless of type.
+ */
+
+/** Map proto ParameterType enum values to the frontend's existing strings. */
+const PARAM_TYPES = {
+  PARAMETER_TYPE_UNSPECIFIED: 'PARAMETER_INT',
+  PARAMETER_INT:    'PARAMETER_INT',
+  PARAMETER_FLOAT:  'PARAMETER_FLOAT',
+  PARAMETER_BOOL:   'PARAMETER_BOOL',
+  PARAMETER_SELECT: 'PARAMETER_SELECT',
+};
+
+function pickDefault(p) {
+  if (p.defaultInt    !== undefined) return p.defaultInt;
+  if (p.defaultFloat  !== undefined) return p.defaultFloat;
+  if (p.defaultBool   !== undefined) return p.defaultBool;
+  if (p.defaultString !== undefined) return p.defaultString;
+  return null;
+}
+
+export function normalizeParameter(p) {
+  return {
+    name: p.name,
+    type: PARAM_TYPES[p.type] || 'PARAMETER_INT',
+    options: p.options || [],
+    numeric: p.numeric
+      ? { min: p.numeric.min ?? 0, max: p.numeric.max ?? 0, step: p.numeric.step ?? 1 }
+      : null,
+    default: pickDefault(p),
+  };
+}
+
+export function normalizeIndicator(i) {
+  if (!i) return null;
+  return {
+    id: i.id,
+    name: i.name,
+    acronym: i.acronym,
+    description: i.description ?? '',
+    category: i.category ?? '',
+    tags: i.tags ?? [],
+    parameters: (i.parameters ?? []).map(normalizeParameter),
+  };
+}
+
+/**
+ * Convert a proto-shaped Backtest (as returned by /backtests/list and
+ * /backtests/get/:id) into the flat shape the workbench renders.
+ *
+ *   - timestamps: proto sends seconds, frontend uses ms
+ *   - positions[] → trades[] (one trade per round-trip)
+ *   - synthesizes an equity curve from the trade pnl sequence (backend
+ *     does not ship one yet)
+ *
+ * Optional fallback fields (broker/market/timeframe) come from the
+ * caller — the proto's BacktestParameters doesn't carry them.
+ */
+export function normalizeBacktest(raw, fallback = {}) {
+  if (!raw) return null;
+  const params = raw.backtestParameters ?? {};
+  const strategy = params.strategy ?? {};
+  const capital = Number(params.capital ?? 0);
+
+  const trades = (raw.positions ?? [])
+    .map((p, i) => positionToTrade(p, i))
+    .filter(Boolean);
+
+  // Equity curve: capital + cumulative pnl after each trade.
+  const equity = [capital];
+  let running = capital;
+  for (const t of trades) {
+    running += t.pnl;
+    equity.push(running);
+  }
+
+  const m = raw.metrics ?? {};
+  return {
+    id: raw.id,
+    createdAt: secondsToMs(raw.createdAt),
+    source: 'remote',
+    config: {
+      strategyId: strategy.id || '',
+      strategyAcronym: strategy.acronym || '—',
+      strategyName: strategy.name || strategy.id || 'Strategy',
+      capital,
+      commissionPct: Number(params.commissionPtc ?? 0) * 100,
+      slippagePct: Number(params.slippage ?? 0) * 100,
+      riskPerTrade: Number(params.riskPerTrade ?? 0),
+      broker: fallback.broker ?? null,
+      market: fallback.market ?? null,
+      timeframe: fallback.timeframe ?? null,
+    },
+    trades,
+    metrics: {
+      totalTrades:    Number(m.totalTrades ?? trades.length),
+      winningTrades:  Number(m.winningTrades ?? 0),
+      losingTrades:   Number(m.losingTrades ?? 0),
+      winRate:        normalizeRate(m.winRate),
+      totalPnl:       Number(m.totalPnl ?? 0),
+      totalReturn:    Number(m.totalReturn ?? 0),
+      avgTradePnl:    Number(m.avgTradePnl ?? 0),
+      profitFactor:   Number(m.profitFactor ?? 0),
+      largestWin:     Number(m.largestWin ?? 0),
+      largestLoss:    Number(m.largestLoss ?? 0),
+      maxDrawdown:    Number(m.maxDrawdown ?? 0),
+    },
+    equity,
+  };
+}
+
+function secondsToMs(v) {
+  // proto int64 may arrive as a string in JSON; coerce.
+  const n = typeof v === 'string' ? Number(v) : v;
+  if (!Number.isFinite(n) || n <= 0) return Date.now();
+  // Heuristic: treat values clearly below year-3000-in-ms as seconds.
+  return n < 1e12 ? n * 1000 : n;
+}
+
+/** Some backends return win rate as 0–1, others as 0–100. Normalize to 0–1. */
+function normalizeRate(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return 0;
+  return n > 1 ? n / 100 : n;
+}
+
+function positionToTrade(p, i) {
+  if (!p) return null;
+  const entry = p.entryOrder ?? {};
+  const exit = p.exitOrder ?? {};
+  const side = entry.side === 'ORDER_SIDE_SELL' ? 'SELL' : 'BUY';
+  return {
+    id: p.id || `t-${i + 1}`,
+    side,
+    entryAt:    secondsToMs(p.openedAt ?? entry.filledAt ?? entry.createdAt),
+    entryPrice: Number(entry.price ?? 0),
+    exitAt:     secondsToMs(p.closedAt ?? exit.filledAt ?? exit.createdAt),
+    exitPrice:  Number(exit.price ?? 0),
+    qty:        Math.abs(Number(entry.quantity ?? 0)),
+    pnl:        Number(p.pnl ?? 0),
+    pnlPct:     Number(p.pnlPct ?? 0),
+    commission: 0,
+  };
+}
+
+export function normalizeStrategy(s) {
+  if (!s) return null;
+  return {
+    id: s.id,
+    name: s.name,
+    acronym: s.acronym,
+    description: s.description ?? '',
+    category: s.category ?? '',
+    tags: s.tags ?? [],
+    parameters: (s.parameters ?? []).map(normalizeParameter),
+    // Strategy proto carries an embedded Indicator. We only need a few
+    // fields for display in the chart legend / detail modal.
+    indicator: s.indicator
+      ? { id: s.indicator.id, name: s.indicator.name, acronym: s.indicator.acronym }
+      : null,
+    indicatorAcronym: s.indicator?.acronym ?? '—',
+  };
+}

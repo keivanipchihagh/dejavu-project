@@ -1,0 +1,98 @@
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto;
+  align-items: center;
+  gap: var(--sp-3);
+  background: var(--c-bg-elev-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-4);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform var(--dur-fast) var(--ease-soft),
+    box-shadow var(--dur-fast) var(--ease-soft),
+    border-color var(--dur-fast) var(--ease-soft);
+  animation: slideInRight var(--dur-slow) var(--ease-out);
+}
+.card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--c-border-strong);
+}
+
+/* side accent rail */
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+.buy::before  { background: var(--c-up); }
+.sell::before { background: var(--c-down); }
+
+.sideTag {
+  font-size: 9px;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+}
+.buy  .sideTag { color: var(--c-up);   background: var(--c-up-soft); }
+.sell .sideTag { color: var(--c-down); background: var(--c-down-soft); }
+
+.strategy {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+.symbol {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.price {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+  letter-spacing: -0.01em;
+}
+
+.closeBtn {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-xs);
+  color: var(--c-text-subtle);
+  transition: color var(--dur-fast) var(--ease-soft), background var(--dur-fast) var(--ease-soft);
+}
+.closeBtn:hover { color: var(--c-text); background: var(--c-bg-hover); }
+
+.timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  /* The drain bar is purely a layout / time-remaining cue; we keep it
+     accent-colored regardless of side so it doesn't conflict with the
+     candle/up/down semantics on the rest of the chart. */
+  background: var(--c-accent);
+  transform-origin: left;
+  animation: drain linear forwards;
+}
+
+@keyframes drain {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}

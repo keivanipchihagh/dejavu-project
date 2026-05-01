@@ -1,0 +1,79 @@
+.trigger {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-pill);
+  background: var(--c-bg-elev-3);
+  border: 1px solid var(--c-border);
+  transition: border-color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
+}
+.trigger:hover { border-color: var(--c-accent); }
+.trigger:active { transform: scale(0.96); }
+
+.avatar {
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  color: var(--c-accent);
+  letter-spacing: 0.04em;
+}
+
+.menu { display: flex; flex-direction: column; gap: var(--sp-3); }
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--c-divider);
+}
+.profileAvatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  flex-shrink: 0;
+}
+.profileMeta { display: flex; flex-direction: column; min-width: 0; }
+.profileName { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--c-text); }
+.profileEmail {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--c-divider);
+}
+.section:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-3);
+  border-radius: var(--r-xs);
+  font-size: var(--fs-sm);
+  color: var(--c-text);
+  text-align: left;
+  width: 100%;
+  transition: background var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);
+}
+.row:hover { background: var(--c-bg-hover); }
+.rowIcon { color: var(--c-text-muted); }
+.row:hover .rowIcon { color: var(--c-text); }
+
+.rowDestructive { color: var(--c-down); }
+.rowDestructive .rowIcon { color: var(--c-down); }
+.rowDestructive:hover { background: var(--c-down-soft); }
+.rowDestructive:hover .rowIcon { color: var(--c-down); }

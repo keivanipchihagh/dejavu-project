@@ -1,0 +1,135 @@
+/**
+ * Thin fetch wrapper for the artemis HTTP API.
+ *
+ * The base path is provided at build time via VITE_API_BASE (defaults to
+ * "/api/v1"). In production the Node server on the same origin proxies
+ * "/api" to artemis, so relative URLs work both locally and in container.
+ */
+
+const BASE = (import.meta.env?.VITE_API_BASE || '/api/v1').replace(/\/$/, '');
+
+export class ApiError extends Error {
+  constructor(message, { status, body } = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.body = body;
+  }
+}
+
+async function request(path, { method = 'GET', body, signal } = {}) {
+  const url = `${BASE}${path}`;
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      signal,
+      headers: body ? { 'content-type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    throw new ApiError('network error', { status: 0 });
+  }
+
+  let payload = null;
+  const text = await res.text();
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = text;
+    }
+  }
+
+  if (!res.ok) {
+    throw new ApiError(`${method} ${path} → ${res.status}`, { status: res.status, body: payload });
+  }
+  return payload ?? {};
+}
+
+/* ---------- Indicators ---------- */
+
+/**
+ * GET /indicators/list — returns summaries: {id, name, acronym, category, tags}
+ * Description and parameters are omitted (need a Get call).
+ */
+export function listIndicators(signal) {
+  return request('/indicators/list', { signal }).then((r) => r.indicators ?? []);
+}
+
+/** GET /indicators/get/{id} — returns full indicator including parameters. */
+export function getIndicator(id, signal) {
+  return request(`/indicators/get/${encodeURIComponent(id)}`, { signal })
+    .then((r) => r.indicator);
+}
+
+/* ---------- Strategies ---------- */
+
+export function listStrategies(signal) {
+  return request('/strategies/list', { signal }).then((r) => r.strategies ?? []);
+}
+
+export function getStrategy(id, signal) {
+  return request(`/strategies/get/${encodeURIComponent(id)}`, { signal })
+    .then((r) => r.strategy);
+}
+
+/* ---------- Brokers ---------- */
+
+/**
+ * GET /brokers/list — returns enabled brokers as { id, name }.
+ */
+export function listBrokers(signal) {
+  return request('/brokers/list', { signal }).then((r) => r.brokers ?? []);
+}
+
+/* ---------- Markets ---------- */
+
+/**
+ * GET /markets/list — returns enabled markets as
+ *   { id, brokerId, symbol, base, enabled }.
+ *
+ * The broker name lives on /brokers/list — the caller joins by brokerId.
+ */
+export function listMarkets(signal) {
+  return request('/markets/list', { signal }).then((r) => r.markets ?? []);
+}
+
+/* ---------- Timeframes ---------- */
+
+/**
+ * GET /timeframes/list — returns all enabled timeframes
+ *   { id: int32, acronym: "1m", name: "1 Minute", seconds: int64, enabled: bool }
+ */
+export function listTimeframes(signal) {
+  return request('/timeframes/list', { signal }).then((r) => r.timeframes ?? []);
+}
+
+/* ---------- Backtests ---------- */
+
+/**
+ * GET /backtests/list — returns all past runs as full Backtest records
+ * (signals, positions, metrics, parameters). No paging on the backend
+ * yet, so we render whatever comes back.
+ */
+export function listBacktests(signal) {
+  return request('/backtests/list', { signal }).then((r) => r.backtests ?? []);
+}
+
+/** GET /backtests/get/:id — full result for a single run. */
+export function getBacktest(id, signal) {
+  return request(`/backtests/get/${encodeURIComponent(id)}`, { signal })
+    .then((r) => r.backtest);
+}
+
+/** DELETE /backtests/{id}. Returns empty object on success; throws ApiError otherwise. */
+export function deleteBacktest(id, signal) {
+  return request(`/backtests/${encodeURIComponent(id)}`, { method: 'DELETE', signal });
+}
+
+/* ---------- Health ---------- */
+
+export function health(signal) {
+  return request('/health', { signal });
+}

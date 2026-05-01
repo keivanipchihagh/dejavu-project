@@ -1,0 +1,100 @@
+.panel {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-bg-elev-1);
+  border-top: 1px solid var(--c-border);
+  position: relative;
+  transition: height var(--dur-base) var(--ease-out);
+}
+
+.panelClosed {
+  /* no transition jitter on the resize handle when collapsed */
+}
+
+.resizeHandle {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: ns-resize;
+  z-index: 2;
+}
+.resizeHandle:hover {
+  background: linear-gradient(to bottom, transparent 40%, var(--c-accent) 40%, var(--c-accent) 60%, transparent 60%);
+  opacity: 0.5;
+}
+
+.bar {
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 0 var(--sp-3);
+  border-bottom: 1px solid var(--c-divider);
+}
+
+.tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  height: 100%;
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 var(--sp-5);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--c-text-muted);
+  letter-spacing: -0.01em;
+  transition: color var(--dur-fast) var(--ease-soft), background var(--dur-fast) var(--ease-soft);
+}
+.tab:hover { color: var(--c-text); background: var(--c-bg-hover); }
+.tabActive {
+  color: var(--c-text);
+}
+.tabActive::after {
+  content: '';
+  position: absolute;
+  left: var(--sp-3);
+  right: var(--sp-3);
+  bottom: -1px;
+  height: 2px;
+  background: var(--c-accent);
+  border-radius: 2px;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  color: var(--c-text-muted);
+  transition: color var(--dur-fast) var(--ease-soft), background var(--dur-fast) var(--ease-soft);
+  border-radius: var(--r-xs);
+  margin: 4px 0;
+}
+.toggle:hover { color: var(--c-text); background: var(--c-bg-hover); }
+.toggle svg { transition: transform var(--dur-base) var(--ease-out); }
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-bg);
+}
+
+.placeholder {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-sm);
+  color: var(--c-text-subtle);
+}

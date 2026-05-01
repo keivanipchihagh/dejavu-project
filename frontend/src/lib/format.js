@@ -1,0 +1,61 @@
+/**
+ * Formatting helpers for prices, percentages and timestamps.
+ * Trading UI rule: prices use the symbol's natural precision; percentages
+ * always carry a sign so direction reads at a glance.
+ */
+
+export function formatPrice(value, { precision = 2, currency = 'USDT' } = {}) {
+  if (value == null || Number.isNaN(value)) return '—';
+  const n = Number(value);
+  return `${n.toLocaleString('en-US', {
+    minimumFractionDigits: precision,
+    maximumFractionDigits: precision,
+  })} ${currency}`;
+}
+
+export function formatNumber(value, precision = 2) {
+  if (value == null || Number.isNaN(value)) return '—';
+  return Number(value).toLocaleString('en-US', {
+    minimumFractionDigits: precision,
+    maximumFractionDigits: precision,
+  });
+}
+
+export function formatPercent(value, precision = 2) {
+  if (value == null || Number.isNaN(value)) return '—';
+  const n = Number(value);
+  const sign = n > 0 ? '+' : '';
+  return `${sign}${n.toFixed(precision)}%`;
+}
+
+/**
+ * Pick a sensible price precision for a given price magnitude.
+ * Big assets (BTC) → 2 decimals; small ones (SHIB) → up to 8.
+ */
+export function pickPrecision(price) {
+  const n = Math.abs(Number(price) || 0);
+  if (n >= 100) return 2;
+  if (n >= 1) return 3;
+  if (n >= 0.01) return 5;
+  return 8;
+}
+
+export function formatRelativeTime(timestampMs) {
+  if (!timestampMs) return '';
+  const diff = Date.now() - timestampMs;
+  if (diff < 5_000) return 'just now';
+  if (diff < 60_000) return `${Math.round(diff / 1000)}s ago`;
+  if (diff < 3_600_000) return `${Math.round(diff / 60_000)}m ago`;
+  if (diff < 86_400_000) return `${Math.round(diff / 3_600_000)}h ago`;
+  return `${Math.round(diff / 86_400_000)}d ago`;
+}
+
+export function formatTime(timestampMs) {
+  if (!timestampMs) return '';
+  return new Date(timestampMs).toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+}

@@ -1,0 +1,86 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 26px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--c-bg-elev-2);
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  transition:
+    background var(--dur-fast) var(--ease-soft),
+    border-color var(--dur-fast) var(--ease-soft),
+    box-shadow var(--dur-fast) var(--ease-soft);
+}
+.trigger:hover { border-color: var(--c-border-strong); background: var(--c-bg-elev-3); }
+.triggerOpen { border-color: var(--c-accent); box-shadow: var(--ring); }
+
+.symbolName {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--c-text);
+  letter-spacing: -0.01em;
+}
+
+.chevron { color: var(--c-text-subtle); }
+
+.empty {
+  padding: var(--sp-5) var(--sp-4);
+  font-size: var(--fs-xs);
+  color: var(--c-text-subtle);
+  text-align: center;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow-y: auto;
+  margin: calc(var(--sp-3) * -1);  /* let groups span full panel width */
+}
+
+.group + .group { border-top: 1px solid var(--c-divider); }
+
+.groupHeader {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--c-text-subtle);
+  padding: var(--sp-3) var(--sp-4) var(--sp-1);
+  font-weight: var(--fw-semibold);
+}
+
+.list { display: flex; flex-direction: column; padding: 0 var(--sp-2) var(--sp-2); }
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 5px var(--sp-3);
+  border-radius: var(--r-xs);
+  width: 100%;
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease-soft);
+}
+.row:hover { background: var(--c-bg-hover); }
+.rowActive { background: var(--c-accent-soft); }
+.rowActive .rowSymbol { color: var(--c-accent); }
+
+.rowSymbol {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--c-text);
+  letter-spacing: -0.01em;
+}
+
+.rowPrice {
+  font-size: var(--fs-2xs);
+  color: var(--c-text-muted);
+}
+
+.check { color: var(--c-accent); }

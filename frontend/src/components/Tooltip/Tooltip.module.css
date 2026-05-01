@@ -1,0 +1,61 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.bubble {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  background: var(--c-bg-elev-3);
+  color: var(--c-text);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  padding: 4px 8px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  box-shadow: var(--shadow-md);
+  z-index: var(--z-tooltip);
+  opacity: 0;
+  transform: translate(0, 0) scale(0.96);
+  transition: opacity var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
+}
+
+.wrap:hover .bubble {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+/* When the trigger is being clicked, suppress the tooltip so it doesn't
+   "stick" while the cursor is still over the (now-active) target. */
+.wrap:active .bubble {
+  opacity: 0;
+  transition: none;
+}
+
+.wrap[data-placement='right'] .bubble {
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translate(-4px, -50%) scale(0.96);
+}
+.wrap[data-placement='right']:hover .bubble {
+  transform: translate(0, -50%) scale(1);
+}
+
+.wrap[data-placement='bottom'] .bubble {
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, -4px) scale(0.96);
+}
+.wrap[data-placement='bottom']:hover .bubble {
+  transform: translate(-50%, 0) scale(1);
+}
+
+.wrap[data-placement='left'] .bubble {
+  top: 50%;
+  right: calc(100% + 8px);
+  transform: translate(4px, -50%) scale(0.96);
+}
+.wrap[data-placement='left']:hover .bubble {
+  transform: translate(0, -50%) scale(1);
+}

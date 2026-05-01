@@ -1,0 +1,32 @@
+.btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  color: var(--c-text-muted);
+  transition: background var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);
+}
+.btn:hover { background: var(--c-bg-hover); color: var(--c-text); }
+
+.iconWrap {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+.iconSlot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+  transition:
+    opacity var(--dur-base) var(--ease-soft),
+    transform var(--dur-base) var(--ease-soft);
+}
+.iconSlot[data-active='true'] {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}

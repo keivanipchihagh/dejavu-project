@@ -10,7 +10,7 @@ const apiTarget = process.env.API_UPSTREAM ?? "http://artemis:80";
 
 const app = express();
 
-// Do not mount at "/api" with app.use("/api", ...): Express strips the mount path from req.url,
+// Do NOT mount at "/api" with app.use("/api", ...): Express strips the mount path from req.url,
 // so the proxy would forward /v1/indicators/list instead of /api/v1/indicators/list and Artemis returns 404.
 app.use(
   createProxyMiddleware({

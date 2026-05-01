@@ -1,0 +1,66 @@
+.rail {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--c-bg-elev-1);
+  border-right: 1px solid var(--c-border);
+  padding: var(--sp-4) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  z-index: var(--z-sidebar);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  width: 100%;
+}
+
+.list > li {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-md);
+  color: var(--c-text-muted);
+  transition:
+    background var(--dur-fast) var(--ease-soft),
+    color var(--dur-fast) var(--ease-soft),
+    transform var(--dur-fast) var(--ease-soft);
+}
+
+.link:hover {
+  background: var(--c-bg-hover);
+  color: var(--c-text);
+}
+.link:active { transform: scale(0.95); }
+
+.indicator {
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%) scaleY(0);
+  width: 3px;
+  height: 18px;
+  border-radius: var(--r-pill);
+  background: var(--c-accent);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.linkActive {
+  color: var(--c-accent);
+  background: var(--c-accent-soft);
+}
+.linkActive .indicator {
+  transform: translateY(-50%) scaleY(1);
+}

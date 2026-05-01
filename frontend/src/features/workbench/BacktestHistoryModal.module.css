@@ -1,0 +1,154 @@
+.empty {
+  text-align: center;
+  padding: var(--sp-9);
+  color: var(--c-text-subtle);
+  font-size: var(--fs-sm);
+}
+
+.localTag {
+  margin-left: 6px;
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--c-accent);
+  background: var(--c-accent-soft);
+}
+
+/* The wrap pulls the table flush to the modal's body padding edges so
+   the rows stretch the full modal width. */
+.tableWrap {
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(var(--sp-7) * -1);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.row {
+  display: grid;
+  grid-template-columns:
+    32px              /* # */
+    minmax(140px, 1.4fr)   /* Strategy */
+    minmax(160px, 1.6fr)   /* Market */
+    96px              /* Capital */
+    80px              /* Return */
+    56px              /* Trades */
+    72px              /* Win rate */
+    minmax(70px, 1fr) /* When */
+    32px;             /* trash */
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-5);
+  font-size: var(--fs-xs);
+}
+.row + .row { border-top: 1px solid var(--c-divider); }
+
+.rowHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: var(--fw-semibold);
+  color: var(--c-text-subtle);
+  padding-top: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  background: var(--c-bg-elev-2);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.rowBody {
+  cursor: pointer;
+  padding-top: var(--sp-4);
+  padding-bottom: var(--sp-4);
+  transition: background var(--dur-fast) var(--ease-soft);
+  outline: 0;
+}
+.rowBody:hover { background: var(--c-bg-hover); }
+.rowBody:focus-visible {
+  background: var(--c-bg-hover);
+  box-shadow: inset 2px 0 0 var(--c-accent);
+}
+
+.rowActive {
+  background: var(--c-accent-soft);
+  box-shadow: inset 2px 0 0 var(--c-accent);
+}
+.rowActive:hover { background: var(--c-accent-soft); }
+.rowActive .strategyAcronym { color: var(--c-accent); }
+
+.numCell {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: var(--fs-2xs);
+}
+
+.strategyCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.strategyAcronym {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.strategyName {
+  font-size: var(--fs-2xs);
+  color: var(--c-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.market {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.marketBroker { font-size: var(--fs-xs); color: var(--c-text-muted); white-space: nowrap; }
+.marketSymbol { font-size: var(--fs-xs); color: var(--c-text); white-space: nowrap; }
+.marketInterval {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--c-text-subtle);
+  border: 1px solid var(--c-border);
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+  white-space: nowrap;
+}
+
+.tdNum { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.muted { color: var(--c-text-muted); }
+.up   { color: var(--c-up); }
+.down { color: var(--c-down); }
+
+.removeBtn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-xs);
+  color: var(--c-down);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background var(--dur-fast) var(--ease-soft), border-color var(--dur-fast) var(--ease-soft);
+}
+.removeBtn:hover {
+  background: var(--c-down-soft);
+  border-color: color-mix(in srgb, var(--c-down) 30%, transparent);
+}

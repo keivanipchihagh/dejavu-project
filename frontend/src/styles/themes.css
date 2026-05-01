@@ -1,0 +1,43 @@
+/* =============================================================================
+   Theme overrides. Switching is instantaneous — only colors swap.
+   ============================================================================= */
+
+[data-theme='dark'] {
+  /* defaults in variables.css already match dark */
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --c-bg:          #f6f7f9;
+  --c-bg-elev-1:   #ffffff;
+  --c-bg-elev-2:   #fafbfc;
+  --c-bg-elev-3:   #eef0f3;
+  --c-bg-hover:    rgba(11, 15, 20, 0.04);
+  --c-bg-active:   rgba(20, 158, 138, 0.10);
+
+  --c-text:        #0f172a;
+  --c-text-muted:  #4b5563;
+  --c-text-subtle: #8a94a3;
+  --c-border:      #e3e7ec;
+  --c-border-strong: #cdd3da;
+  --c-divider:     #ebeef2;
+
+  --c-accent:        #2c6fdc;
+  --c-accent-hover:  #1d5ec5;
+  --c-accent-soft:   rgba(44, 111, 220, 0.12);
+  --c-accent-ring:   rgba(44, 111, 220, 0.30);
+
+  --c-up:        #16a36a;
+  --c-up-soft:   rgba(22, 163, 106, 0.12);
+  --c-down:      #d93b4a;
+  --c-down-soft: rgba(217, 59, 74, 0.10);
+  --c-warn:      #c8851a;
+  --c-info:      #2c6fdc;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 22px 48px rgba(15, 23, 42, 0.14);
+  --shadow-pop: 0 8px 28px rgba(15, 23, 42, 0.12), 0 0 0 1px var(--c-border);
+}

@@ -1,0 +1,12 @@
+.wrap {
+  flex: 1;
+  min-height: 0;
+  background: var(--c-bg);
+  position: relative;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
