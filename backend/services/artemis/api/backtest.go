@@ -58,13 +58,15 @@ func metricsModelToProto(m models.BacktestMetrics) *pb.BacktestMetrics {
 	}
 }
 
-// orderModelToProto converts order model to proto
+// orderModelToProto converts order model to proto. Model and proto
+// enums share the same numeric layout (0 = unspecified, 1+ = real
+// values) so all three casts are identity.
 func orderModelToProto(order models.Order) *pb.Order {
 	o := &pb.Order{
 		Id:        order.Id.String(),
-		Side:      pb.OrderSide(order.Side + 1),
-		Type:      pb.OrderType(order.Type + 1),
-		Status:    pb.OrderStatus(order.Status + 1),
+		Side:      pb.OrderSide(order.Side),
+		Type:      pb.OrderType(order.Type),
+		Status:    pb.OrderStatus(order.Status),
 		Quantity:  order.Quantity,
 		Price:     order.Price,
 		CreatedAt: order.CreatedAt.Unix(),

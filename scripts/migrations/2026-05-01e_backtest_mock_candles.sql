@@ -121,9 +121,11 @@ BEGIN
       WHERE p ? 'closed_at' AND p->>'closed_at' IS NOT NULL
     ),
     all_sigs AS (
-      SELECT epoch, price, 0 AS side FROM s_buy
+      -- side values match the model enum constants: 1 = OrderSideBuy,
+      -- 2 = OrderSideSell. Zero is reserved for OrderSideUnspecified.
+      SELECT epoch, price, 1 AS side FROM s_buy
       UNION ALL
-      SELECT epoch, price, 1 AS side FROM s_sell
+      SELECT epoch, price, 2 AS side FROM s_sell
     )
     SELECT jsonb_agg(jsonb_build_object(
         'id',        gen_random_uuid()::text,

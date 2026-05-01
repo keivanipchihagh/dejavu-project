@@ -13,14 +13,13 @@ import (
 
 const strategyCacheTTL = 1 * time.Hour
 
-// signalModelToProto converts signal model to proto.
-// Model OrderSide is iota-based (BUY=0, SELL=1); proto SignalSide
-// reserves 0 for SIGNAL_SIDE_UNSPECIFIED (BUY=1, SELL=2). Bridge with
-// the same +1 shift orderModelToProto already uses.
+// signalModelToProto converts signal model to proto. Model OrderSide
+// and proto SignalSide both reserve 0 for "unspecified" so this is an
+// identity cast.
 func signalModelToProto(signal models.Signal) *pb.Signal {
 	return &pb.Signal{
 		Id:        signal.Id.String(),
-		Side:      pb.SignalSide(signal.Side + 1),
+		Side:      pb.SignalSide(signal.Side),
 		Timestamp: signal.Timestamp.Unix(),
 	}
 }

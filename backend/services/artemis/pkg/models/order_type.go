@@ -8,10 +8,15 @@ import (
 
 type OrderType int
 
+// Values start at 1 so the zero value (0) is reserved for "unspecified".
+// Mirrors the proto OrderType enum.
 const (
+	// OrderTypeUnspecified is the zero value; never written deliberately.
+	OrderTypeUnspecified OrderType = iota
+
 	// OrderTypeMarket indicates the order will execute immediately at the
 	// current best available price.
-	OrderTypeMarket OrderType = iota
+	OrderTypeMarket
 )
 
 // IsMarketOrder returns whether the order is a market order.

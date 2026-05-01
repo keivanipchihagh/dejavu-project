@@ -8,10 +8,15 @@ import (
 
 type OrderStatus int
 
+// Values start at 1 so the zero value (0) is reserved for "unspecified".
+// Mirrors the proto OrderStatus enum.
 const (
+	// OrderStatusUnspecified is the zero value; never written deliberately.
+	OrderStatusUnspecified OrderStatus = iota
+
 	// OrderStatusPending indicates the order has been received by the system
 	// and is awaiting matching or execution.
-	OrderStatusPending OrderStatus = iota
+	OrderStatusPending
 
 	// OrderStatusFilled indicates the order has been completely executed
 	// at the desired price(s) and quantity.

@@ -8,9 +8,17 @@ import (
 
 type OrderSide int
 
+// Values start at 1 so the zero value (0) is reserved for "unspecified".
+// This keeps the Go model in lockstep with the proto's OrderSide enum
+// (where ORDER_SIDE_UNSPECIFIED = 0, ORDER_SIDE_BUY = 1, ORDER_SIDE_SELL = 2)
+// — proto converters can do an identity cast instead of a +1 shift.
 const (
+	// OrderSideUnspecified is the zero value; never written deliberately.
+	// Reading it back from storage means the row predates this convention.
+	OrderSideUnspecified OrderSide = iota
+
 	// OrderSideBuy represents an order to buy an asset.
-	OrderSideBuy OrderSide = iota
+	OrderSideBuy
 
 	// OrderSideSell represents an order to sell an asset.
 	OrderSideSell
