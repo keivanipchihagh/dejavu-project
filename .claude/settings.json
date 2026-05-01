@@ -3,7 +3,9 @@
     "allow": [
       "WebFetch",
       "WebSearch",
-      "Bash(find *)"
+      "Bash(find *)",
+      "Bash(docker exec *)"
+      ,"Bash(git *)"
     ]
   }
 }
