@@ -97,3 +97,13 @@ func (s *Server) cacheSet(ctx context.Context, key string, msg proto.Message, tt
 func (s *Server) Health(ctx context.Context, req *emptypb.Empty) (*emptypb.Empty, error) {
 	return &emptypb.Empty{}, nil
 }
+
+// userCacheKey is cacheKey but namespaced under a user id (appended at
+// the end so the resource path stays the visible prefix when grepping
+// keys in Redis). Two users never share a cached payload.
+func (s *Server) userCacheKey(userId int32, parts ...string) string {
+	all := make([]string, 0, len(parts)+2)
+	all = append(all, parts...)
+	all = append(all, "u", fmt.Sprintf("%d", userId))
+	return s.cacheKey(all...)
+}

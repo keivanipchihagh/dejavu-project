@@ -51,45 +51,45 @@ func (mr *MockOptimizationRepositoryMockRecorder) Create(ctx, optimization inter
 }
 
 // Delete mocks base method.
-func (m *MockOptimizationRepository) Delete(ctx context.Context, id uuid.UUID) error {
+func (m *MockOptimizationRepository) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Delete", ctx, id)
+	ret := m.ctrl.Call(m, "Delete", ctx, id, userId)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Delete indicates an expected call of Delete.
-func (mr *MockOptimizationRepositoryMockRecorder) Delete(ctx, id interface{}) *gomock.Call {
+func (mr *MockOptimizationRepositoryMockRecorder) Delete(ctx, id, userId interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockOptimizationRepository)(nil).Delete), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockOptimizationRepository)(nil).Delete), ctx, id, userId)
 }
 
 // Get mocks base method.
-func (m *MockOptimizationRepository) Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
+func (m *MockOptimizationRepository) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Optimization, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Get", ctx, id)
+	ret := m.ctrl.Call(m, "Get", ctx, id, userId)
 	ret0, _ := ret[0].(*models.Optimization)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockOptimizationRepositoryMockRecorder) Get(ctx, id interface{}) *gomock.Call {
+func (mr *MockOptimizationRepositoryMockRecorder) Get(ctx, id, userId interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockOptimizationRepository)(nil).Get), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockOptimizationRepository)(nil).Get), ctx, id, userId)
 }
 
 // List mocks base method.
-func (m *MockOptimizationRepository) List(ctx context.Context) ([]models.Optimization, error) {
+func (m *MockOptimizationRepository) List(ctx context.Context, userId int32) ([]models.Optimization, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "List", ctx)
+	ret := m.ctrl.Call(m, "List", ctx, userId)
 	ret0, _ := ret[0].([]models.Optimization)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // List indicates an expected call of List.
-func (mr *MockOptimizationRepositoryMockRecorder) List(ctx interface{}) *gomock.Call {
+func (mr *MockOptimizationRepositoryMockRecorder) List(ctx, userId interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockOptimizationRepository)(nil).List), ctx)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockOptimizationRepository)(nil).List), ctx, userId)
 }

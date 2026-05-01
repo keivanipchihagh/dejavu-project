@@ -9,6 +9,7 @@ import (
 
 type Alert struct {
 	Id          uuid.UUID       `json:"id"`
+	UserId      int32           `json:"user_id"`
 	StrategyId  string          `json:"strategy_id"`
 	BrokerId    int32           `json:"broker_id"`
 	MarketId    int32           `json:"market_id"`

@@ -9,6 +9,7 @@ import (
 
 type Optimization struct {
 	Id        uuid.UUID  `json:"id"`
+	UserId    int32      `json:"user_id"`
 	Strategy  Strategy   `json:"strategy"`
 	Backtests []Backtest `json:"backtests"`
 	CreatedAt time.Time  `json:"created_at"`

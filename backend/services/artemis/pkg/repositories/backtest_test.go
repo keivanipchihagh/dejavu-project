@@ -123,7 +123,7 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				}
 				mockRepo.EXPECT().
-					Get(ctx, gomock.Any()).
+					Get(ctx, gomock.Any(), gomock.Any()).
 					Return(expectedBacktest, nil).
 					Times(1)
 			},
@@ -142,7 +142,7 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 			id:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440001"),
 			setupMock: func() {
 				mockRepo.EXPECT().
-					Get(ctx, gomock.Any()).
+					Get(ctx, gomock.Any(), gomock.Any()).
 					Return(nil, pkg.ErrBacktestNotFound).
 					Times(1)
 			},
@@ -154,7 +154,7 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 			id:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440002"),
 			setupMock: func() {
 				mockRepo.EXPECT().
-					Get(ctx, gomock.Any()).
+					Get(ctx, gomock.Any(), gomock.Any()).
 					Return(nil, errors.New("database connection error")).
 					Times(1)
 			},
@@ -167,7 +167,7 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
 
-			got, err := mockRepo.Get(ctx, tt.id)
+			got, err := mockRepo.Get(ctx, tt.id, int32(1))
 
 			if tt.wantErr {
 				assert.Error(t, err)
@@ -219,7 +219,7 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 					},
 				}
 				mockRepo.EXPECT().
-					List(ctx).
+					List(ctx, gomock.Any()).
 					Return(expectedBacktests, nil).
 					Times(1)
 			},
@@ -247,7 +247,7 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 			name: "successful list with empty result",
 			setupMock: func() {
 				mockRepo.EXPECT().
-					List(ctx).
+					List(ctx, gomock.Any()).
 					Return([]models.Backtest{}, nil).
 					Times(1)
 			},
@@ -258,7 +258,7 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 			name: "database error",
 			setupMock: func() {
 				mockRepo.EXPECT().
-					List(ctx).
+					List(ctx, gomock.Any()).
 					Return(nil, errors.New("database query error")).
 					Times(1)
 			},
@@ -271,7 +271,7 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
 
-			got, err := mockRepo.List(ctx)
+			got, err := mockRepo.List(ctx, int32(1))
 
 			if tt.wantErr {
 				assert.Error(t, err)
@@ -324,12 +324,12 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 				Times(1),
 			// Get backtest
 			mockRepo.EXPECT().
-				Get(ctx, backtest.Id).
+				Get(ctx, backtest.Id, gomock.Any()).
 				Return(&backtest, nil).
 				Times(1),
 			// List backtests
 			mockRepo.EXPECT().
-				List(ctx).
+				List(ctx, gomock.Any()).
 				Return([]models.Backtest{backtest}, nil).
 				Times(1),
 		)
@@ -338,12 +338,12 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 		err := mockRepo.Create(ctx, backtest)
 		require.NoError(t, err)
 
-		retrievedBacktest, err := mockRepo.Get(ctx, backtest.Id)
+		retrievedBacktest, err := mockRepo.Get(ctx, backtest.Id, int32(1))
 		require.NoError(t, err)
 		require.NotNil(t, retrievedBacktest)
 		assert.Equal(t, backtest, *retrievedBacktest)
 
-		backtests, err := mockRepo.List(ctx)
+		backtests, err := mockRepo.List(ctx, int32(1))
 		require.NoError(t, err)
 		assert.Len(t, backtests, 1)
 		assert.Equal(t, backtest, backtests[0])

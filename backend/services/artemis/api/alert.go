@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
+	"github.com/dejavu-project/pkg/jwt"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
@@ -76,26 +77,28 @@ func updateAlertRequestToModel(id uuid.UUID, req *pb.UpdateAlertRequest) models.
 	}
 }
 
-// CreateAlert creates a new alert
+// CreateAlert creates a new alert under the authenticated user.
 func (s *Server) CreateAlert(ctx context.Context, req *pb.CreateAlertRequest) (*pb.CreateAlertResponse, error) {
-	alert, err := s.handler.CreateAlert(ctx, createAlertRequestToModel(req))
+	userId, _ := jwt.GetUserIdFromContext(ctx)
+	alert, err := s.handler.CreateAlert(ctx, userId, createAlertRequestToModel(req))
 	if err != nil {
 		s.logger.WithField("error", err).Error("alert create failed")
 		return nil, pkg.InternalError
 	}
-	s.cacheDelete(ctx, s.cacheKey("alerts"))
+	s.cacheDelete(ctx, s.userCacheKey(userId, "alerts"))
 	return &pb.CreateAlertResponse{Alert: alertModelToProto(alert)}, nil
 }
 
-// ListAlerts returns all alerts
+// ListAlerts returns the authenticated user's alerts.
 func (s *Server) ListAlerts(ctx context.Context, req *pb.ListAlertsRequest) (*pb.ListAlertsResponse, error) {
-	key := s.cacheKey("alerts")
+	userId, _ := jwt.GetUserIdFromContext(ctx)
+	key := s.userCacheKey(userId, "alerts")
 	var resp pb.ListAlertsResponse
 	if s.cacheGet(ctx, key, &resp) {
 		return &resp, nil
 	}
 
-	alerts, err := s.handler.ListAlerts(ctx, req.Active)
+	alerts, err := s.handler.ListAlerts(ctx, userId, req.Active)
 	if err != nil {
 		s.logger.WithField("error", err).Error("alert list failed")
 		return nil, pkg.InternalError
@@ -106,20 +109,21 @@ func (s *Server) ListAlerts(ctx context.Context, req *pb.ListAlertsRequest) (*pb
 	return &resp, nil
 }
 
-// GetAlert returns an alert by id
+// GetAlert returns an alert by id, scoped to the authenticated user.
 func (s *Server) GetAlert(ctx context.Context, req *pb.GetAlertRequest) (*pb.GetAlertResponse, error) {
+	userId, _ := jwt.GetUserIdFromContext(ctx)
 	id, err := uuid.Parse(req.Id)
 	if err != nil {
 		return nil, pkg.ErrAlertInvalidId
 	}
 
-	key := s.cacheKey("alert", req.Id)
+	key := s.userCacheKey(userId, "alert", req.Id)
 	var resp pb.GetAlertResponse
 	if s.cacheGet(ctx, key, &resp) {
 		return &resp, nil
 	}
 
-	alert, err := s.handler.GetAlert(ctx, id)
+	alert, err := s.handler.GetAlert(ctx, id, userId)
 	if err != nil {
 		s.logger.WithField("error", err).Error("alert get failed")
 		return nil, pkg.InternalError
@@ -130,35 +134,37 @@ func (s *Server) GetAlert(ctx context.Context, req *pb.GetAlertRequest) (*pb.Get
 	return &resp, nil
 }
 
-// UpdateAlert updates an existing alert
+// UpdateAlert updates an existing alert owned by the authenticated user.
 func (s *Server) UpdateAlert(ctx context.Context, req *pb.UpdateAlertRequest) (*pb.UpdateAlertResponse, error) {
+	userId, _ := jwt.GetUserIdFromContext(ctx)
 	id, err := uuid.Parse(req.Id)
 	if err != nil {
 		return nil, pkg.ErrAlertInvalidId
 	}
 
-	alert, err := s.handler.UpdateAlert(ctx, updateAlertRequestToModel(id, req))
+	alert, err := s.handler.UpdateAlert(ctx, userId, updateAlertRequestToModel(id, req))
 	if err != nil {
 		s.logger.WithField("error", err).Error("alert update failed")
 		return nil, pkg.InternalError
 	}
-	s.cacheDelete(ctx, s.cacheKey("alert", req.Id))
-	s.cacheDelete(ctx, s.cacheKey("alerts"))
+	s.cacheDelete(ctx, s.userCacheKey(userId, "alert", req.Id))
+	s.cacheDelete(ctx, s.userCacheKey(userId, "alerts"))
 	return &pb.UpdateAlertResponse{Alert: alertModelToProto(alert)}, nil
 }
 
-// DeleteAlert deletes an alert by id
+// DeleteAlert deletes an alert by id, scoped to the authenticated user.
 func (s *Server) DeleteAlert(ctx context.Context, req *pb.DeleteAlertRequest) (*emptypb.Empty, error) {
+	userId, _ := jwt.GetUserIdFromContext(ctx)
 	id, err := uuid.Parse(req.Id)
 	if err != nil {
 		return nil, pkg.ErrAlertInvalidId
 	}
 
-	if err := s.handler.DeleteAlert(ctx, id); err != nil {
+	if err := s.handler.DeleteAlert(ctx, id, userId); err != nil {
 		s.logger.WithField("error", err).Error("alert delete failed")
 		return nil, pkg.InternalError
 	}
-	s.cacheDelete(ctx, s.cacheKey("alert", req.Id))
-	s.cacheDelete(ctx, s.cacheKey("alerts"))
+	s.cacheDelete(ctx, s.userCacheKey(userId, "alert", req.Id))
+	s.cacheDelete(ctx, s.userCacheKey(userId, "alerts"))
 	return &emptypb.Empty{}, nil
 }

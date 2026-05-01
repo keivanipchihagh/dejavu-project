@@ -19,17 +19,20 @@ type AlertRepositoryImpl struct {
 	logger *logrus.Entry
 }
 
+// AlertRepository scopes every read/write to a user_id. Same rationale
+// as BacktestRepository.
 type AlertRepository interface {
 	Create(ctx context.Context, alert models.Alert) error
-	List(ctx context.Context, active *bool) ([]models.Alert, error)
-	Get(ctx context.Context, id uuid.UUID) (*models.Alert, error)
+	List(ctx context.Context, userId int32, active *bool) ([]models.Alert, error)
+	Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Alert, error)
 	Update(ctx context.Context, alert models.Alert) error
-	Delete(ctx context.Context, id uuid.UUID) error
+	Delete(ctx context.Context, id uuid.UUID, userId int32) error
 }
 
 var (
 	alertColumns = []string{
 		"id",
+		"user_id",
 		"strategy_id",
 		"broker_id",
 		"market_id",
@@ -42,6 +45,7 @@ var (
 	alertTableSchema = `
 		CREATE TABLE IF NOT EXISTS alerts (
 			id           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+			user_id      INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 			strategy_id  VARCHAR(64) NOT NULL,
 			broker_id    INTEGER     NOT NULL,
 			market_id    INTEGER     NOT NULL,
@@ -49,6 +53,7 @@ var (
 			parameters   JSONB       NOT NULL DEFAULT '{}',
 			active       BOOLEAN     NOT NULL DEFAULT TRUE
 		);
+		CREATE INDEX IF NOT EXISTS alerts_user_id_idx ON alerts(user_id);
 	`
 )
 
@@ -74,9 +79,9 @@ func (r *AlertRepositoryImpl) Create(ctx context.Context, alert models.Alert) er
 	return r.repo.Create(ctx, alert)
 }
 
-func (r *AlertRepositoryImpl) List(ctx context.Context, active *bool) ([]models.Alert, error) {
+func (r *AlertRepositoryImpl) List(ctx context.Context, userId int32, active *bool) ([]models.Alert, error) {
 	var alerts []models.Alert
-	fields := postgres.Fields{}
+	fields := postgres.Fields{"user_id": userId}
 	if active != nil {
 		fields["active"] = *active
 	}
@@ -86,9 +91,9 @@ func (r *AlertRepositoryImpl) List(ctx context.Context, active *bool) ([]models.
 	return alerts, nil
 }
 
-func (r *AlertRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*models.Alert, error) {
+func (r *AlertRepositoryImpl) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Alert, error) {
 	var alert models.Alert
-	if err := r.repo.Get(ctx, postgres.Fields{"id": id}, &alert); err != nil {
+	if err := r.repo.Get(ctx, postgres.Fields{"id": id, "user_id": userId}, &alert); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, pkg.ErrAlertNotFound
 		}
@@ -101,6 +106,6 @@ func (r *AlertRepositoryImpl) Update(ctx context.Context, alert models.Alert) er
 	return r.repo.CreateOrUpdate(ctx, alert)
 }
 
-func (r *AlertRepositoryImpl) Delete(ctx context.Context, id uuid.UUID) error {
-	return r.repo.Delete(ctx, postgres.Fields{"id": id})
+func (r *AlertRepositoryImpl) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
+	return r.repo.Delete(ctx, postgres.Fields{"id": id, "user_id": userId})
 }

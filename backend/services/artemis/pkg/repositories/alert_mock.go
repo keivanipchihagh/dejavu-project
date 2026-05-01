@@ -51,47 +51,47 @@ func (mr *MockAlertRepositoryMockRecorder) Create(ctx, alert interface{}) *gomoc
 }
 
 // Delete mocks base method.
-func (m *MockAlertRepository) Delete(ctx context.Context, id uuid.UUID) error {
+func (m *MockAlertRepository) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Delete", ctx, id)
+	ret := m.ctrl.Call(m, "Delete", ctx, id, userId)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Delete indicates an expected call of Delete.
-func (mr *MockAlertRepositoryMockRecorder) Delete(ctx, id interface{}) *gomock.Call {
+func (mr *MockAlertRepositoryMockRecorder) Delete(ctx, id, userId interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockAlertRepository)(nil).Delete), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockAlertRepository)(nil).Delete), ctx, id, userId)
 }
 
 // Get mocks base method.
-func (m *MockAlertRepository) Get(ctx context.Context, id uuid.UUID) (*models.Alert, error) {
+func (m *MockAlertRepository) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Alert, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Get", ctx, id)
+	ret := m.ctrl.Call(m, "Get", ctx, id, userId)
 	ret0, _ := ret[0].(*models.Alert)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockAlertRepositoryMockRecorder) Get(ctx, id interface{}) *gomock.Call {
+func (mr *MockAlertRepositoryMockRecorder) Get(ctx, id, userId interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockAlertRepository)(nil).Get), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockAlertRepository)(nil).Get), ctx, id, userId)
 }
 
 // List mocks base method.
-func (m *MockAlertRepository) List(ctx context.Context, active *bool) ([]models.Alert, error) {
+func (m *MockAlertRepository) List(ctx context.Context, userId int32, active *bool) ([]models.Alert, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "List", ctx, active)
+	ret := m.ctrl.Call(m, "List", ctx, userId, active)
 	ret0, _ := ret[0].([]models.Alert)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // List indicates an expected call of List.
-func (mr *MockAlertRepositoryMockRecorder) List(ctx, active interface{}) *gomock.Call {
+func (mr *MockAlertRepositoryMockRecorder) List(ctx, userId, active interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockAlertRepository)(nil).List), ctx, active)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockAlertRepository)(nil).List), ctx, userId, active)
 }
 
 // Update mocks base method.

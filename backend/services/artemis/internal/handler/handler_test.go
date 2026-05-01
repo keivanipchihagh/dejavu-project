@@ -17,12 +17,13 @@ type HandlerTestSuite struct {
 	candlestickRepo  *repositories.MockCandleStickRepository
 	marketRepo       *repositories.MockMarketRepository
 	brokerRepo       *repositories.MockBrokerRepository
-	timeframeRepo     *repositories.MockTimeframeRepository
+	timeframeRepo    *repositories.MockTimeframeRepository
 	backtestRepo     *repositories.MockBacktestRepository
 	optimizationRepo *repositories.MockOptimizationRepository
 	wishlistRepo     *repositories.MockWishlistRepository
 	newsletterRepo   *repositories.MockNewsletterRepository
 	userRepo         *repositories.MockUserRepository
+	alertRepo        *repositories.MockAlertRepository
 }
 
 // setupHandlerTestSuite creates a new test suite with all mocks
@@ -38,6 +39,7 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 	wishlistRepo := repositories.NewMockWishlistRepository(ctrl)
 	newsletterRepo := repositories.NewMockNewsletterRepository(ctrl)
 	userRepo := repositories.NewMockUserRepository(ctrl)
+	alertRepo := repositories.NewMockAlertRepository(ctrl)
 
 	handler := NewTestHandler(
 		candlestickRepo,
@@ -49,6 +51,7 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		wishlistRepo,
 		newsletterRepo,
 		userRepo,
+		alertRepo,
 	)
 
 	return &HandlerTestSuite{
@@ -59,10 +62,11 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		brokerRepo:       brokerRepo,
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
-		timeframeRepo:     timeframeRepo,
+		timeframeRepo:    timeframeRepo,
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,
 		userRepo:         userRepo,
+		alertRepo:        alertRepo,
 	}
 }
 
@@ -81,6 +85,7 @@ func NewTestHandler(
 	wishlistRepo repositories.WishlistRepository,
 	newsletterRepo repositories.NewsletterRepository,
 	userRepo repositories.UserRepository,
+	alertRepo repositories.AlertRepository,
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
@@ -88,10 +93,11 @@ func NewTestHandler(
 		brokerRepo:       brokerRepo,
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
-		timeframeRepo:     timeframeRepo,
+		timeframeRepo:    timeframeRepo,
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,
 		userRepo:         userRepo,
+		alertRepo:        alertRepo,
 		logger:           logrus.WithField("module", "handlers"),
 	}
 }

@@ -144,7 +144,7 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				}
 				mockRepo.EXPECT().
-					Get(ctx, gomock.Any()).
+					Get(ctx, gomock.Any(), gomock.Any()).
 					Return(expectedOptimization, nil).
 					Times(1)
 			},
@@ -177,7 +177,7 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 			id:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440001"),
 			setupMock: func() {
 				mockRepo.EXPECT().
-					Get(ctx, gomock.Any()).
+					Get(ctx, gomock.Any(), gomock.Any()).
 					Return(nil, pkg.ErrOptimizationNotFound).
 					Times(1)
 			},
@@ -189,7 +189,7 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 			id:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440002"),
 			setupMock: func() {
 				mockRepo.EXPECT().
-					Get(ctx, gomock.Any()).
+					Get(ctx, gomock.Any(), gomock.Any()).
 					Return(nil, errors.New("database connection error")).
 					Times(1)
 			},
@@ -202,7 +202,7 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
 
-			got, err := mockRepo.Get(ctx, tt.id)
+			got, err := mockRepo.Get(ctx, tt.id, int32(1))
 
 			if tt.wantErr {
 				assert.Error(t, err)
@@ -282,7 +282,7 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 					},
 				}
 				mockRepo.EXPECT().
-					List(ctx).
+					List(ctx, gomock.Any()).
 					Return(expectedOptimizations, nil).
 					Times(1)
 			},
@@ -338,7 +338,7 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 			name: "successful list with empty result",
 			setupMock: func() {
 				mockRepo.EXPECT().
-					List(ctx).
+					List(ctx, gomock.Any()).
 					Return([]models.Optimization{}, nil).
 					Times(1)
 			},
@@ -349,7 +349,7 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 			name: "database error",
 			setupMock: func() {
 				mockRepo.EXPECT().
-					List(ctx).
+					List(ctx, gomock.Any()).
 					Return(nil, errors.New("database query error")).
 					Times(1)
 			},
@@ -362,7 +362,7 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
 
-			got, err := mockRepo.List(ctx)
+			got, err := mockRepo.List(ctx, int32(1))
 
 			if tt.wantErr {
 				assert.Error(t, err)
@@ -429,12 +429,12 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 				Times(1),
 			// Get optimization
 			mockRepo.EXPECT().
-				Get(ctx, optimization.Id).
+				Get(ctx, optimization.Id, gomock.Any()).
 				Return(&optimization, nil).
 				Times(1),
 			// List optimizations
 			mockRepo.EXPECT().
-				List(ctx).
+				List(ctx, gomock.Any()).
 				Return([]models.Optimization{optimization}, nil).
 				Times(1),
 		)
@@ -443,12 +443,12 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 		err := mockRepo.Create(ctx, optimization)
 		require.NoError(t, err)
 
-		retrievedOptimization, err := mockRepo.Get(ctx, optimization.Id)
+		retrievedOptimization, err := mockRepo.Get(ctx, optimization.Id, int32(1))
 		require.NoError(t, err)
 		require.NotNil(t, retrievedOptimization)
 		assert.Equal(t, optimization, *retrievedOptimization)
 
-		optimizations, err := mockRepo.List(ctx)
+		optimizations, err := mockRepo.List(ctx, int32(1))
 		require.NoError(t, err)
 		assert.Len(t, optimizations, 1)
 		assert.Equal(t, optimization, optimizations[0])

@@ -42,6 +42,7 @@ type BacktestParameters struct {
 // avoid redundancy — they are always derived from the recorded Positions and Cash.
 type Backtest struct {
 	Id           uuid.UUID          `json:"id"`
+	UserId       int32              `json:"user_id"`
 	Parameters   BacktestParameters `json:"backtest_parameters"`
 	Signals      []Signal           `json:"signals"`
 	Orders       []Order            `json:"orders"`

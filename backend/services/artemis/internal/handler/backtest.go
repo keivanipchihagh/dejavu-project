@@ -11,23 +11,25 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// GetBacktest returns a backtest
-func (h *Handler) GetBacktest(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
-	return h.backtestRepo.Get(ctx, id)
+// GetBacktest returns a backtest scoped to a user.
+func (h *Handler) GetBacktest(ctx context.Context, id uuid.UUID, userId int32) (*models.Backtest, error) {
+	return h.backtestRepo.Get(ctx, id, userId)
 }
 
-// ListBacktests returns a list of backtests
-func (h *Handler) ListBacktests(ctx context.Context) ([]models.Backtest, error) {
-	return h.backtestRepo.List(ctx)
+// ListBacktests returns the user's backtests.
+func (h *Handler) ListBacktests(ctx context.Context, userId int32) ([]models.Backtest, error) {
+	return h.backtestRepo.List(ctx, userId)
 }
 
-// DeleteBacktest deletes a backtest
-func (h *Handler) DeleteBacktest(ctx context.Context, id uuid.UUID) error {
-	return h.backtestRepo.Delete(ctx, id)
+// DeleteBacktest deletes a backtest owned by the given user. Rows owned
+// by other users are not deleted (the WHERE clause filters by user_id),
+// keeping cross-user isolation server-side.
+func (h *Handler) DeleteBacktest(ctx context.Context, id uuid.UUID, userId int32) error {
+	return h.backtestRepo.Delete(ctx, id, userId)
 }
 
-// RunBacktest runs a backtest
-func (h *Handler) RunBacktest(ctx context.Context, strategyId string, parameters *structpb.Struct, backtestParameters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Backtest, error) {
+// RunBacktest runs a backtest and persists it under the given user.
+func (h *Handler) RunBacktest(ctx context.Context, userId int32, strategyId string, parameters *structpb.Struct, backtestParameters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Backtest, error) {
 	strategy, ok := strategies.Registry[strategyId]
 	if !ok {
 		return nil, pkg.ErrStrategyNotFound
@@ -45,6 +47,7 @@ func (h *Handler) RunBacktest(ctx context.Context, strategyId string, parameters
 	if err != nil {
 		return nil, err
 	}
+	bt.UserId = userId
 	err = h.backtestRepo.Create(ctx, *bt)
 	if err != nil {
 		return nil, err

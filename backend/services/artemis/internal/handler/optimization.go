@@ -11,8 +11,8 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// RunOptimization runs an optimization
-func (h *Handler) RunOptimization(ctx context.Context, strategyId string, parameters map[string]*structpb.ListValue, backtestParmaters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Optimization, error) {
+// RunOptimization runs an optimization and persists it under the given user.
+func (h *Handler) RunOptimization(ctx context.Context, userId int32, strategyId string, parameters map[string]*structpb.ListValue, backtestParmaters models.BacktestParameters, candlesticks []models.CandleStick) (*models.Optimization, error) {
 	strategy, ok := strategies.Registry[strategyId]
 	if !ok {
 		return nil, pkg.ErrStrategyNotFound
@@ -26,6 +26,10 @@ func (h *Handler) RunOptimization(ctx context.Context, strategyId string, parame
 	if err != nil {
 		return nil, err
 	}
+	optimization.UserId = userId
+	for i := range optimization.Backtests {
+		optimization.Backtests[i].UserId = userId
+	}
 	err = h.optimizationRepo.Create(ctx, *optimization)
 	if err != nil {
 		return nil, err
@@ -33,17 +37,17 @@ func (h *Handler) RunOptimization(ctx context.Context, strategyId string, parame
 	return optimization, nil
 }
 
-// ListOptimizations returns a list of optimizations
-func (h *Handler) ListOptimizations(ctx context.Context) ([]models.Optimization, error) {
-	return h.optimizationRepo.List(ctx)
+// ListOptimizations returns the user's optimizations.
+func (h *Handler) ListOptimizations(ctx context.Context, userId int32) ([]models.Optimization, error) {
+	return h.optimizationRepo.List(ctx, userId)
 }
 
-// GetOptimization returns an optimization
-func (h *Handler) GetOptimization(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
-	return h.optimizationRepo.Get(ctx, id)
+// GetOptimization returns the user's optimization by id.
+func (h *Handler) GetOptimization(ctx context.Context, id uuid.UUID, userId int32) (*models.Optimization, error) {
+	return h.optimizationRepo.Get(ctx, id, userId)
 }
 
-// DeleteOptimization deletes an optimization
-func (h *Handler) DeleteOptimization(ctx context.Context, id uuid.UUID) error {
-	return h.optimizationRepo.Delete(ctx, id)
+// DeleteOptimization deletes the user's optimization by id.
+func (h *Handler) DeleteOptimization(ctx context.Context, id uuid.UUID, userId int32) error {
+	return h.optimizationRepo.Delete(ctx, id, userId)
 }

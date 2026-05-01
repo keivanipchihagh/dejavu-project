@@ -19,16 +19,19 @@ type OptimizationRepositoryImpl struct {
 	logger *logrus.Entry
 }
 
+// OptimizationRepository scopes every read/write to a user_id. Same
+// rationale as BacktestRepository.
 type OptimizationRepository interface {
 	Create(ctx context.Context, optimization models.Optimization) error
-	List(ctx context.Context) ([]models.Optimization, error)
-	Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error)
-	Delete(ctx context.Context, id uuid.UUID) error
+	List(ctx context.Context, userId int32) ([]models.Optimization, error)
+	Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Optimization, error)
+	Delete(ctx context.Context, id uuid.UUID, userId int32) error
 }
 
 var (
 	optimizationColumns = []string{
 		"id",
+		"user_id",
 		"strategy",
 		"backtests",
 		"created_at",
@@ -38,10 +41,12 @@ var (
 	optimizationTableSchema = `
 		CREATE TABLE IF NOT EXISTS optimizations (
 			id         UUID      PRIMARY KEY,
+			user_id    INTEGER   NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 			strategy   JSONB,
 			backtests  JSONB,
 			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);
+		CREATE INDEX IF NOT EXISTS optimizations_user_id_idx ON optimizations(user_id);
 	`
 )
 
@@ -68,18 +73,19 @@ func (r *OptimizationRepositoryImpl) Create(ctx context.Context, optimization mo
 	return r.repo.Create(ctx, optimization)
 }
 
-func (r *OptimizationRepositoryImpl) List(ctx context.Context) ([]models.Optimization, error) {
+func (r *OptimizationRepositoryImpl) List(ctx context.Context, userId int32) ([]models.Optimization, error) {
 	var optimizations []models.Optimization
-	if err := r.repo.List(ctx, postgres.Fields{}, &optimizations); err != nil {
+	if err := r.repo.List(ctx, postgres.Fields{"user_id": userId}, &optimizations); err != nil {
 		return nil, err
 	}
 	return optimizations, nil
 }
 
-func (r *OptimizationRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*models.Optimization, error) {
+func (r *OptimizationRepositoryImpl) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Optimization, error) {
 	var optimization models.Optimization
 	if err := r.repo.Get(ctx, postgres.Fields{
-		"id": id,
+		"id":      id,
+		"user_id": userId,
 	}, &optimization); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, pkg.ErrOptimizationNotFound
@@ -89,6 +95,6 @@ func (r *OptimizationRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*mo
 	return &optimization, nil
 }
 
-func (r *OptimizationRepositoryImpl) Delete(ctx context.Context, id uuid.UUID) error {
-	return r.repo.Delete(ctx, postgres.Fields{"id": id})
+func (r *OptimizationRepositoryImpl) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
+	return r.repo.Delete(ctx, postgres.Fields{"id": id, "user_id": userId})
 }

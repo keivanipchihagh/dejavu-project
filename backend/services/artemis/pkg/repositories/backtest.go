@@ -19,16 +19,21 @@ type BacktestRepositoryImpl struct {
 	logger *logrus.Entry
 }
 
+// BacktestRepository scopes every read/write to a user_id. List/Get/
+// Delete reject (or simply miss) rows owned by other users — server-
+// side enforcement so a stray frontend can't request another user's
+// backtests by guessing IDs.
 type BacktestRepository interface {
 	Create(ctx context.Context, backtest models.Backtest) error
-	List(ctx context.Context) ([]models.Backtest, error)
-	Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error)
-	Delete(ctx context.Context, id uuid.UUID) error
+	List(ctx context.Context, userId int32) ([]models.Backtest, error)
+	Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Backtest, error)
+	Delete(ctx context.Context, id uuid.UUID, userId int32) error
 }
 
 var (
 	backtestColumns = []string{
 		"id",
+		"user_id",
 		"parameters",
 		"signals",
 		"orders",
@@ -42,6 +47,7 @@ var (
 	backtestTableSchema = `
 		CREATE TABLE IF NOT EXISTS backtests (
 			id           UUID          PRIMARY KEY,
+			user_id      BIGINT        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 			parameters   JSONB         NOT NULL,
 			signals      JSONB         NOT NULL DEFAULT '[]',
 			orders       JSONB         NOT NULL DEFAULT '[]',
@@ -50,6 +56,7 @@ var (
 			cash         DECIMAL(20,8) NOT NULL DEFAULT 0,
 			created_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);
+		CREATE INDEX IF NOT EXISTS backtests_user_id_idx ON backtests(user_id);
 	`
 )
 
@@ -76,18 +83,19 @@ func (r *BacktestRepositoryImpl) Create(ctx context.Context, backtest models.Bac
 	return r.repo.Create(ctx, backtest)
 }
 
-func (r *BacktestRepositoryImpl) List(ctx context.Context) ([]models.Backtest, error) {
+func (r *BacktestRepositoryImpl) List(ctx context.Context, userId int32) ([]models.Backtest, error) {
 	var backtests []models.Backtest
-	if err := r.repo.List(ctx, postgres.Fields{}, &backtests); err != nil {
+	if err := r.repo.List(ctx, postgres.Fields{"user_id": userId}, &backtests); err != nil {
 		return nil, err
 	}
 	return backtests, nil
 }
 
-func (r *BacktestRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
+func (r *BacktestRepositoryImpl) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Backtest, error) {
 	var backtest models.Backtest
 	if err := r.repo.Get(ctx, postgres.Fields{
-		"id": id,
+		"id":      id,
+		"user_id": userId,
 	}, &backtest); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, pkg.ErrBacktestNotFound
@@ -97,6 +105,6 @@ func (r *BacktestRepositoryImpl) Get(ctx context.Context, id uuid.UUID) (*models
 	return &backtest, nil
 }
 
-func (r *BacktestRepositoryImpl) Delete(ctx context.Context, id uuid.UUID) error {
-	return r.repo.Delete(ctx, postgres.Fields{"id": id})
+func (r *BacktestRepositoryImpl) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
+	return r.repo.Delete(ctx, postgres.Fields{"id": id, "user_id": userId})
 }

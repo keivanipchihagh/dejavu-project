@@ -51,45 +51,45 @@ func (mr *MockBacktestRepositoryMockRecorder) Create(ctx, backtest interface{}) 
 }
 
 // Delete mocks base method.
-func (m *MockBacktestRepository) Delete(ctx context.Context, id uuid.UUID) error {
+func (m *MockBacktestRepository) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Delete", ctx, id)
+	ret := m.ctrl.Call(m, "Delete", ctx, id, userId)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Delete indicates an expected call of Delete.
-func (mr *MockBacktestRepositoryMockRecorder) Delete(ctx, id interface{}) *gomock.Call {
+func (mr *MockBacktestRepositoryMockRecorder) Delete(ctx, id, userId interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockBacktestRepository)(nil).Delete), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockBacktestRepository)(nil).Delete), ctx, id, userId)
 }
 
 // Get mocks base method.
-func (m *MockBacktestRepository) Get(ctx context.Context, id uuid.UUID) (*models.Backtest, error) {
+func (m *MockBacktestRepository) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Backtest, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Get", ctx, id)
+	ret := m.ctrl.Call(m, "Get", ctx, id, userId)
 	ret0, _ := ret[0].(*models.Backtest)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Get indicates an expected call of Get.
-func (mr *MockBacktestRepositoryMockRecorder) Get(ctx, id interface{}) *gomock.Call {
+func (mr *MockBacktestRepositoryMockRecorder) Get(ctx, id, userId interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockBacktestRepository)(nil).Get), ctx, id)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockBacktestRepository)(nil).Get), ctx, id, userId)
 }
 
 // List mocks base method.
-func (m *MockBacktestRepository) List(ctx context.Context) ([]models.Backtest, error) {
+func (m *MockBacktestRepository) List(ctx context.Context, userId int32) ([]models.Backtest, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "List", ctx)
+	ret := m.ctrl.Call(m, "List", ctx, userId)
 	ret0, _ := ret[0].([]models.Backtest)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // List indicates an expected call of List.
-func (mr *MockBacktestRepositoryMockRecorder) List(ctx interface{}) *gomock.Call {
+func (mr *MockBacktestRepositoryMockRecorder) List(ctx, userId interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockBacktestRepository)(nil).List), ctx)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockBacktestRepository)(nil).List), ctx, userId)
 }

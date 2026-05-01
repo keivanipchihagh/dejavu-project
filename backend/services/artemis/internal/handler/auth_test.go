@@ -45,7 +45,7 @@ func TestLogin_Success(t *testing.T) {
 
 	result, err := ts.handler.Login(ctx, "test@example.com", "password123")
 	assert.NoError(t, err)
-	assert.Equal(t, int64(1), result.Id)
+	assert.Equal(t, int32(1), result.Id)
 }
 
 func TestLogin_InvalidCredentials(t *testing.T) {

@@ -22,19 +22,21 @@ func getMockBacktests() []models.Backtest {
 	}
 }
 
+const testUserId int32 = 42
+
 func TestGetBacktest(t *testing.T) {
 	ctx := getTestContext()
 
-	t.Run("should return backtest by id", func(t *testing.T) {
+	t.Run("should return backtest by id, scoped to user", func(t *testing.T) {
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
 		testID := uuid.New()
 		mockBacktest := getMockBacktest(testID)
 
-		ts.backtestRepo.EXPECT().Get(ctx, testID).Return(mockBacktest, nil).Times(1)
+		ts.backtestRepo.EXPECT().Get(ctx, testID, testUserId).Return(mockBacktest, nil).Times(1)
 
-		bt, err := ts.handler.GetBacktest(ctx, testID)
+		bt, err := ts.handler.GetBacktest(ctx, testID, testUserId)
 
 		require.NoError(t, err)
 		assert.Equal(t, testID, bt.Id)
@@ -44,26 +46,26 @@ func TestGetBacktest(t *testing.T) {
 func TestListBacktests(t *testing.T) {
 	ctx := getTestContext()
 
-	t.Run("should return all backtests", func(t *testing.T) {
+	t.Run("should return all backtests for the user", func(t *testing.T) {
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
 		mockBacktests := getMockBacktests()
-		ts.backtestRepo.EXPECT().List(ctx).Return(mockBacktests, nil).Times(1)
+		ts.backtestRepo.EXPECT().List(ctx, testUserId).Return(mockBacktests, nil).Times(1)
 
-		backtests, err := ts.handler.ListBacktests(ctx)
+		backtests, err := ts.handler.ListBacktests(ctx, testUserId)
 
 		require.NoError(t, err)
 		assert.Len(t, backtests, len(mockBacktests))
 	})
 
-	t.Run("should return empty list when no backtests exist", func(t *testing.T) {
+	t.Run("should return empty list when the user has no backtests", func(t *testing.T) {
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
-		ts.backtestRepo.EXPECT().List(ctx).Return([]models.Backtest{}, nil).Times(1)
+		ts.backtestRepo.EXPECT().List(ctx, testUserId).Return([]models.Backtest{}, nil).Times(1)
 
-		backtests, err := ts.handler.ListBacktests(ctx)
+		backtests, err := ts.handler.ListBacktests(ctx, testUserId)
 
 		require.NoError(t, err)
 		assert.NotNil(t, backtests)

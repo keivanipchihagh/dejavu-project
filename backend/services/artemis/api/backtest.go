@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/dejavu-project/pkg/jwt"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
@@ -136,36 +137,38 @@ func backtestModelsToProto(backtests []models.Backtest) []*pb.Backtest {
 	})
 }
 
-// RunBacktest runs a backtest
+// RunBacktest runs a backtest under the authenticated user.
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
+	userId, _ := jwt.GetUserIdFromContext(ctx)
 	candlesticks := candlestickProtosToModels(req.Candlesticks)
 	backtestParameters := backtestParametersProtoToModel(req.BacktestParameters)
-	backtest, err := s.handler.RunBacktest(ctx, req.StrategyId, req.Parameters, backtestParameters, candlesticks)
+	backtest, err := s.handler.RunBacktest(ctx, userId, req.StrategyId, req.Parameters, backtestParameters, candlesticks)
 	if err != nil {
 		s.logger.WithField("error", err).Error("backtest run failed")
 		return nil, pkg.InternalError
 	}
 
-	s.cacheDelete(ctx, s.cacheKey("backtests"))
+	s.cacheDelete(ctx, s.userCacheKey(userId, "backtests"))
 	return &pb.RunBacktestResponse{
 		Backtest: backtestModelToProto(backtest),
 	}, nil
 }
 
-// GetBacktest returns a backtest
+// GetBacktest returns a backtest belonging to the authenticated user.
 func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*pb.GetBacktestResponse, error) {
+	userId, _ := jwt.GetUserIdFromContext(ctx)
 	id, err := uuid.Parse(req.Id)
 	if err != nil {
 		return nil, pkg.ErrBacktestInvalidId
 	}
 
-	key := s.cacheKey("backtest", req.Id)
+	key := s.userCacheKey(userId, "backtest", req.Id)
 	var resp pb.GetBacktestResponse
 	if s.cacheGet(ctx, key, &resp) {
 		return &resp, nil
 	}
 
-	backtest, err := s.handler.GetBacktest(ctx, id)
+	backtest, err := s.handler.GetBacktest(ctx, id, userId)
 	if err != nil {
 		s.logger.WithField("error", err).Error("backtest get failed")
 		return nil, pkg.InternalError
@@ -176,30 +179,32 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 	return &resp, nil
 }
 
-// DeleteBacktest deletes a backtest
+// DeleteBacktest deletes a backtest belonging to the authenticated user.
 func (s *Server) DeleteBacktest(ctx context.Context, req *pb.DeleteBacktestRequest) (*emptypb.Empty, error) {
+	userId, _ := jwt.GetUserIdFromContext(ctx)
 	id, err := uuid.Parse(req.Id)
 	if err != nil {
 		return nil, pkg.ErrBacktestInvalidId
 	}
-	if err := s.handler.DeleteBacktest(ctx, id); err != nil {
+	if err := s.handler.DeleteBacktest(ctx, id, userId); err != nil {
 		s.logger.WithField("error", err).Error("backtest delete failed")
 		return nil, pkg.InternalError
 	}
-	s.cacheDelete(ctx, s.cacheKey("backtest", req.Id))
-	s.cacheDelete(ctx, s.cacheKey("backtests"))
+	s.cacheDelete(ctx, s.userCacheKey(userId, "backtest", req.Id))
+	s.cacheDelete(ctx, s.userCacheKey(userId, "backtests"))
 	return &emptypb.Empty{}, nil
 }
 
-// ListBacktests returns a list of backtests
+// ListBacktests returns the authenticated user's backtests.
 func (s *Server) ListBacktests(ctx context.Context, req *emptypb.Empty) (*pb.ListBacktestsResponse, error) {
-	key := s.cacheKey("backtests")
+	userId, _ := jwt.GetUserIdFromContext(ctx)
+	key := s.userCacheKey(userId, "backtests")
 	var resp pb.ListBacktestsResponse
 	if s.cacheGet(ctx, key, &resp) {
 		return &resp, nil
 	}
 
-	backtests, err := s.handler.ListBacktests(ctx)
+	backtests, err := s.handler.ListBacktests(ctx, userId)
 	if err != nil {
 		s.logger.WithField("error", err).Error("backtest list failed")
 		return nil, pkg.InternalError
