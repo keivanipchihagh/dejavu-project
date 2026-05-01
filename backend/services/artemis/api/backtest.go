@@ -115,6 +115,7 @@ func backtestModelToProto(backtest *models.Backtest) *pb.Backtest {
 
 	return &pb.Backtest{
 		Id:                 backtest.Id.String(),
+		Signals:            signalModelsToProto(backtest.Signals),
 		Candlesticks:       candlesticks,
 		BacktestParameters: backtestParametersModelToProto(backtest.Parameters),
 		CreatedAt:          backtest.CreatedAt.Unix(),
