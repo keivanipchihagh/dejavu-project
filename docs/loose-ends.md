@@ -76,11 +76,9 @@ Standard trading UI: click to pin, click again to unpin.
 
 *Effort: S.*
 
-### 11. Markdown component doesn't sanitize `href`
+### 11. ~~Markdown component doesn't sanitize `href`~~ ✅ done
 
-ReactMarkdown is XSS-safe for content, but `[click me](javascript:...)` would still run. Add a URL allowlist (http/https/relative) in `components/Markdown/Markdown.jsx`.
-
-*Effort: XS.*
+`components/Markdown/Markdown.jsx` now passes every link href through a `safeHref` allowlist (http/https/mailto + relative `/`, `#`, `?`); anything else (`javascript:`, `data:`, etc.) is dropped.
 
 ## P2 — observability & resilience
 
