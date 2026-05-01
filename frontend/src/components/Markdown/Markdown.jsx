@@ -20,7 +20,7 @@ export default function Markdown({ children, className, inline = false }) {
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          a: ({ node, href, ...props }) => (
+          a: ({ node: _node, href, ...props }) => (
             <a {...props} href={safeHref(href)} target="_blank" rel="noreferrer noopener" />
           ),
         }}

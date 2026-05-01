@@ -182,7 +182,7 @@ export function computeIndicator(candles, instance) {
       const fast = smoothCloses(candles, params.fast);
       const slow = smoothCloses(candles, params.slow);
       const macd = fast.map((v, i) => (Number.isFinite(v) && Number.isFinite(slow[i]) ? v - slow[i] : NaN));
-      const signal = smoothCloses(macd.map((v, i) => ({ close: Number.isFinite(v) ? v : 0 })), params.signal);
+      const signal = smoothCloses(macd.map((v) => ({ close: Number.isFinite(v) ? v : 0 })), params.signal);
       const hist = macd.map((v, i) => (Number.isFinite(v) && Number.isFinite(signal[i]) ? v - signal[i] : 0));
       return {
         pane: 'oscillator',
