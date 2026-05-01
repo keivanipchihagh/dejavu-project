@@ -1,93 +1,91 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from '../lib/api';
+import { qk } from '../lib/queryClient';
 import { normalizeStrategy } from '../lib/normalize';
 import { toastFromError, useToasts } from './ToastsContext';
 
 const StrategiesCatalogContext = createContext(null);
 
-/**
- * Lazy catalog cache for strategies. Mirrors IndicatorsCatalogContext.
- */
+/** Same shape as IndicatorsCatalogContext — see that file for the contract. */
 export function StrategiesCatalogProvider({ children }) {
   const { pushToast } = useToasts();
-  const [summaries, setSummaries] = useState(null);
-  const [summariesError, setSummariesError] = useState(null);
-  const [summariesLoading, setSummariesLoading] = useState(false);
-  const [details, setDetails] = useState({});
-  const summariesPromise = useRef(null);
-  const detailPromises = useRef(new Map());
+  const queryClient = useQueryClient();
 
-  const ensureSummaries = useCallback(() => {
-    if (summaries) return Promise.resolve(summaries);
-    if (summariesPromise.current) return summariesPromise.current;
-    setSummariesLoading(true);
-    summariesPromise.current = api.listStrategies()
-      .then((list) => {
-        const norm = list.map((s) => ({
+  const summariesQuery = useQuery({
+    queryKey: qk.strategies(),
+    queryFn: () => api.listStrategies().then((list) =>
+      list.map((s) => ({
+        id: s.id,
+        name: s.name,
+        acronym: s.acronym,
+        category: s.category ?? '',
+        tags: s.tags ?? [],
+      })),
+    ),
+  });
+
+  useEffect(() => {
+    if (summariesQuery.error) {
+      pushToast(toastFromError(summariesQuery.error, 'Failed to load strategies'));
+    }
+  }, [summariesQuery.error, pushToast]);
+
+  const ensureSummaries = useCallback(
+    () => queryClient.fetchQuery({
+      queryKey: qk.strategies(),
+      queryFn: () => api.listStrategies().then((list) =>
+        list.map((s) => ({
           id: s.id,
           name: s.name,
           acronym: s.acronym,
           category: s.category ?? '',
           tags: s.tags ?? [],
-        }));
-        setSummaries(norm);
-        setSummariesError(null);
-        return norm;
-      })
-      .catch((err) => {
-        setSummariesError(err);
-        pushToast(toastFromError(err, 'Failed to load strategies'));
-        throw err;
-      })
-      .finally(() => {
-        setSummariesLoading(false);
-        summariesPromise.current = null;
-      });
-    return summariesPromise.current;
-  }, [summaries, pushToast]);
+        })),
+      ),
+    }).catch((err) => {
+      pushToast(toastFromError(err, 'Failed to load strategies'));
+      throw err;
+    }),
+    [queryClient, pushToast],
+  );
 
-  // Kick off the list fetch on mount so the catalog opens hot.
-  useEffect(() => {
-    ensureSummaries().catch(() => { /* surfaced via summariesError */ });
-  }, [ensureSummaries]);
-
-  const ensureDetails = useCallback((id) => {
-    if (!id) return Promise.resolve(null);
-    if (details[id]) return Promise.resolve(details[id]);
-    const pending = detailPromises.current.get(id);
-    if (pending) return pending;
-    const p = api.getStrategy(id)
-      .then((raw) => {
-        const norm = normalizeStrategy(raw);
-        setDetails((d) => ({ ...d, [id]: norm }));
-        return norm;
-      })
-      .catch((err) => {
+  const ensureDetails = useCallback(
+    (id) => {
+      if (!id) return Promise.resolve(null);
+      return queryClient.fetchQuery({
+        queryKey: qk.strategy(id),
+        queryFn: () => api.getStrategy(id).then(normalizeStrategy),
+      }).catch((err) => {
         pushToast(toastFromError(err, `Failed to load strategy "${id}"`));
         throw err;
-      })
-      .finally(() => detailPromises.current.delete(id));
-    detailPromises.current.set(id, p);
-    return p;
-  }, [details, pushToast]);
+      });
+    },
+    [queryClient, pushToast],
+  );
 
-  const getDetails = useCallback((id) => details[id] ?? null, [details]);
+  const getDetails = useCallback(
+    (id) => (id ? queryClient.getQueryData(qk.strategy(id)) ?? null : null),
+    [queryClient],
+  );
+
   const getSummary = useCallback(
-    (id) => summaries?.find((s) => s.id === id) ?? null,
-    [summaries],
+    (id) => summariesQuery.data?.find((s) => s.id === id) ?? null,
+    [summariesQuery.data],
   );
 
   const value = useMemo(
     () => ({
-      summaries,
-      summariesError,
-      summariesLoading,
+      summaries:        summariesQuery.data ?? null,
+      summariesLoading: summariesQuery.isLoading,
+      summariesError:   summariesQuery.error ?? null,
       ensureSummaries,
       ensureDetails,
       getDetails,
       getSummary,
     }),
-    [summaries, summariesError, summariesLoading, ensureSummaries, ensureDetails, getDetails, getSummary],
+    [summariesQuery.data, summariesQuery.isLoading, summariesQuery.error,
+     ensureSummaries, ensureDetails, getDetails, getSummary],
   );
 
   return (

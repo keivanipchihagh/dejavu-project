@@ -1,86 +1,92 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import * as api from '../lib/api';
+import { qk } from '../lib/queryClient';
 import { useToasts, toastFromError } from './ToastsContext';
 
 const MarketContext = createContext(null);
 
 /**
  * Holds the user's current selection (broker, market, timeframe) and a
- * mock live price that drifts every second. The catalog data — brokers,
- * markets, timeframes — is fetched from artemis on page-load.
+ * mock live price that drifts every second.
  *
- * Markets are scoped to a broker via `brokerId`. Since the proto only
- * carries `Market.brokerId` (not the broker name), we join client-side
- * against `/brokers/list` and expose a `brokerById` map for callers.
+ * Catalog data — brokers, markets, timeframes — comes from artemis via
+ * TanStack Query. Markets are scoped to a broker via `brokerId`; since
+ * the proto only carries the id, we join client-side against the
+ * brokers list and expose `brokerById` for callers (the broker dropdown
+ * groups markets by broker name).
  *
  * The chart's mock price ticker still needs a starting price per market
- * — the proto doesn't carry one, so we synthesize a stable basePrice
- * from the market id. Replace once a real ticker feed lands.
+ * — the proto doesn't carry one — so we synthesize a stable basePrice
+ * from the market symbol (see synthBasePrice). Replace once a real
+ * ticker feed lands.
  */
 export function MarketProvider({ children }) {
   const { pushToast } = useToasts();
 
-  const [brokers, setBrokers] = useState([]);
-  const [markets, setMarkets] = useState([]);
-  const [timeframes, setTimeframes] = useState([]);
+  const brokersQuery = useQuery({
+    queryKey: qk.brokers(),
+    queryFn: () => api.listBrokers(),
+  });
+
+  const marketsQuery = useQuery({
+    queryKey: qk.markets(),
+    queryFn: () => api.listMarkets().then((list) => list.map(enrichMarket)),
+  });
+
+  const timeframesQuery = useQuery({
+    queryKey: qk.timeframes(),
+    queryFn: () => api.listTimeframes().then((list) =>
+      list.map((tf) => ({ ...tf, group: groupForSeconds(tf.seconds) })),
+    ),
+  });
+
+  // Toasts on failure.
+  useEffect(() => {
+    if (brokersQuery.error) {
+      pushToast(toastFromError(brokersQuery.error, 'Failed to load brokers'));
+    }
+  }, [brokersQuery.error, pushToast]);
+  useEffect(() => {
+    if (marketsQuery.error) {
+      pushToast(toastFromError(marketsQuery.error, 'Failed to load markets'));
+    }
+  }, [marketsQuery.error, pushToast]);
+  useEffect(() => {
+    if (timeframesQuery.error) {
+      pushToast(toastFromError(timeframesQuery.error, 'Failed to load timeframes'));
+    }
+  }, [timeframesQuery.error, pushToast]);
+
+  const brokers    = brokersQuery.data    ?? [];
+  const markets    = marketsQuery.data    ?? [];
+  const timeframes = timeframesQuery.data ?? [];
 
   const [brokerId, setBrokerId] = useState(null);
   const [marketId, setMarketId] = useState(null);
   const [timeframeId, setTimeframeId] = useState(null);
 
-  // ---- Initial load -------------------------------------------------
-
+  // Once brokers + markets are loaded, default the selection to the
+  // first broker that has at least one market.
   useEffect(() => {
-    let cancelled = false;
+    if (brokerId != null || marketId != null) return;
+    if (!brokers.length || !markets.length) return;
+    for (const b of brokers) {
+      const first = markets.find((m) => m.brokerId === b.id);
+      if (first) {
+        setBrokerId(b.id);
+        setMarketId(first.id);
+        break;
+      }
+    }
+  }, [brokers, markets, brokerId, marketId]);
 
-    Promise.all([api.listBrokers(), api.listMarkets()])
-      .then(([rawBrokers, rawMarkets]) => {
-        if (cancelled) return;
-        const enrichedMarkets = rawMarkets.map(enrichMarket);
-        setBrokers(rawBrokers);
-        setMarkets(enrichedMarkets);
-        // Default the selection to the first broker that has at least
-        // one market. Skip if the user already picked something.
-        if (brokerId == null && marketId == null) {
-          for (const b of rawBrokers) {
-            const first = enrichedMarkets.find((m) => m.brokerId === b.id);
-            if (first) {
-              setBrokerId(b.id);
-              setMarketId(first.id);
-              break;
-            }
-          }
-        }
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        pushToast(toastFromError(err, 'Failed to load brokers / markets'));
-      });
-
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+  // Default timeframe: prefer "15m", otherwise first.
   useEffect(() => {
-    let cancelled = false;
-    api.listTimeframes()
-      .then((list) => {
-        if (cancelled) return;
-        const grouped = list.map((tf) => ({ ...tf, group: groupForSeconds(tf.seconds) }));
-        setTimeframes(grouped);
-        if (timeframeId == null && grouped.length > 0) {
-          // Pick "15m" if available, otherwise the first.
-          const def = grouped.find((tf) => tf.acronym === '15m') ?? grouped[0];
-          setTimeframeId(def.id);
-        }
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        pushToast(toastFromError(err, 'Failed to load timeframes'));
-      });
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (timeframeId != null || !timeframes.length) return;
+    const def = timeframes.find((tf) => tf.acronym === '15m') ?? timeframes[0];
+    setTimeframeId(def.id);
+  }, [timeframes, timeframeId]);
 
   // ---- Derived selections ------------------------------------------
 
@@ -90,18 +96,9 @@ export function MarketProvider({ children }) {
     return m;
   }, [brokers]);
 
-  const broker = useMemo(
-    () => brokerById.get(brokerId) || null,
-    [brokerById, brokerId],
-  );
-  const market = useMemo(
-    () => markets.find((m) => m.id === marketId) || null,
-    [markets, marketId],
-  );
-  const timeframe = useMemo(
-    () => timeframes.find((t) => t.id === timeframeId) || null,
-    [timeframes, timeframeId],
-  );
+  const broker    = useMemo(() => brokerById.get(brokerId) || null, [brokerById, brokerId]);
+  const market    = useMemo(() => markets.find((m) => m.id === marketId) || null, [markets, marketId]);
+  const timeframe = useMemo(() => timeframes.find((t) => t.id === timeframeId) || null, [timeframes, timeframeId]);
 
   // ---- Mock live price ---------------------------------------------
 
@@ -199,7 +196,6 @@ function synthBasePrice(symbol) {
   if (SYNTH_PRICES[symbol]) return SYNTH_PRICES[symbol];
   let h = 0;
   for (let i = 0; i < symbol.length; i += 1) h = (h * 31 + symbol.charCodeAt(i)) | 0;
-  // Map hash to a price between 0.5 and 5000.
   const norm = ((Math.abs(h) % 100000) / 100000);
   return 0.5 + norm * 4999.5;
 }

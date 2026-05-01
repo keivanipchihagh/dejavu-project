@@ -1,106 +1,103 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from '../lib/api';
+import { qk } from '../lib/queryClient';
 import { normalizeIndicator } from '../lib/normalize';
 import { toastFromError, useToasts } from './ToastsContext';
 
 const IndicatorsCatalogContext = createContext(null);
 
 /**
- * Lazy catalog cache for indicators.
+ * Lazy catalog cache for indicators, backed by TanStack Query.
  *
- *   - `summaries`: list of {id, name, acronym, category, tags}, fetched
- *     on first call to `ensureSummaries()` (idempotent).
- *   - `details`: Map<id, FullIndicator>, populated on first call to
- *     `ensureDetails(id)`.
- *
- * Components read `summaries` / `getDetails(id)` synchronously. When a
- * detail is missing, callers should `await ensureDetails(id)` before
- * rendering forms that need parameters.
+ * Public surface (preserved for callers):
+ *   - `summaries`             — array | null while loading
+ *   - `summariesLoading`      — true on the very first fetch
+ *   - `summariesError`        — Error | null
+ *   - `ensureSummaries()`     — promise<array>; idempotent
+ *   - `ensureDetails(id)`     — promise<full>; idempotent + cached
+ *   - `getDetails(id)`        — sync read of cached full record (null when absent)
+ *   - `getSummary(id)`        — sync read of cached summary (null when absent)
  */
 export function IndicatorsCatalogProvider({ children }) {
   const { pushToast } = useToasts();
-  const [summaries, setSummaries] = useState(null);   // null | array
-  const [summariesError, setSummariesError] = useState(null);
-  const [summariesLoading, setSummariesLoading] = useState(false);
-  const [details, setDetails] = useState({});         // id → normalized indicator
-  const summariesPromise = useRef(null);
-  const detailPromises = useRef(new Map());
+  const queryClient = useQueryClient();
 
-  const ensureSummaries = useCallback(() => {
-    if (summaries) return Promise.resolve(summaries);
-    if (summariesPromise.current) return summariesPromise.current;
-    setSummariesLoading(true);
-    summariesPromise.current = api.listIndicators()
-      .then((list) => {
-        const norm = list.map((i) => ({
+  const summariesQuery = useQuery({
+    queryKey: qk.indicators(),
+    queryFn: () => api.listIndicators().then((list) =>
+      list.map((i) => ({
+        id: i.id,
+        name: i.name,
+        acronym: i.acronym,
+        category: i.category ?? '',
+        tags: i.tags ?? [],
+      })),
+    ),
+  });
+
+  // Surface fetch failures as toasts.
+  useEffect(() => {
+    if (summariesQuery.error) {
+      pushToast(toastFromError(summariesQuery.error, 'Failed to load indicators'));
+    }
+  }, [summariesQuery.error, pushToast]);
+
+  const ensureSummaries = useCallback(
+    () => queryClient.fetchQuery({
+      queryKey: qk.indicators(),
+      queryFn: () => api.listIndicators().then((list) =>
+        list.map((i) => ({
           id: i.id,
           name: i.name,
           acronym: i.acronym,
           category: i.category ?? '',
           tags: i.tags ?? [],
-        }));
-        setSummaries(norm);
-        setSummariesError(null);
-        return norm;
-      })
-      .catch((err) => {
-        setSummariesError(err);
-        pushToast(toastFromError(err, 'Failed to load indicators'));
-        throw err;
-      })
-      .finally(() => {
-        setSummariesLoading(false);
-        summariesPromise.current = null;
-      });
-    return summariesPromise.current;
-  }, [summaries, pushToast]);
+        })),
+      ),
+    }).catch((err) => {
+      pushToast(toastFromError(err, 'Failed to load indicators'));
+      throw err;
+    }),
+    [queryClient, pushToast],
+  );
 
-  // Kick off the list fetch as soon as the provider mounts so the
-  // catalog modal opens with data already in hand.
-  useEffect(() => {
-    ensureSummaries().catch(() => { /* surfaced via summariesError */ });
-  }, [ensureSummaries]);
-
-  const ensureDetails = useCallback((id) => {
-    if (!id) return Promise.resolve(null);
-    if (details[id]) return Promise.resolve(details[id]);
-    const pending = detailPromises.current.get(id);
-    if (pending) return pending;
-    const p = api.getIndicator(id)
-      .then((raw) => {
-        const norm = normalizeIndicator(raw);
-        setDetails((d) => ({ ...d, [id]: norm }));
-        return norm;
-      })
-      .catch((err) => {
+  const ensureDetails = useCallback(
+    (id) => {
+      if (!id) return Promise.resolve(null);
+      return queryClient.fetchQuery({
+        queryKey: qk.indicator(id),
+        queryFn: () => api.getIndicator(id).then(normalizeIndicator),
+      }).catch((err) => {
         pushToast(toastFromError(err, `Failed to load indicator "${id}"`));
         throw err;
-      })
-      .finally(() => detailPromises.current.delete(id));
-    detailPromises.current.set(id, p);
-    return p;
-  }, [details, pushToast]);
+      });
+    },
+    [queryClient, pushToast],
+  );
 
-  /** Synchronous read; returns null when not yet fetched. */
-  const getDetails = useCallback((id) => details[id] ?? null, [details]);
+  const getDetails = useCallback(
+    (id) => (id ? queryClient.getQueryData(qk.indicator(id)) ?? null : null),
+    [queryClient],
+  );
 
-  /** Synchronous read of a summary (light shape). Useful for legend chips. */
   const getSummary = useCallback(
-    (id) => summaries?.find((s) => s.id === id) ?? null,
-    [summaries],
+    (id) => summariesQuery.data?.find((s) => s.id === id) ?? null,
+    [summariesQuery.data],
   );
 
   const value = useMemo(
     () => ({
-      summaries,
-      summariesError,
-      summariesLoading,
+      summaries:        summariesQuery.data ?? null,
+      summariesLoading: summariesQuery.isLoading,
+      summariesError:   summariesQuery.error ?? null,
       ensureSummaries,
       ensureDetails,
       getDetails,
       getSummary,
     }),
-    [summaries, summariesError, summariesLoading, ensureSummaries, ensureDetails, getDetails, getSummary],
+    [summariesQuery.data, summariesQuery.isLoading, summariesQuery.error,
+     ensureSummaries, ensureDetails, getDetails, getSummary],
   );
 
   return (

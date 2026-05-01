@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import Modal from '../../components/Modal/Modal';
 import { useBacktests } from '../../context/BacktestsContext';
 import { useMarket } from '../../context/MarketContext';
@@ -21,22 +21,32 @@ const fmtMoney = (n) => {
  * modal. The trash icon either removes a session run from memory
  * (local) or sends a DELETE to the backend (remote). Failures surface
  * as a toast.
+ *
+ * The proto's BacktestParameters doesn't carry broker/market/timeframe,
+ * so the modal merges the active chart's selection in here as a
+ * display-only fallback. (See docs/loose-ends.md item #5.)
  */
 export default function BacktestHistoryModal({ open, onClose }) {
   const {
-    history,
+    localRuns,
+    remoteRuns,
     currentId,
     selectRun,
     removeLocalRun,
     deleteRemoteRun,
-    fetchRemoteHistory,
+    refreshRemoteHistory,
     remoteLoading,
   } = useBacktests();
   const { broker, market, timeframe } = useMarket();
 
   useEffect(() => {
-    if (!open) return;
-    fetchRemoteHistory({
+    if (open) refreshRemoteHistory();
+  }, [open, refreshRemoteHistory]);
+
+  // Merge the active chart's broker/market/timeframe into remote rows
+  // for display. Locally-run rows already carry their own snapshot.
+  const rows = useMemo(() => {
+    const fallback = {
       broker: broker ? { id: broker.id, name: broker.name } : null,
       market: market
         ? { id: market.id, symbol: market.symbol, base: market.base, pair: market.pair }
@@ -44,12 +54,22 @@ export default function BacktestHistoryModal({ open, onClose }) {
       timeframe: timeframe
         ? { id: timeframe.id, acronym: timeframe.acronym, name: timeframe.name }
         : null,
-    }).catch(() => { /* toast surfaced inside the context */ });
-  }, [open, fetchRemoteHistory, broker, market, timeframe]);
+    };
+    const filledRemote = remoteRuns.map((r) => ({
+      ...r,
+      config: {
+        ...r.config,
+        broker: r.config.broker ?? fallback.broker,
+        market: r.config.market ?? fallback.market,
+        timeframe: r.config.timeframe ?? fallback.timeframe,
+      },
+    }));
+    return [...localRuns, ...filledRemote];
+  }, [localRuns, remoteRuns, broker, market, timeframe]);
 
   return (
     <Modal open={open} onClose={onClose} title="Backtest history" width={880}>
-      {history.length === 0 ? (
+      {rows.length === 0 ? (
         <div className={styles.empty}>
           {remoteLoading
             ? 'Loading past runs…'
@@ -68,7 +88,7 @@ export default function BacktestHistoryModal({ open, onClose }) {
             <span>When</span>
             <span aria-hidden="true" />
           </div>
-          {history.map((r, i) => {
+          {rows.map((r, i) => {
             const isCurrent = r.id === currentId;
             const positive = r.metrics.totalReturn >= 0;
             const isLocal = r.source !== 'remote';
