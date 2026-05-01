@@ -108,11 +108,9 @@ Shows `9+` per code path; verify the position-absolute pulse-ring overlay still 
 
 `SidebarItem` uses `useMatch` to detect the active route and passes `label={null}` to `Tooltip` for that item; Tooltip already short-circuits when label is falsy.
 
-### 17. Mock alert stream fires immediately
+### 17. ~~Mock alert stream fires immediately~~ ✅ done
 
-Great for demos, jarring during real use. Gate on `import.meta.env.DEV` or a setting.
-
-*Effort: trivial.*
+`AlertsContext` now gates `subscribeAlertStream` on `import.meta.env.DEV`. Production builds get a silent stack until the real WebSocket lands.
 
 ## Tests to write (priority within itself)
 

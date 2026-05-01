@@ -42,11 +42,13 @@ export function AlertsProvider({ children }) {
   }, []);
 
   // Source lists for the mock stream — the canonical lists live here,
-  // not in mocks/. The stream stays idle until they all load.
+  // not in mocks/. The stream stays idle until they all load. Gated to
+  // dev builds so a real deployment doesn't fire fabricated alerts.
   const { brokers, markets, timeframes } = useMarket();
   const { summaries: strategySummaries } = useStrategiesCatalog();
 
   useEffect(() => {
+    if (!import.meta.env.DEV) return undefined;
     const strategies = strategySummaries ?? [];
     const unsub = subscribeAlertStream(ingest, {
       sources: { brokers, markets, timeframes, strategies },
