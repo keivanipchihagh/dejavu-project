@@ -7,10 +7,10 @@ import {
   HelpIcon,
   LogoutIcon,
 } from '../../icons';
-import { USER } from '../../mocks/user';
+import { useAuth } from '../../context/AuthContext';
 import styles from './AccountMenu.module.css';
 
-const SECTIONS = [
+const NEUTRAL_SECTIONS = [
   [
     { id: 'account',  label: 'Account',         icon: UserIcon },
     { id: 'billing',  label: 'Billing & Plan',  icon: CreditCardIcon },
@@ -20,9 +20,6 @@ const SECTIONS = [
     { id: 'docs', label: 'Documentation', icon: BookIcon },
     { id: 'help', label: 'Help & Support', icon: HelpIcon },
   ],
-  [
-    { id: 'logout', label: 'Logout', icon: LogoutIcon, destructive: true },
-  ],
 ];
 
 function initials(first, last) {
@@ -30,6 +27,8 @@ function initials(first, last) {
 }
 
 export default function AccountMenu() {
+  const { user, logout } = useAuth();
+  const display = user ?? { firstName: '?', lastName: '', email: '' };
   return (
     <Dropdown
       align="right"
@@ -42,7 +41,7 @@ export default function AccountMenu() {
           aria-label="Account"
           aria-expanded={open}
         >
-          <span className={styles.avatar}>{initials(USER.firstName, USER.lastName)}</span>
+          <span className={styles.avatar}>{initials(display.firstName, display.lastName)}</span>
         </button>
       )}
     >
@@ -50,22 +49,22 @@ export default function AccountMenu() {
         <div className={styles.menu}>
           <div className={styles.profile}>
             <span className={styles.profileAvatar}>
-              {initials(USER.firstName, USER.lastName)}
+              {initials(display.firstName, display.lastName)}
             </span>
             <div className={styles.profileMeta}>
-              <span className={styles.profileName}>{USER.firstName} {USER.lastName}</span>
-              <span className={styles.profileEmail}>{USER.email}</span>
+              <span className={styles.profileName}>{display.firstName} {display.lastName}</span>
+              <span className={styles.profileEmail}>{display.email}</span>
             </div>
           </div>
 
-          {SECTIONS.map((section, i) => (
+          {NEUTRAL_SECTIONS.map((section, i) => (
             <div key={i} className={styles.section}>
               {section.map((item) => {
                 const Ico = item.icon;
                 return (
                   <button
                     key={item.id}
-                    className={`${styles.row} ${item.destructive ? styles.rowDestructive : ''}`}
+                    className={styles.row}
                     onClick={close}
                   >
                     <Ico size={14} className={styles.rowIcon} />
@@ -75,6 +74,16 @@ export default function AccountMenu() {
               })}
             </div>
           ))}
+
+          <div className={styles.section}>
+            <button
+              className={`${styles.row} ${styles.rowDestructive}`}
+              onClick={() => { logout(); close(); }}
+            >
+              <LogoutIcon size={14} className={styles.rowIcon} />
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
       )}
     </Dropdown>

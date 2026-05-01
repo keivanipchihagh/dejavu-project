@@ -1,0 +1,95 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+}
+@media (max-width: 540px) {
+  .row { grid-template-columns: 1fr; }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fieldLabel {
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-text-subtle);
+}
+.input {
+  height: 36px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--c-border);
+  background: var(--c-bg-elev-1);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  color: var(--c-text);
+  transition: border-color var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast) var(--ease-soft);
+}
+.input:focus {
+  outline: 0;
+  border-color: var(--c-accent);
+  box-shadow: var(--ring);
+}
+.input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.hint {
+  font-size: var(--fs-2xs);
+  color: var(--c-text-subtle);
+  line-height: 1.5;
+  margin: -2px 0 0;
+}
+.hint code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  background: var(--c-bg-elev-3);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.btn {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  padding: 10px 16px;
+  border-radius: var(--r-sm);
+  background: var(--c-bg-elev-3);
+  border: 1px solid var(--c-border-strong);
+  color: var(--c-text);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-soft);
+}
+.btn:hover { background: var(--c-bg-hover); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btnPrimary {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: #0a0d12;
+}
+.btnPrimary:hover { filter: brightness(1.06); background: var(--c-accent); }
+
+.switchRow {
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  margin: 0;
+}
+.switchLink {
+  color: var(--c-accent);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-weight: var(--fw-semibold);
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.switchLink:hover { filter: brightness(1.1); }
+.switchLink:disabled { opacity: 0.6; cursor: not-allowed; }

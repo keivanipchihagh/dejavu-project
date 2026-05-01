@@ -4,6 +4,10 @@
  * The base path is provided at build time via VITE_API_BASE (defaults to
  * "/api/v1"). In production the Node server on the same origin proxies
  * "/api" to artemis, so relative URLs work both locally and in container.
+ *
+ * Auth: token storage lives here so every fetch automatically attaches
+ * Authorization: Bearer <token> when a token is set. AuthContext owns
+ * the lifecycle (setToken on login, clearToken on logout / 401).
  */
 
 const BASE = (import.meta.env?.VITE_API_BASE || '/api/v1').replace(/\/$/, '');
@@ -17,14 +21,33 @@ export class ApiError extends Error {
   }
 }
 
+let authToken = null;
+let onUnauthorized = null;
+
+/** Set the bearer token; null clears. */
+export function setAuthToken(token) {
+  authToken = token || null;
+}
+
+/**
+ * Register a callback invoked whenever a request returns 401. Use this
+ * from AuthContext to drop the user back to the landing page.
+ */
+export function setUnauthorizedHandler(fn) {
+  onUnauthorized = typeof fn === 'function' ? fn : null;
+}
+
 async function request(path, { method = 'GET', body, signal } = {}) {
   const url = `${BASE}${path}`;
+  const headers = {};
+  if (body) headers['content-type'] = 'application/json';
+  if (authToken) headers['authorization'] = `Bearer ${authToken}`;
   let res;
   try {
     res = await fetch(url, {
       method,
       signal,
-      headers: body ? { 'content-type': 'application/json' } : undefined,
+      headers,
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch (err) {
@@ -43,9 +66,42 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   }
 
   if (!res.ok) {
+    if (res.status === 401 && onUnauthorized) onUnauthorized();
     throw new ApiError(`${method} ${path} → ${res.status}`, { status: res.status, body: payload });
   }
   return payload ?? {};
+}
+
+/* ---------- Auth ---------- */
+
+/**
+ * POST /auth/login — returns { accessToken, user }. The caller is
+ * responsible for stashing the token via setAuthToken so subsequent
+ * calls are authenticated.
+ */
+export function login(email, password, signal) {
+  return request('/auth/login', {
+    method: 'POST',
+    body: { email, password },
+    signal,
+  });
+}
+
+/**
+ * POST /auth/register — returns {}. Doesn't auto-login; the UI calls
+ * login() right after to get a token.
+ */
+export function register({ firstName, lastName, email, password }, signal) {
+  return request('/auth/register', {
+    method: 'POST',
+    body: {
+      firstName,
+      lastName,
+      email,
+      password,
+    },
+    signal,
+  });
 }
 
 /* ---------- Indicators ---------- */
