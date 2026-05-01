@@ -35,6 +35,12 @@ export const ChevronDownIcon = (props) => (
   </Icon>
 );
 
+export const ChevronRightIcon = (props) => (
+  <Icon {...props}>
+    <path d="m9 6 6 6-6 6" />
+  </Icon>
+);
+
 export const SearchIcon = (props) => (
   <Icon {...props}>
     <circle cx="11" cy="11" r="7" />

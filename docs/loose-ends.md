@@ -42,11 +42,9 @@ Procedural lines/markers that look plausible but aren't tied to real strategy/in
 
 *Effort: S backend, S frontend.*
 
-### 6. "Latest →" jump button uses a text arrow
+### 6. ~~"Latest →" jump button uses a text arrow~~ ✅ done
 
-Looks unloved next to the rest of the UI. Replace with an icon from `icons/icons.jsx`.
-
-*Effort: trivial.*
+Added `ChevronRightIcon` to `icons.jsx` and swapped the unicode arrow on the chart's "Latest" pill for it. The button is now `inline-flex` with a 4px gap so the icon centers vertically.
 
 ### 7. `AccountMenu.jsx` reads `USER` from `mocks/strategies.js`
 

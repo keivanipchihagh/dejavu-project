@@ -9,6 +9,7 @@ import { mockStartingPrice } from '../../mocks/syntheticPrice';
 import { computeIndicator } from './mockSeries';
 import { computeStrategySignals } from './mockSignals';
 import { useIndicatorsCatalog } from '../../context/IndicatorsCatalogContext';
+import { ChevronRightIcon } from '../../icons';
 import PricePane from './PricePane';
 import OscillatorPane from './OscillatorPane';
 import ChartLegend from './ChartLegend';
@@ -233,7 +234,8 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
                 onClick={pan.reset}
                 aria-label="Jump to latest"
               >
-                Latest →
+                Latest
+                <ChevronRightIcon size={12} />
               </button>
             )}
           </>

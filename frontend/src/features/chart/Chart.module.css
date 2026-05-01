@@ -103,6 +103,9 @@
   position: absolute;
   bottom: var(--sp-5);
   right: calc(var(--sp-5) + 56px);  /* clear of the y-axis */
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: var(--fs-2xs);
   font-weight: var(--fw-semibold);
   color: var(--c-text);
