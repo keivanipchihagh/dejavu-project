@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { subscribeAlertStream } from '../mocks/alertStream';
+import { playAlertChime } from '../lib/alertSound';
 import { useMarket } from './MarketContext';
 import { useStrategiesCatalog } from './StrategiesCatalogContext';
 
@@ -39,6 +40,10 @@ export function AlertsProvider({ children }) {
       }
       return next;
     });
+    // Two-tone chime: ascending for BUY, descending for SELL. Audio is
+    // synthesized in the browser; no asset to ship. Browsers gate
+    // AudioContext on a user gesture so very early alerts may be silent.
+    playAlertChime(alert.side);
   }, []);
 
   // Source lists for the mock stream — the canonical lists live here,
