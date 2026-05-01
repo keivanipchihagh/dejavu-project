@@ -19,6 +19,14 @@ export default function AlertCard({ alert, ttlMs, onDismiss, onOpen }) {
   const startedAtRef = useRef(Date.now());
   const elapsedRef = useRef(0);
 
+  // Read onDismiss through a ref so the timer effect doesn't depend on
+  // its identity. Parent (AlertsStack) creates a new arrow function for
+  // onDismiss on every render — without this ref, every parent re-render
+  // (e.g. when another alert arrives or is dismissed) would restart this
+  // card's timer from scratch, so cards never auto-dismissed in a stack.
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
+
   useEffect(() => {
     if (paused) {
       elapsedRef.current += Date.now() - startedAtRef.current;
@@ -26,9 +34,9 @@ export default function AlertCard({ alert, ttlMs, onDismiss, onOpen }) {
     }
     startedAtRef.current = Date.now();
     const remaining = Math.max(ttlMs - elapsedRef.current, 0);
-    const id = setTimeout(onDismiss, remaining);
+    const id = setTimeout(() => onDismissRef.current(), remaining);
     return () => clearTimeout(id);
-  }, [paused, ttlMs, onDismiss]);
+  }, [paused, ttlMs]);
 
   const isBuy = alert.side === 'BUY';
   const precision = pickPrecision(alert.price);
