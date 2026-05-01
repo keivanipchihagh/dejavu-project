@@ -21,7 +21,7 @@ type JwtService interface {
 	RefreshToken(tokenString string) (string, error)
 
 	// CreateAccessToken creates an access token with the given claims
-	CreateAccessToken(userId int64, sessionId int64, origin string) (string, error)
+	CreateAccessToken(userId int32, sessionId int32, origin string) (string, error)
 }
 
 // Jwt implements the Service interface
@@ -103,7 +103,7 @@ func (s *JwtImpl) RefreshToken(tokenString string) (string, error) {
 }
 
 // CreateAccessToken creates an access token with the given claims
-func (s *JwtImpl) CreateAccessToken(userId int64, sessionId int64, origin string) (string, error) {
+func (s *JwtImpl) CreateAccessToken(userId int32, sessionId int32, origin string) (string, error) {
 	claims := NewClaims(userId, sessionId, origin, time.Now().Add(s.config.AccessTokenTTL))
 	return s.GenerateToken(claims)
 }

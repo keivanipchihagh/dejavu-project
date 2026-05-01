@@ -34,7 +34,7 @@ func (m *MockJwtService) EXPECT() *MockJwtServiceMockRecorder {
 }
 
 // CreateAccessToken mocks base method.
-func (m *MockJwtService) CreateAccessToken(userId, sessionId int64, origin string) (string, error) {
+func (m *MockJwtService) CreateAccessToken(userId, sessionId int32, origin string) (string, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CreateAccessToken", userId, sessionId, origin)
 	ret0, _ := ret[0].(string)

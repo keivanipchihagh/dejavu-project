@@ -23,6 +23,7 @@ func NewGrpcServer(serviceName string, jwtService jwt.JwtService) *GrpcServer {
 	server := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
 			unaryPrometheusInterceptor(serviceName, metrics),
+			unaryJwtInterceptor(jwtService),
 		),
 	)
 

@@ -16,14 +16,14 @@ const (
 )
 
 type Claims struct {
-	UserId    int64  `json:"user_id"`
-	SessionId int64  `json:"session_id"`
+	UserId    int32  `json:"user_id"`
+	SessionId int32  `json:"session_id"`
 	Origin    string `json:"origin"`
 	jwt.RegisteredClaims
 }
 
 // NewClaims creates a new Claims struct
-func NewClaims(userId int64, sessionId int64, origin string, ExpiresAt time.Time) *Claims {
+func NewClaims(userId int32, sessionId int32, origin string, ExpiresAt time.Time) *Claims {
 	return &Claims{
 		UserId:    userId,
 		SessionId: sessionId,
@@ -37,14 +37,14 @@ func NewClaims(userId int64, sessionId int64, origin string, ExpiresAt time.Time
 }
 
 // GetUserIdFromContext extracts user ID from context
-func GetUserIdFromContext(ctx context.Context) (int64, bool) {
-	userId, ok := ctx.Value(UserIdContextKey).(int64)
+func GetUserIdFromContext(ctx context.Context) (int32, bool) {
+	userId, ok := ctx.Value(UserIdContextKey).(int32)
 	return userId, ok
 }
 
 // GetSessionIdFromContext extracts session ID from context
-func GetSessionIdFromContext(ctx context.Context) (int64, bool) {
-	sessionId, ok := ctx.Value(SessionIdContextKey).(int64)
+func GetSessionIdFromContext(ctx context.Context) (int32, bool) {
+	sessionId, ok := ctx.Value(SessionIdContextKey).(int32)
 	return sessionId, ok
 }
 

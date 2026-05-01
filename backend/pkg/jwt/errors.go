@@ -13,4 +13,8 @@ var (
 	ErrUnexpectedSigningMethod = errors.New("unexpected signing method")
 	ErrInvalidAuthHeader       = errors.New("invalid authorization header")
 	ErrMissingAuthHeader       = errors.New("authorization header is missing")
+	// ErrUnauthenticated is returned by handlers when the JWT context
+	// claim is missing — should only happen if a route is reachable
+	// without going through JwtMiddleware (i.e. mis-configured route).
+	ErrUnauthenticated = errors.New("unauthenticated")
 )

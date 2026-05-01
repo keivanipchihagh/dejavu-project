@@ -15,12 +15,14 @@ type HttpServer struct {
 	serviceName string
 }
 
-// NewHttpServer creates a new HttpServer with all middlewares applied
+// NewHttpServer creates a new HttpServer with all middlewares applied.
+// JwtMiddleware sits in the chain so every route requires a valid Bearer
+// token unless the caller's skipAuth predicate exempts it (used for
+// public landing-page endpoints like /health, /auth/login, /auth/register).
 func NewHttpServer(serviceName string, handler http.Handler, jwtService jwt.JwtService, skipAuth SkipAuthFunc) *HttpServer {
-	// Apply middleware chain
 	middlewareChain := MiddlewareChain(
 		CorsMiddleware(),
-		// JwtMiddleware(jwtService, skipAuth),
+		JwtMiddleware(jwtService, skipAuth),
 		PrometheusMiddleware(serviceName),
 	)
 	handler = middlewareChain(handler)
