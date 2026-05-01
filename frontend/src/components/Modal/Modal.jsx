@@ -14,7 +14,7 @@ import styles from './Modal.module.css';
  *   stacked={true}              — render above another modal. Skips body-scroll
  *                                 lock and uses a softer backdrop so the
  *                                 underlying modal stays visible.
- *   icon={<Icon />}             — optional. Renders muted to the right of the
+ *   icon={<Icon />}             — optional. Renders muted to the left of the
  *                                 title text so each modal type has a glanceable
  *                                 domain mark (indicator/strategy/backtest/alert).
  */
@@ -65,12 +65,12 @@ export default function Modal({
         aria-modal="true"
       >
         <header className={styles.header}>
-          <h3 className={styles.title}>{title}</h3>
           {icon && (
             <span className={styles.headerIcon} aria-hidden="true">
               {icon}
             </span>
           )}
+          <h3 className={styles.title}>{title}</h3>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
             <CloseIcon size={16} />
           </button>

@@ -43,7 +43,7 @@
   letter-spacing: -0.01em;
 }
 
-/* Domain mark to the right of the title. Muted so it doesn't compete
+/* Domain mark to the left of the title. Muted so it doesn't compete
    with the title itself; same vertical alignment as the close button. */
 .headerIcon {
   display: inline-flex;
