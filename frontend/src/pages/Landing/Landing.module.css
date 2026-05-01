@@ -1,11 +1,22 @@
-/* Landing layout. Naturally scrollable — no fixed heights. */
+/* Single-page (no-scroll) landing layout. The whole page is exactly
+   100vh; ParticleNetwork sits behind on a relatively-positioned root. */
 
 .page {
-  min-height: 100vh;
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
   background: var(--c-bg);
   color: var(--c-text);
   display: flex;
   flex-direction: column;
+}
+
+/* Everything below sits above the canvas (z-index: 0 in ParticleNetwork). */
+.topbar,
+.main,
+.footer {
+  position: relative;
+  z-index: 1;
 }
 
 .topbar {
@@ -14,16 +25,30 @@
   justify-content: space-between;
   padding: var(--sp-5) var(--sp-9);
   border-bottom: 1px solid var(--c-divider);
+  flex-shrink: 0;
 }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
 }
-.brandName {
-  font-size: var(--fs-md);
+.brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 2px;
+}
+.wordmark {
+  font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
-  letter-spacing: -0.02em;
+  color: var(--c-text);
+  letter-spacing: -0.01em;
+}
+.tagline {
+  font-size: var(--fs-2xs);
+  color: var(--c-text-subtle);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
 }
 .nav {
   display: inline-flex;
@@ -48,14 +73,31 @@
 }
 .navBtnPrimary:hover { filter: brightness(1.06); background: var(--c-accent); }
 
+.main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* spacer (1fr) | centered group (auto) | spacer (1fr) | features (auto) */
+  grid-template-rows: 1fr auto 1fr auto;
+  justify-items: center;
+  padding: var(--sp-7) var(--sp-9);
+  text-align: center;
+  overflow: hidden;
+}
+.center {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(var(--sp-7), 4vh, var(--sp-10));
+  width: 100%;
+}
+
 .hero {
   max-width: 880px;
-  margin: 0 auto;
-  padding: clamp(64px, 10vw, 140px) var(--sp-9);
-  text-align: center;
 }
 .heroTitle {
-  font-size: clamp(36px, 6vw, 72px);
+  font-size: clamp(32px, 5.5vw, 64px);
   font-weight: var(--fw-bold);
   letter-spacing: -0.03em;
   line-height: 1.05;
@@ -65,10 +107,8 @@
   font-size: var(--fs-lg);
   line-height: 1.55;
   color: var(--c-text-muted);
-  margin-bottom: var(--sp-9);
+  margin: 0 auto var(--sp-8);
   max-width: 640px;
-  margin-left: auto;
-  margin-right: auto;
 }
 .heroCta {
   display: inline-flex;
@@ -96,40 +136,68 @@
 .ctaPrimary:hover { filter: brightness(1.06); background: var(--c-accent); }
 
 .features {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: var(--sp-9);
+  grid-row: 4;
+  width: min(1080px, 100%);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--sp-7);
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-6);
+}
+@media (max-width: 720px) {
+  .features { grid-template-columns: 1fr; }
 }
 .feature {
-  background: var(--c-bg-elev-1);
+  background: rgba(17, 21, 28, 0.7);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--c-divider);
   border-radius: var(--r-lg);
   padding: var(--sp-7);
+  text-align: left;
 }
 .featureTitle {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
   margin-bottom: var(--sp-3);
   letter-spacing: -0.01em;
 }
 .featureBody {
   color: var(--c-text-muted);
-  line-height: 1.55;
+  line-height: 1.5;
   font-size: var(--fs-sm);
 }
 
+.newsletter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-5);
+}
+.newsletterText { max-width: 520px; }
+.newsletterTitle {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.01em;
+  margin-bottom: var(--sp-2);
+}
+.newsletterLede {
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+  line-height: 1.5;
+}
+
 .footer {
-  margin-top: auto;
-  padding: var(--sp-7) var(--sp-9);
+  padding: var(--sp-5) var(--sp-9);
   border-top: 1px solid var(--c-divider);
   color: var(--c-text-subtle);
   font-size: var(--fs-xs);
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--sp-3);
   justify-content: center;
+  flex-shrink: 0;
 }
 .footerSep { opacity: 0.5; }
+
+/* Cramped viewports: drop features to give the hero room. */
+@media (max-height: 720px) {
+  .features { display: none; }
+}

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../../components/Modal/Modal';
-import { UserIcon } from '../../icons';
+import { Logo } from '../../icons';
 import { useAuth } from '../../context/AuthContext';
 import { useToasts, toastFromError } from '../../context/ToastsContext';
 import styles from './AuthModal.module.css';
 
 /**
- * Combined login + register modal. Mode comes in as a prop so the
- * landing page's CTAs can open the modal in either state and a switch
- * link at the bottom flips between them without remounting.
+ * Combined login + register modal. A segmented tab at the top toggles
+ * between modes — both modes share the same form fields below (name
+ * fields fade in for register), so users never have to "switch modal".
  *
  *   mode = 'login' | 'register' | null
  *
@@ -31,7 +31,6 @@ export default function AuthModal({ mode, onClose, onSwitchMode }) {
   const [password, setPassword] = useState('');
   const [pending, setPending] = useState(false);
 
-  // Reset the form whenever the modal re-opens.
   useEffect(() => {
     if (open) {
       setFirstName('');
@@ -59,14 +58,9 @@ export default function AuthModal({ mode, onClose, onSwitchMode }) {
       } else {
         await login(email.trim(), password);
       }
-      // Always land on /dashboard after a successful login/register so
-      // the user starts inside the app proper, regardless of which URL
-      // the landing page was originally served at.
       navigate('/dashboard', { replace: true });
       onClose();
     } catch (err) {
-      // Surface the backend's message verbatim — it knows whether
-      // the issue is bad creds, weak password, duplicate email, etc.
       pushToast(toastFromError(err, isRegister ? 'Registration failed' : 'Login failed'));
       setPending(false);
     }
@@ -76,45 +70,82 @@ export default function AuthModal({ mode, onClose, onSwitchMode }) {
     <Modal
       open={open}
       onClose={pending ? () => {} : onClose}
-      title={isRegister ? 'Create account' : 'Welcome back'}
-      icon={<UserIcon size={16} />}
+      title="Déjàvu"
+      icon={<Logo size={18} />}
       size="sm"
     >
-      <form className={styles.form} onSubmit={onSubmit}>
+      <div className={styles.intro}>
+        <p className={styles.lede}>
+          {isRegister
+            ? 'Create your account to start backtesting in seconds.'
+            : 'Sign in to pick up where you left off.'}
+        </p>
+      </div>
+
+      <div className={styles.tabs} role="tablist" aria-label="Authentication mode">
+        <button
+          role="tab"
+          aria-selected={!isRegister}
+          className={`${styles.tab} ${!isRegister ? styles.tabActive : ''}`}
+          onClick={() => onSwitchMode('login')}
+          disabled={pending}
+          type="button"
+        >
+          Sign in
+        </button>
+        <button
+          role="tab"
+          aria-selected={isRegister}
+          className={`${styles.tab} ${isRegister ? styles.tabActive : ''}`}
+          onClick={() => onSwitchMode('register')}
+          disabled={pending}
+          type="button"
+        >
+          Create account
+        </button>
+      </div>
+
+      <form className={styles.form} onSubmit={onSubmit} key={mode}>
         {isRegister && (
           <div className={styles.row}>
-            <Field
-              label="First name"
+            <input
+              type="text"
+              className={styles.input}
+              placeholder="First name"
               autoComplete="given-name"
               value={firstName}
-              onChange={setFirstName}
+              onChange={(e) => setFirstName(e.target.value)}
               autoFocus
               disabled={pending}
             />
-            <Field
-              label="Last name"
+            <input
+              type="text"
+              className={styles.input}
+              placeholder="Last name"
               autoComplete="family-name"
               value={lastName}
-              onChange={setLastName}
+              onChange={(e) => setLastName(e.target.value)}
               disabled={pending}
             />
           </div>
         )}
-        <Field
-          label="Email"
+        <input
           type="email"
+          className={styles.input}
+          placeholder="you@domain.com"
           autoComplete="email"
           value={email}
-          onChange={setEmail}
+          onChange={(e) => setEmail(e.target.value)}
           autoFocus={!isRegister}
           disabled={pending}
         />
-        <Field
-          label="Password"
+        <input
           type="password"
+          className={styles.input}
+          placeholder="Password"
           autoComplete={isRegister ? 'new-password' : 'current-password'}
           value={password}
-          onChange={setPassword}
+          onChange={(e) => setPassword(e.target.value)}
           disabled={pending}
         />
         {isRegister && (
@@ -126,59 +157,14 @@ export default function AuthModal({ mode, onClose, onSwitchMode }) {
 
         <button
           type="submit"
-          className={`${styles.btn} ${styles.btnPrimary}`}
+          className={styles.submit}
           disabled={pending}
         >
           {pending
             ? (isRegister ? 'Creating account…' : 'Signing in…')
             : (isRegister ? 'Create account' : 'Sign in')}
         </button>
-
-        <p className={styles.switchRow}>
-          {isRegister ? (
-            <>
-              Already have an account?{' '}
-              <button
-                type="button"
-                className={styles.switchLink}
-                onClick={() => onSwitchMode('login')}
-                disabled={pending}
-              >
-                Sign in
-              </button>
-            </>
-          ) : (
-            <>
-              New here?{' '}
-              <button
-                type="button"
-                className={styles.switchLink}
-                onClick={() => onSwitchMode('register')}
-                disabled={pending}
-              >
-                Create an account
-              </button>
-            </>
-          )}
-        </p>
       </form>
     </Modal>
-  );
-}
-
-function Field({ label, type = 'text', value, onChange, autoFocus, disabled, autoComplete }) {
-  return (
-    <label className={styles.field}>
-      <span className={styles.fieldLabel}>{label}</span>
-      <input
-        type={type}
-        className={styles.input}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        autoFocus={autoFocus}
-        disabled={disabled}
-        autoComplete={autoComplete}
-      />
-    </label>
   );
 }

@@ -228,3 +228,17 @@ export function deleteBacktest(id, signal) {
 export function health(signal) {
   return request('/health', { signal });
 }
+
+/* ---------- Newsletter ---------- */
+
+/**
+ * POST /newsletters/create — public endpoint. Accepts { email } and returns
+ * an empty body on success. Used from the landing page.
+ */
+export function subscribeNewsletter(email, signal) {
+  return request('/newsletters/create', {
+    method: 'POST',
+    body: { email },
+    signal,
+  });
+}
