@@ -203,6 +203,9 @@ message BacktestParameters {
     double slippage       = 3;
     double risk_per_trade = 4;
     Strategy strategy     = 5;
+    int32  broker_id      = 6;
+    int32  market_id      = 7;
+    int32  timeframe_id   = 8;
 }
 
 message Wishlist {

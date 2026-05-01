@@ -985,6 +985,18 @@
         },
         "strategy": {
           "$ref": "#/definitions/artemisStrategy"
+        },
+        "brokerId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "marketId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "timeframeId": {
+          "type": "integer",
+          "format": "int32"
         }
       }
     },

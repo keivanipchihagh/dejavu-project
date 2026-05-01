@@ -27,6 +27,13 @@ type BacktestParameters struct {
 
 	// Strategy is the strategy that was used for this backtest.
 	Strategy Strategy `json:"strategy"`
+
+	// BrokerId, MarketId, TimeframeId record where the backtest was run.
+	// Persisted with the rest of the parameters so the history table can
+	// surface market context without a separate join.
+	BrokerId    int32 `json:"broker_id"`
+	MarketId    int32 `json:"market_id"`
+	TimeframeId int32 `json:"timeframe_id"`
 }
 
 // Backtest represents a complete backtest run, including the input data, the

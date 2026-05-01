@@ -19,6 +19,11 @@ func backtestParametersProtoToModel(backtestParameters *pb.BacktestParameters) m
 	return models.BacktestParameters{
 		Capital:       backtestParameters.Capital,
 		CommissionPtc: backtestParameters.CommissionPtc,
+		Slippage:      backtestParameters.Slippage,
+		RiskPerTrade:  backtestParameters.RiskPerTrade,
+		BrokerId:      backtestParameters.BrokerId,
+		MarketId:      backtestParameters.MarketId,
+		TimeframeId:   backtestParameters.TimeframeId,
 	}
 }
 
@@ -30,6 +35,9 @@ func backtestParametersModelToProto(backtestParameters models.BacktestParameters
 		Slippage:      backtestParameters.Slippage,
 		RiskPerTrade:  backtestParameters.RiskPerTrade,
 		Strategy:      strategyModelToProto(&backtestParameters.Strategy),
+		BrokerId:      backtestParameters.BrokerId,
+		MarketId:      backtestParameters.MarketId,
+		TimeframeId:   backtestParameters.TimeframeId,
 	}
 }
 
