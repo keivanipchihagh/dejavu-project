@@ -68,7 +68,7 @@ export default function BacktestHistoryModal({ open, onClose }) {
   }, [localRuns, remoteRuns, broker, market, timeframe]);
 
   return (
-    <Modal open={open} onClose={onClose} title="Backtest history" width={880}>
+    <Modal open={open} onClose={onClose} title="Backtest history" size="lg">
       {rows.length === 0 ? (
         <div className={styles.empty}>
           {remoteLoading

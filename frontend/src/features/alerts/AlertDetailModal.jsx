@@ -18,7 +18,7 @@ export default function AlertDetailModal({ alert, open, onClose }) {
       open={open}
       onClose={onClose}
       title="Alert details"
-      width={520}
+      size="sm"
     >
       <div className={styles.summary}>
         <span className={cx(styles.sideTag, isBuy ? styles.buy : styles.sell)}>
@@ -33,7 +33,7 @@ export default function AlertDetailModal({ alert, open, onClose }) {
           </div>
         </div>
         <span className={cx(styles.price, 'mono')}>
-          {formatPrice(alert.price, { precision, currency: 'USDT' })}
+          {formatPrice(alert.price, { precision })} USDT
         </span>
       </div>
 

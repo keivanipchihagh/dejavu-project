@@ -8,18 +8,27 @@ import styles from './Modal.module.css';
 /**
  * Modal primitive.
  *
- *   stacked={true}  — render above another modal. Skips body-scroll lock
- *                     (the underlying modal already owns it) and dims the
- *                     backdrop slightly less so the catalog underneath
- *                     stays visible.
+ *   size={'sm' | 'md' | 'lg'}   — width preset; resolved via CSS vars
+ *   width={number}              — explicit override (escape hatch); use only
+ *                                 when no preset fits
+ *   stacked={true}              — render above another modal. Skips body-scroll
+ *                                 lock and uses a softer backdrop so the
+ *                                 underlying modal stays visible.
  */
+const SIZE_VARS = {
+  sm: 'var(--modal-w-sm)',
+  md: 'var(--modal-w-md)',
+  lg: 'var(--modal-w-lg)',
+};
+
 export default function Modal({
   open,
   onClose,
   title,
   children,
   footer,
-  width = 560,
+  size = 'md',
+  width,
   stacked = false,
 }) {
   useEscape(onClose, open);
@@ -33,6 +42,12 @@ export default function Modal({
 
   if (!open) return null;
 
+  // Numeric width wins when explicitly provided; otherwise use the
+  // size preset's CSS var.
+  const widthStyle = width != null
+    ? { width }
+    : { width: SIZE_VARS[size] ?? SIZE_VARS.md };
+
   return createPortal(
     <div
       className={cx(styles.backdrop, stacked && styles.backdropStacked)}
@@ -40,7 +55,7 @@ export default function Modal({
     >
       <div
         className={styles.panel}
-        style={{ width }}
+        style={widthStyle}
         onMouseDown={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

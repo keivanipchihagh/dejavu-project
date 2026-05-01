@@ -49,7 +49,7 @@ export default function AlertCard({ alert, ttlMs, onDismiss, onOpen }) {
       </span>
       <span className={cx(styles.symbol, 'mono')}>{alert.market.pair}</span>
       <span className={cx(styles.price, 'mono')}>
-        {formatPrice(alert.price, { precision, currency: '' })}
+        {formatPrice(alert.price, { precision })}
       </span>
       <button
         className={styles.closeBtn}

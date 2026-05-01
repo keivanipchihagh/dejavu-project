@@ -72,13 +72,10 @@ export function normalizeBacktest(raw, fallback = {}) {
     .map((p, i) => positionToTrade(p, i))
     .filter(Boolean);
 
-  // Equity curve: capital + cumulative pnl after each trade.
-  const equity = [capital];
-  let running = capital;
-  for (const t of trades) {
-    running += t.pnl;
-    equity.push(running);
-  }
+  // Backend doesn't ship an equity curve yet — synthesize it from the
+  // trade pnl sequence so the workbench has something to draw.
+  // (See docs/loose-ends.md: drop this once /backtests/* returns equity.)
+  const equity = synthEquityCurve(capital, trades);
 
   const m = raw.metrics ?? {};
   return {
@@ -128,6 +125,21 @@ function normalizeRate(v) {
   const n = Number(v);
   if (!Number.isFinite(n)) return 0;
   return n > 1 ? n / 100 : n;
+}
+
+/**
+ * Cumulative-pnl equity curve, starting at `capital` and adding each
+ * trade's pnl. Length = trades + 1. Pure helper — extracted from the
+ * normalizer so the latter stays a shape-conversion function.
+ */
+function synthEquityCurve(capital, trades) {
+  const out = [capital];
+  let running = capital;
+  for (const t of trades) {
+    running += t.pnl;
+    out.push(running);
+  }
+  return out;
 }
 
 function positionToTrade(p, i) {

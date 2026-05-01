@@ -50,7 +50,7 @@ export default function IndicatorsCatalogModal() {
       open={catalogOpen}
       onClose={closeCatalog}
       title="Indicators"
-      width={720}
+      size="md"
     >
       <div className={styles.search}>
         <SearchIcon size={14} className={styles.searchIcon} />

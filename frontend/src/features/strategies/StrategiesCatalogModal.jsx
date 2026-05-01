@@ -46,7 +46,7 @@ export default function StrategiesCatalogModal() {
       open={catalogOpen}
       onClose={closeCatalog}
       title="Strategies"
-      width={760}
+      size="md"
     >
       <div className={styles.search}>
         <SearchIcon size={14} className={styles.searchIcon} />

@@ -4,13 +4,19 @@
  * always carry a sign so direction reads at a glance.
  */
 
-export function formatPrice(value, { precision = 2, currency = 'USDT' } = {}) {
+/**
+ * Format a numeric price with a fixed precision. The currency suffix
+ * is intentionally NOT baked in — callers concatenate `${formatPrice(p)} USDT`
+ * when they want one. Avoids litter when the caller doesn't (e.g.
+ * dropdown previews where the broker column already says the quote).
+ */
+export function formatPrice(value, { precision = 2 } = {}) {
   if (value == null || Number.isNaN(value)) return '—';
   const n = Number(value);
-  return `${n.toLocaleString('en-US', {
+  return n.toLocaleString('en-US', {
     minimumFractionDigits: precision,
     maximumFractionDigits: precision,
-  })} ${currency}`;
+  });
 }
 
 export function formatNumber(value, precision = 2) {

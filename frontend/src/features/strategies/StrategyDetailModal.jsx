@@ -77,7 +77,7 @@ export default function StrategyDetailModal() {
       open={!!detail}
       onClose={closeDetail}
       title={isEdit ? `Edit · ${headerName}` : `Add · ${headerName}`}
-      width={520}
+      size="sm"
       stacked
       footer={(
         <>

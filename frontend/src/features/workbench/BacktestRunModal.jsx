@@ -86,7 +86,7 @@ export default function BacktestRunModal({ open, onClose }) {
       open={open}
       onClose={onClose}
       title="Run backtest"
-      width={520}
+      size="sm"
       footer={(
         <>
           <button className={styles.btn} onClick={onClose}>Cancel</button>

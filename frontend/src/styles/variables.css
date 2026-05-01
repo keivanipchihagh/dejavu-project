@@ -48,7 +48,12 @@
   /* ---------- Layout ---------- */
   --topbar-h: 48px;
   --sidebar-w: 56px;
-  --modal-max-w: 560px;
+
+  /* Modal width presets used by <Modal size="sm|md|lg">. Override at the
+     call site only when none of these fit (with the `width` prop). */
+  --modal-w-sm: 520px;
+  --modal-w-md: 720px;
+  --modal-w-lg: 880px;
 
   /* ---------- Z-index ---------- */
   --z-sidebar: 10;

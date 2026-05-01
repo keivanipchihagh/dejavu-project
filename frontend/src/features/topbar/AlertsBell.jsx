@@ -54,7 +54,7 @@ export default function AlertsBell() {
                         <span className={styles.brokerTag}>{a.broker.name}</span>
                       </div>
                       <div className={styles.itemBottom}>
-                        <span className="mono">{formatPrice(a.price, { precision: pickPrecision(a.price), currency: 'USDT' })}</span>
+                        <span className="mono">{formatPrice(a.price, { precision: pickPrecision(a.price) })} USDT</span>
                         <span className={styles.time}>{formatRelativeTime(a.timestamp)}</span>
                       </div>
                     </div>
