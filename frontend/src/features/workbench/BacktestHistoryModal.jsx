@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import Modal from '../../components/Modal/Modal';
 import { useBacktests } from '../../context/BacktestsContext';
-import { TrashIcon } from '../../icons';
+import { TrashIcon, BacktestIcon } from '../../icons';
 import { cx } from '../../lib/classNames';
 import { formatNumber, formatPercent, formatRelativeTime } from '../../lib/format';
 import styles from './BacktestHistoryModal.module.css';
@@ -38,7 +38,7 @@ export default function BacktestHistoryModal({ open, onClose }) {
   );
 
   return (
-    <Modal open={open} onClose={onClose} title="Backtest history" size="lg">
+    <Modal open={open} onClose={onClose} title="Backtest history" icon={<BacktestIcon size={16} />} size="lg">
       {rows.length === 0 ? (
         <div className={styles.empty}>
           {remoteLoading

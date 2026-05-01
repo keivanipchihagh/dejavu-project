@@ -5,7 +5,7 @@ import { useStrategiesCatalog } from '../../context/StrategiesCatalogContext';
 import { useMarket } from '../../context/MarketContext';
 import { useBacktests } from '../../context/BacktestsContext';
 import { cx } from '../../lib/classNames';
-import { PulseIcon } from '../../icons';
+import { PulseIcon, BacktestIcon } from '../../icons';
 import styles from './BacktestRunModal.module.css';
 
 const DEFAULTS = {
@@ -132,6 +132,7 @@ export default function BacktestRunModal({ open, onClose }) {
       open={open}
       onClose={onClose}
       title="Run backtest"
+      icon={<BacktestIcon size={16} />}
       size="sm"
       footer={(
         <>

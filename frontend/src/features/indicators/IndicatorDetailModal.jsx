@@ -4,6 +4,7 @@ import { useIndicatorsModal } from '../../context/IndicatorsModalContext';
 import { useIndicatorsCatalog } from '../../context/IndicatorsCatalogContext';
 import { useIndicators } from '../../context/IndicatorsContext';
 import Markdown from '../../components/Markdown/Markdown';
+import { IndicatorIcon } from '../../icons';
 import { defaultIndicatorColor, defaultParams, paneFor } from '../../lib/indicatorDisplay';
 import { cx } from '../../lib/classNames';
 import styles from './IndicatorDetailModal.module.css';
@@ -84,6 +85,7 @@ export default function IndicatorDetailModal() {
       open={!!detail}
       onClose={closeDetail}
       title={isEdit ? `Edit · ${headerName}` : `Add · ${headerName}`}
+      icon={<IndicatorIcon size={16} />}
       size="sm"
       stacked
       footer={(

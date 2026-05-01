@@ -4,6 +4,7 @@ import { useStrategiesModal } from '../../context/StrategiesModalContext';
 import { useStrategiesCatalog } from '../../context/StrategiesCatalogContext';
 import { useStrategies } from '../../context/StrategiesContext';
 import Markdown from '../../components/Markdown/Markdown';
+import { StrategyIcon } from '../../icons';
 import { defaultParams, defaultStrategyColor } from '../../lib/indicatorDisplay';
 import { cx } from '../../lib/classNames';
 import styles from './StrategyDetailModal.module.css';
@@ -77,6 +78,7 @@ export default function StrategyDetailModal() {
       open={!!detail}
       onClose={closeDetail}
       title={isEdit ? `Edit · ${headerName}` : `Add · ${headerName}`}
+      icon={<StrategyIcon size={16} />}
       size="sm"
       stacked
       footer={(

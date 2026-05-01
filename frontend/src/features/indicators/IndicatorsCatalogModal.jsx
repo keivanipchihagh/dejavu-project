@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Modal from '../../components/Modal/Modal';
-import { SearchIcon } from '../../icons';
+import { SearchIcon, IndicatorIcon } from '../../icons';
 import { useIndicatorsCatalog } from '../../context/IndicatorsCatalogContext';
 import { useIndicatorsModal } from '../../context/IndicatorsModalContext';
 import { paneFor } from '../../lib/indicatorDisplay';
@@ -50,6 +50,7 @@ export default function IndicatorsCatalogModal() {
       open={catalogOpen}
       onClose={closeCatalog}
       title="Indicators"
+      icon={<IndicatorIcon size={16} />}
       size="md"
     >
       <div className={styles.search}>

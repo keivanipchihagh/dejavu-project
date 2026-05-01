@@ -1,4 +1,5 @@
 import Modal from '../../components/Modal/Modal';
+import { AlertsNavIcon } from '../../icons';
 import { formatPrice, pickPrecision, formatNumber, formatTime } from '../../lib/format';
 import { cx } from '../../lib/classNames';
 import styles from './AlertDetailModal.module.css';
@@ -18,6 +19,7 @@ export default function AlertDetailModal({ alert, open, onClose }) {
       open={open}
       onClose={onClose}
       title="Alert details"
+      icon={<AlertsNavIcon size={16} />}
       size="sm"
     >
       <div className={styles.summary}>

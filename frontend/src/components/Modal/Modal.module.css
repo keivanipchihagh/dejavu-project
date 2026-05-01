@@ -31,7 +31,7 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--sp-3);
   padding: var(--sp-7) var(--sp-7);
   border-bottom: 1px solid var(--c-divider);
 }
@@ -43,11 +43,22 @@
   letter-spacing: -0.01em;
 }
 
+/* Domain mark to the right of the title. Muted so it doesn't compete
+   with the title itself; same vertical alignment as the close button. */
+.headerIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-text-subtle);
+  flex-shrink: 0;
+}
+
 .closeBtn {
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
+  margin-left: auto;
   border-radius: var(--r-sm);
   color: var(--c-text-muted);
   transition: background var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);

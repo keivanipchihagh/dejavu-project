@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Modal from '../../components/Modal/Modal';
-import { SearchIcon } from '../../icons';
+import { SearchIcon, StrategyIcon } from '../../icons';
 import { useStrategiesCatalog } from '../../context/StrategiesCatalogContext';
 import { useStrategiesModal } from '../../context/StrategiesModalContext';
 import { cx } from '../../lib/classNames';
@@ -46,6 +46,7 @@ export default function StrategiesCatalogModal() {
       open={catalogOpen}
       onClose={closeCatalog}
       title="Strategies"
+      icon={<StrategyIcon size={16} />}
       size="md"
     >
       <div className={styles.search}>
