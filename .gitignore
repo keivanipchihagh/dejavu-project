@@ -42,3 +42,9 @@ mcp.json
 node_modules/
 dist/
 .vite/
+
+# macOS
+.DS_Store
+
+# Claude scheduling state
+.claude/scheduled_tasks.lock
