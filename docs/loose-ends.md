@@ -4,13 +4,9 @@ Living list of partial / placeholder work in the frontend that needs follow-up. 
 
 ## P0 — broken or wrong right now
 
-### 1. `mocks/brokers.js` + `mocks/timeframes.js` carry stale ids
+### 1. ~~`mocks/brokers.js` + `mocks/timeframes.js` carry stale ids~~ ✅ done
 
-These two files are now demoted to "alertStream-only fixtures" but still hardcode old market ids (`101`, `201`, `301`) that don't match the real backend ids (`1`, `2`, `10001`, `10002`). Mock alert toasts can show "Binance / SOL/USDT" even though the backend only has Nobitex BTC/ETH and KuCoin BTC/ETH.
-
-**Fix**: have `mocks/alertStream.js` (and `mocks/candles.js`) read brokers/markets/timeframes from `MarketContext` (passed in or via a hook), not from the local mock files. After that, delete `mocks/brokers.js` and `mocks/timeframes.js` entirely.
-
-*Effort: S.*
+`mocks/alertStream.js` now takes brokers/markets/timeframes/strategies from `AlertsContext`, which sources them from `MarketContext` + the strategies catalog. `mocks/brokers.js` and `mocks/timeframes.js` are deleted; `STRATEGIES` is gone from the strategies mock (file renamed `mocks/user.js` since only `USER` remained).
 
 ### 2. `mocks/candles.js` is the *real* candle source for the chart
 

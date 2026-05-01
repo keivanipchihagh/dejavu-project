@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { subscribeAlertStream } from '../mocks/alertStream';
+import { useMarket } from './MarketContext';
+import { useStrategiesCatalog } from './StrategiesCatalogContext';
 
 const AlertsContext = createContext(null);
 
@@ -39,11 +41,18 @@ export function AlertsProvider({ children }) {
     });
   }, []);
 
-  // wire the mock stream
+  // Source lists for the mock stream — the canonical lists live here,
+  // not in mocks/. The stream stays idle until they all load.
+  const { brokers, markets, timeframes } = useMarket();
+  const { summaries: strategySummaries } = useStrategiesCatalog();
+
   useEffect(() => {
-    const unsub = subscribeAlertStream(ingest);
+    const strategies = strategySummaries ?? [];
+    const unsub = subscribeAlertStream(ingest, {
+      sources: { brokers, markets, timeframes, strategies },
+    });
     return unsub;
-  }, [ingest]);
+  }, [ingest, brokers, markets, timeframes, strategySummaries]);
 
   const markAllRead = useCallback(() => setUnreadCount(0), []);
 

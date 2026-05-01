@@ -21,8 +21,8 @@ import { BacktestsProvider } from './context/BacktestsContext';
  *   2. ThemeProvider           — sets html data-theme; everything below reads vars
  *   3. ToastsProvider          — every other context can pushToast() on failure
  *   4. MarketProvider          — selection state + brokers/markets/timeframes (uses toasts)
- *   5. AlertsProvider          — mock alert stream; depends on nothing below
- *   6. *CatalogProvider × 2    — indicator + strategy catalog caches
+ *   5. *CatalogProvider × 2    — indicator + strategy catalog caches
+ *   6. AlertsProvider          — mock alert stream; pulls source lists from Market + StrategiesCatalog
  *   7. *Provider × 2           — applied indicator/strategy lists on the chart
  *   8. *ModalProvider × 2      — modal coordination (open/detail target)
  *   9. BacktestsProvider       — uses Toasts + Market for fallback display
@@ -36,11 +36,11 @@ export default function AppProviders({ children }) {
     ThemeProvider,
     ToastsProvider,
     MarketProvider,
-    AlertsProvider,
     IndicatorsCatalogProvider,
+    StrategiesCatalogProvider,
+    AlertsProvider,
     IndicatorsProvider,
     IndicatorsModalProvider,
-    StrategiesCatalogProvider,
     StrategiesProvider,
     StrategiesModalProvider,
     BacktestsProvider,

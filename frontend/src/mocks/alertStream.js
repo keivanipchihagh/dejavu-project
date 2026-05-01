@@ -2,11 +2,12 @@
  * Mock real-time alert stream. Replace with a real WebSocket client when
  * the backend ships. Same subscribe/unsubscribe shape so the consumer
  * (AlertsContext) doesn't change.
+ *
+ * Brokers, markets, timeframes, and strategies are passed in by the
+ * caller — the canonical lists live in MarketContext / the strategies
+ * catalog. The stream stays idle until those lists are non-empty.
  */
 
-import { BROKERS } from './brokers';
-import { TIMEFRAMES } from './timeframes';
-import { STRATEGIES } from './strategies';
 import { mockStartingPrice } from './syntheticPrice';
 
 let nextId = 1;
@@ -27,11 +28,12 @@ function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-function randomAlert() {
-  const broker = pick(BROKERS);
-  const market = pick(broker.markets);
-  const timeframe = pick(TIMEFRAMES);
-  const strategy = pick(STRATEGIES);
+function randomAlert({ brokers, markets, timeframes, strategies }) {
+  const broker = pick(brokers);
+  const brokerMarkets = markets.filter((m) => m.brokerId === broker.id);
+  const market = pick(brokerMarkets.length ? brokerMarkets : markets);
+  const timeframe = pick(timeframes);
+  const strategy = pick(strategies);
   const side = pick(SIDES);
   const drift = (Math.random() - 0.5) * 0.01;
   const price = mockStartingPrice(market.symbol) * (1 + drift);
@@ -66,13 +68,23 @@ function randomAlert() {
 /**
  * Subscribe to the mock alert stream. Returns an unsubscribe fn.
  *
- *   const unsub = subscribeAlertStream((alert) => { ... });
+ *   const unsub = subscribeAlertStream((alert) => { ... }, {
+ *     sources: { brokers, markets, timeframes, strategies },
+ *   });
+ *
+ * If any source list is empty, the stream stays idle (re-subscribe
+ * once data arrives).
  *
  * @param {(alert: object) => void} onAlert
- * @param {{ minDelayMs?: number, maxDelayMs?: number }} [opts]
+ * @param {{ minDelayMs?: number, maxDelayMs?: number, sources: { brokers: any[], markets: any[], timeframes: any[], strategies: any[] } }} opts
  */
-export function subscribeAlertStream(onAlert, opts = {}) {
-  const { minDelayMs = 4000, maxDelayMs = 9000 } = opts;
+export function subscribeAlertStream(onAlert, opts) {
+  const { minDelayMs = 4000, maxDelayMs = 9000, sources } = opts;
+  const { brokers, markets, timeframes, strategies } = sources;
+  if (!brokers?.length || !markets?.length || !timeframes?.length || !strategies?.length) {
+    return () => {};
+  }
+
   let timer = null;
   let cancelled = false;
 
@@ -81,7 +93,7 @@ export function subscribeAlertStream(onAlert, opts = {}) {
     const delay = minDelayMs + Math.random() * (maxDelayMs - minDelayMs);
     timer = setTimeout(() => {
       if (cancelled) return;
-      onAlert(randomAlert());
+      onAlert(randomAlert({ brokers, markets, timeframes, strategies }));
       schedule();
     }, delay);
   };
@@ -89,7 +101,7 @@ export function subscribeAlertStream(onAlert, opts = {}) {
   // first one comes quickly so the demo is alive
   timer = setTimeout(() => {
     if (cancelled) return;
-    onAlert(randomAlert());
+    onAlert(randomAlert({ brokers, markets, timeframes, strategies }));
     schedule();
   }, 1500);
 

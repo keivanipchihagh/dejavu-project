@@ -7,7 +7,7 @@ import {
   HelpIcon,
   LogoutIcon,
 } from '../../icons';
-import { USER } from '../../mocks/strategies';
+import { USER } from '../../mocks/user';
 import styles from './AccountMenu.module.css';
 
 const SECTIONS = [
