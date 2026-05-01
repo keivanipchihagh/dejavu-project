@@ -90,11 +90,9 @@ Wire `toastFromError` to call a no-op `lib/track.js::trackEvent(name, props)` so
 
 *Effort: XS scaffold.*
 
-### 14. Stale-while-revalidate for catalogs
+### 14. ~~Stale-while-revalidate for catalogs~~ ✅ done
 
-Catalog modals show cached data forever. If backend adds a new indicator, the user sees old data until reload. **Comes free with TanStack Query** — `staleTime` config in the catalog factory.
-
-*Effort: included with the TanStack Query migration.*
+Inherits from `lib/queryClient.js` defaults: `staleTime: 5min`, `gcTime: 30min`, `refetchOnWindowFocus: false`. Reopening a catalog modal after the staleness window shows cached data instantly and triggers a background refetch — no manual reload required.
 
 ## P3 — polish
 
