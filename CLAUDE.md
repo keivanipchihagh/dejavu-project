@@ -33,9 +33,9 @@ dejavu-project/
 ├── backend/                          # Go monorepo (single go.mod)
 │   ├── pkg/                          # Shared packages
 │   │   ├── postgres/repository.go    # Generic RepositoryImpl[T] base
-│   │   ├── http/                     # HTTP server, middlewares (CORS, JWT, Prometheus)
-│   │   ├── grpc/                     # gRPC server wrapper
-│   │   ├── jwt/                      # JWT service
+│   │   ├── http/                     # HTTP server + middlewares (CORS, JwtMiddleware, Prometheus)
+│   │   ├── grpc/                     # gRPC server wrapper + unaryJwtInterceptor
+│   │   ├── jwt/                      # JWT service: Claims (UserId int32), WithClaims, GetUserIdFromContext
 │   │   ├── logger/                   # Logrus wrapper
 │   │   ├── prometheus/               # Metrics helpers
 │   │   ├── redis/                    # Redis client wrapper
@@ -43,7 +43,7 @@ dejavu-project/
 │   └── services/
 │       ├── artemis/                  # Backtesting + strategy analysis (gRPC + HTTP gateway)
 │       │   ├── api/                  # Transport layer (proto bindings + thin RPCs)
-│       │   │   ├── api.go            # Server struct + SkipJwt rules
+│       │   │   ├── api.go            # Server struct, SkipJwtForPath, userCacheKey helper
 │       │   │   ├── auth.go, backtest.go, broker.go, candlestick.go,
 │       │   │   ├── indicator.go, market.go, strategy.go, timeframe.go,
 │       │   │   ├── alert.go, optimization.go, wishlist.go, newsletter.go
@@ -60,8 +60,8 @@ dejavu-project/
 │       │   │   └── backtest/         # Backtest engine
 │       │   └── pkg/
 │       │       ├── errors.go         # All domain errors as gRPC status.Error
-│       │       ├── models/           # Plain structs with JSON tags
-│       │       └── repositories/     # Interface + RepositoryImpl + mock + tests
+│       │       ├── models/           # Plain structs with JSON tags (User.Id int32; user-scoped models carry UserId int32)
+│       │       └── repositories/     # Interface + RepositoryImpl + mock + tests; user-scoped repos take userId on List/Get/Delete
 │       └── athena/                   # Market data ingestion (WebSocket → TimescaleDB)
 │           ├── api/                  # Health-only proto + RPCs
 │           └── internal/
@@ -76,32 +76,54 @@ dejavu-project/
 │   ├── deployment/Dockerfile
 │   ├── server.js                     # Production: serves dist + proxies /api → artemis
 │   └── src/
-│       ├── main.jsx, App.jsx         # Entry + provider tree
-│       ├── routes.jsx                # Route table; sidebar derives nav from it
-│       ├── lib/                      # api.js (single fetch surface), normalize.js,
-│       │                             # format.js, classNames.js, indicatorDisplay.js
+│       ├── main.jsx                  # BrowserRouter root
+│       ├── App.jsx                   # Top-level shell: QueryClient + Theme + Toasts + Auth.
+│       │                             # Renders <Landing/> when !user; <AppProviders><AppLayout/>
+│       │                             # otherwise. `/` redirects to `/dashboard` when authed.
+│       ├── AppProviders.jsx          # Domain providers; only mounted post-login.
+│       ├── routes.jsx                # In-app route table (logged-in pages); sidebar derives nav.
+│       │                             # `/` is NOT here — App.jsx routes it explicitly.
+│       ├── lib/                      # api.js (single fetch surface; setAuthToken + 401 handler),
+│       │                             # alertSound.js (WebAudio chime), normalize.js, format.js,
+│       │                             # classNames.js, indicatorDisplay.js, queryClient.js
 │       ├── context/                  # All app state lives here (see frontend skill)
-│       │                             # *CatalogContext = cached server data
-│       │                             # *Context        = in-memory selection / applied state
-│       │                             # *ModalContext   = modal coordination
-│       │                             # ToastsContext   = global notifications
+│       │                             # AuthContext         = token + user; persists to localStorage
+│       │                             # *CatalogContext     = cached server data (factory: createCatalogContext)
+│       │                             # *Context            = in-memory selection / applied state
+│       │                             # *ModalContext       = modal coordination
+│       │                             # ToastsContext       = global notifications
 │       ├── hooks/                    # useCandles, useResizeObserver, useEscape, useOnClickOutside
 │       ├── icons/                    # Custom SVG components only (no icon library)
 │       ├── components/               # Reusable primitives: Modal, Dropdown, Tooltip, Markdown
 │       ├── features/                 # Feature-scoped UI
 │       │   ├── topbar/, sidebar/, chart/, alerts/, toasts/,
 │       │   ├── indicators/, strategies/, workbench/
-│       ├── pages/                    # AppLayout + page components (Dashboard, Empty, NotFound)
+│       ├── pages/                    # AppLayout + AppOverlays + page components
+│       │   ├── AppLayout.jsx         # Sidebar + topbar + <Outlet />
+│       │   ├── AppOverlays.jsx       # Globally-mounted modals + AlertsStack (toasts in App.jsx)
+│       │   ├── Landing/              # Landing page + AuthModal (login / register, mode-switch link)
+│       │   ├── Dashboard/, Empty.jsx, NotFound.jsx
 │       ├── mocks/                    # ONLY for things the backend doesn't ship yet
-│       │                             # alertStream, candles, backtest runner, alert fixtures
+│       │                             # alertStream, candles, syntheticPrice (live ticker seed)
 │       └── styles/                   # variables.css, themes.css, reset.css, global.css
 │
+├── docs/                             # Design notes (separate from /references in skills)
+│   ├── replay.md                     # Backtest replay-mode design
+│   └── streaming.md                  # Candle-stream SSE design (not yet implemented)
 ├── docker-compose.yaml               # All services: artemis, athena, frontend, redis, timescaledb + exporters
 ├── Makefile                          # `make proto`, `make mocks`, `make docker`, `make test`, `make lint`
 └── scripts/
     ├── proto.sh, mocks.sh, docker.sh, test.sh, lint.sh
-    └── migrations/                   # Hand-applied SQL migrations (dated)
+    └── migrations/                   # Hand-applied SQL migrations (dated YYYY-MM-DD[_letter])
 ```
+
+## Auth model
+
+- HTTP: `JwtMiddleware` rejects anything not on `SkipJwtForPath` with 401. Public paths: `/health`, `/wishlists`, `/newsletters`, `/auth/login`, `/auth/register`.
+- gRPC: `unaryJwtInterceptor` reads bearer from metadata (`authorization` or `grpcgateway-authorization`) and writes claims to ctx. **Required** because grpc-gateway dials gRPC over the network — `context.Value()` set by HTTP middleware doesn't survive that hop, only metadata does.
+- Handlers pull user id with `jwt.GetUserIdFromContext(ctx)` and thread it through to repos. Repo signatures: `List(ctx, userId)`, `Get(ctx, id, userId)`, `Delete(ctx, id, userId)`.
+- User-scoped tables: `backtests`, `optimizations`, `alerts`. Each has `user_id` FK with `ON DELETE CASCADE` and an index. Catalog tables (`brokers`, `markets`, `timeframes`, `candlesticks`) are shared.
+- Frontend: `AuthContext` owns token+user, persists to localStorage, feeds bearer to `lib/api.js`. A 401 from any request triggers logout (via `setUnauthorizedHandler`) → App.jsx flips back to Landing.
 
 ## Working preferences
 

@@ -20,14 +20,39 @@ Whenever you change project structure, add a new shared pattern, or rename a loa
 
 ## Architecture
 
-Three-layer state model. Read this before adding context.
+Two-tier provider tree (top-level shell vs. domain providers) + three-layer state model.
+
+### Provider tree
+
+```
+src/App.jsx — top-level shell (always mounted)
+  QueryClientProvider
+    ThemeProvider
+      ToastsProvider
+        AuthProvider                 ← owns token + user; persists to localStorage
+          AuthRoutes ─┬─ Landing                                  (when !user)
+                      └─ AppProviders → AppLayout / Routes        (when user)
+
+src/AppProviders.jsx — domain providers (only mounted post-login)
+  MarketProvider
+    IndicatorsCatalogProvider
+      StrategiesCatalogProvider
+        AlertsProvider
+          IndicatorsProvider, IndicatorsModalProvider
+            StrategiesProvider, StrategiesModalProvider
+              BacktestsProvider
+```
+
+Why the split: domain providers fetch on mount. If they sat above the auth gate, every logged-out page load would fire 401-then-recover loops. Mounting them only after the user is authenticated means every fetch goes out with a valid bearer.
+
+### State layers (inside AppProviders)
 
 ```
 ┌──────────────────────────┐
-│ *CatalogContext          │  cached server data (lazy-fetched, deduped)
-│   IndicatorsCatalog      │  e.g. summaries[], details Map<id, full>
+│ *CatalogContext          │  cached server data (TanStack Query under the hood)
+│   IndicatorsCatalog      │  built via createCatalogContext factory
 │   StrategiesCatalog      │
-│   MarketContext (markets, brokers, timeframes also live here)
+│   MarketContext (brokers, markets, timeframes also live here)
 └──────────────────────────┘
             │
             ▼
@@ -35,7 +60,7 @@ Three-layer state model. Read this before adding context.
 │ *Context                 │  in-memory selection / applied state
 │   IndicatorsContext      │  what the user has applied to the chart
 │   StrategiesContext      │
-│   BacktestsContext       │  past runs (local + remote)
+│   BacktestsContext       │  past runs (pendingRuns + remoteRuns)
 │   AlertsContext          │  alert stack + history
 └──────────────────────────┘
             │
@@ -46,21 +71,20 @@ Three-layer state model. Read this before adding context.
 │   StrategiesModalContext │
 └──────────────────────────┘
 
-ToastsContext sits at the top — every other context can pushToast() on failure.
+ToastsContext + AuthContext live in App.jsx (the shell) so the landing
+page can also use them. Inside AppProviders, every layer can pushToast.
 ```
-
-Provider tree is in `src/App.jsx`. Order matters: `ToastsProvider` wraps everything else, then `MarketProvider`, then catalog providers, then state providers, then modal providers.
 
 ## Folders
 
-- `lib/` — pure utilities. `api.js` is the **only** place that calls `fetch`. `normalize.js` converts proto-shaped JSON (camelCase oneof defaults) into the flat shape components consume.
-- `context/` — providers + their hooks (`useFoo`). One context per concern.
+- `lib/` — pure utilities. `api.js` is the **only** place that calls `fetch`; it owns the bearer token (`setAuthToken`) and a 401 handler hook (`setUnauthorizedHandler`) that AuthContext wires up. `normalize.js` converts proto-shaped JSON (camelCase oneof defaults) into the flat shape components consume. `queryClient.js` holds the TanStack Query client + the `qk` namespace. `alertSound.js` synthesizes a WebAudio chime.
+- `context/` — providers + their hooks (`useFoo`). One context per concern. `AuthContext` is the only one mounted in App.jsx (above AppProviders); the rest live in AppProviders.
 - `hooks/` — generic hooks (`useCandles`, `useResizeObserver`, `useEscape`, `useOnClickOutside`). Do not add hooks that read from a context — those go on the context.
 - `icons/` — `Icon.jsx` (base wrapper, currentColor), `Logo.jsx`, plus a flat `icons.jsx` exporting one component per icon. Add new icons here, not inline.
 - `components/` — reusable primitives (`Modal`, `Dropdown`, `Tooltip`, `Markdown`). Each component owns its own `.module.css`.
 - `features/` — feature-scoped UI. Each feature folder contains its components + their CSS modules. Cross-feature reuse goes through `components/` or `hooks/`.
-- `pages/` — top-level routed pages + `AppLayout` (the persistent shell).
-- `mocks/` — fixtures for things the backend doesn't ship yet. **Anything backend-connected must not have a mock fallback.**
+- `pages/` — `AppLayout` (the persistent post-login shell), `AppOverlays` (modals + AlertsStack), `Landing/` (pre-auth page + AuthModal), and the routed page components.
+- `mocks/` — fixtures for things the backend doesn't ship yet. Currently `alertStream.js`, `candles.js`, and `syntheticPrice.js` (live-ticker seed prices). **Anything backend-connected must not have a mock fallback.**
 - `styles/` — `variables.css` (tokens), `themes.css` (dark/light overrides), `reset.css`, `global.css` (imports the rest).
 
 ## Patterns
@@ -104,17 +128,26 @@ Proto `snake_case` arrives as `camelCase` (gateway convention). The proto `oneof
 
 ### Add a backend-connected resource
 
-1. Add the endpoint method to `lib/api.js` (`listX`, `getX`, etc.).
+1. Add the endpoint method to `lib/api.js` (`listX`, `getX`, etc.). Auth happens automatically — no header wiring needed.
 2. Add a normalizer in `lib/normalize.js` if the wire shape ≠ the UI shape.
-3. If it's catalog data (rarely changes), create `XCatalogContext` with `summaries`, `ensureSummaries`, `ensureDetails`, `getDetails`, `getSummary`. Fetch on mount; toast on failure. Pattern: copy `IndicatorsCatalogContext`.
-4. Wire the provider into `App.jsx` (under ToastsProvider).
+3. If it's catalog data (rarely changes), use the `createCatalogContext` factory in `context/createCatalogContext.jsx`. Pass list/detail keys + fns + normalizers + toast titles. Returns `{ Provider, useHook }`. Pattern: copy `IndicatorsCatalogContext`.
+4. Wire the provider into `AppProviders.jsx` (the post-login layer list). Order matters: catalog providers above the contexts that consume them.
 5. Components read via `useXCatalog()`. Show empty state when `summaries == null`; loading state when `summariesLoading`.
 
 ### Add a new modal
 
-1. Render it in `pages/AppLayout.jsx` so it's mounted once and survives route changes.
-2. Use `components/Modal/Modal.jsx`. Stacked modals (modal-on-modal) pass `stacked={true}` to skip body-scroll-lock.
+1. Render it once in `pages/AppOverlays.jsx` so it's mounted once and survives route changes.
+2. Use `components/Modal/Modal.jsx`. Pass `size="sm|md|lg"` (resolved from CSS vars) — only use `width={number}` as an escape hatch. Pass `icon={<DomainIcon size={16}/>}` for a glanceable mark to the left of the title. Stacked modals (modal-on-modal) pass `stacked={true}` to skip body-scroll-lock.
 3. Coordinate via a `*ModalContext` if it's opened from multiple places (catalog + chart legend). Otherwise local state.
+
+### Backtest replay mode
+
+`MarketContext` carries a `mode: 'live' | 'replay'` and a `replay` context with broker/market/timeframe IDs. While replaying:
+
+- The chart reads candles from `BacktestsContext.current.candlesticks` (not the live source) and overlays the run's signals.
+- Topbar dropdowns are disabled with a tooltip; the in-chart toolbar tints with the accent and exposes a `Resume live` button.
+- `BacktestsContext.selectRun(id)` is the single coordinator — sets `currentId` AND calls `enterReplay(...)`. `resumeLive()` is a full reset (clears `currentId`, exits replay).
+- See `docs/replay.md` for the full design.
 
 ### Add to the chart
 
@@ -124,8 +157,14 @@ Proto `snake_case` arrives as `camelCase` (gateway convention). The proto `oneof
 ### Add a route
 
 1. Drop a folder under `src/pages/`.
-2. Register in `src/routes.jsx`. Set `nav: true` + `icon` to expose in the sidebar rail.
-3. The home `/` is intentionally empty — render `<Empty />`. The chart lives at `/dashboard`.
+2. Register in `src/routes.jsx` (the in-app route table). Set `nav: true` + `icon` to expose in the sidebar rail.
+3. `/` is **not** in the route table — App.jsx routes it explicitly: Landing for logged-out users, redirect to `/dashboard` for logged-in users.
+
+### Auth-touching changes
+
+- `AuthContext` is the single source of token + user. It hands the token to `lib/api.js` (`setAuthToken`) and registers a 401 hook (`setUnauthorizedHandler`) that clears credentials → AppRoutes flips back to `<Landing/>`.
+- New API endpoints don't need any auth wiring: `lib/api.js`'s `request()` automatically attaches `Authorization: Bearer <token>` when set, and triggers the 401 hook on 401.
+- For new public-but-pre-login flows (something like `/auth/forgot-password`), add the path to artemis's `SkipJwtForPath` in `backend/services/artemis/api/api.go` so the HTTP middleware doesn't 401 it. Otherwise the endpoint requires the bearer token.
 
 ## Build
 
@@ -156,4 +195,8 @@ The Dockerfile uses `npm ci --legacy-peer-deps` (Vite/plugin-react peer mismatch
 
 ## References
 
-Add deep-dive docs under `references/` only when a flow is non-obvious. Currently none. Link them here when added.
+- Project-level design docs (cross-stack) live under `docs/` at the repo root, not under this skill:
+  - `docs/replay.md` — Backtest replay mode (how the chart freezes on a past run + signal overlay).
+  - `docs/streaming.md` — Candle SSE design (not yet implemented; alerts streaming TBD).
+
+Add deep-dive **frontend-only** docs under `.claude/skills/frontend-development/references/` if a flow is non-obvious. Currently none.

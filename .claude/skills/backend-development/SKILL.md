@@ -27,9 +27,60 @@ Market data ingestion. Connects to Binance, KuCoin, and Nobitex via WebSocket an
 These are the canonical names. **Do not** reintroduce the old terms; they were renamed deliberately.
 
 - **Market** (was Symbol): a tradable pair on a broker. Fields: `id`, `brokerId`, `symbol` ("BTC"), `base` ("USDT"), `enabled`. Display string is `symbol/base` ("BTC/USDT").
-- **Timeframe** (was Interval): candle resolution. Fields: `id` (int32 PK), `acronym` ("1m"), `name` ("1 Minute"), `seconds`, `enabled`. Continuous-aggregate views are still named by acronym (`candlesticks_1m`, etc.).
+- **Timeframe** (was Interval): candle resolution. Fields: `id` (int32 PK), `acronym` ("1m"), `name` ("1 Minute"), `seconds`, `enabled`, `group` ("Minutes" / "Hours" / "Days" — for the frontend dropdown grouping; `"group"` is a SQL reserved word, quoted in the column slice). Continuous-aggregate views are still named by acronym (`candlesticks_1m`, etc.).
 - **Candlestick** keys: `(brokerId, marketId, timeframeId, timestamp)`.
-- **Alert** keys the same triple: `(brokerId, marketId, timeframeId)`.
+- **Alert** keys: `(userId, brokerId, marketId, timeframeId)` — see Auth & user-scoped data.
+
+## Identity sizes
+
+User identifiers are **`int32`** end-to-end:
+
+- DB: `users.id SERIAL` (integer, not bigint).
+- Go model: `User.Id int32`; user-scoped models carry `UserId int32`.
+- Proto: `User.id int32`; `Backtest.user_id`, `Alert.user_id`, `Optimization.user_id` int32.
+- JWT `Claims.UserId int32` (and `SessionId int32`).
+
+Resist the temptation to widen to int64 — every layer is aligned, and a one-leg widening will compile and silently truncate elsewhere.
+
+## Enum convention
+
+Go iota-based enums (`OrderSide`, `OrderType`, `OrderStatus`, `Signal.Side`) reserve **`0` for `*Unspecified`** and start real values at `1`. This mirrors the proto convention (`ORDER_SIDE_UNSPECIFIED = 0; ORDER_SIDE_BUY = 1; ...`) so model→proto converters are identity casts — no `+1` shift needed. Numeric literals (e.g. in plpgsql migrations that write JSONB blobs) must use the same `1=BUY, 2=SELL` semantics.
+
+## Auth & user-scoped data
+
+JWT is enforced at two layers — both are required because grpc-gateway dials gRPC over the network and `context.Value()` set by HTTP middleware does NOT survive that hop, only metadata does:
+
+1. **HTTP middleware** (`pkg/http/middlewares.go::JwtMiddleware`): every route returns 401 unless its path matches `SkipJwtForPath` in `services/artemis/api/api.go`. Public paths today: `/health`, `/wishlists`, `/newsletters`, `/auth/login`, `/auth/register`. Add new public paths there.
+2. **gRPC interceptor** (`pkg/grpc/interceptors.go::unaryJwtInterceptor`): reads the bearer token from metadata (`authorization` or `grpcgateway-authorization`) and writes claims into the request context. Missing/invalid tokens pass through *without* claims (so internal callers like athena → artemis still work without tokens); the HTTP layer is what rejects unauthenticated browser traffic.
+
+In an RPC handler, pull the user id with `jwt.GetUserIdFromContext(ctx)`. The middleware already guaranteed presence for HTTP routes, so the `ok` flag can be ignored for user-scoped endpoints. Thread the id through the handler → repo:
+
+```go
+userId, _ := jwt.GetUserIdFromContext(ctx)
+backtests, err := s.handler.ListBacktests(ctx, userId)
+```
+
+### User-scoped tables
+
+`backtests`, `optimizations`, `alerts` carry `user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE` + an index. Their repo signatures take userId:
+
+```go
+List(ctx, userId int32)
+Get(ctx, id, userId int32)
+Delete(ctx, id, userId int32)
+```
+
+Create-style methods take a model that already has `UserId` set by the handler. `UpdateAlert` reloads the row scoped to userId before writing so cross-user updates fail with `ErrAlertNotFound` instead of overwriting another user's row.
+
+When adding a new user-scoped table:
+
+1. Add `UserId int32` to the model (json tag `user_id`).
+2. Add `user_id` to the repo's column slice + table schema (FK to users(id) ON DELETE CASCADE + index).
+3. Update the repo interface to take userId on `List`, `Get`, `Delete`. Plumb through the handler. The API layer reads userId from ctx.
+4. Use `s.userCacheKey(userId, "x")` instead of `s.cacheKey("x")` so cache entries are namespaced per user.
+5. Migration: defensive `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, backfill (or assign to a seed user), `SET NOT NULL`, FK + index. Idempotent.
+
+Catalog tables (`brokers`, `markets`, `timeframes`, `candlesticks`) are shared — they don't need scoping.
 
 ## Adding a Model
 
@@ -65,7 +116,8 @@ Strict naming so direction is unambiguous — never inline struct construction i
 
 ### Caching strategy
 
-- Use `s.cacheKey("x", id)` for item keys, `s.cacheKey("xs")` for list keys.
+- Use `s.cacheKey("x", id)` for item keys, `s.cacheKey("xs")` for list keys (catalog/shared resources).
+- For **user-scoped** resources, use `s.userCacheKey(userId, "x", id)` and `s.userCacheKey(userId, "xs")` so cache entries are namespaced per user (the userId is appended at the tail so the resource path stays the visible prefix when grepping Redis keys).
 - Cache reads (`List`, `Get`) with `s.cacheGet` / `s.cacheSet`.
 - Invalidate the list key on every mutation (Create / Update / Delete / Run).
 - Invalidate the item key on Update and Delete.
@@ -107,3 +159,8 @@ Never `go run` on the host.
 Read these only when the task touches the relevant subsystem:
 
 - [Signal Alerting](references/signal-alerting.md) — alert trigger logic, Redis stream consumer, candlestick caching.
+
+Cross-stack design notes live at the repo root under `docs/`:
+
+- `docs/replay.md` — Backtest replay-mode design.
+- `docs/streaming.md` — Candle SSE design (athena publishes to Redis pub/sub, artemis serves SSE; not yet implemented).
