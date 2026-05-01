@@ -46,7 +46,7 @@ Procedural lines/markers that look plausible but aren't tied to real strategy/in
 
 Added `ChevronRightIcon` to `icons.jsx` and swapped the unicode arrow on the chart's "Latest" pill for it. The button is now `inline-flex` with a 4px gap so the icon centers vertically.
 
-### 7. `AccountMenu.jsx` reads `USER` from `mocks/strategies.js`
+### 7. `AccountMenu.jsx` reads `USER` from `mocks/user.js`
 
 Hardcoded user data; no auth flow on the frontend yet.
 
@@ -98,11 +98,9 @@ Catalog modals show cached data forever. If backend adds a new indicator, the us
 
 ## P3 — polish
 
-### 15. Bell badge at >9 alerts
+### 15. ~~Bell badge at >9 alerts~~ ✅ done
 
-Shows `9+` per code path; verify the position-absolute pulse-ring overlay still composes correctly.
-
-*Effort: trivial verify.*
+`AlertsBell` actually renders a single dot (`{unreadCount > 0 && <span className={styles.dot} />}`), not a numeric badge — there is no `9+` code path. Item was a stale plan from an earlier design.
 
 ### 16. ~~Sidebar tooltip on the active item~~ ✅ done
 
