@@ -376,24 +376,24 @@ func (mr *MockArtemisServiceClientMockRecorder) ListIndicators(ctx, in interface
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListIndicators", reflect.TypeOf((*MockArtemisServiceClient)(nil).ListIndicators), varargs...)
 }
 
-// ListIntervals mocks base method.
-func (m *MockArtemisServiceClient) ListIntervals(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIntervalsResponse, error) {
+// ListMarkets mocks base method.
+func (m *MockArtemisServiceClient) ListMarkets(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListMarketsResponse, error) {
 	m.ctrl.T.Helper()
 	varargs := []interface{}{ctx, in}
 	for _, a := range opts {
 		varargs = append(varargs, a)
 	}
-	ret := m.ctrl.Call(m, "ListIntervals", varargs...)
-	ret0, _ := ret[0].(*ListIntervalsResponse)
+	ret := m.ctrl.Call(m, "ListMarkets", varargs...)
+	ret0, _ := ret[0].(*ListMarketsResponse)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// ListIntervals indicates an expected call of ListIntervals.
-func (mr *MockArtemisServiceClientMockRecorder) ListIntervals(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+// ListMarkets indicates an expected call of ListMarkets.
+func (mr *MockArtemisServiceClientMockRecorder) ListMarkets(ctx, in interface{}, opts ...interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]interface{}{ctx, in}, opts...)
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListIntervals", reflect.TypeOf((*MockArtemisServiceClient)(nil).ListIntervals), varargs...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListMarkets", reflect.TypeOf((*MockArtemisServiceClient)(nil).ListMarkets), varargs...)
 }
 
 // ListOptimizations mocks base method.
@@ -436,24 +436,24 @@ func (mr *MockArtemisServiceClientMockRecorder) ListStrategies(ctx, in interface
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListStrategies", reflect.TypeOf((*MockArtemisServiceClient)(nil).ListStrategies), varargs...)
 }
 
-// ListSymbols mocks base method.
-func (m *MockArtemisServiceClient) ListSymbols(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListSymbolsResponse, error) {
+// ListTimeframes mocks base method.
+func (m *MockArtemisServiceClient) ListTimeframes(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListTimeframesResponse, error) {
 	m.ctrl.T.Helper()
 	varargs := []interface{}{ctx, in}
 	for _, a := range opts {
 		varargs = append(varargs, a)
 	}
-	ret := m.ctrl.Call(m, "ListSymbols", varargs...)
-	ret0, _ := ret[0].(*ListSymbolsResponse)
+	ret := m.ctrl.Call(m, "ListTimeframes", varargs...)
+	ret0, _ := ret[0].(*ListTimeframesResponse)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// ListSymbols indicates an expected call of ListSymbols.
-func (mr *MockArtemisServiceClientMockRecorder) ListSymbols(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+// ListTimeframes indicates an expected call of ListTimeframes.
+func (mr *MockArtemisServiceClientMockRecorder) ListTimeframes(ctx, in interface{}, opts ...interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]interface{}{ctx, in}, opts...)
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSymbols", reflect.TypeOf((*MockArtemisServiceClient)(nil).ListSymbols), varargs...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListTimeframes", reflect.TypeOf((*MockArtemisServiceClient)(nil).ListTimeframes), varargs...)
 }
 
 // Login mocks base method.
@@ -874,19 +874,19 @@ func (mr *MockArtemisServiceServerMockRecorder) ListIndicators(arg0, arg1 interf
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListIndicators", reflect.TypeOf((*MockArtemisServiceServer)(nil).ListIndicators), arg0, arg1)
 }
 
-// ListIntervals mocks base method.
-func (m *MockArtemisServiceServer) ListIntervals(arg0 context.Context, arg1 *emptypb.Empty) (*ListIntervalsResponse, error) {
+// ListMarkets mocks base method.
+func (m *MockArtemisServiceServer) ListMarkets(arg0 context.Context, arg1 *emptypb.Empty) (*ListMarketsResponse, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListIntervals", arg0, arg1)
-	ret0, _ := ret[0].(*ListIntervalsResponse)
+	ret := m.ctrl.Call(m, "ListMarkets", arg0, arg1)
+	ret0, _ := ret[0].(*ListMarketsResponse)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// ListIntervals indicates an expected call of ListIntervals.
-func (mr *MockArtemisServiceServerMockRecorder) ListIntervals(arg0, arg1 interface{}) *gomock.Call {
+// ListMarkets indicates an expected call of ListMarkets.
+func (mr *MockArtemisServiceServerMockRecorder) ListMarkets(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListIntervals", reflect.TypeOf((*MockArtemisServiceServer)(nil).ListIntervals), arg0, arg1)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListMarkets", reflect.TypeOf((*MockArtemisServiceServer)(nil).ListMarkets), arg0, arg1)
 }
 
 // ListOptimizations mocks base method.
@@ -919,19 +919,19 @@ func (mr *MockArtemisServiceServerMockRecorder) ListStrategies(arg0, arg1 interf
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListStrategies", reflect.TypeOf((*MockArtemisServiceServer)(nil).ListStrategies), arg0, arg1)
 }
 
-// ListSymbols mocks base method.
-func (m *MockArtemisServiceServer) ListSymbols(arg0 context.Context, arg1 *emptypb.Empty) (*ListSymbolsResponse, error) {
+// ListTimeframes mocks base method.
+func (m *MockArtemisServiceServer) ListTimeframes(arg0 context.Context, arg1 *emptypb.Empty) (*ListTimeframesResponse, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListSymbols", arg0, arg1)
-	ret0, _ := ret[0].(*ListSymbolsResponse)
+	ret := m.ctrl.Call(m, "ListTimeframes", arg0, arg1)
+	ret0, _ := ret[0].(*ListTimeframesResponse)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// ListSymbols indicates an expected call of ListSymbols.
-func (mr *MockArtemisServiceServerMockRecorder) ListSymbols(arg0, arg1 interface{}) *gomock.Call {
+// ListTimeframes indicates an expected call of ListTimeframes.
+func (mr *MockArtemisServiceServerMockRecorder) ListTimeframes(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSymbols", reflect.TypeOf((*MockArtemisServiceServer)(nil).ListSymbols), arg0, arg1)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListTimeframes", reflect.TypeOf((*MockArtemisServiceServer)(nil).ListTimeframes), arg0, arg1)
 }
 
 // Login mocks base method.

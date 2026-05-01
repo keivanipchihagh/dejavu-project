@@ -564,38 +564,38 @@ func local_request_ArtemisService_ListBrokers_0(ctx context.Context, marshaler r
 
 }
 
-func request_ArtemisService_ListSymbols_0(ctx context.Context, marshaler runtime.Marshaler, client ArtemisServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_ArtemisService_ListMarkets_0(ctx context.Context, marshaler runtime.Marshaler, client ArtemisServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var protoReq emptypb.Empty
 	var metadata runtime.ServerMetadata
 
-	msg, err := client.ListSymbols(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ListMarkets(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 
 }
 
-func local_request_ArtemisService_ListSymbols_0(ctx context.Context, marshaler runtime.Marshaler, server ArtemisServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_ArtemisService_ListMarkets_0(ctx context.Context, marshaler runtime.Marshaler, server ArtemisServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var protoReq emptypb.Empty
 	var metadata runtime.ServerMetadata
 
-	msg, err := server.ListSymbols(ctx, &protoReq)
+	msg, err := server.ListMarkets(ctx, &protoReq)
 	return msg, metadata, err
 
 }
 
-func request_ArtemisService_ListIntervals_0(ctx context.Context, marshaler runtime.Marshaler, client ArtemisServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func request_ArtemisService_ListTimeframes_0(ctx context.Context, marshaler runtime.Marshaler, client ArtemisServiceClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var protoReq emptypb.Empty
 	var metadata runtime.ServerMetadata
 
-	msg, err := client.ListIntervals(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	msg, err := client.ListTimeframes(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
 	return msg, metadata, err
 
 }
 
-func local_request_ArtemisService_ListIntervals_0(ctx context.Context, marshaler runtime.Marshaler, server ArtemisServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+func local_request_ArtemisService_ListTimeframes_0(ctx context.Context, marshaler runtime.Marshaler, server ArtemisServiceServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var protoReq emptypb.Empty
 	var metadata runtime.ServerMetadata
 
-	msg, err := server.ListIntervals(ctx, &protoReq)
+	msg, err := server.ListTimeframes(ctx, &protoReq)
 	return msg, metadata, err
 
 }
@@ -1354,7 +1354,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 
 	})
 
-	mux.Handle("GET", pattern_ArtemisService_ListSymbols_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle("GET", pattern_ArtemisService_ListMarkets_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
@@ -1362,12 +1362,12 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListSymbols", runtime.WithHTTPPathPattern("/api/v1/symbols/list"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListMarkets", runtime.WithHTTPPathPattern("/api/v1/markets/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_ArtemisService_ListSymbols_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_ArtemisService_ListMarkets_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
@@ -1375,11 +1375,11 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 			return
 		}
 
-		forward_ArtemisService_ListSymbols_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_ArtemisService_ListMarkets_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 
 	})
 
-	mux.Handle("GET", pattern_ArtemisService_ListIntervals_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle("GET", pattern_ArtemisService_ListTimeframes_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		var stream runtime.ServerTransportStream
@@ -1387,12 +1387,12 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListIntervals", runtime.WithHTTPPathPattern("/api/v1/intervals/list"))
+		annotatedContext, err = runtime.AnnotateIncomingContext(ctx, mux, req, "/artemis.ArtemisService/ListTimeframes", runtime.WithHTTPPathPattern("/api/v1/timeframes/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := local_request_ArtemisService_ListIntervals_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		resp, md, err := local_request_ArtemisService_ListTimeframes_0(annotatedContext, inboundMarshaler, server, req, pathParams)
 		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
@@ -1400,7 +1400,7 @@ func RegisterArtemisServiceHandlerServer(ctx context.Context, mux *runtime.Serve
 			return
 		}
 
-		forward_ArtemisService_ListIntervals_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_ArtemisService_ListTimeframes_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 
 	})
 
@@ -2047,47 +2047,47 @@ func RegisterArtemisServiceHandlerClient(ctx context.Context, mux *runtime.Serve
 
 	})
 
-	mux.Handle("GET", pattern_ArtemisService_ListSymbols_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle("GET", pattern_ArtemisService_ListMarkets_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListSymbols", runtime.WithHTTPPathPattern("/api/v1/symbols/list"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListMarkets", runtime.WithHTTPPathPattern("/api/v1/markets/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_ArtemisService_ListSymbols_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_ArtemisService_ListMarkets_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
 
-		forward_ArtemisService_ListSymbols_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_ArtemisService_ListMarkets_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 
 	})
 
-	mux.Handle("GET", pattern_ArtemisService_ListIntervals_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+	mux.Handle("GET", pattern_ArtemisService_ListTimeframes_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
 		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
 		var err error
 		var annotatedContext context.Context
-		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListIntervals", runtime.WithHTTPPathPattern("/api/v1/intervals/list"))
+		annotatedContext, err = runtime.AnnotateContext(ctx, mux, req, "/artemis.ArtemisService/ListTimeframes", runtime.WithHTTPPathPattern("/api/v1/timeframes/list"))
 		if err != nil {
 			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
 			return
 		}
-		resp, md, err := request_ArtemisService_ListIntervals_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		resp, md, err := request_ArtemisService_ListTimeframes_0(annotatedContext, inboundMarshaler, client, req, pathParams)
 		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
 		if err != nil {
 			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
 			return
 		}
 
-		forward_ArtemisService_ListIntervals_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+		forward_ArtemisService_ListTimeframes_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 
 	})
 
@@ -2347,9 +2347,9 @@ var (
 
 	pattern_ArtemisService_ListBrokers_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "brokers", "list"}, ""))
 
-	pattern_ArtemisService_ListSymbols_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "symbols", "list"}, ""))
+	pattern_ArtemisService_ListMarkets_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "markets", "list"}, ""))
 
-	pattern_ArtemisService_ListIntervals_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "intervals", "list"}, ""))
+	pattern_ArtemisService_ListTimeframes_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "v1", "timeframes", "list"}, ""))
 
 	pattern_ArtemisService_CreateAlert_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "v1", "alerts"}, ""))
 
@@ -2405,9 +2405,9 @@ var (
 
 	forward_ArtemisService_ListBrokers_0 = runtime.ForwardResponseMessage
 
-	forward_ArtemisService_ListSymbols_0 = runtime.ForwardResponseMessage
+	forward_ArtemisService_ListMarkets_0 = runtime.ForwardResponseMessage
 
-	forward_ArtemisService_ListIntervals_0 = runtime.ForwardResponseMessage
+	forward_ArtemisService_ListTimeframes_0 = runtime.ForwardResponseMessage
 
 	forward_ArtemisService_CreateAlert_0 = runtime.ForwardResponseMessage
 

@@ -17,18 +17,18 @@ func (h *Handler) CreateAlert(ctx context.Context, alert models.Alert) (*models.
 		return nil, pkg.ErrBrokerNotFound
 	}
 
-	if symbol, err := h.symbolRepo.Get(ctx, alert.SymbolId); err != nil {
-		h.logger.WithError(err).Error("failed to get symbol")
+	if market, err := h.marketRepo.Get(ctx, alert.MarketId); err != nil {
+		h.logger.WithError(err).Error("failed to get market")
 		return nil, err
-	} else if symbol == nil {
-		return nil, pkg.ErrSymbolNotFound
+	} else if market == nil {
+		return nil, pkg.ErrMarketNotFound
 	}
 
-	if interval, err := h.intervalRepo.Get(ctx, alert.IntervalId); err != nil {
-		h.logger.WithError(err).Error("failed to get interval")
+	if timeframe, err := h.timeframeRepo.Get(ctx, alert.TimeframeId); err != nil {
+		h.logger.WithError(err).Error("failed to get timeframe")
 		return nil, err
-	} else if interval == nil {
-		return nil, pkg.ErrIntervalNotFound
+	} else if timeframe == nil {
+		return nil, pkg.ErrTimeframeNotFound
 	}
 
 	alert.Id = uuid.New()

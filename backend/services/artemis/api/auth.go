@@ -29,7 +29,7 @@ func (s *Server) Register(ctx context.Context, req *pb.RegisterRequest) (*emptyp
 		if errors.Is(err, pkg.ErrAuthEmailExists) {
 			return nil, pkg.ErrAuthEmailExists
 		}
-		s.logger.Errorf("failed to register user %s: %v", req.Email, err)
+		s.logger.WithField("error", err).Error("auth register failed")
 		return nil, pkg.InternalError
 	}
 	return &emptypb.Empty{}, nil
@@ -47,14 +47,14 @@ func (s *Server) Login(ctx context.Context, req *pb.LoginRequest) (*pb.LoginResp
 		if errors.Is(err, pkg.ErrAuthInvalidCredentials) {
 			return nil, pkg.ErrAuthInvalidCredentials
 		}
-		s.logger.Errorf("failed to login user %s: %v", req.Email, err)
+		s.logger.WithField("error", err).Error("auth login failed")
 		return nil, pkg.InternalError
 	}
 
 	// Generate access token
 	token, err := s.jwtService.CreateAccessToken(user.Id, 0, "web")
 	if err != nil {
-		s.logger.Errorf("failed to generate token for user %s: %v", req.Email, err)
+		s.logger.WithField("error", err).Error("auth token generation failed")
 		return nil, pkg.InternalError
 	}
 

@@ -103,16 +103,16 @@ service ArtemisService {
             get: "/api/v1/brokers/list"
         };
     }
-    // Symbols
-    rpc ListSymbols (google.protobuf.Empty) returns (ListSymbolsResponse) {
+    // Markets
+    rpc ListMarkets (google.protobuf.Empty) returns (ListMarketsResponse) {
         option (google.api.http) = {
-            get: "/api/v1/symbols/list"
+            get: "/api/v1/markets/list"
         };
     }
-    // Intervals
-    rpc ListIntervals (google.protobuf.Empty) returns (ListIntervalsResponse) {
+    // Timeframes
+    rpc ListTimeframes (google.protobuf.Empty) returns (ListTimeframesResponse) {
         option (google.api.http) = {
-            get: "/api/v1/intervals/list"
+            get: "/api/v1/timeframes/list"
         };
     }
     // Alerts
@@ -330,11 +330,11 @@ message ListCandlesticksResponse {
 }
 
 //-----------------------------------------------------------------------------
-// Messages: ListIntervals
+// Messages: ListTimeframes
 //-----------------------------------------------------------------------------
 
-message ListIntervalsResponse {
-    repeated Interval intervals = 1;
+message ListTimeframesResponse {
+    repeated Timeframe timeframes = 1;
 }
 
 //-----------------------------------------------------------------------------
@@ -346,11 +346,11 @@ message ListBrokersResponse {
 }
 
 //-----------------------------------------------------------------------------
-// Messages: ListSymbols
+// Messages: ListMarkets
 //-----------------------------------------------------------------------------
 
-message ListSymbolsResponse {
-    repeated Symbol symbols = 1;
+message ListMarketsResponse {
+    repeated Market markets = 1;
 }
 
 //-----------------------------------------------------------------------------
@@ -413,8 +413,8 @@ message DeleteOptimizationRequest {
 message CreateAlertRequest {
     string strategy_id                = 1 [(google.api.field_behavior) = REQUIRED];
     int32  broker_id                  = 2 [(google.api.field_behavior) = REQUIRED];
-    int32  symbol_id                  = 3 [(google.api.field_behavior) = REQUIRED];
-    string interval_id                = 4 [(google.api.field_behavior) = REQUIRED];
+    int32  market_id                  = 3 [(google.api.field_behavior) = REQUIRED];
+    int32  timeframe_id               = 4 [(google.api.field_behavior) = REQUIRED];
     google.protobuf.Struct parameters = 5;
 }
 

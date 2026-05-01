@@ -34,8 +34,8 @@ func alertModelToProto(alert *models.Alert) *pb.Alert {
 		Id:         alert.Id.String(),
 		StrategyId: alert.StrategyId,
 		BrokerId:   alert.BrokerId,
-		SymbolId:   alert.SymbolId,
-		IntervalId: alert.IntervalId,
+		MarketId:   alert.MarketId,
+		TimeframeId: alert.TimeframeId,
 		Parameters: string(alert.Parameters),
 		Active:     alert.Active,
 	}
@@ -56,8 +56,8 @@ func createAlertRequestToModel(req *pb.CreateAlertRequest) models.Alert {
 	return models.Alert{
 		StrategyId: req.StrategyId,
 		BrokerId:   req.BrokerId,
-		SymbolId:   req.SymbolId,
-		IntervalId: req.IntervalId,
+		MarketId:   req.MarketId,
+		TimeframeId: req.TimeframeId,
 		Parameters: structToRawMessage(req.Parameters),
 		Active:     true,
 	}
@@ -69,8 +69,8 @@ func updateAlertRequestToModel(id uuid.UUID, req *pb.UpdateAlertRequest) models.
 		Id:         id,
 		StrategyId: req.Alert.StrategyId,
 		BrokerId:   req.Alert.BrokerId,
-		SymbolId:   req.Alert.SymbolId,
-		IntervalId: req.Alert.IntervalId,
+		MarketId:   req.Alert.MarketId,
+		TimeframeId: req.Alert.TimeframeId,
 		Parameters: json.RawMessage(req.Alert.Parameters),
 		Active:     req.Alert.Active,
 	}
@@ -80,7 +80,7 @@ func updateAlertRequestToModel(id uuid.UUID, req *pb.UpdateAlertRequest) models.
 func (s *Server) CreateAlert(ctx context.Context, req *pb.CreateAlertRequest) (*pb.CreateAlertResponse, error) {
 	alert, err := s.handler.CreateAlert(ctx, createAlertRequestToModel(req))
 	if err != nil {
-		s.logger.Errorf("alert create failed: %s", err)
+		s.logger.WithField("error", err).Error("alert create failed")
 		return nil, pkg.InternalError
 	}
 	s.cacheDelete(ctx, s.cacheKey("alerts"))
@@ -97,7 +97,7 @@ func (s *Server) ListAlerts(ctx context.Context, req *pb.ListAlertsRequest) (*pb
 
 	alerts, err := s.handler.ListAlerts(ctx, req.Active)
 	if err != nil {
-		s.logger.Errorf("alert list failed: %s", err)
+		s.logger.WithField("error", err).Error("alert list failed")
 		return nil, pkg.InternalError
 	}
 
@@ -121,7 +121,7 @@ func (s *Server) GetAlert(ctx context.Context, req *pb.GetAlertRequest) (*pb.Get
 
 	alert, err := s.handler.GetAlert(ctx, id)
 	if err != nil {
-		s.logger.Errorf("alert get failed: %s", err)
+		s.logger.WithField("error", err).Error("alert get failed")
 		return nil, pkg.InternalError
 	}
 
@@ -139,7 +139,7 @@ func (s *Server) UpdateAlert(ctx context.Context, req *pb.UpdateAlertRequest) (*
 
 	alert, err := s.handler.UpdateAlert(ctx, updateAlertRequestToModel(id, req))
 	if err != nil {
-		s.logger.Errorf("alert update failed: %s", err)
+		s.logger.WithField("error", err).Error("alert update failed")
 		return nil, pkg.InternalError
 	}
 	s.cacheDelete(ctx, s.cacheKey("alert", req.Id))
@@ -155,7 +155,7 @@ func (s *Server) DeleteAlert(ctx context.Context, req *pb.DeleteAlertRequest) (*
 	}
 
 	if err := s.handler.DeleteAlert(ctx, id); err != nil {
-		s.logger.Errorf("alert delete failed: %s", err)
+		s.logger.WithField("error", err).Error("alert delete failed")
 		return nil, pkg.InternalError
 	}
 	s.cacheDelete(ctx, s.cacheKey("alert", req.Id))

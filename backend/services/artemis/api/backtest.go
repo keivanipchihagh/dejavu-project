@@ -131,7 +131,7 @@ func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*
 	backtestParameters := backtestParametersProtoToModel(req.BacktestParameters)
 	backtest, err := s.handler.RunBacktest(ctx, req.StrategyId, req.Parameters, backtestParameters, candlesticks)
 	if err != nil {
-		s.logger.Errorf("backtest run failed: %s", err)
+		s.logger.WithField("error", err).Error("backtest run failed")
 		return nil, pkg.InternalError
 	}
 
@@ -156,7 +156,7 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 
 	backtest, err := s.handler.GetBacktest(ctx, id)
 	if err != nil {
-		s.logger.Errorf("backtest get failed: %s", err)
+		s.logger.WithField("error", err).Error("backtest get failed")
 		return nil, pkg.InternalError
 	}
 
@@ -172,7 +172,7 @@ func (s *Server) DeleteBacktest(ctx context.Context, req *pb.DeleteBacktestReque
 		return nil, pkg.ErrBacktestInvalidId
 	}
 	if err := s.handler.DeleteBacktest(ctx, id); err != nil {
-		s.logger.Errorf("backtest delete failed: %s", err)
+		s.logger.WithField("error", err).Error("backtest delete failed")
 		return nil, pkg.InternalError
 	}
 	s.cacheDelete(ctx, s.cacheKey("backtest", req.Id))
@@ -190,7 +190,7 @@ func (s *Server) ListBacktests(ctx context.Context, req *emptypb.Empty) (*pb.Lis
 
 	backtests, err := s.handler.ListBacktests(ctx)
 	if err != nil {
-		s.logger.Errorf("backtest list failed: %s", err)
+		s.logger.WithField("error", err).Error("backtest list failed")
 		return nil, pkg.InternalError
 	}
 

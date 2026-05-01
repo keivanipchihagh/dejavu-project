@@ -93,13 +93,20 @@ func indicatorModelToProto(indicator *models.Indicator) *pb.Indicator {
 	return proto
 }
 
-// indicatorModelsToProto converts indicator models to proto (summary: Id, Name, Acronym only)
+// indicatorModelsToProto converts indicator models to proto (summary: Id, Name,
+// Acronym, Category, Tags). Description and Parameters require a Get call.
 func indicatorModelsToProto(indicators []models.Indicator) []*pb.Indicator {
 	if indicators == nil {
 		return []*pb.Indicator{}
 	}
 	return lo.Map(indicators, func(ind models.Indicator, _ int) *pb.Indicator {
-		return &pb.Indicator{Id: ind.Id, Name: ind.Name, Acronym: ind.Acronym}
+		return &pb.Indicator{
+			Id:       ind.Id,
+			Name:     ind.Name,
+			Acronym:  ind.Acronym,
+			Category: ind.Category,
+			Tags:     ind.Tags,
+		}
 	})
 }
 
@@ -113,7 +120,7 @@ func (s *Server) ListIndicators(ctx context.Context, req *emptypb.Empty) (*pb.Li
 
 	indicators, err := s.handler.ListIndicators(ctx)
 	if err != nil {
-		s.logger.Errorf("indicator list failed: %s", err)
+		s.logger.WithField("error", err).Error("indicator list failed")
 		return nil, pkg.InternalError
 	}
 
@@ -132,7 +139,7 @@ func (s *Server) GetIndicator(ctx context.Context, req *pb.GetIndicatorRequest) 
 
 	indicator, err := s.handler.GetIndicator(ctx, req.Id)
 	if err != nil {
-		s.logger.Errorf("indicator get failed: %s", err)
+		s.logger.WithField("error", err).Error("indicator get failed")
 		return nil, pkg.InternalError
 	}
 
@@ -146,7 +153,7 @@ func (s *Server) RunIndicator(ctx context.Context, req *pb.RunIndicatorRequest) 
 	candlesticks := candlestickProtosToModels(req.Candlesticks)
 	valuesMap, err := s.handler.RunIndicator(ctx, req.Id, req.Parameters, candlesticks)
 	if err != nil {
-		s.logger.Errorf("indicator run failed: %s", err)
+		s.logger.WithField("error", err).Error("indicator run failed")
 		return nil, pkg.InternalError
 	}
 

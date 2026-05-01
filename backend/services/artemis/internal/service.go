@@ -26,9 +26,11 @@ import (
 )
 
 type Service struct {
-	grpcServer *pkgGrpc.GrpcServer
-	httpServer *pkgHttp.HttpServer
-	service    *service.Service
+	grpcServer     *pkgGrpc.GrpcServer
+	httpServer     *pkgHttp.HttpServer
+	service        *service.Service
+	redisClient    *pkgRedis.RedisClient
+	postgresClient *postgres.PostgresClient
 }
 
 func (s *Service) Start(service *service.Service) {
@@ -45,7 +47,7 @@ func (s *Service) Start(service *service.Service) {
 	logger.SetLogLevel(cfg.Logger.Level)
 
 	// Initialize PostgreSQL client
-	postgresClient, err := postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
+	s.postgresClient, err = postgres.NewPostgresClient(service.Ctx, cfg.Postgres)
 	if err != nil {
 		logrus.Fatalf("failed to create postgres client: %v", err)
 	}
@@ -57,28 +59,27 @@ func (s *Service) Start(service *service.Service) {
 	}
 
 	// Initialize Redis client
-	redisClient, err := pkgRedis.NewRedisClient(cfg.Redis)
+	s.redisClient, err = pkgRedis.NewRedisClient(cfg.Redis)
 	if err != nil {
 		logrus.Fatalf("failed to create redis client: %v", err)
 	}
-	defer redisClient.Close()
 
 	// Initialize repositories
-	backtestRepo := repositories.NewBacktestRepository(service.Name, postgresClient)
-	candlestickRepo := repositories.NewCandleStickRepository(service.Name, postgresClient)
-	symbolRepo := repositories.NewSymbolRepository(service.Name, postgresClient)
-	brokerRepo := repositories.NewBrokerRepository(service.Name, postgresClient)
-	intervalRepo := repositories.NewIntervalRepository(service.Name, postgresClient)
-	optimizationRepo := repositories.NewOptimizationRepository(service.Name, postgresClient)
-	wishlistRepo := repositories.NewWishlistRepository(service.Name, postgresClient)
-	newsletterRepo := repositories.NewNewsletterRepository(service.Name, postgresClient)
-	userRepo := repositories.NewUserRepository(service.Name, postgresClient)
-	alertRepo := repositories.NewAlertRepository(service.Name, postgresClient)
+	backtestRepo := repositories.NewBacktestRepository(service.Name, s.postgresClient)
+	candlestickRepo := repositories.NewCandleStickRepository(service.Name, s.postgresClient)
+	marketRepo := repositories.NewMarketRepository(service.Name, s.postgresClient)
+	brokerRepo := repositories.NewBrokerRepository(service.Name, s.postgresClient)
+	timeframeRepo := repositories.NewTimeframeRepository(service.Name, s.postgresClient)
+	optimizationRepo := repositories.NewOptimizationRepository(service.Name, s.postgresClient)
+	wishlistRepo := repositories.NewWishlistRepository(service.Name, s.postgresClient)
+	newsletterRepo := repositories.NewNewsletterRepository(service.Name, s.postgresClient)
+	userRepo := repositories.NewUserRepository(service.Name, s.postgresClient)
+	alertRepo := repositories.NewAlertRepository(service.Name, s.postgresClient)
 	// Initialize modules
-	handler := handlers.NewHandler(candlestickRepo, symbolRepo, brokerRepo, intervalRepo, backtestRepo, optimizationRepo, wishlistRepo, newsletterRepo, userRepo, alertRepo)
+	handler := handlers.NewHandler(candlestickRepo, marketRepo, brokerRepo, timeframeRepo, backtestRepo, optimizationRepo, wishlistRepo, newsletterRepo, userRepo, alertRepo)
 
 	// Initialie Handlers
-	server := api.NewServer(handler, jwtService, redisClient, cfg.App.Version)
+	server := api.NewServer(handler, jwtService, s.redisClient, cfg.App.Version)
 
 	// Initialize registries
 	indicators.InitRegistry()
@@ -96,8 +97,10 @@ func (s *Service) Start(service *service.Service) {
 }
 
 func (s *Service) Close() {
-	s.httpServer.Close() // Stop the HTTP server
-	s.grpcServer.Close() // Stop the gRPC server
+	s.httpServer.Close()
+	s.grpcServer.Close()
+	s.redisClient.Close()
+	s.postgresClient.Close()
 }
 
 func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.JwtService) {

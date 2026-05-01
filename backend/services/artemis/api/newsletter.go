@@ -18,7 +18,7 @@ func (s *Server) CreateNewsletter(ctx context.Context, req *pb.CreateNewsletterR
 
 	newsletter := models.NewNewsletter(req.Email)
 	if err := s.handler.CreateNewsletter(ctx, *newsletter); err != nil {
-		s.logger.Errorf("newsletter create failed: %s", err)
+		s.logger.WithField("error", err).Error("newsletter create failed")
 		return nil, pkg.InternalError
 	}
 	return &emptypb.Empty{}, nil

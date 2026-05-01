@@ -87,6 +87,10 @@ services:
       env: prod
     ports:
       - ${FRONTEND_PORT:-8080}:80
+    environment:
+      # Artemis listens on HTTP_SERVER_PORT inside its container (see .env).
+      # The frontend's Express proxy needs to know that to forward /api.
+      API_UPSTREAM: http://artemis:${HTTP_SERVER_PORT}
     build:
       context: ./frontend
       dockerfile: ./deployment/Dockerfile

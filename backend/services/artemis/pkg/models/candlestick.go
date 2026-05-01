@@ -5,54 +5,35 @@ import (
 	"time"
 )
 
-// CandleStick represents a unified candlestick data structure that abstracts
-// the differences between various cryptocurrency exchange APIs (Binance, Bybit, Kucoin).
-// It provides a standardized format for OHLCV (Open, High, Low, Close, Volume) data
-// along with metadata about the trading session.
+// CandleStick is the unified candle shape used across services. The
+// (BrokerId, MarketId, TimeframeId, Timestamp) tuple uniquely identifies
+// a row.
 type CandleStick struct {
-	// Broker identifies the source exchange (e.g., "binance", "bybit", "kucoin").
-	// This field helps track the origin of the data and can be used for
-	// exchange-specific processing or analysis.
+	// BrokerId identifies the source exchange.
 	BrokerId int32 `json:"broker_id"`
 
-	// Symbol represents the trading pair (e.g., "BTCUSDT", "ETHUSDT").
-	// The format is typically BASEQUOTE where BASE is the asset being traded
-	// and QUOTE is the asset used for pricing.
-	SymbolId int32 `json:"symbol_id"`
+	// MarketId identifies the trading pair (e.g. BTC/USDT) on that broker.
+	MarketId int32 `json:"market_id"`
 
-	// Timestamp is the opening time of the candlestick period
-	// (in milliseconds since Unix epoch). This represents when the
-	// candlestick period began.
+	// TimeframeId identifies the candle resolution (e.g. 1m, 1h, 1d).
+	TimeframeId int32 `json:"timeframe_id"`
+
+	// Timestamp is the opening time of the candle (ms since epoch).
 	Timestamp time.Time `json:"timestamp"`
 
-	// Interval specifies the time duration of the candlestick period.
-	// Common values include: "1m", "5m", "15m", "1h", "4h", "1d".
-	// The format follows the pattern: <number><unit> where unit can be
-	// m (minutes), h (hours), d (days), w (weeks).
-	Interval string `json:"interval"`
-
-	// Open is the opening price of the trading period.
-	// This is the price at which the first trade occurred in this candlestick.
-	Open float64 `json:"open"`
-
-	// High is the highest price reached during the trading period.
-	// This represents the peak price within the candlestick timeframe.
-	High float64 `json:"high"`
-
-	// Low is the lowest price reached during the trading period.
-	// This represents the lowest price within the candlestick timeframe.
-	Low float64 `json:"low"`
-
-	// Close is the closing price of the trading period.
-	// This is the price at which the last trade occurred in this candlestick.
+	// Open / High / Low / Close prices for the period.
+	Open  float64 `json:"open"`
+	High  float64 `json:"high"`
+	Low   float64 `json:"low"`
 	Close float64 `json:"close"`
 
-	// Volume represents the total trading volume of the base asset
-	// during this candlestick period. For example, if the symbol is BTCUSDT,
-	// this would be the total amount of BTC traded.
+	// Volume is the total traded base-asset volume during the period.
 	Volume float64 `json:"volume"`
 }
 
 func (cs CandleStick) String() string {
-	return fmt.Sprintf("CandleStick{Timestamp: %s, SymbolId: %d, BrokerId: %d}", cs.Timestamp, cs.SymbolId, cs.BrokerId)
+	return fmt.Sprintf(
+		"CandleStick{Timestamp: %s, MarketId: %d, BrokerId: %d, TimeframeId: %d}",
+		cs.Timestamp, cs.MarketId, cs.BrokerId, cs.TimeframeId,
+	)
 }

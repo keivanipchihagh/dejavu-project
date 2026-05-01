@@ -23,18 +23,19 @@ func New(artemis pb.ArtemisServiceClient) *Alerting {
 	}
 }
 
-// OnCandle is called for every candle published to the stream. It checks which alert
-// intervals are triggered by this candle and evaluates matching active alerts.
+// OnCandle is called for every candle published to the stream. It checks
+// which alert timeframes are triggered by this candle and evaluates the
+// matching active alerts.
 func (a *Alerting) OnCandle(ctx context.Context, cs artemisModels.CandleStick) {
 	ts := cs.Timestamp.Unix()
 
-	// Get all intervals
-	intervalsResp, err := a.artemis.ListIntervals(ctx, &emptypb.Empty{})
+	// Get all timeframes
+	timeframesResp, err := a.artemis.ListTimeframes(ctx, &emptypb.Empty{})
 	if err != nil {
-		a.logger.WithError(err).Error("failed to list intervals")
+		a.logger.WithError(err).Error("failed to list timeframes")
 		return
 	}
-	a.logger.Debugf("listed %d intervals", len(intervalsResp.Intervals))
+	a.logger.Debugf("listed %d timeframes", len(timeframesResp.Timeframes))
 
 	// Get all active alerts
 	activeTrue := true
@@ -45,28 +46,28 @@ func (a *Alerting) OnCandle(ctx context.Context, cs artemisModels.CandleStick) {
 	}
 	a.logger.Debugf("listed %d alerts", len(alertsResp.Alerts))
 
-	for _, interval := range intervalsResp.Intervals {
-		// Skip intervals with no duration or not triggered by this candle
-		if interval.Seconds == 0 || ts%interval.Seconds != 0 {
+	for _, tf := range timeframesResp.Timeframes {
+		// Skip timeframes with no duration or not triggered by this candle
+		if tf.Seconds == 0 || ts%tf.Seconds != 0 {
 			continue
 		}
-		// Evaluate interval against all alerts
+		// Evaluate against all matching alerts
 		for _, alert := range alertsResp.Alerts {
-			if alert.BrokerId != cs.BrokerId || alert.SymbolId != cs.SymbolId || alert.IntervalId != interval.Id {
+			if alert.BrokerId != cs.BrokerId || alert.MarketId != cs.MarketId || alert.TimeframeId != tf.Id {
 				continue
 			}
-			a.logger.Debugf("evaluating alert %s for interval %s", alert.Id, interval.Id)
-			go a.evaluate(ctx, alert, interval.Id, ts)
+			a.logger.Debugf("evaluating alert %s for timeframe %s", alert.Id, tf.Acronym)
+			go a.evaluate(ctx, alert, tf.Id, ts)
 		}
 	}
 }
 
 // evaluate fetches the candle window, runs the strategy, and fires only the
-// signal whose timestamp matches the current interval boundary.
-func (a *Alerting) evaluate(ctx context.Context, alert *pb.Alert, intervalId string, timestamp int64) {
+// signal whose timestamp matches the current timeframe boundary.
+func (a *Alerting) evaluate(ctx context.Context, alert *pb.Alert, timeframeId int32, timestamp int64) {
 	candlesResp, err := a.artemis.ListCandlesticks(ctx, &pb.ListCandlesticksRequest{
 		CandlestickSelector: &pb.CandlestickSelector{
-			IntervalId: intervalId,
+			TimeframeId: timeframeId,
 		},
 	})
 	if err != nil {
@@ -98,13 +99,13 @@ func (a *Alerting) evaluate(ctx context.Context, alert *pb.Alert, intervalId str
 		return
 	}
 	a.logger.WithFields(logrus.Fields{
-		"alert_id":    alert.Id,
-		"strategy_id": alert.StrategyId,
-		"broker_id":   alert.BrokerId,
-		"symbol_id":   alert.SymbolId,
-		"interval":    intervalId,
-		"signal_side": sig.Side,
-		"signal_time": sig.Timestamp,
+		"alert_id":     alert.Id,
+		"strategy_id":  alert.StrategyId,
+		"broker_id":    alert.BrokerId,
+		"market_id":    alert.MarketId,
+		"timeframe_id": timeframeId,
+		"signal_side":  sig.Side,
+		"signal_time":  sig.Timestamp,
 	}).Info("signal fired")
 }
 

@@ -15,9 +15,9 @@ type HandlerTestSuite struct {
 	ctrl             *gomock.Controller
 	handler          *Handler
 	candlestickRepo  *repositories.MockCandleStickRepository
-	symbolRepo       *repositories.MockSymbolRepository
+	marketRepo       *repositories.MockMarketRepository
 	brokerRepo       *repositories.MockBrokerRepository
-	intervalRepo     *repositories.MockIntervalRepository
+	timeframeRepo     *repositories.MockTimeframeRepository
 	backtestRepo     *repositories.MockBacktestRepository
 	optimizationRepo *repositories.MockOptimizationRepository
 	wishlistRepo     *repositories.MockWishlistRepository
@@ -30,9 +30,9 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 	ctrl := gomock.NewController(t)
 
 	candlestickRepo := repositories.NewMockCandleStickRepository(ctrl)
-	symbolRepo := repositories.NewMockSymbolRepository(ctrl)
+	marketRepo := repositories.NewMockMarketRepository(ctrl)
 	brokerRepo := repositories.NewMockBrokerRepository(ctrl)
-	intervalRepo := repositories.NewMockIntervalRepository(ctrl)
+	timeframeRepo := repositories.NewMockTimeframeRepository(ctrl)
 	backtestRepo := repositories.NewMockBacktestRepository(ctrl)
 	optimizationRepo := repositories.NewMockOptimizationRepository(ctrl)
 	wishlistRepo := repositories.NewMockWishlistRepository(ctrl)
@@ -41,9 +41,9 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 
 	handler := NewTestHandler(
 		candlestickRepo,
-		symbolRepo,
+		marketRepo,
 		brokerRepo,
-		intervalRepo,
+		timeframeRepo,
 		backtestRepo,
 		optimizationRepo,
 		wishlistRepo,
@@ -55,11 +55,11 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		ctrl:             ctrl,
 		handler:          handler,
 		candlestickRepo:  candlestickRepo,
-		symbolRepo:       symbolRepo,
+		marketRepo:       marketRepo,
 		brokerRepo:       brokerRepo,
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
-		intervalRepo:     intervalRepo,
+		timeframeRepo:     timeframeRepo,
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,
 		userRepo:         userRepo,
@@ -73,9 +73,9 @@ func (ts *HandlerTestSuite) teardown() {
 
 func NewTestHandler(
 	candlestickRepo repositories.CandleStickRepository,
-	symbolRepo repositories.SymbolRepository,
+	marketRepo repositories.MarketRepository,
 	brokerRepo repositories.BrokerRepository,
-	intervalRepo repositories.IntervalRepository,
+	timeframeRepo repositories.TimeframeRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
 	wishlistRepo repositories.WishlistRepository,
@@ -84,11 +84,11 @@ func NewTestHandler(
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
-		symbolRepo:       symbolRepo,
+		marketRepo:       marketRepo,
 		brokerRepo:       brokerRepo,
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
-		intervalRepo:     intervalRepo,
+		timeframeRepo:     timeframeRepo,
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,
 		userRepo:         userRepo,

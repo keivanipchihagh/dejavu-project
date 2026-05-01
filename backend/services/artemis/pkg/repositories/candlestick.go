@@ -21,14 +21,14 @@ type CandleStickRepositoryImpl struct {
 type CandleStickRepository interface {
 	CreateBatch(ctx context.Context, candles []models.CandleStick) error
 	UpsertBatch(ctx context.Context, candles []models.CandleStick) error
-	List(ctx context.Context, brokerId, symbolId int32, interval artemisModels.Interval, from, to *int64) ([]models.CandleStick, error)
+	List(ctx context.Context, brokerId, marketId int32, timeframe artemisModels.Timeframe, from, to *int64) ([]models.CandleStick, error)
 }
 
 var (
 	candlestickColumns = []string{
 		"broker_id",
-		"symbol_id",
-		"interval",
+		"market_id",
+		"timeframe_id",
 		"timestamp",
 		"open",
 		"high",
@@ -36,24 +36,27 @@ var (
 		"close",
 		"volume",
 	}
-	candlestickPrimaryKeys = []string{"broker_id", "symbol_id", "timestamp"}
+	candlestickPrimaryKeys = []string{"broker_id", "market_id", "timeframe_id", "timestamp"}
 	candlestickTableName   = "candlesticks"
 	candlestickTableSchema = `
 		CREATE TABLE IF NOT EXISTS candlesticks (
 			broker_id        INTEGER                     NOT NULL,
-			symbol_id        INTEGER                     NOT NULL,
-			interval         VARCHAR(4)                  NOT NULL,
+			market_id        INTEGER                     NOT NULL,
+			timeframe_id     INTEGER                     NOT NULL,
 			timestamp        TIMESTAMP WITHOUT TIME ZONE NOT NULL,
 			open             DECIMAL(20,8)               NOT NULL,
 			high             DECIMAL(20,8)               NOT NULL,
 			low              DECIMAL(20,8)               NOT NULL,
 			close            DECIMAL(20,8)               NOT NULL,
-			volume           DECIMAL(20,8)               NOT NULL,
+			volume           DECIMAL(20,8)               NOT NULL
 		);
 		SELECT create_hypertable('candlesticks', 'timestamp', if_not_exists => TRUE);
 		SELECT add_retention_policy('candlesticks', INTERVAL '1 day', if_not_exists => TRUE);
-		CREATE UNIQUE INDEX IF NOT EXISTS candlesticks_uq ON candlesticks (broker_id, symbol_id, timestamp);
+		CREATE UNIQUE INDEX IF NOT EXISTS candlesticks_uq ON candlesticks (broker_id, market_id, timeframe_id, timestamp);
 	`
+	// Continuous-aggregate views are still named candlesticks_<acronym> (e.g.
+	// candlesticks_1m). The acronym is a stable display tag from the
+	// timeframes table; using it keeps the existing query path intact.
 	candlestickAggregateTableSchema = `
 		DO $$
 		DECLARE
@@ -75,21 +78,24 @@ var (
 			LOOP
 				RAISE NOTICE 'Creating % from %', v.name, v.source;
 
-				-- Create continuous aggregate
+				-- Create continuous aggregate. The timeframe_id is intentionally
+				-- omitted from the aggregate view: rows in candlesticks_5m
+				-- represent 5-minute bars regardless of the source timeframe,
+				-- and the caller knows the timeframe from the view it queried.
 				EXECUTE format($sql$
 					CREATE MATERIALIZED VIEW IF NOT EXISTS %I
 					WITH (timescaledb.continuous) AS
 					SELECT
 						time_bucket('%s', timestamp) AS timestamp,
 						broker_id,
-						symbol_id,
+						market_id,
 						FIRST(open, timestamp) AS open,
 						MAX(high) AS high,
 						MIN(low) AS low,
 						LAST(close, timestamp) AS close,
 						SUM(volume) AS volume
 					FROM %I
-					GROUP BY time_bucket('%s', timestamp), broker_id, symbol_id
+					GROUP BY time_bucket('%s', timestamp), broker_id, market_id
 					WITH NO DATA;
 				$sql$, v.name, v.bucket, v.source, v.bucket);
 
@@ -112,7 +118,7 @@ var (
 				-- Enable compression
 				EXECUTE format(
 					'ALTER MATERIALIZED VIEW %I
-						SET (timescaledb.compress = true, timescaledb.compress_segmentby = ''broker_id,symbol_id'');
+						SET (timescaledb.compress = true, timescaledb.compress_segmentby = ''broker_id,market_id'');
 					', v.name
 				);
 
@@ -139,22 +145,26 @@ func NewCandleStickRepository(serviceName string, client *postgres.PostgresClien
 		},
 		logger: logrus.WithField("repository", candlestickTableName),
 	}
-	// Initialize table
 	if err := repo.repo.InitTable(context.Background()); err != nil {
 		panic(err)
 	}
-	// Create aggregation tables
 	if _, err := repo.repo.Client.Exec(context.Background(), candlestickAggregateTableSchema); err != nil {
 		panic(err)
 	}
 	return &repo
 }
 
-func (r *CandleStickRepositoryImpl) List(ctx context.Context, brokerId, symbolId int32, interval artemisModels.Interval, from, to *int64) ([]models.CandleStick, error) {
+// List returns candles for the given (broker, market, timeframe) tuple,
+// optionally bounded by from/to (unix seconds). The view name is derived
+// from the timeframe's acronym (e.g. "1m" → candlesticks_1m). The
+// continuous-aggregate views don't carry a timeframe_id column (each
+// view *is* the timeframe), so we tag the returned rows with the
+// caller's timeframe.Id.
+func (r *CandleStickRepositoryImpl) List(ctx context.Context, brokerId, marketId int32, timeframe artemisModels.Timeframe, from, to *int64) ([]models.CandleStick, error) {
 	var candlesticks []models.CandleStick
 
-	conditions := []string{`broker_id = $1`, `symbol_id = $2`}
-	args := []any{brokerId, symbolId}
+	conditions := []string{`broker_id = $1`, `market_id = $2`}
+	args := []any{brokerId, marketId}
 
 	if from != nil {
 		args = append(args, *from)
@@ -169,7 +179,7 @@ func (r *CandleStickRepositoryImpl) List(ctx context.Context, brokerId, symbolId
 		SELECT
 			timestamp,
 			broker_id,
-			symbol_id,
+			market_id,
 			open,
 			high,
 			low,
@@ -179,21 +189,20 @@ func (r *CandleStickRepositoryImpl) List(ctx context.Context, brokerId, symbolId
 		WHERE %s
 		ORDER BY timestamp ASC
 		LIMIT 1000;
-	`, interval.ParentId, strings.Join(conditions, " AND "))
+	`, timeframe.Acronym, strings.Join(conditions, " AND "))
 
 	rows, err := r.repo.Client.Query(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
-
 	defer rows.Close()
+
 	for rows.Next() {
-		var candlestick models.CandleStick
-		candlestick.Interval = interval.Id
+		candlestick := models.CandleStick{TimeframeId: timeframe.Id}
 		if err := rows.Scan(
 			&candlestick.Timestamp,
 			&candlestick.BrokerId,
-			&candlestick.SymbolId,
+			&candlestick.MarketId,
 			&candlestick.Open,
 			&candlestick.High,
 			&candlestick.Low,
@@ -219,8 +228,7 @@ func (r *CandleStickRepositoryImpl) UpsertBatch(ctx context.Context, candles []m
 		return nil
 	}
 
-	// Build parameterized query for batch upsert.
-	// Each row needs 9 parameters; args grows as ($1,$2,...,$9), ($10,...,$18), ...
+	// Each row needs 9 parameters; args grows as ($1..$9), ($10..$18), ...
 	args := make([]any, 0, len(candles)*9)
 	placeholders := make([]string, 0, len(candles))
 	for i, c := range candles {
@@ -231,16 +239,16 @@ func (r *CandleStickRepositoryImpl) UpsertBatch(ctx context.Context, candles []m
 			base+6, base+7, base+8, base+9,
 		))
 		args = append(args,
-			c.BrokerId, c.SymbolId, c.Interval, c.Timestamp,
+			c.BrokerId, c.MarketId, c.TimeframeId, c.Timestamp,
 			c.Open, c.High, c.Low, c.Close, c.Volume,
 		)
 	}
 
 	query := fmt.Sprintf(`
 		INSERT INTO candlesticks
-			(broker_id, symbol_id, interval, timestamp, open, high, low, close, volume)
+			(broker_id, market_id, timeframe_id, timestamp, open, high, low, close, volume)
 		VALUES %s
-		ON CONFLICT (broker_id, symbol_id, timestamp)
+		ON CONFLICT (broker_id, market_id, timeframe_id, timestamp)
 		DO UPDATE SET
 			open   = EXCLUDED.open,
 			high   = EXCLUDED.high,

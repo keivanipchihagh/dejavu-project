@@ -44,7 +44,7 @@ func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationReq
 	backtestParameters := backtestParametersProtoToModel(req.BacktestParameters)
 	optimization, err := s.handler.RunOptimization(ctx, req.StrategyId, req.Parameters, backtestParameters, candlesticks)
 	if err != nil {
-		s.logger.Errorf("optimization run failed: %s", err)
+		s.logger.WithField("error", err).Error("optimization run failed")
 		return nil, pkg.InternalError
 	}
 
@@ -64,7 +64,7 @@ func (s *Server) ListOptimizations(ctx context.Context, req *emptypb.Empty) (*pb
 
 	optimizations, err := s.handler.ListOptimizations(ctx)
 	if err != nil {
-		s.logger.Errorf("optimization list failed: %s", err)
+		s.logger.WithField("error", err).Error("optimization list failed")
 		return nil, pkg.InternalError
 	}
 
@@ -81,7 +81,7 @@ func (s *Server) DeleteOptimization(ctx context.Context, req *pb.DeleteOptimizat
 	}
 
 	if err := s.handler.DeleteOptimization(ctx, id); err != nil {
-		s.logger.Errorf("optimization delete failed: %s", err)
+		s.logger.WithField("error", err).Error("optimization delete failed")
 		return nil, pkg.InternalError
 	}
 
@@ -105,7 +105,7 @@ func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationReq
 
 	optimization, err := s.handler.GetOptimization(ctx, id)
 	if err != nil {
-		s.logger.Errorf("optimization get failed: %s", err)
+		s.logger.WithField("error", err).Error("optimization get failed")
 		return nil, pkg.InternalError
 	}
 

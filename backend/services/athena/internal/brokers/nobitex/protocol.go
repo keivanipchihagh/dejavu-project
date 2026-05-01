@@ -35,17 +35,17 @@ type candle struct {
 }
 
 // toCandleStick converts the raw payload into the canonical CandleStick.
-func (c candle) toCandleStick(brokerId int32, symbolId int32) models.CandleStick {
+func (c candle) toCandleStick(brokerId, marketId, timeframeId int32) models.CandleStick {
 	return models.CandleStick{
-		BrokerId: brokerId,
-		SymbolId:  symbolId,
-		Interval:  interval,
-		Timestamp: time.Unix(c.T, 0).UTC(),
-		Open:      c.O,
-		High:      c.H,
-		Low:       c.L,
-		Close:     c.C,
-		Volume:    c.V,
+		BrokerId:    brokerId,
+		MarketId:    marketId,
+		TimeframeId: timeframeId,
+		Timestamp:   time.Unix(c.T, 0).UTC(),
+		Open:        c.O,
+		High:        c.H,
+		Low:         c.L,
+		Close:       c.C,
+		Volume:      c.V,
 	}
 }
 

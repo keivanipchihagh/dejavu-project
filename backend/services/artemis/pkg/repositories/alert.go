@@ -32,8 +32,8 @@ var (
 		"id",
 		"strategy_id",
 		"broker_id",
-		"symbol_id",
-		"interval_id",
+		"market_id",
+		"timeframe_id",
 		"parameters",
 		"active",
 	}
@@ -41,13 +41,13 @@ var (
 	alertTableName   = "alerts"
 	alertTableSchema = `
 		CREATE TABLE IF NOT EXISTS alerts (
-			id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-			strategy_id VARCHAR(64) NOT NULL,
-			broker_id   INTEGER     NOT NULL,
-			symbol_id   INTEGER     NOT NULL,
-			interval_id VARCHAR(4)  NOT NULL,
-			parameters  JSONB       NOT NULL DEFAULT '{}',
-			active      BOOLEAN     NOT NULL DEFAULT TRUE
+			id           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+			strategy_id  VARCHAR(64) NOT NULL,
+			broker_id    INTEGER     NOT NULL,
+			market_id    INTEGER     NOT NULL,
+			timeframe_id INTEGER     NOT NULL,
+			parameters   JSONB       NOT NULL DEFAULT '{}',
+			active       BOOLEAN     NOT NULL DEFAULT TRUE
 		);
 	`
 )

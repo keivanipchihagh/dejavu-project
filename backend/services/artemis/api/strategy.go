@@ -54,13 +54,20 @@ func strategyModelToProto(strategy *models.Strategy) *pb.Strategy {
 	return proto
 }
 
-// strategyModelsToProto converts strategy models to proto (summary: Id, Name, Acronym only)
+// strategyModelsToProto converts strategy models to proto (summary: Id, Name,
+// Acronym, Category, Tags). Description and Parameters require a Get call.
 func strategyModelsToProto(strategies []models.Strategy) []*pb.Strategy {
 	if strategies == nil {
 		return []*pb.Strategy{}
 	}
 	return lo.Map(strategies, func(s models.Strategy, _ int) *pb.Strategy {
-		return &pb.Strategy{Id: s.Id, Name: s.Name, Acronym: s.Acronym}
+		return &pb.Strategy{
+			Id:       s.Id,
+			Name:     s.Name,
+			Acronym:  s.Acronym,
+			Category: s.Category,
+			Tags:     s.Tags,
+		}
 	})
 }
 
@@ -74,7 +81,7 @@ func (s *Server) ListStrategies(ctx context.Context, req *emptypb.Empty) (*pb.Li
 
 	strategies, err := s.handler.ListStrategies(ctx)
 	if err != nil {
-		s.logger.Errorf("strategy list failed: %s", err)
+		s.logger.WithField("error", err).Error("strategy list failed")
 		return nil, pkg.InternalError
 	}
 
@@ -93,7 +100,7 @@ func (s *Server) GetStrategy(ctx context.Context, req *pb.GetStrategyRequest) (*
 
 	strategy, err := s.handler.GetStrategy(ctx, req.Id)
 	if err != nil {
-		s.logger.Errorf("strategy get failed: %s", err)
+		s.logger.WithField("error", err).Error("strategy get failed")
 		return nil, pkg.InternalError
 	}
 
@@ -107,7 +114,7 @@ func (s *Server) RunStrategy(ctx context.Context, req *pb.RunStrategyRequest) (*
 	candlesticks := candlestickProtosToModels(req.Candlesticks)
 	signals, err := s.handler.RunStrategy(ctx, req.Id, req.Parameters, candlesticks)
 	if err != nil {
-		s.logger.Errorf("strategy run failed: %s", err)
+		s.logger.WithField("error", err).Error("strategy run failed")
 		return nil, pkg.InternalError
 	}
 

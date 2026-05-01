@@ -53,11 +53,11 @@ func (b *Broker) run(ctx context.Context, out chan<- models.CandleStick) error {
 	return b.readLoop(ctx, conn, out)
 }
 
-// subscribeAll sends one Centrifugo subscribe command per symbol.
+// subscribeAll sends one Centrifugo subscribe command per market.
 func (b *Broker) subscribeAll(conn *websocket.Conn) error {
 	id := 2
-	for _, symbol := range b.symbols {
-		channel := b.candleChannel(symbol.Acronym)
+	for _, market := range b.markets {
+		channel := b.candleChannel(market.Symbol)
 		msg := map[string]any{"subscribe": map[string]any{"channel": channel}, "id": id}
 		if err := send(conn, msg); err != nil {
 			return fmt.Errorf("subscribe %s: %w", channel, err)
@@ -130,9 +130,9 @@ func (b *Broker) parseCandle(message []byte) *models.CandleStick {
 		b.logger.Debugf("unknown canonical symbol: %s", native)
 		return nil
 	}
-	sym, ok := b.symbols[canonical]
+	market, ok := b.markets[canonical]
 	if !ok {
-		b.logger.Debugf("no symbol record for canonical: %s", canonical)
+		b.logger.Debugf("no market record for canonical: %s", canonical)
 		return nil
 	}
 
@@ -153,7 +153,7 @@ func (b *Broker) parseCandle(message []byte) *models.CandleStick {
 		b.logger.WithError(err).Debug("failed to parse candle data")
 		return nil
 	}
-	cs := c.toCandleStick(b.id, sym.Id)
+	cs := c.toCandleStick(b.id, market.Id, b.timeframeId)
 	b.logger.Debugf("parsed candlestick: %s", cs.String())
 	return &cs
 }

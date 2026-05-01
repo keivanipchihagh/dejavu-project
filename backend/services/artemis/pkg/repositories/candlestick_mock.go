@@ -50,18 +50,18 @@ func (mr *MockCandleStickRepositoryMockRecorder) CreateBatch(ctx, candles interf
 }
 
 // List mocks base method.
-func (m *MockCandleStickRepository) List(ctx context.Context, brokerId, symbolId int32, interval models.Interval, from, to *int64) ([]models.CandleStick, error) {
+func (m *MockCandleStickRepository) List(ctx context.Context, brokerId, marketId int32, timeframe models.Timeframe, from, to *int64) ([]models.CandleStick, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "List", ctx, brokerId, symbolId, interval, from, to)
+	ret := m.ctrl.Call(m, "List", ctx, brokerId, marketId, timeframe, from, to)
 	ret0, _ := ret[0].([]models.CandleStick)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // List indicates an expected call of List.
-func (mr *MockCandleStickRepositoryMockRecorder) List(ctx, brokerId, symbolId, interval, from, to interface{}) *gomock.Call {
+func (mr *MockCandleStickRepositoryMockRecorder) List(ctx, brokerId, marketId, timeframe, from, to interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockCandleStickRepository)(nil).List), ctx, brokerId, symbolId, interval, from, to)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockCandleStickRepository)(nil).List), ctx, brokerId, marketId, timeframe, from, to)
 }
 
 // UpsertBatch mocks base method.

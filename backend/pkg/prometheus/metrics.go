@@ -7,9 +7,10 @@ import (
 )
 
 type Metrics struct {
-	MethodDuration   *prometheus.HistogramVec // histogram that tracks the duration of method calls.
-	MethodCount      *prometheus.CounterVec   // counter that tracks the number of method calls.
-	FunctionDuration *prometheus.HistogramVec // histogram that tracks the duration of function calls.
+	MethodDuration    *prometheus.HistogramVec // histogram that tracks the duration of method calls.
+	MethodCount       *prometheus.CounterVec   // counter that tracks the number of method calls.
+	FunctionDuration  *prometheus.HistogramVec // histogram that tracks the duration of function calls.
+	CacheRequestCount *prometheus.CounterVec   // counter that tracks cache hits and misses.
 }
 
 var (
@@ -47,6 +48,11 @@ var (
 		"module",   // the module that the function is being called from
 		"success",  // Whether the call was successful or not
 	}
+	cacheLabels = []string{
+		"service", // the name of the service being measured
+		"method",  // the method or endpoint that triggered the cache lookup
+		"result",  // "hit" or "miss"
+	}
 )
 
 // NewMetrics initializes and registers Prometheus metrics for tracking
@@ -77,12 +83,19 @@ func NewMetrics() *Metrics {
 				Buckets: buckets,
 			}, functionLabels,
 		),
+		CacheRequestCount: prometheus.NewCounterVec(
+			prometheus.CounterOpts{
+				Name: "cache_requests_total",
+				Help: "total number of cache lookups, labeled by result (hit or miss).",
+			}, cacheLabels,
+		),
 	}
 
 	prometheus.MustRegister(
 		metrics.MethodDuration,
 		metrics.MethodCount,
 		metrics.FunctionDuration,
+		metrics.CacheRequestCount,
 	)
 	return metrics
 }

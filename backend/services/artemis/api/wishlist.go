@@ -19,7 +19,7 @@ func (s *Server) CreateWishlist(ctx context.Context, req *pb.CreateWishlistReque
 	wishlist := models.NewWishlist(req.Email)
 	if err := s.handler.CreateWishlist(ctx, *wishlist); err != nil {
 		// Database ignores duplicate emails
-		s.logger.Errorf("failed to create wishlist for %s: %v", req.Email, err)
+		s.logger.WithField("error", err).Error("wishlist create failed")
 		return nil, pkg.InternalError // return generic error message
 	}
 	return &emptypb.Empty{}, nil

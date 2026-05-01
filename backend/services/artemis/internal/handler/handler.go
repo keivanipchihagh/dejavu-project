@@ -7,9 +7,9 @@ import (
 
 type Handler struct {
 	candlestickRepo  repositories.CandleStickRepository
-	symbolRepo       repositories.SymbolRepository
+	marketRepo       repositories.MarketRepository
 	brokerRepo       repositories.BrokerRepository
-	intervalRepo     repositories.IntervalRepository
+	timeframeRepo    repositories.TimeframeRepository
 	backtestRepo     repositories.BacktestRepository
 	optimizationRepo repositories.OptimizationRepository
 	wishlistRepo     repositories.WishlistRepository
@@ -21,9 +21,9 @@ type Handler struct {
 
 func NewHandler(
 	candlestickRepo repositories.CandleStickRepository,
-	symbolRepo repositories.SymbolRepository,
+	marketRepo repositories.MarketRepository,
 	brokerRepo repositories.BrokerRepository,
-	intervalRepo repositories.IntervalRepository,
+	timeframeRepo repositories.TimeframeRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
 	wishlistRepo repositories.WishlistRepository,
@@ -33,11 +33,11 @@ func NewHandler(
 ) *Handler {
 	return &Handler{
 		candlestickRepo:  candlestickRepo,
-		symbolRepo:       symbolRepo,
+		marketRepo:       marketRepo,
 		brokerRepo:       brokerRepo,
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
-		intervalRepo:     intervalRepo,
+		timeframeRepo:    timeframeRepo,
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,
 		userRepo:         userRepo,

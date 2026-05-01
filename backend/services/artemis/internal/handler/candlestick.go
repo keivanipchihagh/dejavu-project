@@ -20,17 +20,17 @@ func (h *Handler) ListCandlesticks(ctx context.Context, candlestickSelector *pb.
 	if err != nil || broker == nil {
 		return nil, pkg.ErrBrokerNotFound
 	}
-	symbolId := candlestickSelector.SymbolId
-	symbol, err := h.symbolRepo.Get(ctx, symbolId)
-	if err != nil || symbol == nil {
-		return nil, pkg.ErrSymbolNotFound
+	marketId := candlestickSelector.MarketId
+	market, err := h.marketRepo.Get(ctx, marketId)
+	if err != nil || market == nil {
+		return nil, pkg.ErrMarketNotFound
 	}
-	intervalId := candlestickSelector.IntervalId
-	interval, err := h.intervalRepo.Get(ctx, intervalId)
-	if err != nil || interval == nil {
-		return nil, pkg.ErrIntervalNotFound
+	timeframeId := candlestickSelector.TimeframeId
+	timeframe, err := h.timeframeRepo.Get(ctx, timeframeId)
+	if err != nil || timeframe == nil {
+		return nil, pkg.ErrTimeframeNotFound
 	}
-	candlesticks, err := h.candlestickRepo.List(ctx, broker.Id, symbol.Id, *interval, candlestickSelector.From, candlestickSelector.To)
+	candlesticks, err := h.candlestickRepo.List(ctx, broker.Id, market.Id, *timeframe, candlestickSelector.From, candlestickSelector.To)
 	if err != nil {
 		return nil, err
 	}

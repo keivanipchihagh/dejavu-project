@@ -17,7 +17,7 @@ func (b *Broker) nativeToCanonical(symbol string) (string, bool) {
 		return "", false
 	}
 	canonical := strings.TrimSuffix(symbol, "USDT")
-	if _, ok := b.symbols[canonical]; !ok {
+	if _, ok := b.markets[canonical]; !ok {
 		return "", false
 	}
 	return canonical, true

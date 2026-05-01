@@ -401,9 +401,9 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 					Candlesticks: []models.CandleStick{
 						{
 							BrokerId:       1,
-							SymbolId:       1,
+							MarketId:       1,
 							Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-							Interval:       "1d",
+							TimeframeId:    6,
 							Open:           50000.0,
 							High:           52000.0,
 							Low:            48000.0,

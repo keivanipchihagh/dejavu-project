@@ -20,8 +20,8 @@ func candlestickModelToProto(candlestick models.CandleStick) *pb.Candlestick {
 	return &pb.Candlestick{
 		Timestamp: candlestick.Timestamp.Unix(),
 		BrokerId:  candlestick.BrokerId,
-		SymbolId:  candlestick.SymbolId,
-		Interval:  candlestick.Interval,
+		MarketId:  candlestick.MarketId,
+		TimeframeId: candlestick.TimeframeId,
 		Open:      candlestick.Open,
 		High:      candlestick.High,
 		Low:       candlestick.Low,
@@ -45,8 +45,8 @@ func candlestickProtoToModel(candlestick *pb.Candlestick) models.CandleStick {
 	return models.CandleStick{
 		Timestamp: time.Unix(candlestick.Timestamp, 0),
 		BrokerId:  candlestick.BrokerId,
-		SymbolId:  candlestick.SymbolId,
-		Interval:  candlestick.Interval,
+		MarketId:  candlestick.MarketId,
+		TimeframeId: candlestick.TimeframeId,
 		Open:      candlestick.Open,
 		High:      candlestick.High,
 		Low:       candlestick.Low,
@@ -68,7 +68,7 @@ func candlestickProtosToModels(candlesticks []*pb.Candlestick) []models.CandleSt
 // ListCandlesticks returns a list of candlesticks
 func (s *Server) ListCandlesticks(ctx context.Context, req *pb.ListCandlesticksRequest) (*pb.ListCandlesticksResponse, error) {
 	selector := req.CandlestickSelector
-	key := s.cacheKey("candlesticks", string(selector.BrokerId), string(selector.SymbolId), string(selector.IntervalId))
+	key := s.cacheKey("candlesticks", string(selector.BrokerId), string(selector.MarketId), string(selector.TimeframeId))
 	var resp pb.ListCandlesticksResponse
 	if s.cacheGet(ctx, key, &resp) {
 		return &resp, nil
@@ -76,7 +76,7 @@ func (s *Server) ListCandlesticks(ctx context.Context, req *pb.ListCandlesticksR
 
 	candlesticks, err := s.handler.ListCandlesticks(ctx, selector)
 	if err != nil {
-		s.logger.Errorf("candlestick list failed: %s", err)
+		s.logger.WithField("error", err).Error("candlestick list failed")
 		return nil, pkg.InternalError
 	}
 

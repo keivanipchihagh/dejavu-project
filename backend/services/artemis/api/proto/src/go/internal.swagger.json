@@ -519,15 +519,15 @@
         ]
       }
     },
-    "/api/v1/intervals/list": {
+    "/api/v1/markets/list": {
       "get": {
-        "summary": "Intervals",
-        "operationId": "ArtemisService_ListIntervals",
+        "summary": "Markets",
+        "operationId": "ArtemisService_ListMarkets",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/artemisListIntervalsResponse"
+              "$ref": "#/definitions/artemisListMarketsResponse"
             }
           },
           "default": {
@@ -777,15 +777,15 @@
         ]
       }
     },
-    "/api/v1/symbols/list": {
+    "/api/v1/timeframes/list": {
       "get": {
-        "summary": "Symbols",
-        "operationId": "ArtemisService_ListSymbols",
+        "summary": "Timeframes",
+        "operationId": "ArtemisService_ListTimeframes",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/artemisListSymbolsResponse"
+              "$ref": "#/definitions/artemisListTimeframesResponse"
             }
           },
           "default": {
@@ -860,12 +860,13 @@
           "type": "integer",
           "format": "int32"
         },
-        "symbolId": {
+        "marketId": {
           "type": "integer",
           "format": "int32"
         },
-        "intervalId": {
-          "type": "string"
+        "timeframeId": {
+          "type": "integer",
+          "format": "int32"
         },
         "parameters": {
           "type": "string"
@@ -1010,12 +1011,13 @@
           "type": "integer",
           "format": "int32"
         },
-        "symbolId": {
+        "marketId": {
           "type": "integer",
           "format": "int32"
         },
-        "interval": {
-          "type": "string"
+        "timeframeId": {
+          "type": "integer",
+          "format": "int32"
         },
         "open": {
           "type": "number",
@@ -1042,7 +1044,7 @@
     "artemisCandlestickSelector": {
       "type": "object",
       "properties": {
-        "symbolId": {
+        "marketId": {
           "type": "integer",
           "format": "int32"
         },
@@ -1050,8 +1052,9 @@
           "type": "integer",
           "format": "int32"
         },
-        "intervalId": {
-          "type": "string"
+        "timeframeId": {
+          "type": "integer",
+          "format": "int32"
         },
         "from": {
           "type": "string",
@@ -1073,12 +1076,13 @@
           "type": "integer",
           "format": "int32"
         },
-        "symbolId": {
+        "marketId": {
           "type": "integer",
           "format": "int32"
         },
-        "intervalId": {
-          "type": "string"
+        "timeframeId": {
+          "type": "integer",
+          "format": "int32"
         },
         "parameters": {
           "type": "object"
@@ -1087,8 +1091,8 @@
       "required": [
         "strategyId",
         "brokerId",
-        "symbolId",
-        "intervalId"
+        "marketId",
+        "timeframeId"
       ]
     },
     "artemisCreateAlertResponse": {
@@ -1194,21 +1198,6 @@
         }
       }
     },
-    "artemisInterval": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "seconds": {
-          "type": "string",
-          "format": "int64"
-        }
-      }
-    },
     "artemisListAlertsResponse": {
       "type": "object",
       "properties": {
@@ -1277,14 +1266,14 @@
         }
       }
     },
-    "artemisListIntervalsResponse": {
+    "artemisListMarketsResponse": {
       "type": "object",
       "properties": {
-        "intervals": {
+        "markets": {
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/artemisInterval"
+            "$ref": "#/definitions/artemisMarket"
           }
         }
       }
@@ -1313,14 +1302,14 @@
         }
       }
     },
-    "artemisListSymbolsResponse": {
+    "artemisListTimeframesResponse": {
       "type": "object",
       "properties": {
-        "symbols": {
+        "timeframes": {
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/artemisSymbol"
+            "$ref": "#/definitions/artemisTimeframe"
           }
         }
       }
@@ -1348,6 +1337,28 @@
         },
         "user": {
           "$ref": "#/definitions/artemisUser"
+        }
+      }
+    },
+    "artemisMarket": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "brokerId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "base": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
         }
       }
     },
@@ -1762,15 +1773,25 @@
         }
       }
     },
-    "artemisSymbol": {
+    "artemisTimeframe": {
       "type": "object",
       "properties": {
         "id": {
           "type": "integer",
           "format": "int32"
         },
+        "acronym": {
+          "type": "string"
+        },
         "name": {
           "type": "string"
+        },
+        "seconds": {
+          "type": "string",
+          "format": "int64"
+        },
+        "enabled": {
+          "type": "boolean"
         }
       }
     },

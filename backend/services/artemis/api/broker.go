@@ -44,7 +44,7 @@ func (s *Server) ListBrokers(ctx context.Context, req *emptypb.Empty) (*pb.ListB
 
 	brokers, err := s.handler.ListBrokers(ctx)
 	if err != nil {
-		s.logger.Errorf("broker list failed: %s", err)
+		s.logger.WithField("error", err).Error("broker list failed")
 		return nil, pkg.InternalError
 	}
 	resp = pb.ListBrokersResponse{Brokers: brokerModelsToProto(brokers)}

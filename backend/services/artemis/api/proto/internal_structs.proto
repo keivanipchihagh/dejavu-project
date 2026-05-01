@@ -43,15 +43,15 @@ enum SignalSide {
 }
 
 message Candlestick {
-    int64 timestamp  = 1;
-    int32 broker_id  = 2;
-    int32 symbol_id  = 3;
-    string interval  = 4;
-    double open      = 5;
-    double high      = 6;
-    double low       = 7;
-    double close     = 8;
-    double volume    = 9;
+    int64  timestamp    = 1;
+    int32  broker_id    = 2;
+    int32  market_id    = 3;
+    int32  timeframe_id = 4;
+    double open         = 5;
+    double high         = 6;
+    double low          = 7;
+    double close        = 8;
+    double volume       = 9;
 }
 
 message Trade {
@@ -168,16 +168,19 @@ message Series {
 }
 
 message CandlestickSelector {
-    int32  symbol_id    = 1;
+    int32  market_id    = 1;
     int32  broker_id    = 2;
-    string interval_id  = 3;
+    int32  timeframe_id = 3;
     optional int64 from = 4;
     optional int64 to   = 5;
 }
 
-message Symbol {
-    int32 id    = 1;
-    string name = 2;
+message Market {
+    int32  id        = 1;
+    int32  broker_id = 2;
+    string symbol    = 3;
+    string base      = 4;
+    bool   enabled   = 5;
 }
 
 message Broker {
@@ -185,10 +188,12 @@ message Broker {
     string name = 2;
 }
 
-message Interval {
-    string id      = 1;
-    string name    = 2;
-    int64  seconds = 3;
+message Timeframe {
+    int32  id      = 1;
+    string acronym = 2;
+    string name    = 3;
+    int64  seconds = 4;
+    bool   enabled = 5;
 }
 
 message BacktestParameters {
@@ -220,11 +225,11 @@ message User {
 }
 
 message Alert {
-    string id          = 1;
-    string strategy_id = 2;
-    int32  broker_id   = 3;
-    int32  symbol_id   = 4;
-    string interval_id = 5;
-    string parameters  = 6;
-    bool   active      = 7;
+    string id           = 1;
+    string strategy_id  = 2;
+    int32  broker_id    = 3;
+    int32  market_id    = 4;
+    int32  timeframe_id = 5;
+    string parameters   = 6;
+    bool   active       = 7;
 }

@@ -38,8 +38,8 @@ const (
 	ArtemisService_GetStrategy_FullMethodName        = "/artemis.ArtemisService/GetStrategy"
 	ArtemisService_RunStrategy_FullMethodName        = "/artemis.ArtemisService/RunStrategy"
 	ArtemisService_ListBrokers_FullMethodName        = "/artemis.ArtemisService/ListBrokers"
-	ArtemisService_ListSymbols_FullMethodName        = "/artemis.ArtemisService/ListSymbols"
-	ArtemisService_ListIntervals_FullMethodName      = "/artemis.ArtemisService/ListIntervals"
+	ArtemisService_ListMarkets_FullMethodName        = "/artemis.ArtemisService/ListMarkets"
+	ArtemisService_ListTimeframes_FullMethodName     = "/artemis.ArtemisService/ListTimeframes"
 	ArtemisService_CreateAlert_FullMethodName        = "/artemis.ArtemisService/CreateAlert"
 	ArtemisService_ListAlerts_FullMethodName         = "/artemis.ArtemisService/ListAlerts"
 	ArtemisService_GetAlert_FullMethodName           = "/artemis.ArtemisService/GetAlert"
@@ -78,10 +78,10 @@ type ArtemisServiceClient interface {
 	RunStrategy(ctx context.Context, in *RunStrategyRequest, opts ...grpc.CallOption) (*RunStrategyResponse, error)
 	// Brokers
 	ListBrokers(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListBrokersResponse, error)
-	// Symbols
-	ListSymbols(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListSymbolsResponse, error)
-	// Intervals
-	ListIntervals(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIntervalsResponse, error)
+	// Markets
+	ListMarkets(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListMarketsResponse, error)
+	// Timeframes
+	ListTimeframes(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListTimeframesResponse, error)
 	// Alerts
 	CreateAlert(ctx context.Context, in *CreateAlertRequest, opts ...grpc.CallOption) (*CreateAlertResponse, error)
 	ListAlerts(ctx context.Context, in *ListAlertsRequest, opts ...grpc.CallOption) (*ListAlertsResponse, error)
@@ -267,20 +267,20 @@ func (c *artemisServiceClient) ListBrokers(ctx context.Context, in *emptypb.Empt
 	return out, nil
 }
 
-func (c *artemisServiceClient) ListSymbols(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListSymbolsResponse, error) {
+func (c *artemisServiceClient) ListMarkets(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListMarketsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListSymbolsResponse)
-	err := c.cc.Invoke(ctx, ArtemisService_ListSymbols_FullMethodName, in, out, cOpts...)
+	out := new(ListMarketsResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_ListMarkets_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *artemisServiceClient) ListIntervals(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIntervalsResponse, error) {
+func (c *artemisServiceClient) ListTimeframes(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListTimeframesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListIntervalsResponse)
-	err := c.cc.Invoke(ctx, ArtemisService_ListIntervals_FullMethodName, in, out, cOpts...)
+	out := new(ListTimeframesResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_ListTimeframes_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -413,10 +413,10 @@ type ArtemisServiceServer interface {
 	RunStrategy(context.Context, *RunStrategyRequest) (*RunStrategyResponse, error)
 	// Brokers
 	ListBrokers(context.Context, *emptypb.Empty) (*ListBrokersResponse, error)
-	// Symbols
-	ListSymbols(context.Context, *emptypb.Empty) (*ListSymbolsResponse, error)
-	// Intervals
-	ListIntervals(context.Context, *emptypb.Empty) (*ListIntervalsResponse, error)
+	// Markets
+	ListMarkets(context.Context, *emptypb.Empty) (*ListMarketsResponse, error)
+	// Timeframes
+	ListTimeframes(context.Context, *emptypb.Empty) (*ListTimeframesResponse, error)
 	// Alerts
 	CreateAlert(context.Context, *CreateAlertRequest) (*CreateAlertResponse, error)
 	ListAlerts(context.Context, *ListAlertsRequest) (*ListAlertsResponse, error)
@@ -487,11 +487,11 @@ func (UnimplementedArtemisServiceServer) RunStrategy(context.Context, *RunStrate
 func (UnimplementedArtemisServiceServer) ListBrokers(context.Context, *emptypb.Empty) (*ListBrokersResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListBrokers not implemented")
 }
-func (UnimplementedArtemisServiceServer) ListSymbols(context.Context, *emptypb.Empty) (*ListSymbolsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListSymbols not implemented")
+func (UnimplementedArtemisServiceServer) ListMarkets(context.Context, *emptypb.Empty) (*ListMarketsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListMarkets not implemented")
 }
-func (UnimplementedArtemisServiceServer) ListIntervals(context.Context, *emptypb.Empty) (*ListIntervalsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListIntervals not implemented")
+func (UnimplementedArtemisServiceServer) ListTimeframes(context.Context, *emptypb.Empty) (*ListTimeframesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListTimeframes not implemented")
 }
 func (UnimplementedArtemisServiceServer) CreateAlert(context.Context, *CreateAlertRequest) (*CreateAlertResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateAlert not implemented")
@@ -824,38 +824,38 @@ func _ArtemisService_ListBrokers_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ArtemisService_ListSymbols_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _ArtemisService_ListMarkets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(emptypb.Empty)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ArtemisServiceServer).ListSymbols(ctx, in)
+		return srv.(ArtemisServiceServer).ListMarkets(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ArtemisService_ListSymbols_FullMethodName,
+		FullMethod: ArtemisService_ListMarkets_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ArtemisServiceServer).ListSymbols(ctx, req.(*emptypb.Empty))
+		return srv.(ArtemisServiceServer).ListMarkets(ctx, req.(*emptypb.Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ArtemisService_ListIntervals_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _ArtemisService_ListTimeframes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(emptypb.Empty)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ArtemisServiceServer).ListIntervals(ctx, in)
+		return srv.(ArtemisServiceServer).ListTimeframes(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ArtemisService_ListIntervals_FullMethodName,
+		FullMethod: ArtemisService_ListTimeframes_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ArtemisServiceServer).ListIntervals(ctx, req.(*emptypb.Empty))
+		return srv.(ArtemisServiceServer).ListTimeframes(ctx, req.(*emptypb.Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1112,12 +1112,12 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ArtemisService_ListBrokers_Handler,
 		},
 		{
-			MethodName: "ListSymbols",
-			Handler:    _ArtemisService_ListSymbols_Handler,
+			MethodName: "ListMarkets",
+			Handler:    _ArtemisService_ListMarkets_Handler,
 		},
 		{
-			MethodName: "ListIntervals",
-			Handler:    _ArtemisService_ListIntervals_Handler,
+			MethodName: "ListTimeframes",
+			Handler:    _ArtemisService_ListTimeframes_Handler,
 		},
 		{
 			MethodName: "CreateAlert",

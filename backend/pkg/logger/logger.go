@@ -1,7 +1,6 @@
 package logger
 
 import (
-	"fmt"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -131,23 +130,18 @@ func SetLogFormat(format string) {
 			PrettyPrint:     false,        // Force all fields to be quoted:
 			// Trim long paths and show function name
 			CallerPrettyfier: func(f *runtime.Frame) (function, file string) {
-				relativePath := trimPathToProjectRoot(f.File)
-				relativeFunction := trimFunctionName(f.Function)
-				return relativeFunction, fmt.Sprintf("%s:%d", relativePath, f.Line)
+				return trimFunctionName(f.Function), ""
 			},
 		})
 	case "text":
 		logrus.SetFormatter(&logrus.TextFormatter{
-			FullTimestamp:          true,         // Enable full timestamp instead of just time since start:
-			TimestampFormat:        time.RFC3339, // Customize timestamp layout:
-			DisableColors:          true,         // Disable colors (good if piping to a file):
-			ForceColors:            false,        // Force colors, even if not a TTY:
-			DisableLevelTruncation: true,         // Disable truncation of the level string:
-			// Also trim paths for text format
+			FullTimestamp:          true,
+			TimestampFormat:        time.RFC3339,
+			DisableColors:          true,
+			ForceColors:            false,
+			DisableLevelTruncation: true,
 			CallerPrettyfier: func(f *runtime.Frame) (function, file string) {
-				relativePath := trimPathToProjectRoot(f.File)
-				relativeFunction := trimFunctionName(f.Function)
-				return relativeFunction, fmt.Sprintf("%s:%d", relativePath, f.Line)
+				return trimFunctionName(f.Function), ""
 			},
 		})
 	default:

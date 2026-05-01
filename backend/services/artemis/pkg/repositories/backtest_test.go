@@ -34,9 +34,9 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 				Candlesticks: []models.CandleStick{
 					{
 						BrokerId:       1,
-						SymbolId:       1,
+						MarketId:       1,
 						Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-						Interval:       "1m",
+						TimeframeId:    1,
 						Open:           50000.0,
 						High:           50100.0,
 						Low:            49900.0,
@@ -299,9 +299,9 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 			Candlesticks: []models.CandleStick{
 				{
 					BrokerId:       1,
-					SymbolId:       1,
+					MarketId:       1,
 					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					Interval:       "1h",
+					TimeframeId:    4,
 					Open:           50000.0,
 					High:           51000.0,
 					Low:            49000.0,
