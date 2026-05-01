@@ -11,6 +11,8 @@
  * you'd never see the tail update.
  */
 
+import { mockStartingPrice } from './syntheticPrice';
+
 const HISTORY_LEN = 260;
 const DEMO_CANDLE_MS = 5500;        // every timeframe emits a new candle this often
 const TICK_MS = 600;                // how often the in-progress candle mutates
@@ -35,9 +37,10 @@ function seededRand(seed) {
 export function buildHistory(market, timeframe, count = HISTORY_LEN) {
   const seed = market.id * 31 + hashTimeframeId(timeframe.id);
   const rand = seededRand(seed);
+  const startPrice = mockStartingPrice(market.symbol);
 
   const out = [];
-  let close = market.basePrice * (0.85 + rand() * 0.15);   // start a bit below base
+  let close = startPrice * (0.85 + rand() * 0.15);   // start a bit below base
   const now = Date.now();
   const candleMs = (timeframe.seconds || 60) * 1000;
 
@@ -54,7 +57,7 @@ export function buildHistory(market, timeframe, count = HISTORY_LEN) {
     const high = Math.max(open, close) + wickUp;
     const low = Math.max(0.0001, Math.min(open, close) - wickDn);
 
-    const baseVol = market.basePrice * 1000;
+    const baseVol = startPrice * 1000;
     const volume = baseVol * (0.4 + rand() * 1.6);
 
     out.push({
@@ -92,6 +95,7 @@ export function subscribeCandleStream(market, timeframe, onUpdate) {
   let history = buildHistory(market, timeframe);
   let candle = { ...history[history.length - 1] };
   const timeframeMs = (timeframe.seconds || 60) * 1000;
+  const startPrice = mockStartingPrice(market.symbol);
   const rand = seededRand(market.id * 7 + Date.now());
 
   const tick = () => {
@@ -103,7 +107,7 @@ export function subscribeCandleStream(market, timeframe, onUpdate) {
       close: next,
       high: Math.max(candle.high, next),
       low: Math.min(candle.low, next),
-      volume: candle.volume + market.basePrice * (rand() * 8),
+      volume: candle.volume + startPrice * (rand() * 8),
     };
     onUpdate({ kind: 'tick', candle });
   };

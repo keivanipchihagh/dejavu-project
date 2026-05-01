@@ -15,6 +15,8 @@
  *   }
  */
 
+import { mockStartingPrice } from './syntheticPrice';
+
 let nextId = 1;
 
 function hashCode(s) {
@@ -52,7 +54,7 @@ export function runMockBacktest(config) {
   const tradeCount = 22 + Math.floor(rand() * 18);
   const trades = [];
   let cash = capital;
-  let basePrice = market?.basePrice ?? 1000;
+  let basePrice = market?.symbol ? mockStartingPrice(market.symbol) : 1000;
   let priceCursor = basePrice;
   const timeframeMs = (timeframe?.seconds ?? 3600) * 1000;
   const now = Date.now();

@@ -3,6 +3,7 @@ import Dropdown from '../../components/Dropdown/Dropdown';
 import { ChevronDownIcon, CheckIcon } from '../../icons';
 import { useMarket } from '../../context/MarketContext';
 import { formatPrice, pickPrecision } from '../../lib/format';
+import { mockStartingPrice } from '../../mocks/syntheticPrice';
 import { cx } from '../../lib/classNames';
 import styles from './BrokerSymbolSwitcher.module.css';
 
@@ -72,6 +73,7 @@ export default function BrokerSymbolSwitcher() {
               <ul className={styles.list}>
                 {items.map((m) => {
                   const isActive = b.id === brokerId && m.id === marketId;
+                  const previewPrice = mockStartingPrice(m.symbol);
                   return (
                     <li key={m.id}>
                       <button
@@ -83,7 +85,7 @@ export default function BrokerSymbolSwitcher() {
                       >
                         <span className={styles.rowSymbol}>{m.pair}</span>
                         <span className={cx(styles.rowPrice, 'mono')}>
-                          {formatPrice(m.basePrice, { precision: pickPrecision(m.basePrice), currency: '' })}
+                          {formatPrice(previewPrice, { precision: pickPrecision(previewPrice) })}
                         </span>
                         {isActive && <CheckIcon size={12} className={styles.check} />}
                       </button>

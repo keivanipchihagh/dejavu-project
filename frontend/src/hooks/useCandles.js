@@ -13,7 +13,7 @@ export default function useCandles(market, timeframe) {
 
   useEffect(() => {
     // Wait for the parent context to finish loading before subscribing.
-    // The mock stream dereferences market.basePrice / timeframe.seconds.
+    // The mock stream dereferences market.symbol / timeframe.seconds.
     if (!market || !timeframe) return undefined;
     const sub = subscribeCandleStream(market, timeframe, (evt) => {
       if (evt.kind === 'tick') {

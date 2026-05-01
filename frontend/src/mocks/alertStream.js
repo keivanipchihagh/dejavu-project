@@ -7,6 +7,7 @@
 import { BROKERS } from './brokers';
 import { TIMEFRAMES } from './timeframes';
 import { STRATEGIES } from './strategies';
+import { mockStartingPrice } from './syntheticPrice';
 
 let nextId = 1;
 
@@ -33,7 +34,7 @@ function randomAlert() {
   const strategy = pick(STRATEGIES);
   const side = pick(SIDES);
   const drift = (Math.random() - 0.5) * 0.01;
-  const price = market.basePrice * (1 + drift);
+  const price = mockStartingPrice(market.symbol) * (1 + drift);
 
   return {
     id: `alert-${nextId++}`,

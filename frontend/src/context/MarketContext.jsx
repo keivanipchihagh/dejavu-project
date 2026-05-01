@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useQuery } from '@tanstack/react-query';
 import * as api from '../lib/api';
 import { qk } from '../lib/queryClient';
+import { mockStartingPrice } from '../mocks/syntheticPrice';
 import { useToasts, toastFromError } from './ToastsContext';
 
 const MarketContext = createContext(null);
@@ -16,9 +17,9 @@ const MarketContext = createContext(null);
  * brokers list and expose `brokerById` for callers (the broker dropdown
  * groups markets by broker name).
  *
- * The chart's mock price ticker still needs a starting price per market
- * — the proto doesn't carry one — so we synthesize a stable basePrice
- * from the market symbol (see synthBasePrice). Replace once a real
+ * Markets are enriched with a derived `pair` ("BTC/USDT") for display.
+ * The mock live ticker seeds itself from mocks/syntheticPrice.js — the
+ * proto doesn't carry a price field; that lookup vanishes when a real
  * ticker feed lands.
  */
 export function MarketProvider({ children }) {
@@ -107,8 +108,9 @@ export function MarketProvider({ children }) {
 
   useEffect(() => {
     if (!market) return;
-    setPrice(market.basePrice);
-    setPrevPrice(market.basePrice);
+    const seed = mockStartingPrice(market.symbol);
+    setPrice(seed);
+    setPrevPrice(seed);
   }, [market]);
 
   useEffect(() => {
@@ -163,41 +165,12 @@ export function useMarket() {
 }
 
 /**
- * Tag a Market record with display niceties: a "BTC/USDT" pair string
- * and a deterministic `basePrice` for the demo ticker. Once the backend
- * ships real prices these can be replaced.
+ * Attach display-only fields to a raw Market: a "BTC/USDT" pair string
+ * for label use. The starting price for the demo ticker is computed
+ * elsewhere via mockStartingPrice(market.symbol) — see mocks/syntheticPrice.js.
  */
 function enrichMarket(m) {
-  return {
-    ...m,
-    pair: `${m.symbol}/${m.base}`,
-    basePrice: synthBasePrice(m.symbol),
-  };
-}
-
-// Stable per-symbol starting price so different markets don't all start
-// at the same number. Pulled from a small lookup; falls back to a
-// hash-derived value for unknown symbols.
-const SYNTH_PRICES = {
-  BTC: 67_452.31,
-  ETH: 3_478.12,
-  SOL: 184.55,
-  BNB: 612.40,
-  XRP: 0.612,
-  KCS: 9.48,
-  AVAX: 36.21,
-  DOGE: 0.142,
-  ADA: 0.452,
-  LTC: 84.7,
-  DOT: 7.21,
-};
-
-function synthBasePrice(symbol) {
-  if (SYNTH_PRICES[symbol]) return SYNTH_PRICES[symbol];
-  let h = 0;
-  for (let i = 0; i < symbol.length; i += 1) h = (h * 31 + symbol.charCodeAt(i)) | 0;
-  const norm = ((Math.abs(h) % 100000) / 100000);
-  return 0.5 + norm * 4999.5;
+  return { ...m, pair: `${m.symbol}/${m.base}` };
 }
 
 function groupForSeconds(seconds) {

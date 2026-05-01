@@ -11,6 +11,8 @@ import styles from './PriceDisplay.module.css';
  */
 export default function PriceDisplay() {
   const { price, prevPrice, market } = useMarket();
+  // We still gate on market presence so we don't render zeros while
+  // the broker/market list is loading.
   const lastShown = useRef(price);
   const [flash, setFlash] = useState(null); // 'up' | 'down' | null
 
@@ -32,7 +34,7 @@ export default function PriceDisplay() {
 
   const change = prevPrice ? ((price - prevPrice) / prevPrice) * 100 : 0;
   const isUp = change >= 0;
-  const precision = pickPrecision(market.basePrice);
+  const precision = pickPrecision(price || prevPrice || 1);
 
   return (
     <div className={styles.wrap}>
@@ -44,7 +46,7 @@ export default function PriceDisplay() {
           flash === 'down' && styles.flashDown,
         )}
       >
-        {formatPrice(price, { precision, currency: 'USDT' })}
+        {formatPrice(price, { precision })} USDT
       </span>
       <span
         className={cx(

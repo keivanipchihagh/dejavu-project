@@ -5,6 +5,7 @@ import { useStrategies } from '../../context/StrategiesContext';
 import useCandles from '../../hooks/useCandles';
 import useResizeObserver from '../../hooks/useResizeObserver';
 import { pickPrecision } from '../../lib/format';
+import { mockStartingPrice } from '../../mocks/syntheticPrice';
 import { computeIndicator } from './mockSeries';
 import { computeStrategySignals } from './mockSignals';
 import { useIndicatorsCatalog } from '../../context/IndicatorsCatalogContext';
@@ -42,7 +43,12 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
   // Brokers/markets/timeframes are fetched on mount; until they land,
   // bail out with a placeholder so we don't deref null.
   const ready = broker && market && timeframe;
-  const precision = ready ? pickPrecision(market.basePrice) : 2;
+  // Pick precision from the latest candle's close; fall back to a
+  // synthetic starting price if no candles have arrived yet.
+  const referencePrice = candles.length
+    ? candles[candles.length - 1].close
+    : (market ? mockStartingPrice(market.symbol) : 1);
+  const precision = ready ? pickPrecision(referencePrice) : 2;
 
   // Slice the buffer into the visible window. visibleEnd is the exclusive
   // end index (right edge); visibleStart is the inclusive left edge.
