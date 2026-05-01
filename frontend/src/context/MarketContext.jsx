@@ -37,9 +37,7 @@ export function MarketProvider({ children }) {
 
   const timeframesQuery = useQuery({
     queryKey: qk.timeframes(),
-    queryFn: () => api.listTimeframes().then((list) =>
-      list.map((tf) => ({ ...tf, group: groupForSeconds(tf.seconds) })),
-    ),
+    queryFn: () => api.listTimeframes(),
   });
 
   // Toasts on failure.
@@ -173,8 +171,3 @@ function enrichMarket(m) {
   return { ...m, pair: `${m.symbol}/${m.base}` };
 }
 
-function groupForSeconds(seconds) {
-  if (seconds < 3600) return 'Minutes';
-  if (seconds < 86400) return 'Hours';
-  return 'Days';
-}

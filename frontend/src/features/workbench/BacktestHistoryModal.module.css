@@ -31,17 +31,17 @@
 .row {
   display: grid;
   grid-template-columns:
-    32px              /* # */
+    36px              /* # */
     minmax(140px, 1.4fr)   /* Strategy */
     minmax(160px, 1.6fr)   /* Market */
     96px              /* Capital */
     80px              /* Return */
     56px              /* Trades */
     72px              /* Win rate */
-    minmax(70px, 1fr) /* When */
+    minmax(90px, 1fr) /* When */
     32px;             /* trash */
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
   padding: 0 var(--sp-5);
   font-size: var(--fs-xs);
 }
@@ -85,7 +85,7 @@
 .numCell {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: center;
   font-size: var(--fs-2xs);
 }
 

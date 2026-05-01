@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import Modal from '../../components/Modal/Modal';
 import { useBacktests } from '../../context/BacktestsContext';
 import { useMarket } from '../../context/MarketContext';
-import { CloseIcon } from '../../icons';
+import { TrashIcon } from '../../icons';
 import { cx } from '../../lib/classNames';
 import { formatNumber, formatPercent, formatRelativeTime } from '../../lib/format';
 import styles from './BacktestHistoryModal.module.css';
@@ -149,7 +149,7 @@ export default function BacktestHistoryModal({ open, onClose }) {
                   aria-label={isLocal ? 'Remove session run' : 'Delete backtest'}
                   title={isLocal ? 'Remove from session' : 'Delete from server'}
                 >
-                  <CloseIcon size={11} />
+                  <TrashIcon size={13} />
                 </button>
               </div>
             );
