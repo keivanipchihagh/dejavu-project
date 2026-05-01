@@ -106,6 +106,22 @@ export function listTimeframes(signal) {
   return request('/timeframes/list', { signal }).then((r) => r.timeframes ?? []);
 }
 
+/* ---------- Candlesticks ---------- */
+
+/**
+ * POST /candlesticks/list — returns historical candles for a (broker,
+ * market, timeframe) selector. The backend caps the response at a fixed
+ * bar count (see candlestick repo). `from` / `to` are optional Unix
+ * seconds; omit both for "most recent N bars".
+ */
+export function listCandlesticks(selector, signal) {
+  return request('/candlesticks/list', {
+    method: 'POST',
+    body: { candlestick_selector: selector },
+    signal,
+  }).then((r) => r.candlesticks ?? []);
+}
+
 /* ---------- Backtests ---------- */
 
 /**
@@ -121,6 +137,29 @@ export function listBacktests(signal) {
 export function getBacktest(id, signal) {
   return request(`/backtests/get/${encodeURIComponent(id)}`, { signal })
     .then((r) => r.backtest);
+}
+
+/**
+ * POST /backtests/run — runs a strategy against the supplied candles
+ * and returns the persisted Backtest. The backend computes signals,
+ * runs the engine, and writes the result, so this is one round-trip.
+ *
+ *   strategyId          string
+ *   parameters          { [paramName]: any }   — strategy params
+ *   backtestParameters  { capital, commissionPtc, slippage, riskPerTrade }
+ *   candlesticks        [{ timestamp, brokerId, marketId, timeframeId, open, high, low, close, volume }]
+ */
+export function runBacktest({ strategyId, parameters, backtestParameters, candlesticks }, signal) {
+  return request('/backtests/run', {
+    method: 'POST',
+    body: {
+      strategyId,
+      parameters,
+      backtest_parameters: backtestParameters,
+      candlesticks,
+    },
+    signal,
+  }).then((r) => r.backtest);
 }
 
 /** DELETE /backtests/{id}. Returns empty object on success; throws ApiError otherwise. */

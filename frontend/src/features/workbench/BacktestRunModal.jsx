@@ -17,14 +17,19 @@ const DEFAULTS = {
 
 /**
  * Lightweight run-config modal. Strategy picker defaults to the first
- * applied strategy on the chart (so "Run" is one click in the common
- * case); falls back to the first one in the catalog.
+ * applied strategy on the chart (one-click in the common case).
+ * Broker / market / timeframe default to the active chart selection
+ * but can be overridden — the run-config is independent from the
+ * chart's view state.
  */
 export default function BacktestRunModal({ open, onClose }) {
   const { applied: appliedStrategies } = useStrategies();
   const { summaries: stratSummaries, ensureSummaries: ensureStratSummaries, getSummary } = useStrategiesCatalog();
-  const { broker, market, timeframe } = useMarket();
-  const { runBacktest } = useBacktests();
+  const {
+    brokers, markets, timeframes,
+    broker: activeBroker, market: activeMarket, timeframe: activeTimeframe,
+  } = useMarket();
+  const { runBacktest, runPending } = useBacktests();
 
   // Make sure we have the strategies list when the modal opens.
   useEffect(() => {
@@ -34,7 +39,7 @@ export default function BacktestRunModal({ open, onClose }) {
   // Build the strategy options: applied first (so the user usually
   // picks something they already have on the chart), then anything
   // else in the catalog.
-  const options = useMemo(() => {
+  const strategyOptions = useMemo(() => {
     const seen = new Set();
     const ordered = [];
     for (const inst of appliedStrategies) {
@@ -51,34 +56,75 @@ export default function BacktestRunModal({ open, onClose }) {
     return ordered;
   }, [appliedStrategies, stratSummaries, getSummary]);
 
-  const [strategyId, setStrategyId] = useState(options[0]?.id ?? null);
+  const [strategyId, setStrategyId] = useState(strategyOptions[0]?.id ?? null);
+  const [brokerId, setBrokerId] = useState(activeBroker?.id ?? null);
+  const [marketId, setMarketId] = useState(activeMarket?.id ?? null);
+  const [timeframeId, setTimeframeId] = useState(activeTimeframe?.id ?? null);
   const [capital, setCapital] = useState(DEFAULTS.capital);
   const [commissionPct, setCommissionPct] = useState(DEFAULTS.commissionPct);
   const [slippagePct, setSlippagePct] = useState(DEFAULTS.slippagePct);
   const [riskPerTrade, setRiskPerTrade] = useState(DEFAULTS.riskPerTrade);
 
-  // When the modal re-opens, snap the strategy back to whatever's first
-  // in the option list (= top applied, if any).
+  // Each time the modal re-opens, snap selections back to the chart's
+  // current view. Users editing the modal can still override.
   useEffect(() => {
-    if (open) setStrategyId(options[0]?.id ?? null);
-  }, [open, options]);
+    if (!open) return;
+    setStrategyId(strategyOptions[0]?.id ?? null);
+    setBrokerId(activeBroker?.id ?? null);
+    setMarketId(activeMarket?.id ?? null);
+    setTimeframeId(activeTimeframe?.id ?? null);
+  }, [open, strategyOptions, activeBroker?.id, activeMarket?.id, activeTimeframe?.id]);
 
-  const onRun = () => {
-    if (!strategyId) return;
+  // Markets are scoped to a broker; switching broker resets the market.
+  const brokerMarkets = useMemo(
+    () => markets.filter((m) => m.brokerId === brokerId),
+    [markets, brokerId],
+  );
+  useEffect(() => {
+    if (!brokerMarkets.length) return;
+    if (!brokerMarkets.some((m) => m.id === marketId)) {
+      setMarketId(brokerMarkets[0].id);
+    }
+  }, [brokerMarkets, marketId]);
+
+  // Group timeframes by their server-supplied bucket.
+  const timeframeGroups = useMemo(() => {
+    const map = new Map();
+    for (const tf of timeframes) {
+      const key = tf.group || 'Other';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(tf);
+    }
+    return [...map.entries()];
+  }, [timeframes]);
+
+  const broker = useMemo(() => brokers.find((b) => b.id === brokerId) ?? null, [brokers, brokerId]);
+  const market = useMemo(() => markets.find((m) => m.id === marketId) ?? null, [markets, marketId]);
+  const timeframe = useMemo(() => timeframes.find((t) => t.id === timeframeId) ?? null, [timeframes, timeframeId]);
+
+  const ready = strategyId && broker && market && timeframe;
+
+  const onRun = async () => {
+    if (!ready || runPending) return;
     const sum = getSummary(strategyId);
-    runBacktest({
-      strategyId,
-      strategyAcronym: sum?.acronym,
-      strategyName: sum?.name,
-      capital: Number(capital) || 0,
-      commissionPct: Number(commissionPct) || 0,
-      slippagePct: Number(slippagePct) || 0,
-      riskPerTrade: Number(riskPerTrade) || 0,
-      broker,
-      market,
-      timeframe,
-    });
-    onClose();
+    try {
+      await runBacktest({
+        strategyId,
+        strategyAcronym: sum?.acronym,
+        strategyName: sum?.name,
+        capital: Number(capital) || 0,
+        commissionPct: Number(commissionPct) || 0,
+        slippagePct: Number(slippagePct) || 0,
+        riskPerTrade: Number(riskPerTrade) || 0,
+        broker,
+        market,
+        timeframe,
+      });
+      onClose();
+    } catch {
+      // Toast is surfaced from the context; keep the modal open so the
+      // user can adjust and retry.
+    }
   };
 
   return (
@@ -89,14 +135,14 @@ export default function BacktestRunModal({ open, onClose }) {
       size="sm"
       footer={(
         <>
-          <button className={styles.btn} onClick={onClose}>Cancel</button>
+          <button className={styles.btn} onClick={onClose} disabled={runPending}>Cancel</button>
           <button
             className={cx(styles.btn, styles.btnPrimary)}
             onClick={onRun}
-            disabled={!strategyId}
+            disabled={!ready || runPending}
           >
             <PulseIcon size={12} />
-            Run
+            {runPending ? 'Running…' : 'Run'}
           </button>
         </>
       )}
@@ -108,7 +154,7 @@ export default function BacktestRunModal({ open, onClose }) {
           value={strategyId ?? ''}
           onChange={(e) => setStrategyId(e.target.value)}
         >
-          {options.map((o) => (
+          {strategyOptions.map((o) => (
             <option key={o.id} value={o.id}>
               {o.applied ? '★ ' : ''}{o.label}
             </option>
@@ -118,11 +164,39 @@ export default function BacktestRunModal({ open, onClose }) {
 
       <section className={styles.section}>
         <header className={styles.sectionHeader}>Market</header>
-        <div className={styles.marketRow}>
-          <span className={styles.marketChip}>{broker.name}</span>
-          <span className={cx(styles.marketChip, 'mono')}>{market.pair}</span>
-          <span className={cx(styles.marketChip, 'mono')}>{timeframe?.acronym?.toUpperCase()}</span>
-          <span className={styles.marketHint}>matches the active chart</span>
+        <div className={styles.marketGrid}>
+          <select
+            className={styles.input}
+            value={brokerId ?? ''}
+            onChange={(e) => setBrokerId(Number(e.target.value))}
+          >
+            {brokers.map((b) => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
+          <select
+            className={styles.input}
+            value={marketId ?? ''}
+            onChange={(e) => setMarketId(Number(e.target.value))}
+            disabled={!brokerMarkets.length}
+          >
+            {brokerMarkets.map((m) => (
+              <option key={m.id} value={m.id}>{m.pair ?? `${m.symbol}/${m.base}`}</option>
+            ))}
+          </select>
+          <select
+            className={styles.input}
+            value={timeframeId ?? ''}
+            onChange={(e) => setTimeframeId(Number(e.target.value))}
+          >
+            {timeframeGroups.map(([group, items]) => (
+              <optgroup key={group} label={group}>
+                {items.map((tf) => (
+                  <option key={tf.id} value={tf.id}>{tf.acronym.toUpperCase()} — {tf.name}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
         </div>
       </section>
 

@@ -58,11 +58,15 @@ export function normalizeIndicator(i) {
  *   - positions[] → trades[] (one trade per round-trip)
  *   - synthesizes an equity curve from the trade pnl sequence (backend
  *     does not ship one yet)
+ *   - resolves broker/market/timeframe IDs against the supplied
+ *     catalogs so consumers see full objects instead of bare ids.
+ *     The proto carries the IDs but not the names; passing in the
+ *     catalogs from MarketContext lets us show "Binance · BTC/USDT · 1H"
+ *     without a separate lookup at every render site.
  *
- * Optional fallback fields (broker/market/timeframe) come from the
- * caller — the proto's BacktestParameters doesn't carry them.
+ *   catalogs = { brokers: [], markets: [], timeframes: [] }   (any may be empty)
  */
-export function normalizeBacktest(raw, fallback = {}) {
+export function normalizeBacktest(raw, catalogs = {}) {
   if (!raw) return null;
   const params = raw.backtestParameters ?? {};
   const strategy = params.strategy ?? {};
@@ -77,6 +81,19 @@ export function normalizeBacktest(raw, fallback = {}) {
   // (See docs/loose-ends.md: drop this once /backtests/* returns equity.)
   const equity = synthEquityCurve(capital, trades);
 
+  const brokerId    = Number(params.brokerId    ?? 0) || null;
+  const marketId    = Number(params.marketId    ?? 0) || null;
+  const timeframeId = Number(params.timeframeId ?? 0) || null;
+  const broker = brokerId
+    ? (catalogs.brokers ?? []).find((b) => b.id === brokerId) ?? { id: brokerId, name: '' }
+    : null;
+  const market = marketId
+    ? (catalogs.markets ?? []).find((m) => m.id === marketId) ?? { id: marketId, symbol: '', base: '', pair: '' }
+    : null;
+  const timeframe = timeframeId
+    ? (catalogs.timeframes ?? []).find((t) => t.id === timeframeId) ?? { id: timeframeId, acronym: '', name: '' }
+    : null;
+
   const m = raw.metrics ?? {};
   return {
     id: raw.id,
@@ -90,9 +107,9 @@ export function normalizeBacktest(raw, fallback = {}) {
       commissionPct: Number(params.commissionPtc ?? 0) * 100,
       slippagePct: Number(params.slippage ?? 0) * 100,
       riskPerTrade: Number(params.riskPerTrade ?? 0),
-      broker: fallback.broker ?? null,
-      market: fallback.market ?? null,
-      timeframe: fallback.timeframe ?? null,
+      broker,
+      market,
+      timeframe,
     },
     trades,
     metrics: {

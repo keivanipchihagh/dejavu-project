@@ -26,26 +26,12 @@
   box-shadow: var(--ring);
 }
 
-.marketRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+.marketGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: var(--sp-3);
 }
-.marketChip {
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
-  color: var(--c-text);
-  padding: 4px 10px;
-  border: 1px solid var(--c-border);
-  background: var(--c-bg-elev-1);
-  border-radius: var(--r-sm);
-}
-.marketHint {
-  margin-left: auto;
-  font-size: var(--fs-2xs);
-  color: var(--c-text-subtle);
-}
+@media (max-width: 540px) { .marketGrid { grid-template-columns: 1fr; } }
 
 .params {
   display: grid;

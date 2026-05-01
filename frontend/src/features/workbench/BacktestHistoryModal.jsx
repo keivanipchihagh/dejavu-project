@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import Modal from '../../components/Modal/Modal';
 import { useBacktests } from '../../context/BacktestsContext';
-import { useMarket } from '../../context/MarketContext';
 import { TrashIcon } from '../../icons';
 import { cx } from '../../lib/classNames';
 import { formatNumber, formatPercent, formatRelativeTime } from '../../lib/format';
@@ -14,58 +13,29 @@ const fmtMoney = (n) => {
 
 /**
  * Past backtest runs. Opening the modal triggers a refresh of the
- * server-persisted history (artemis /backtests/list); session-local
- * mock runs sit on top so they don't get lost during this session.
- *
- * Clicking a row loads that run into the workbench and closes the
- * modal. The trash icon either removes a session run from memory
- * (local) or sends a DELETE to the backend (remote). Failures surface
- * as a toast.
- *
- * The proto's BacktestParameters doesn't carry broker/market/timeframe,
- * so the modal merges the active chart's selection in here as a
- * display-only fallback. (See docs/loose-ends.md item #5.)
+ * server-persisted history; freshly-completed pending runs sit on top
+ * until the refetch picks them up. Clicking a row loads that run into
+ * the workbench. The trash icon DELETEs from the backend.
  */
 export default function BacktestHistoryModal({ open, onClose }) {
   const {
-    localRuns,
+    pendingRuns,
     remoteRuns,
     currentId,
     selectRun,
-    removeLocalRun,
     deleteRemoteRun,
     refreshRemoteHistory,
     remoteLoading,
   } = useBacktests();
-  const { broker, market, timeframe } = useMarket();
 
   useEffect(() => {
     if (open) refreshRemoteHistory();
   }, [open, refreshRemoteHistory]);
 
-  // Merge the active chart's broker/market/timeframe into remote rows
-  // for display. Locally-run rows already carry their own snapshot.
-  const rows = useMemo(() => {
-    const fallback = {
-      broker: broker ? { id: broker.id, name: broker.name } : null,
-      market: market
-        ? { id: market.id, symbol: market.symbol, base: market.base, pair: market.pair }
-        : null,
-      timeframe: timeframe
-        ? { id: timeframe.id, acronym: timeframe.acronym, name: timeframe.name }
-        : null,
-    };
-    const filledRemote = remoteRuns.map((r) => ({
-      ...r,
-      config: {
-        ...r.config,
-        broker: r.config.broker ?? fallback.broker,
-        market: r.config.market ?? fallback.market,
-        timeframe: r.config.timeframe ?? fallback.timeframe,
-      },
-    }));
-    return [...localRuns, ...filledRemote];
-  }, [localRuns, remoteRuns, broker, market, timeframe]);
+  const rows = useMemo(
+    () => [...pendingRuns, ...remoteRuns],
+    [pendingRuns, remoteRuns],
+  );
 
   return (
     <Modal open={open} onClose={onClose} title="Backtest history" size="lg">
@@ -91,7 +61,6 @@ export default function BacktestHistoryModal({ open, onClose }) {
           {rows.map((r, i) => {
             const isCurrent = r.id === currentId;
             const positive = r.metrics.totalReturn >= 0;
-            const isLocal = r.source !== 'remote';
             return (
               <div
                 key={r.id}
@@ -109,10 +78,7 @@ export default function BacktestHistoryModal({ open, onClose }) {
               >
                 <span className={cx(styles.numCell, styles.muted)}>{i + 1}</span>
                 <span className={styles.strategyCell}>
-                  <span className={styles.strategyAcronym}>
-                    {r.config.strategyAcronym}
-                    {isLocal && <span className={styles.localTag}>session</span>}
-                  </span>
+                  <span className={styles.strategyAcronym}>{r.config.strategyAcronym}</span>
                   <span className={styles.strategyName}>{r.config.strategyName}</span>
                 </span>
                 <span className={styles.market}>
@@ -143,11 +109,10 @@ export default function BacktestHistoryModal({ open, onClose }) {
                   className={styles.removeBtn}
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (isLocal) removeLocalRun(r.id);
-                    else deleteRemoteRun(r.id).catch(() => { /* toast in context */ });
+                    deleteRemoteRun(r.id).catch(() => { /* toast in context */ });
                   }}
-                  aria-label={isLocal ? 'Remove session run' : 'Delete backtest'}
-                  title={isLocal ? 'Remove from session' : 'Delete from server'}
+                  aria-label="Delete backtest"
+                  title="Delete backtest"
                 >
                   <TrashIcon size={13} />
                 </button>
