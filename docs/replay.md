@@ -161,7 +161,7 @@ MarketContext.resumeLive()
         └─▶ Live data resumes (mock or SSE)
 ```
 
-`currentId` does NOT clear on resume. The user might want to go to the History tab and see the same backtest highlighted — replay just unbinds the chart from it. If we want the workbench tab to also reset, that's a separate `setCurrentId(null)` call we can add to `resumeLive` later.
+`currentId` clears on `resumeLive()`. Going back to live is a full reset — the chart returns to live, the workbench tab returns to its empty state, and the user starts clean. They can re-select from history any time.
 
 ## Failure modes
 
@@ -191,19 +191,9 @@ MarketContext.resumeLive()
 - Snooze alerts in replay.
 - Multi-strategy backtests (stacked signal markers, color per strategy).
 
-## Open questions still on the table
+## Decisions
 
-1. **Resume live should also deselect (clear `currentId`), or just unbind the chart?**
-   - Argument for clearing: simpler mental model — you're either viewing a backtest or not.
-   - Argument for keeping: workbench tab still shows the metrics + trades after you go back to live, which is useful.
-   - **My recommendation: keep `currentId`.** Workbench tab is its own surface and benefits from the data staying around.
-
-2. **Should the chart legend show backtest metadata** (strategy, date range, total return) somewhere visible besides the banner?
-   - The banner already covers strategy + market. Date range and metrics live in the workbench tab below the chart. I'd say no — duplication.
-
-3. **What happens to the chart's pan/zoom state when entering replay?**
-   - Reset to "show last N bars of the backtest"? Keep current pan offset (might land in the middle of the backtest)? Reset to "show all bars of the backtest"?
-   - **My recommendation: reset to "show last N bars" (the chart's default state).** Same affordance as opening the page fresh.
-
-4. **What if the user enters replay, then enters replay on a different backtest?**
-   - Currently every `selectRun` overwrites `replay.*`. That's fine. No special handling.
+1. **Resume live is a full reset.** `resumeLive()` clears `currentId`, exits replay mode, reconnects live data. The workbench tab returns to empty state. The user can re-select any history row at any time.
+2. **Banner is the only chart-side surface for backtest info.** Strategy + market + date range. Headline metrics (total return, win rate, trade count, equity curve) stay confined to the workbench tab below the chart — no duplication on the chart pane.
+3. **Pan/zoom resets on entering replay.** Show the last N bars of the backtest, same affordance as opening the page fresh.
+4. **Re-selecting in replay overwrites.** Every `selectRun` writes `replay.*` from scratch.
