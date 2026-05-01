@@ -94,6 +94,23 @@ export function normalizeBacktest(raw, catalogs = {}) {
     ? (catalogs.timeframes ?? []).find((t) => t.id === timeframeId) ?? { id: timeframeId, acronym: '', name: '' }
     : null;
 
+  // Candles + signals power the chart in replay mode (see docs/replay.md).
+  // Both come from the proto in proto-seconds; convert to ms so they
+  // line up with the rest of the frontend's time domain.
+  const candlesticks = (raw.candlesticks ?? []).map((c) => ({
+    timestamp: secondsToMs(c.timestamp),
+    open:   Number(c.open   ?? 0),
+    high:   Number(c.high   ?? 0),
+    low:    Number(c.low    ?? 0),
+    close:  Number(c.close  ?? 0),
+    volume: Number(c.volume ?? 0),
+  }));
+  const signals = (raw.signals ?? []).map((s, i) => ({
+    id:        s.id || `sig-${i + 1}`,
+    side:      s.side === 'SIGNAL_SIDE_SELL' ? 'SELL' : 'BUY',
+    timestamp: secondsToMs(s.timestamp),
+  }));
+
   const m = raw.metrics ?? {};
   return {
     id: raw.id,
@@ -111,6 +128,8 @@ export function normalizeBacktest(raw, catalogs = {}) {
       market,
       timeframe,
     },
+    candlesticks,
+    signals,
     trades,
     metrics: {
       totalTrades:    Number(m.totalTrades ?? trades.length),

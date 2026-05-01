@@ -18,6 +18,10 @@ export default function PricePane({
   candles,
   priceOverlays,
   strategyOverlays = [],
+  // Backtest signals shown in replay mode (see docs/replay.md). Each
+  // signal already carries an `index` into the visible-candles slice so
+  // we don't have to re-do the lookup here.
+  backtestSignals = null,
   precision,
   hoveredIndex,
   onHoverChange,
@@ -310,6 +314,27 @@ export default function PricePane({
           }),
         )}
       </g>
+
+      {/* backtest signals (replay mode). Use the standard up/down semantic
+          colors instead of a strategy-specific tint — there's only one
+          strategy in play during replay so the colors do double duty as
+          BUY/SELL. */}
+      {backtestSignals && (
+        <g>
+          {backtestSignals.map((sig, j) => {
+            if (sig.index >= candles.length) return null;
+            return (
+              <SignalMarker
+                key={`bt-${sig.id ?? j}`}
+                x={xScale(sig.index)}
+                y={yPrice(candles[sig.index][sig.side === 'BUY' ? 'low' : 'high'])}
+                side={sig.side}
+                color={sig.side === 'BUY' ? 'var(--c-up)' : 'var(--c-down)'}
+              />
+            );
+          })}
+        </g>
+      )}
     </svg>
   );
 }

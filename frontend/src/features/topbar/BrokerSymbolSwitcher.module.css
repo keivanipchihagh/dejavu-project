@@ -17,6 +17,13 @@
 }
 .trigger:hover { border-color: var(--c-border-strong); background: var(--c-bg-elev-3); }
 .triggerOpen { border-color: var(--c-accent); box-shadow: var(--ring); }
+.triggerLocked,
+.triggerLocked:hover {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--c-bg-elev-2);
+  border-color: var(--c-border);
+}
 
 .symbolName {
   font-size: var(--fs-xs);

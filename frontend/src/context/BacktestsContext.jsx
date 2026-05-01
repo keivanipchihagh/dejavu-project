@@ -25,14 +25,22 @@ const BacktestsContext = createContext(null);
  *   - currentId: which run is displayed in the workbench tab body.
  *
  * Public surface:
- *   history, pendingRuns, remoteRuns (raw, un-fallbacked), current,
- *   currentId, remoteLoading, remoteError, runPending,
- *   runBacktest, refreshRemoteHistory, selectRun, deleteRemoteRun.
+ *   history, pendingRuns, remoteRuns, current, currentId,
+ *   remoteLoading, remoteError, runPending,
+ *   runBacktest, refreshRemoteHistory, selectRun, resumeLive,
+ *   deleteRemoteRun.
+ *
+ * selectRun / resumeLive coordinate with MarketContext: selecting a
+ * run enters replay mode (chart freezes on the run's data); resumeLive
+ * exits replay AND clears currentId (full reset). See docs/replay.md.
  */
 export function BacktestsProvider({ children }) {
   const { pushToast } = useToasts();
   const queryClient = useQueryClient();
-  const { brokers, markets, timeframes } = useMarket();
+  const {
+    brokers, markets, timeframes,
+    enterReplay, resumeLive: resumeLiveMarket,
+  } = useMarket();
   const catalogs = useMemo(
     () => ({ brokers, markets, timeframes }),
     [brokers, markets, timeframes],
@@ -95,6 +103,14 @@ export function BacktestsProvider({ children }) {
       const normalized = normalizeBacktest(raw, catalogs);
       setPendingRuns((arr) => [normalized, ...arr]);
       setCurrentId(normalized.id);
+      // A successful run also enters replay so the chart immediately
+      // shows the candles + signals from the run.
+      enterReplay({
+        backtestId:  normalized.id,
+        brokerId:    normalized.config.broker?.id    ?? null,
+        marketId:    normalized.config.market?.id    ?? null,
+        timeframeId: normalized.config.timeframe?.id ?? null,
+      });
       queryClient.invalidateQueries({ queryKey: qk.backtests() });
       pushToast({ kind: 'success', title: 'Backtest complete' });
     },
@@ -150,7 +166,16 @@ export function BacktestsProvider({ children }) {
       );
       queryClient.invalidateQueries({ queryKey: qk.backtests() });
       setPendingRuns((arr) => arr.filter((r) => r.id !== id));
-      setCurrentId((cur) => (cur === id ? null : cur));
+      setCurrentId((cur) => {
+        if (cur === id) {
+          // Deleting the currently-selected run drops the chart back
+          // to live so the user isn't staring at a frozen chart whose
+          // backing data just disappeared.
+          resumeLiveMarket();
+          return null;
+        }
+        return cur;
+      });
       pushToast({ kind: 'success', title: 'Backtest deleted' });
     },
     onError: (err) => {
@@ -165,8 +190,6 @@ export function BacktestsProvider({ children }) {
 
   // ---- combined views ----------------------------------------------
 
-  const selectRun = useCallback((id) => setCurrentId(id), []);
-
   const history = useMemo(
     () => [...pendingRuns, ...remoteRuns],
     [pendingRuns, remoteRuns],
@@ -176,6 +199,34 @@ export function BacktestsProvider({ children }) {
     () => history.find((r) => r.id === currentId) || null,
     [history, currentId],
   );
+
+  /**
+   * Select a past run + enter replay mode. This is the single
+   * coordinator: setting currentId without entering replay would
+   * leave the chart on live data while the workbench tab shows the
+   * run's metrics — confusing. Always do both together.
+   */
+  const selectRun = useCallback((id) => {
+    const run = history.find((r) => r.id === id);
+    if (!run) return;
+    setCurrentId(id);
+    enterReplay({
+      backtestId:  id,
+      brokerId:    run.config.broker?.id    ?? null,
+      marketId:    run.config.market?.id    ?? null,
+      timeframeId: run.config.timeframe?.id ?? null,
+    });
+  }, [history, enterReplay]);
+
+  /**
+   * Full reset: drop the workbench's selected run AND exit replay so
+   * the chart goes back to live. Per docs/replay.md, "Resume live"
+   * is a full reset, not just a chart unbind.
+   */
+  const resumeLive = useCallback(() => {
+    setCurrentId(null);
+    resumeLiveMarket();
+  }, [resumeLiveMarket]);
 
   const value = useMemo(
     () => ({
@@ -190,11 +241,12 @@ export function BacktestsProvider({ children }) {
       runBacktest,
       refreshRemoteHistory,
       selectRun,
+      resumeLive,
       deleteRemoteRun,
     }),
     [history, pendingRuns, remoteRuns, current, currentId,
      remoteQuery.isLoading, remoteQuery.error, runMutation.isPending,
-     runBacktest, refreshRemoteHistory, selectRun, deleteRemoteRun],
+     runBacktest, refreshRemoteHistory, selectRun, resumeLive, deleteRemoteRun],
   );
 
   return <BacktestsContext.Provider value={value}>{children}</BacktestsContext.Provider>;

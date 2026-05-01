@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMarket } from '../../context/MarketContext';
 import { useIndicators } from '../../context/IndicatorsContext';
 import { useStrategies } from '../../context/StrategiesContext';
+import { useBacktests } from '../../context/BacktestsContext';
 import useCandles from '../../hooks/useCandles';
 import useResizeObserver from '../../hooks/useResizeObserver';
 import { pickPrecision } from '../../lib/format';
@@ -10,6 +11,7 @@ import { computeIndicator } from './mockSeries';
 import { computeStrategySignals } from './mockSignals';
 import { useIndicatorsCatalog } from '../../context/IndicatorsCatalogContext';
 import { ChevronRightIcon } from '../../icons';
+import { cx } from '../../lib/classNames';
 import PricePane from './PricePane';
 import OscillatorPane from './OscillatorPane';
 import ChartLegend from './ChartLegend';
@@ -28,11 +30,18 @@ const OSC_PANE_HEIGHT = 120;
  * clicking a legend chip opens the same detail modal as the catalog.
  */
 export default function Chart({ onEditIndicator, onEditStrategy }) {
-  const { broker, market, timeframe } = useMarket();
+  const { broker, market, timeframe, mode } = useMarket();
   const { applied } = useIndicators();
   const { applied: appliedStrategies } = useStrategies();
+  const { current: currentBacktest, resumeLive } = useBacktests();
   const indCat = useIndicatorsCatalog();
-  const candles = useCandles(market, timeframe);
+  const liveCandles = useCandles(market, timeframe);
+
+  // In replay mode the chart freezes on the backtest's candle array;
+  // the live stream / mock ticker is bypassed entirely. See docs/replay.md.
+  const isReplay = mode === 'replay';
+  const candles = isReplay ? (currentBacktest?.candlesticks ?? []) : liveCandles;
+  const backtestSignals = isReplay ? (currentBacktest?.signals ?? []) : null;
 
   const containerRef = useRef(null);
   const { width, height } = useResizeObserver(containerRef);
@@ -40,6 +49,14 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
 
   const pan = useChartPan(candles.length);
+
+  // Reset pan/zoom whenever the user enters replay (or switches between
+  // backtests within replay) so the chart shows the last N bars of the
+  // run, matching the open-fresh affordance. Per docs/replay.md.
+  const replayBacktestId = isReplay ? currentBacktest?.id : null;
+  useEffect(() => {
+    if (replayBacktestId) pan.reset();
+  }, [replayBacktestId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Brokers/markets/timeframes are fetched on mount; until they land,
   // bail out with a placeholder so we don't deref null.
@@ -59,6 +76,20 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
     () => candles.slice(visibleStart, visibleEnd),
     [candles, visibleStart, visibleEnd],
   );
+
+  // In replay, project backtest signals onto the visible window. Each
+  // signal carries a timestamp; map it to its candle's visible index.
+  // Hidden in live mode (mock signals from applied strategies cover that
+  // path; replay is the backtest's own truth).
+  const visibleBacktestSignals = useMemo(() => {
+    if (!backtestSignals?.length || !visibleCandles.length) return null;
+    const out = [];
+    for (const sig of backtestSignals) {
+      const idx = visibleCandles.findIndex((c) => c.timestamp === sig.timestamp);
+      if (idx >= 0) out.push({ ...sig, index: idx });
+    }
+    return out;
+  }, [backtestSignals, visibleCandles]);
 
   // OHLC readout follows the cursor (relative to visible slice); falls
   // back to the rightmost visible candle (= live candle when at edge).
@@ -84,13 +115,14 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
     return { priceOverlays: overlays, oscillatorPanes: oscs };
   }, [applied, visibleCandles]);
 
-  // Strategy overlays: signals + trades, on the visible slice.
+  // Strategy overlays: signals + trades, on the visible slice. Suppressed
+  // in replay mode — the backtest's own signals are the truth there.
   const strategyOverlays = useMemo(
-    () => appliedStrategies.map((inst) => ({
+    () => isReplay ? [] : appliedStrategies.map((inst) => ({
       instance: inst,
       signals: computeStrategySignals(visibleCandles, inst),
     })),
-    [appliedStrategies, visibleCandles],
+    [appliedStrategies, visibleCandles, isReplay],
   );
 
   // win/loss counts for legend chips
@@ -158,12 +190,24 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.toolbar}>
+      <div className={cx(styles.toolbar, isReplay && styles.toolbarReplay)}>
         <div className={styles.toolbarLeft}>
-          <span className={styles.live}>
-            <span className={styles.liveDot} /> LIVE
-          </span>
+          {isReplay ? (
+            <span className={styles.replayBadge}>REPLAY</span>
+          ) : (
+            <span className={styles.live}>
+              <span className={styles.liveDot} /> LIVE
+            </span>
+          )}
           <span className={styles.crumbs}>
+            {isReplay && currentBacktest?.config?.strategyAcronym && (
+              <>
+                <span className={styles.replayStrategy}>
+                  {currentBacktest.config.strategyAcronym}
+                </span>
+                <span className={styles.sep}>·</span>
+              </>
+            )}
             <span>{broker?.name ?? '—'}</span>
             <span className={styles.sep}>·</span>
             <span className="mono">{market?.pair ?? '—'}</span>
@@ -172,6 +216,16 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
           </span>
         </div>
         <div className={styles.toolbarRight}>
+          {isReplay && (
+            <button
+              type="button"
+              className={styles.resumeBtn}
+              onClick={resumeLive}
+              title="Exit replay and reconnect to live data"
+            >
+              Resume live
+            </button>
+          )}
           {readoutCandle && (
             <OHLCReadout candle={readoutCandle} precision={precision} />
           )}
@@ -195,10 +249,11 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
                 candles={visibleCandles}
                 priceOverlays={priceOverlays}
                 strategyOverlays={strategyOverlays}
+                backtestSignals={visibleBacktestSignals}
                 precision={precision}
                 hoveredIndex={hoveredIndex}
                 onHoverChange={setHoveredIndex}
-                showLastPriceMarker={pan.atLiveEdge}
+                showLastPriceMarker={pan.atLiveEdge && !isReplay}
                 onStrategyClick={onEditStrategy}
               />
               <ChartLegend
@@ -233,7 +288,10 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
                 />
               </div>
             ))}
-            {!pan.atLiveEdge && (
+            {/* The "Latest" pill snaps the viewport to the live edge.
+                It's hidden in replay since there's no live edge — the
+                Resume-live button in the toolbar is the way out. */}
+            {!isReplay && !pan.atLiveEdge && (
               <button
                 className={styles.latestBtn}
                 onClick={pan.reset}

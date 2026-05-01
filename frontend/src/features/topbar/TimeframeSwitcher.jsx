@@ -6,7 +6,8 @@ import { cx } from '../../lib/classNames';
 import styles from './TimeframeSwitcher.module.css';
 
 export default function TimeframeSwitcher() {
-  const { timeframes, timeframeId, timeframe, setTimeframeId } = useMarket();
+  const { timeframes, timeframeId, timeframe, setTimeframeId, mode } = useMarket();
+  const locked = mode === 'replay';
 
   const grouped = useMemo(() => {
     const map = new Map();
@@ -25,9 +26,11 @@ export default function TimeframeSwitcher() {
         <button
           ref={ref}
           onClick={toggle}
-          className={cx(styles.trigger, open && styles.triggerOpen)}
+          disabled={locked}
+          className={cx(styles.trigger, open && styles.triggerOpen, locked && styles.triggerLocked)}
           aria-haspopup="menu"
           aria-expanded={open}
+          title={locked ? 'Locked while viewing a backtest. Resume live to change the timeframe.' : undefined}
         >
           <span className={styles.tfLabel}>{timeframe?.acronym?.toUpperCase() ?? '—'}</span>
           <ChevronDownIcon size={12} className={styles.chevron} />

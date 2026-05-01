@@ -65,6 +65,46 @@
 }
 .sep { color: var(--c-text-subtle); }
 
+/* Replay-mode toolbar treatment: tints the entire bar with the accent
+   so the chart visibly reads as "frozen on a backtest", not live. */
+.toolbarReplay {
+  background: var(--c-accent-soft);
+  border-bottom-color: color-mix(in srgb, var(--c-accent) 25%, var(--c-divider));
+}
+.replayBadge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9px;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.12em;
+  color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 15%, transparent);
+  padding: 3px 7px;
+  border-radius: var(--r-xs);
+}
+.replayStrategy {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--c-accent);
+}
+.resumeBtn {
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+  background: var(--c-bg-elev-3);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-pill);
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-soft), border-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);
+}
+.resumeBtn:hover {
+  background: var(--c-bg-hover);
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+
 .ohlc {
   display: inline-flex;
   align-items: center;

@@ -21,6 +21,15 @@ const MarketContext = createContext(null);
  * The mock live ticker seeds itself from mocks/syntheticPrice.js — the
  * proto doesn't carry a price field; that lookup vanishes when a real
  * ticker feed lands.
+ *
+ * Replay mode (see docs/replay.md):
+ *   mode === 'replay' overrides the active broker/market/timeframe with
+ *   IDs from `replay.*Id`. The user's underlying preferred selection
+ *   (brokerId/marketId/timeframeId state) is preserved so resumeLive()
+ *   snaps back to whatever they had picked. selectBrokerMarket and
+ *   setTimeframeId no-op while replaying — the topbar dropdowns are
+ *   disabled at the UI layer, but the no-op is a defensive guard so a
+ *   stray call from anywhere can't drift the chart out of replay.
  */
 export function MarketProvider({ children }) {
   const { pushToast } = useToasts();
@@ -61,9 +70,15 @@ export function MarketProvider({ children }) {
   const markets    = marketsQuery.data    ?? [];
   const timeframes = timeframesQuery.data ?? [];
 
+  // User's preferred live selection. Replay overrides what the chart
+  // sees but does not touch this state.
   const [brokerId, setBrokerId] = useState(null);
   const [marketId, setMarketId] = useState(null);
   const [timeframeId, setTimeframeId] = useState(null);
+
+  // Replay state. null = live mode.
+  const [replay, setReplay] = useState(null);
+  const mode = replay ? 'replay' : 'live';
 
   // Once brokers + markets are loaded, default the selection to the
   // first broker that has at least one market.
@@ -95,9 +110,28 @@ export function MarketProvider({ children }) {
     return m;
   }, [brokers]);
 
-  const broker    = useMemo(() => brokerById.get(brokerId) || null, [brokerById, brokerId]);
-  const market    = useMemo(() => markets.find((m) => m.id === marketId) || null, [markets, marketId]);
-  const timeframe = useMemo(() => timeframes.find((t) => t.id === timeframeId) || null, [timeframes, timeframeId]);
+  // Effective IDs flow through these. In replay we read from `replay`;
+  // in live we read from user state. Falls back to a bare {id} object
+  // if the catalog doesn't have the row (e.g. the broker was deleted
+  // since the backtest was run) so the chart legend stays renderable.
+  const effectiveBrokerId    = replay ? replay.brokerId    : brokerId;
+  const effectiveMarketId    = replay ? replay.marketId    : marketId;
+  const effectiveTimeframeId = replay ? replay.timeframeId : timeframeId;
+
+  const broker = useMemo(() => {
+    if (effectiveBrokerId == null) return null;
+    return brokerById.get(effectiveBrokerId) || { id: effectiveBrokerId, name: '' };
+  }, [brokerById, effectiveBrokerId]);
+
+  const market = useMemo(() => {
+    if (effectiveMarketId == null) return null;
+    return markets.find((m) => m.id === effectiveMarketId) || { id: effectiveMarketId, symbol: '', base: '', pair: '' };
+  }, [markets, effectiveMarketId]);
+
+  const timeframe = useMemo(() => {
+    if (effectiveTimeframeId == null) return null;
+    return timeframes.find((t) => t.id === effectiveTimeframeId) || { id: effectiveTimeframeId, acronym: '', name: '' };
+  }, [timeframes, effectiveTimeframeId]);
 
   // ---- Mock live price ---------------------------------------------
 
@@ -105,13 +139,14 @@ export function MarketProvider({ children }) {
   const [prevPrice, setPrevPrice] = useState(0);
 
   useEffect(() => {
-    if (!market) return;
+    if (!market || mode === 'replay') return;
     const seed = mockStartingPrice(market.symbol);
     setPrice(seed);
     setPrevPrice(seed);
-  }, [market]);
+  }, [market, mode]);
 
   useEffect(() => {
+    if (mode === 'replay') return undefined;
     const id = setInterval(() => {
       setPrice((p) => {
         if (!p) return p;
@@ -120,17 +155,36 @@ export function MarketProvider({ children }) {
       });
     }, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [mode]);
 
   useEffect(() => {
+    if (mode === 'replay') return undefined;
     const id = setInterval(() => setPrevPrice(price), 8000);
     return () => clearInterval(id);
-  }, [price]);
+  }, [price, mode]);
 
   const selectBrokerMarket = useCallback((nextBrokerId, nextMarketId) => {
+    if (replay) return; // locked while replaying
     setBrokerId(nextBrokerId);
     setMarketId(nextMarketId);
+  }, [replay]);
+
+  const setTimeframeIdGated = useCallback((nextTimeframeId) => {
+    if (replay) return; // locked while replaying
+    setTimeframeId(nextTimeframeId);
+  }, [replay]);
+
+  const enterReplay = useCallback((ctx) => {
+    if (!ctx?.backtestId) return;
+    setReplay({
+      backtestId:  ctx.backtestId,
+      brokerId:    ctx.brokerId    ?? null,
+      marketId:    ctx.marketId    ?? null,
+      timeframeId: ctx.timeframeId ?? null,
+    });
   }, []);
+
+  const resumeLive = useCallback(() => setReplay(null), []);
 
   const value = useMemo(
     () => ({
@@ -147,10 +201,15 @@ export function MarketProvider({ children }) {
       price,
       prevPrice,
       selectBrokerMarket,
-      setTimeframeId,
+      setTimeframeId: setTimeframeIdGated,
+      mode,
+      replay,
+      enterReplay,
+      resumeLive,
     }),
     [brokers, brokerById, markets, timeframes, brokerId, marketId, timeframeId,
-     broker, market, timeframe, price, prevPrice, selectBrokerMarket],
+     broker, market, timeframe, price, prevPrice, selectBrokerMarket,
+     setTimeframeIdGated, mode, replay, enterReplay, resumeLive],
   );
 
   return <MarketContext.Provider value={value}>{children}</MarketContext.Provider>;
@@ -170,4 +229,3 @@ export function useMarket() {
 function enrichMarket(m) {
   return { ...m, pair: `${m.symbol}/${m.base}` };
 }
-

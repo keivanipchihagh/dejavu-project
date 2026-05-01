@@ -24,7 +24,9 @@ export default function BrokerSymbolSwitcher() {
     brokerId,
     marketId,
     selectBrokerMarket,
+    mode,
   } = useMarket();
+  const locked = mode === 'replay';
 
   // Group markets by broker, preserving the broker order from the API.
   const groups = useMemo(() => {
@@ -41,9 +43,9 @@ export default function BrokerSymbolSwitcher() {
   }, [brokers, markets, brokerById]);
 
   const triggerLabel = market?.pair ?? '—';
-  const triggerTitle = broker && market
-    ? `${broker.name} · ${market.pair}`
-    : 'Loading markets…';
+  const triggerTitle = locked
+    ? 'Locked while viewing a backtest. Resume live to change the market.'
+    : (broker && market ? `${broker.name} · ${market.pair}` : 'Loading markets…');
 
   return (
     <Dropdown
@@ -52,7 +54,8 @@ export default function BrokerSymbolSwitcher() {
         <button
           ref={ref}
           onClick={toggle}
-          className={cx(styles.trigger, open && styles.triggerOpen)}
+          disabled={locked}
+          className={cx(styles.trigger, open && styles.triggerOpen, locked && styles.triggerLocked)}
           aria-haspopup="menu"
           aria-expanded={open}
           title={triggerTitle}
