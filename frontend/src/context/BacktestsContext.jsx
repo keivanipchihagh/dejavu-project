@@ -86,16 +86,12 @@ export function BacktestsProvider({ children }) {
   // ---- run mutation -----------------------------------------------
 
   const runMutation = useMutation({
-    mutationFn: async ({ strategyId, parameters, backtestParameters, selector, signal }) => {
-      const candlesticks = await api.listCandlesticks(selector, signal);
-      if (!candlesticks.length) {
-        throw new Error('No candles available for this market and timeframe.');
-      }
+    mutationFn: async ({ strategyId, parameters, backtestParameters, candlestickSelector, signal }) => {
       const raw = await api.runBacktest({
         strategyId,
         parameters,
         backtestParameters,
-        candlesticks,
+        candlestickSelector,
       }, signal);
       return raw;
     },
@@ -120,12 +116,13 @@ export function BacktestsProvider({ children }) {
   });
 
   /**
-   * Run a backtest end-to-end: fetch candles → POST /backtests/run →
+   * Run a backtest end-to-end: POST /backtests/run (backend fetches candles) →
    * normalize → put on `pendingRuns` and select it.
    *
    * `config` shape (from BacktestRunModal):
    *   strategyId, strategyAcronym, strategyName, capital, commissionPct,
-   *   slippagePct, riskPerTrade, broker, market, timeframe, parameters
+   *   slippagePct, riskPerTrade, broker, market, timeframe, parameters,
+   *   from (unix seconds, optional), to (unix seconds, optional)
    *
    * Returns the mutation promise so the caller can await before closing
    * the modal.
@@ -139,23 +136,22 @@ export function BacktestsProvider({ children }) {
       strategyId: config.strategyId,
       parameters: config.parameters ?? {},
       backtestParameters: {
-        // Backend wants commission as a fraction (commissionPtc), not a percent.
         capital:             Number(config.capital) || 0,
         commissionPtc:       (Number(config.commissionPct) || 0) / 100,
         slippage:            (Number(config.slippagePct) || 0) / 100,
         riskPerTrade:        Number(config.riskPerTrade) || 0,
-        // Engine behavior toggles. Default to long-only / no auto-reverse
-        // when the caller doesn't pass them so legacy callers stay safe.
         allow_shorts:        Boolean(config.allowShorts),
         reverse_on_opposite: Boolean(config.allowShorts && config.reverseOnOpposite),
         broker_id:           config.broker.id,
         market_id:           config.market.id,
         timeframe_id:        config.timeframe.id,
       },
-      selector: {
+      candlestickSelector: {
         broker_id:    config.broker.id,
         market_id:    config.market.id,
         timeframe_id: config.timeframe.id,
+        ...(config.from != null && { from: config.from }),
+        ...(config.to   != null && { to:   config.to   }),
       },
     });
   }, [runMutation, pushToast]);

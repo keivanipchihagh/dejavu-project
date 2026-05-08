@@ -196,23 +196,22 @@ export function getBacktest(id, signal) {
 }
 
 /**
- * POST /backtests/run — runs a strategy against the supplied candles
- * and returns the persisted Backtest. The backend computes signals,
- * runs the engine, and writes the result, so this is one round-trip.
+ * POST /backtests/run — runs a strategy against candles fetched server-side
+ * from the candlestick selector, and returns the persisted Backtest.
  *
- *   strategyId          string
- *   parameters          { [paramName]: any }   — strategy params
- *   backtestParameters  { capital, commissionPtc, slippage, riskPerTrade }
- *   candlesticks        [{ timestamp, brokerId, marketId, timeframeId, open, high, low, close, volume }]
+ *   strategyId            string
+ *   parameters            { [paramName]: any }   — strategy params
+ *   backtestParameters    { capital, commissionPtc, slippage, riskPerTrade }
+ *   candlestickSelector   { broker_id, market_id, timeframe_id, from?, to? }
  */
-export function runBacktest({ strategyId, parameters, backtestParameters, candlesticks }, signal) {
+export function runBacktest({ strategyId, parameters, backtestParameters, candlestickSelector }, signal) {
   return request('/backtests/run', {
     method: 'POST',
     body: {
       strategyId,
       parameters,
       backtest_parameters: backtestParameters,
-      candlesticks,
+      candlestick_selector: candlestickSelector,
     },
     signal,
   }).then((r) => r.backtest);

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
@@ -72,6 +73,16 @@ func makeRsiCandles(n int) []models.CandleStick {
 	return candles
 }
 
+// setupCandleMocks wires broker/market/timeframe/candlestick repo expectations
+// for a successful ListCandlesticks call inside RunBacktest.
+func setupCandleMocks(ts *HandlerTestSuite, candles []models.CandleStick) {
+	ctx := getTestContext()
+	ts.brokerRepo.EXPECT().Get(ctx, int32(1)).Return(&models.Broker{Id: 1}, nil).Times(1)
+	ts.marketRepo.EXPECT().Get(ctx, int32(1)).Return(&models.Market{Id: 1}, nil).Times(1)
+	ts.timeframeRepo.EXPECT().Get(ctx, int32(1)).Return(&models.Timeframe{Id: 1}, nil).Times(1)
+	ts.candlestickRepo.EXPECT().List(ctx, int32(1), int32(1), models.Timeframe{Id: 1}, nil, nil).Return(candles, nil).Times(1)
+}
+
 func TestRunBacktest(t *testing.T) {
 	ctx := getTestContext()
 
@@ -97,11 +108,14 @@ func TestRunBacktest(t *testing.T) {
 		TimeframeId:   1,
 	}
 
+	selector := &pb.CandlestickSelector{BrokerId: 1, MarketId: 1, TimeframeId: 1}
+
 	t.Run("should run, persist with userId, and return the backtest", func(t *testing.T) {
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
 		candles := makeRsiCandles(120)
+		setupCandleMocks(ts, candles)
 
 		var captured models.Backtest
 		ts.backtestRepo.EXPECT().
@@ -112,7 +126,7 @@ func TestRunBacktest(t *testing.T) {
 			}).
 			Times(1)
 
-		bt, err := ts.handler.RunBacktest(ctx, testUserId, "rsi", rsiParams, btParams, candles)
+		bt, err := ts.handler.RunBacktest(ctx, testUserId, "rsi", rsiParams, btParams, selector)
 		require.NoError(t, err)
 		require.NotNil(t, bt)
 
@@ -128,8 +142,8 @@ func TestRunBacktest(t *testing.T) {
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
-		// No EXPECT on Create — gomock will fail the test if it's called.
-		bt, err := ts.handler.RunBacktest(ctx, testUserId, "does-not-exist", rsiParams, btParams, makeRsiCandles(50))
+		// No EXPECT on any repo — gomock will fail if anything is called.
+		bt, err := ts.handler.RunBacktest(ctx, testUserId, "does-not-exist", rsiParams, btParams, selector)
 		require.Error(t, err)
 		assert.Nil(t, bt)
 		assert.ErrorIs(t, err, pkg.ErrStrategyNotFound)
@@ -139,10 +153,11 @@ func TestRunBacktest(t *testing.T) {
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
+		setupCandleMocks(ts, makeRsiCandles(120))
 		repoErr := errors.New("db down")
 		ts.backtestRepo.EXPECT().Create(ctx, gomock.Any()).Return(repoErr).Times(1)
 
-		bt, err := ts.handler.RunBacktest(ctx, testUserId, "rsi", rsiParams, btParams, makeRsiCandles(120))
+		bt, err := ts.handler.RunBacktest(ctx, testUserId, "rsi", rsiParams, btParams, selector)
 		require.Error(t, err)
 		assert.Nil(t, bt)
 		assert.ErrorIs(t, err, repoErr)

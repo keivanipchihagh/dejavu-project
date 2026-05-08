@@ -75,6 +75,8 @@ export default function BacktestRunModal({ open, onClose }) {
   const [brokerId, setBrokerId] = useState(activeBroker?.id ?? null);
   const [marketId, setMarketId] = useState(activeMarket?.id ?? null);
   const [timeframeId, setTimeframeId] = useState(activeTimeframe?.id ?? null);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [capital, setCapital] = useState(DEFAULTS.capital);
   const [commissionPct, setCommissionPct] = useState(DEFAULTS.commissionPct);
   const [slippagePct, setSlippagePct] = useState(DEFAULTS.slippagePct);
@@ -90,6 +92,8 @@ export default function BacktestRunModal({ open, onClose }) {
     setBrokerId(activeBroker?.id ?? null);
     setMarketId(activeMarket?.id ?? null);
     setTimeframeId(activeTimeframe?.id ?? null);
+    setFrom('');
+    setTo('');
   }, [open, strategyOptions, activeBroker?.id, activeMarket?.id, activeTimeframe?.id]);
 
   // Markets are scoped to a broker; switching broker resets the market.
@@ -124,6 +128,9 @@ export default function BacktestRunModal({ open, onClose }) {
   const onRun = async () => {
     if (!ready || runPending) return;
     const sum = getSummary(strategyId);
+    // Convert local datetime strings to Unix seconds; omit if empty.
+    const fromUnix = from ? Math.floor(new Date(from).getTime() / 1000) : null;
+    const toUnix   = to   ? Math.floor(new Date(to).getTime()   / 1000) : null;
     try {
       await runBacktest({
         strategyId,
@@ -138,6 +145,8 @@ export default function BacktestRunModal({ open, onClose }) {
         broker,
         market,
         timeframe,
+        from: fromUnix,
+        to:   toUnix,
       });
       onClose();
     } catch {
@@ -217,6 +226,14 @@ export default function BacktestRunModal({ open, onClose }) {
               </optgroup>
             ))}
           </select>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <header className={styles.sectionHeader}>Date range</header>
+        <div className={styles.dateGrid}>
+          <DateField label="From" value={from} onChange={setFrom} />
+          <DateField label="To"   value={to}   onChange={setTo} />
         </div>
       </section>
 
@@ -314,6 +331,20 @@ function NumField({ label, unit, value, onChange, step, help }) {
         />
         <span className={styles.unit}>{unit}</span>
       </span>
+    </label>
+  );
+}
+
+function DateField({ label, value, onChange }) {
+  return (
+    <label className={styles.field}>
+      <span className={styles.fieldLabel}>{label}</span>
+      <input
+        type="datetime-local"
+        className={cx(styles.input, styles.fieldInput)}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
     </label>
   );
 }

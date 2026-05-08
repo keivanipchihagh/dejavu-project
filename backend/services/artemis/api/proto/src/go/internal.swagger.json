@@ -1572,12 +1572,8 @@
         "backtestParameters": {
           "$ref": "#/definitions/artemisBacktestParameters"
         },
-        "candlesticks": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/artemisCandlestick"
-          }
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
         }
       }
     },

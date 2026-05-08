@@ -145,9 +145,8 @@ func backtestModelsToProto(backtests []models.Backtest) []*pb.Backtest {
 // RunBacktest runs a backtest under the authenticated user.
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
 	userId, _ := jwt.GetUserIdFromContext(ctx)
-	candlesticks := candlestickProtosToModels(req.Candlesticks)
 	backtestParameters := backtestParametersProtoToModel(req.BacktestParameters)
-	backtest, err := s.handler.RunBacktest(ctx, userId, req.StrategyId, req.Parameters, backtestParameters, candlesticks)
+	backtest, err := s.handler.RunBacktest(ctx, userId, req.StrategyId, req.Parameters, backtestParameters, req.CandlestickSelector)
 	if err != nil {
 		s.logger.WithField("error", err).Error("backtest run failed")
 		return nil, pkg.InternalError

@@ -300,10 +300,10 @@ message GetBacktestResponse {
 //-----------------------------------------------------------------------------
 
 message RunBacktestRequest {
-    string strategyId                      = 1;
-    google.protobuf.Struct parameters      = 2;
-    BacktestParameters backtest_parameters = 3;
-    repeated Candlestick candlesticks      = 5;
+    string strategyId                         = 1;
+    google.protobuf.Struct parameters         = 2;
+    BacktestParameters backtest_parameters    = 3;
+    CandlestickSelector candlestick_selector  = 4;
 }
 
 message RunBacktestResponse {

@@ -26,6 +26,12 @@
   box-shadow: var(--ring);
 }
 
+input[type='datetime-local'].input {
+  padding-right: var(--sp-3);
+  font-family: var(--font-mono);
+  color-scheme: dark;
+}
+
 /* Replace the browser-native dropdown arrow with a custom caret so we
    control its size + spacing. Right padding leaves room for the caret;
    without this the native arrow crowded the box edge. */
@@ -45,6 +51,13 @@ select.input {
   gap: var(--sp-3);
 }
 @media (max-width: 540px) { .marketGrid { grid-template-columns: 1fr; } }
+
+.dateGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+@media (max-width: 540px) { .dateGrid { grid-template-columns: 1fr; } }
 
 .params {
   display: grid;
