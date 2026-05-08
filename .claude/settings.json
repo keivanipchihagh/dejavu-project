@@ -4,8 +4,7 @@
       "WebFetch",
       "WebSearch",
       "Bash(find *)",
-      "Bash(docker exec *)"
-      ,"Bash(git *)"
+      "Bash(go *)"
     ]
   }
 }

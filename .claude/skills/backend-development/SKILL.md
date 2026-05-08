@@ -22,6 +22,25 @@ Market data ingestion. Connects to Binance, KuCoin, and Nobitex via WebSocket an
 - Single module: all services use `backend/go.mod`. No separate modules.
 - Shared code lives in `backend/pkg/` (postgres, http, grpc, jwt, logger, prometheus, redis, configs).
 
+## Constructors
+
+Always validate arguments in constructors and panic if they're invalid. For example, if `Trade` needs positive quantity, check if the quantity is greater than 0 and panic if it's not.
+```go
+if quantity < 0 {
+	panic("Trade quantity must be non-negative")
+}
+```
+
+## Environment variables
+
+Service-specific env vars **must** be prefixed with the service name (`ARTEMIS_`, `ATHENA_`). The service's `internal/config/config.go` declares an envconfig struct, and `envconfig.Process("", &cfg)` parses `<PREFIX>_<FIELD>` into the right struct tag (e.g. `ATHENA_INGESTER_FLUSH_INTERVAL` → `cfg.Ingester.FlushInterval` via `envconfig:"athena_ingester"` + `envconfig:"flush_interval"`).
+
+When adding a new tunable:
+
+1. Add the field to the relevant config struct with an `envconfig:"<field>"` tag.
+2. Add `<SERVICE>_<FIELD>=<default>` to `.env` under the service's section.
+3. Read it via the typed config — never `os.Getenv` directly inside a package.
+
 ## Domain vocabulary
 
 These are the canonical names. **Do not** reintroduce the old terms; they were renamed deliberately.

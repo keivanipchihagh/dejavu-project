@@ -64,19 +64,6 @@ func createAlertRequestToModel(req *pb.CreateAlertRequest) models.Alert {
 	}
 }
 
-// updateAlertRequestToModel converts an UpdateAlertRequest Alert proto to an Alert model
-func updateAlertRequestToModel(id uuid.UUID, req *pb.UpdateAlertRequest) models.Alert {
-	return models.Alert{
-		Id:          id,
-		StrategyId:  req.Alert.StrategyId,
-		BrokerId:    req.Alert.BrokerId,
-		MarketId:    req.Alert.MarketId,
-		TimeframeId: req.Alert.TimeframeId,
-		Parameters:  json.RawMessage(req.Alert.Parameters),
-		Active:      req.Alert.Active,
-	}
-}
-
 // CreateAlert creates a new alert under the authenticated user.
 func (s *Server) CreateAlert(ctx context.Context, req *pb.CreateAlertRequest) (*pb.CreateAlertResponse, error) {
 	userId, _ := jwt.GetUserIdFromContext(ctx)

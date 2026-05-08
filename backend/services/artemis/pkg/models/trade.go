@@ -7,12 +7,7 @@ import (
 
 // Trade is a single fill record for an Order. Quantity is always positive;
 // direction is carried by Side (mirroring the parent Order.Side). This keeps
-// commission strictly non-negative and avoids the foot-gun where a signed
-// quantity silently inverts the commission sign.
-//
-// Id is a per-backtest sequential int32 stamped by the engine. Trades are
-// stored by value inside Order.Trades so they share the order's heap
-// allocation rather than each living independently.
+// commission strictly non-negative.
 type Trade struct {
 	Id         int32     `json:"id"`
 	Side       OrderSide `json:"side" validate:"required"`
@@ -33,6 +28,9 @@ func NewTrade(
 	commission float64,
 	createdAt time.Time,
 ) (*Trade, error) {
+	if quantity < 0 {
+		panic("Trade quantity must be non-negative")
+	}
 	return &Trade{
 		Id:         id,
 		Side:       side,

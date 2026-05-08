@@ -127,6 +127,15 @@ dejavu-project/
 
 ## Working preferences
 
-- Containers, not local: run everything via `docker compose`. No `npm install` / `go run` on the host.
-- Errors visible: API failures must always reach the user. Frontend uses toasts; backend logs + returns gRPC status errors.
+- Always deploy relevant Docker containers after changes.
+- Always write commit message for the changes you made right after summary & changelog.
+
+## Communication
+
+- **Compact reports.** End-of-task summary: a small table or short bullet list of what changed (file → 1-line note), one or two sentences of context, done. No multi-section recaps, no restating the plan, no walls of prose. Reserve long-form output for explicit "explain"/"analyze"/"why" questions.
+- **Compact changelogs.** Same rule — bullets of what changed, one line each. No paragraphs of motivation unless the user asks.
+
+## Comments
+
+- Comments describe the **current state** of the code. Never reference past behavior, recent changes, or what a function "now does differently." That belongs in the commit message.
 

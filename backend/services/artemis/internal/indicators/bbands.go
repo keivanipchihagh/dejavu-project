@@ -13,9 +13,9 @@ type Bbands struct {
 }
 
 type BbandsParameters struct {
-	Period     int             `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
-	StdDevMul  float64         `json:"std_dev_mul" validate:"gte=0.1,lte=5" min:"0.1" max:"5" step:"0.1" default:"2"`
-	Field      utils.FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
+	Period    int             `json:"period" validate:"gte=2,lte=200" min:"2" max:"200" step:"1" default:"20"`
+	StdDevMul float64         `json:"std_dev_mul" validate:"gte=0.1,lte=5" min:"0.1" max:"5" step:"0.1" default:"2"`
+	Field     utils.FieldType `json:"field" validate:"oneof=open high low close volume" default:"close" options:"open,high,low,close,volume"`
 }
 
 type BbandsOutput struct {
@@ -27,9 +27,9 @@ type BbandsOutput struct {
 func NewBbands() *Bbands {
 	return &Bbands{
 		Base: models.Indicator{
-			Id:          "bbands",
-			Name:        "Bollinger Bands",
-			Acronym:     "BB",
+			Id:      "bbands",
+			Name:    "Bollinger Bands",
+			Acronym: "BB",
 			Description: `**Bollinger Bands** place a **simple moving average** at the center and draw upper and lower bands at a multiple of the **rolling standard deviation**. As volatility expands, the bands widen; as it contracts, they narrow — the envelope adapts to market conditions rather than using fixed offsets.
 
 They measure relative high and low within the lookback window:
@@ -43,9 +43,9 @@ They measure relative high and low within the lookback window:
 
 - [Bollinger Bands – Investopedia](https://www.investopedia.com/terms/b/bollingerbands.asp)
 - [Bollinger Bands – BollingerBands.com](https://www.bollingerbands.com/bollinger-bands)`,
-			Category:    "Volatility",
-			Tags:        []string{"volatility", "bands", "standard-deviation"},
-			Parameters:  models.ExtractParameterSchema[BbandsParameters](),
+			Category:   "Volatility",
+			Tags:       []string{"volatility", "bands", "standard-deviation"},
+			Parameters: models.ExtractParameterSchema[BbandsParameters](),
 		},
 	}
 }

@@ -10,7 +10,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
-// CreateWishlist creates a new wishlist entry
+// CreateWishlist creates a new wishlist entry. Ignores duplicate emails
 func (s *Server) CreateWishlist(ctx context.Context, req *pb.CreateWishlistRequest) (*emptypb.Empty, error) {
 	if !utils.IsValidEmail(req.Email) {
 		return nil, pkg.ErrWishlistInvalidEmail
@@ -18,9 +18,8 @@ func (s *Server) CreateWishlist(ctx context.Context, req *pb.CreateWishlistReque
 
 	wishlist := models.NewWishlist(req.Email)
 	if err := s.handler.CreateWishlist(ctx, *wishlist); err != nil {
-		// Database ignores duplicate emails
 		s.logger.WithField("error", err).Error("wishlist create failed")
-		return nil, pkg.InternalError // return generic error message
+		return nil, pkg.InternalError
 	}
 	return &emptypb.Empty{}, nil
 }
