@@ -9,6 +9,7 @@ const AlertsContext = createContext(null);
 const TOAST_TTL_MS = 6000;       // each alert card auto-dismisses after this
 const MAX_VISIBLE = 4;           // cap stack height
 const HISTORY_CAP = 100;
+export const BELL_RECENT_LIMIT = 30;  // max alerts shown in the topbar bell dropdown
 
 /**
  * Owns:

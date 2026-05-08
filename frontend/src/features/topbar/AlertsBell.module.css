@@ -108,3 +108,19 @@
   color: var(--c-text-muted);
 }
 .time { color: var(--c-text-subtle); }
+
+.menuFooter {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-3);
+  border-top: 1px solid var(--c-divider);
+  margin-top: var(--sp-2);
+}
+.viewAll {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--c-accent);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-soft);
+}
+.viewAll:hover { text-decoration: underline; }

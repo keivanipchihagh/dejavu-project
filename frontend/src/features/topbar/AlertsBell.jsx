@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom';
 import Dropdown from '../../components/Dropdown/Dropdown';
 import Tooltip from '../../components/Tooltip/Tooltip';
 import { BellIcon } from '../../icons';
-import { useAlerts } from '../../context/AlertsContext';
+import { useAlerts, BELL_RECENT_LIMIT } from '../../context/AlertsContext';
 import { formatRelativeTime, formatPrice, pickPrecision } from '../../lib/format';
 import { cx } from '../../lib/classNames';
 import styles from './AlertsBell.module.css';
@@ -31,13 +32,13 @@ export default function AlertsBell() {
         <>
           <div className={styles.menuHeader}>
             <span className={styles.menuTitle}>Recent alerts</span>
-            <span className={styles.menuCount}>{history.length}</span>
+            <span className={styles.menuCount}>{Math.min(history.length, BELL_RECENT_LIMIT)}</span>
           </div>
           {history.length === 0 ? (
             <div className={styles.empty}>No alerts yet. They will appear here in real-time.</div>
           ) : (
             <ul className={styles.list}>
-              {history.slice(0, 12).map((a) => (
+              {history.slice(0, BELL_RECENT_LIMIT).map((a) => (
                 <li key={a.id}>
                   <button
                     type="button"
@@ -63,6 +64,11 @@ export default function AlertsBell() {
               ))}
             </ul>
           )}
+          <div className={styles.menuFooter}>
+            <Link to="/alerts" className={styles.viewAll} onClick={close}>
+              View all
+            </Link>
+          </div>
         </>
       )}
     </Dropdown>
