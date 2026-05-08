@@ -21,6 +21,16 @@
   transition: opacity var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
 }
 
+/* `wide` mode: explanatory tooltips that wrap to several lines. */
+.bubbleWide {
+  white-space: normal;
+  width: max-content;
+  max-width: 280px;
+  padding: 8px 10px;
+  font-weight: var(--fw-regular);
+  line-height: 1.4;
+}
+
 .wrap:hover .bubble {
   opacity: 1;
   transform: translate(0, 0) scale(1);

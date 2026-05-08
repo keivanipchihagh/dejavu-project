@@ -60,12 +60,66 @@ select.input {
   font-size: var(--fs-xs);
 }
 .fieldLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: var(--fs-2xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-weight: var(--fw-semibold);
   color: var(--c-text-subtle);
 }
+
+/* Subtle "(i)" sitting next to a field label. Color comes from currentColor
+   on the icon so it inherits .fieldLabel's muted tone. Hover bumps it to
+   the regular text color so users notice it's interactive. */
+.helpDot {
+  display: inline-flex;
+  align-items: center;
+  color: var(--c-text-subtle);
+  cursor: help;
+  transition: color var(--dur-fast) var(--ease-soft);
+}
+.helpDot:hover { color: var(--c-text); }
+
+/* Behavior section: stacked toggle rows. Each row aligns the checkbox
+   with a label + help icon. */
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--c-text);
+  cursor: pointer;
+}
+.toggle input[type='checkbox'] {
+  margin-top: 2px;
+  accent-color: var(--c-accent);
+  cursor: pointer;
+}
+.toggleBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+.toggleTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--fw-medium);
+}
+.toggleHint {
+  font-size: var(--fs-xs);
+  color: var(--c-text-subtle);
+}
+.toggleDisabled { opacity: 0.5; cursor: not-allowed; }
+.toggleDisabled input[type='checkbox'] { cursor: not-allowed; }
 .inputWrap {
   position: relative;
   display: flex;

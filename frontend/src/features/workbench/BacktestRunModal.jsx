@@ -1,18 +1,33 @@
 import { useEffect, useMemo, useState } from 'react';
 import Modal from '../../components/Modal/Modal';
+import Tooltip from '../../components/Tooltip/Tooltip';
 import { useStrategies } from '../../context/StrategiesContext';
 import { useStrategiesCatalog } from '../../context/StrategiesCatalogContext';
 import { useMarket } from '../../context/MarketContext';
 import { useBacktests } from '../../context/BacktestsContext';
 import { cx } from '../../lib/classNames';
-import { PulseIcon, BacktestIcon } from '../../icons';
+import { PulseIcon, BacktestIcon, HelpIcon } from '../../icons';
 import styles from './BacktestRunModal.module.css';
 
+// Conservative defaults: long-only, no auto-reversal. Slippage and
+// commission are typical retail-broker values; risk-per-trade is full
+// deployment (matches the engine's behavior when out of range).
 const DEFAULTS = {
   capital: 10000,
   commissionPct: 0.1,
   slippagePct: 0.05,
   riskPerTrade: 1,
+  allowShorts: false,
+  reverseOnOpposite: false,
+};
+
+// Tooltip copy for parameters that aren't self-explanatory. Kept here so
+// it's easy to revise in one place when the engine semantics change.
+const HELP = {
+  slippage: 'Simulated price slippage applied adversely to every fill: buys fill slightly above the signal price, sells slightly below. 0.05% is a reasonable estimate for liquid markets.',
+  riskPerTrade: 'Fraction of available cash deployed on each entry. 1 means all-in (uses every dollar of remaining cash). 0.5 deploys half on each trade. Values outside the range default to all-in.',
+  allowShorts: 'When on, the engine can open a short position by selling first and buying back later. Profitable when the price falls. When off, sell signals while flat are ignored — the engine never enters a short.',
+  reverseOnOpposite: 'When on, an opposite-direction signal closes the current position AND immediately opens a new one in the opposite direction (always-in-market). When off, the engine closes the current position and waits flat for the next signal. Has no effect when shorts are disabled.',
 };
 
 /**
@@ -64,6 +79,8 @@ export default function BacktestRunModal({ open, onClose }) {
   const [commissionPct, setCommissionPct] = useState(DEFAULTS.commissionPct);
   const [slippagePct, setSlippagePct] = useState(DEFAULTS.slippagePct);
   const [riskPerTrade, setRiskPerTrade] = useState(DEFAULTS.riskPerTrade);
+  const [allowShorts, setAllowShorts] = useState(DEFAULTS.allowShorts);
+  const [reverseOnOpposite, setReverseOnOpposite] = useState(DEFAULTS.reverseOnOpposite);
 
   // Each time the modal re-opens, snap selections back to the chart's
   // current view. Users editing the modal can still override.
@@ -116,6 +133,8 @@ export default function BacktestRunModal({ open, onClose }) {
         commissionPct: Number(commissionPct) || 0,
         slippagePct: Number(slippagePct) || 0,
         riskPerTrade: Number(riskPerTrade) || 0,
+        allowShorts,
+        reverseOnOpposite,
         broker,
         market,
         timeframe,
@@ -224,6 +243,7 @@ export default function BacktestRunModal({ open, onClose }) {
             value={slippagePct}
             onChange={setSlippagePct}
             step="0.01"
+            help={HELP.slippage}
           />
           <NumField
             label="Risk per trade"
@@ -231,6 +251,28 @@ export default function BacktestRunModal({ open, onClose }) {
             value={riskPerTrade}
             onChange={setRiskPerTrade}
             step="0.1"
+            help={HELP.riskPerTrade}
+          />
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <header className={styles.sectionHeader}>Behavior</header>
+        <div className={styles.toggles}>
+          <ToggleField
+            checked={allowShorts}
+            onChange={setAllowShorts}
+            title="Allow shorts"
+            hint="Off: long-only. Sell signals while flat are ignored."
+            help={HELP.allowShorts}
+          />
+          <ToggleField
+            checked={allowShorts && reverseOnOpposite}
+            onChange={setReverseOnOpposite}
+            disabled={!allowShorts}
+            title="Reverse on opposite signal"
+            hint="Always in the market: every opposite signal closes and immediately re-opens the other way."
+            help={HELP.reverseOnOpposite}
           />
         </div>
       </section>
@@ -238,10 +280,25 @@ export default function BacktestRunModal({ open, onClose }) {
   );
 }
 
-function NumField({ label, unit, value, onChange, step }) {
+// Compact "(?)" trigger that opens a wide explanatory tooltip on hover.
+// Used inline next to a parameter label.
+function HelpHint({ label, placement = 'right' }) {
+  return (
+    <Tooltip label={label} placement={placement} wide>
+      <span className={styles.helpDot} aria-label={label}>
+        <HelpIcon size={12} />
+      </span>
+    </Tooltip>
+  );
+}
+
+function NumField({ label, unit, value, onChange, step, help }) {
   return (
     <label className={styles.field}>
-      <span className={styles.fieldLabel}>{label}</span>
+      <span className={styles.fieldLabel}>
+        {label}
+        {help && <HelpHint label={help} placement="bottom" />}
+      </span>
       <span className={styles.inputWrap}>
         <input
           type="number"
@@ -257,6 +314,26 @@ function NumField({ label, unit, value, onChange, step }) {
           }}
         />
         <span className={styles.unit}>{unit}</span>
+      </span>
+    </label>
+  );
+}
+
+function ToggleField({ checked, onChange, disabled = false, title, hint, help }) {
+  return (
+    <label className={cx(styles.toggle, disabled && styles.toggleDisabled)}>
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className={styles.toggleBody}>
+        <span className={styles.toggleTitle}>
+          {title}
+          {help && <HelpHint label={help} placement="left" />}
+        </span>
+        {hint && <span className={styles.toggleHint}>{hint}</span>}
       </span>
     </label>
   );

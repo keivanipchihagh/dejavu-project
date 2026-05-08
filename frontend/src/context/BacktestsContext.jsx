@@ -140,13 +140,17 @@ export function BacktestsProvider({ children }) {
       parameters: config.parameters ?? {},
       backtestParameters: {
         // Backend wants commission as a fraction (commissionPtc), not a percent.
-        capital:       Number(config.capital) || 0,
-        commissionPtc: (Number(config.commissionPct) || 0) / 100,
-        slippage:      (Number(config.slippagePct) || 0) / 100,
-        riskPerTrade:  Number(config.riskPerTrade) || 0,
-        broker_id:     config.broker.id,
-        market_id:     config.market.id,
-        timeframe_id:  config.timeframe.id,
+        capital:             Number(config.capital) || 0,
+        commissionPtc:       (Number(config.commissionPct) || 0) / 100,
+        slippage:            (Number(config.slippagePct) || 0) / 100,
+        riskPerTrade:        Number(config.riskPerTrade) || 0,
+        // Engine behavior toggles. Default to long-only / no auto-reverse
+        // when the caller doesn't pass them so legacy callers stay safe.
+        allow_shorts:        Boolean(config.allowShorts),
+        reverse_on_opposite: Boolean(config.allowShorts && config.reverseOnOpposite),
+        broker_id:           config.broker.id,
+        market_id:           config.market.id,
+        timeframe_id:        config.timeframe.id,
       },
       selector: {
         broker_id:    config.broker.id,
