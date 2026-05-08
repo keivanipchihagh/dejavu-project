@@ -51,7 +51,10 @@ RSI measures how aggressively price has risen versus fallen recently, not trend 
 // Run calculates the RSI indicator.
 func (i Rsi) Run(parameters RsiParameters, candlesticks []models.CandleStick) (*RsiOutput, error) {
 
-	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	values, err := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	if err != nil {
+		return nil, err
+	}
 	n := len(values)
 	if n < parameters.Period+1 {
 		return nil, pkg.ErrInsufficientCandles

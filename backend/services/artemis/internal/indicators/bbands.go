@@ -54,7 +54,10 @@ They measure relative high and low within the lookback window:
 // Middle = SMA(period). Upper = Middle + stdDevMul * stdDev. Lower = Middle - stdDevMul * stdDev.
 // Indices 0..period-2 are 0.
 func (b *Bbands) Run(parameters BbandsParameters, candlesticks []models.CandleStick) (*BbandsOutput, error) {
-	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	values, err := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	if err != nil {
+		return nil, err
+	}
 	n := len(values)
 	if n < parameters.Period {
 		return nil, pkg.ErrInsufficientCandles

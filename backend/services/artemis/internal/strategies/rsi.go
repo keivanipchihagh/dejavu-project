@@ -75,7 +75,10 @@ func (s *Rsi) Run(parameters RsiParameters, candlesticks []models.CandleStick) (
 
 		// Create a signal
 		if createSignal {
-			price := utils.ExtractFieldValue(candlesticks[i], parameters.Field)
+			price, err := utils.ExtractFieldValue(candlesticks[i], parameters.Field)
+			if err != nil {
+				return nil, err
+			}
 			signal, err := models.NewSignal(price, orderSide, candlestick.Timestamp)
 			if err != nil {
 				return nil, fmt.Errorf("failed to create signal: %w", err)

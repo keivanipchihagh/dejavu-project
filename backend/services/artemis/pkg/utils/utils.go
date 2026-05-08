@@ -13,14 +13,55 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
+// ParseParameters decodes a proto Struct into T, applying struct-tag defaults
+// for any field not present in the incoming JSON.
 func ParseParameters[T any](reqParams *structpb.Struct) (T, error) {
 	var result T
+
+	// Prime result with defaults from struct tags so missing fields get their
+	// default values rather than the Go zero value.
+	applyDefaults(reflect.ValueOf(&result).Elem())
+
 	data, err := protojson.Marshal(reqParams)
 	if err != nil {
 		return result, err
 	}
 	err = json.Unmarshal(data, &result)
 	return result, err
+}
+
+// applyDefaults walks a struct value and fills zero-value fields using the
+// "default" struct tag.
+func applyDefaults(v reflect.Value) {
+	t := v.Type()
+	for i := range t.NumField() {
+		f := t.Field(i)
+		fv := v.Field(i)
+		if f.Anonymous && fv.Kind() == reflect.Struct {
+			applyDefaults(fv)
+			continue
+		}
+		def := f.Tag.Get("default")
+		if def == "" || !fv.IsZero() {
+			continue
+		}
+		switch fv.Kind() {
+		case reflect.String:
+			fv.SetString(def)
+		case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+			if n, err := strconv.ParseInt(def, 10, 64); err == nil {
+				fv.SetInt(n)
+			}
+		case reflect.Float32, reflect.Float64:
+			if n, err := strconv.ParseFloat(def, 64); err == nil {
+				fv.SetFloat(n)
+			}
+		case reflect.Bool:
+			if b, err := strconv.ParseBool(def); err == nil {
+				fv.SetBool(b)
+			}
+		}
+	}
 }
 
 // FieldType represents the field to extract from candlestick data
@@ -34,43 +75,34 @@ const (
 	FieldVolume FieldType = "volume"
 )
 
-// ExtractFieldValues extracts values from candlesticks based on the specified field
-func ExtractFieldValues(candlesticks []models.CandleStick, field FieldType) []float64 {
+// ExtractFieldValues extracts values from candlesticks based on the specified field.
+func ExtractFieldValues(candlesticks []models.CandleStick, field FieldType) ([]float64, error) {
 	values := make([]float64, len(candlesticks))
 	for i, candle := range candlesticks {
-		switch field {
-		case FieldOpen:
-			values[i] = candle.Open
-		case FieldHigh:
-			values[i] = candle.High
-		case FieldLow:
-			values[i] = candle.Low
-		case FieldClose:
-			values[i] = candle.Close
-		case FieldVolume:
-			values[i] = candle.Volume
-		default:
-			panic(field)
+		v, err := ExtractFieldValue(candle, field)
+		if err != nil {
+			return nil, err
 		}
+		values[i] = v
 	}
-	return values
+	return values, nil
 }
 
-// ExtractFieldValue extracts value from candlestick based on the specified field
-func ExtractFieldValue(candlesticks models.CandleStick, field FieldType) float64 {
+// ExtractFieldValue extracts a single value from a candlestick by field name.
+func ExtractFieldValue(candle models.CandleStick, field FieldType) (float64, error) {
 	switch field {
 	case FieldOpen:
-		return candlesticks.Open
+		return candle.Open, nil
 	case FieldHigh:
-		return candlesticks.High
+		return candle.High, nil
 	case FieldLow:
-		return candlesticks.Low
+		return candle.Low, nil
 	case FieldClose:
-		return candlesticks.Close
+		return candle.Close, nil
 	case FieldVolume:
-		return candlesticks.Volume
+		return candle.Volume, nil
 	default:
-		panic(field)
+		return 0, pkg.ErrInvalidParameters
 	}
 }
 

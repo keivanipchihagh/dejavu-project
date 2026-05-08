@@ -69,8 +69,14 @@ func (s *BbandsBreakout) Run(parameters BbandsBreakoutParameters, candlesticks [
 	signals := make([]models.Signal, 0)
 
 	for i := startIdx; i < len(candlesticks); i++ {
-		prevPrice := utils.ExtractFieldValue(candlesticks[i-1], parameters.Field)
-		currPrice := utils.ExtractFieldValue(candlesticks[i], parameters.Field)
+		prevPrice, err := utils.ExtractFieldValue(candlesticks[i-1], parameters.Field)
+		if err != nil {
+			return nil, err
+		}
+		currPrice, err := utils.ExtractFieldValue(candlesticks[i], parameters.Field)
+		if err != nil {
+			return nil, err
+		}
 
 		cross := checkBandCross(prevPrice, currPrice, bbandsOutput.Upper[i], bbandsOutput.Lower[i])
 		if cross == 0 {

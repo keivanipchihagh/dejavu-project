@@ -88,7 +88,10 @@ func (s *MacdCrossover) Run(parameters MacdCrossoverParameters, candlesticks []m
 			side = models.OrderSideSell
 		}
 
-		price := utils.ExtractFieldValue(candlesticks[i], parameters.Field)
+		price, err := utils.ExtractFieldValue(candlesticks[i], parameters.Field)
+		if err != nil {
+			return nil, err
+		}
 		signal, err := models.NewSignal(price, side, candlesticks[i].Timestamp)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create signal: %w", err)

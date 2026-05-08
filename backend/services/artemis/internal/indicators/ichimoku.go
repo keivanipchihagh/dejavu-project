@@ -55,7 +55,10 @@ It measures trend, equilibrium, and support/resistance in one view:
 
 // RunTyped calculates the Ichimoku indicator.
 func (i *Ichimoku) Run(parameters IchimokuParameters, candlesticks []models.CandleStick) (*IchimokuOutput, error) {
-	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	values, err := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	if err != nil {
+		return nil, err
+	}
 	n := len(values)
 	maxPeriod := max(parameters.TenkanPeriod, parameters.KijunPeriod, parameters.SenkouSpanB)
 	minRequired := maxPeriod + parameters.Displacement

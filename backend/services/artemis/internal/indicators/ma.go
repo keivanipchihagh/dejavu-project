@@ -49,7 +49,10 @@ SMA measures the consensus price over the window:
 // Run calculates the Simple Moving Average.
 // Output is aligned with input: indices 0..period-2 are 0, then sma[i] = avg(values[i-period+1 : i+1]).
 func (s *Sma) Run(parameters SmaParameters, candlesticks []models.CandleStick) (*SmaOutput, error) {
-	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	values, err := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	if err != nil {
+		return nil, err
+	}
 	n := len(values)
 	if n < parameters.Period {
 		return nil, pkg.ErrInsufficientCandles
@@ -106,7 +109,10 @@ EMA measures the recent equilibrium price with **less lag** than an SMA:
 // Seeded with the SMA of the first period values. Multiplier = 2 / (period + 1).
 // Indices 0..period-2 are 0.
 func (e *Ema) Run(parameters EmaParameters, candlesticks []models.CandleStick) (*EmaOutput, error) {
-	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	values, err := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	if err != nil {
+		return nil, err
+	}
 	n := len(values)
 	if n < parameters.Period {
 		return nil, pkg.ErrInsufficientCandles
@@ -165,7 +171,10 @@ SMMA measures a very **stable central tendency**, emphasizing persistence over r
 // Seeded with the SMA of the first period values. Multiplier = 1 / period.
 // Indices 0..period-2 are 0.
 func (s *Smma) Run(parameters SmmaParameters, candlesticks []models.CandleStick) (*SmmaOutput, error) {
-	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	values, err := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	if err != nil {
+		return nil, err
+	}
 	n := len(values)
 	if n < parameters.Period {
 		return nil, pkg.ErrInsufficientCandles
@@ -223,7 +232,10 @@ WMA measures directional bias with stronger emphasis on the **latest action** th
 // Weights are linear: oldest price gets weight 1, newest gets weight period.
 // Indices 0..period-2 are 0.
 func (w *Wma) Run(parameters WmaParameters, candlesticks []models.CandleStick) (*WmaOutput, error) {
-	values := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	values, err := utils.ExtractFieldValues(candlesticks, parameters.Field)
+	if err != nil {
+		return nil, err
+	}
 	n := len(values)
 	if n < parameters.Period {
 		return nil, pkg.ErrInsufficientCandles

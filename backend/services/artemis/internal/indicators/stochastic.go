@@ -56,9 +56,18 @@ func (s *Stochastic) Run(parameters StochasticParameters, candlesticks []models.
 		return nil, pkg.ErrInsufficientCandles
 	}
 
-	highs := utils.ExtractFieldValues(candlesticks, utils.FieldHigh)
-	lows := utils.ExtractFieldValues(candlesticks, utils.FieldLow)
-	closes := utils.ExtractFieldValues(candlesticks, utils.FieldClose)
+	highs, err := utils.ExtractFieldValues(candlesticks, utils.FieldHigh)
+	if err != nil {
+		return nil, err
+	}
+	lows, err := utils.ExtractFieldValues(candlesticks, utils.FieldLow)
+	if err != nil {
+		return nil, err
+	}
+	closes, err := utils.ExtractFieldValues(candlesticks, utils.FieldClose)
+	if err != nil {
+		return nil, err
+	}
 
 	k := make([]float64, n)
 	d := make([]float64, n)
