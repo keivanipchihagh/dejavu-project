@@ -25,6 +25,21 @@ type BacktestParameters struct {
 	// deployed (all-in). Values outside (0, 1] are clamped to 1.
 	RiskPerTrade float64 `json:"risk_per_trade"`
 
+	// AllowShorts enables short-selling. When false (default), the engine is
+	// long-only: SELL while flat is a no-op (interpreted as "close long, but
+	// there's nothing to close"). When true, SELL while flat opens a short
+	// position.
+	AllowShorts bool `json:"allow_shorts"`
+
+	// ReverseOnOpposite controls whether an opposite-direction signal closes
+	// the current position AND immediately opens a new one in the opposite
+	// direction at the same timestamp ("always-in-market" semantics). When
+	// false (default), the engine closes the current position and then sits
+	// flat until the next signal. ReverseOnOpposite has no effect when
+	// AllowShorts is false (you can't reverse into a short you're not allowed
+	// to open) — in that case SELL while long simply closes the long.
+	ReverseOnOpposite bool `json:"reverse_on_opposite"`
+
 	// Strategy is the strategy that was used for this backtest.
 	Strategy Strategy `json:"strategy"`
 

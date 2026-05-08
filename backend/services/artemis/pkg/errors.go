@@ -8,7 +8,7 @@ import (
 )
 
 var (
-	InternalError             = status.Error(codes.Internal, "oops! something went wrong")
+	InternalError             = status.Error(codes.Internal, "internal server error")
 	ErrInvalidParameters      = status.Error(codes.InvalidArgument, "invalid parameters")
 	ErrInvalidOrderStatus     = errors.New("invalid order status")
 	ErrUnknownOrderStatus     = errors.New("unknown order status value")

@@ -11,57 +11,50 @@ import (
 func TestNewTrade(t *testing.T) {
 	tests := []struct {
 		name       string
+		side       models.OrderSide
 		quantity   float64
 		price      float64
 		commission float64
 		createdAt  time.Time
-		expectErr  bool
 	}{
 		{
 			name:       "Valid buy trade",
+			side:       models.OrderSideBuy,
 			quantity:   100.0,
 			price:      50.25,
 			commission: 2.50,
 			createdAt:  time.Now(),
-			expectErr:  false,
 		},
 		{
 			name:       "Valid sell trade",
-			quantity:   -100.0,
+			side:       models.OrderSideSell,
+			quantity:   100.0,
 			price:      50.25,
 			commission: 2.50,
 			createdAt:  time.Now(),
-			expectErr:  false,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			trade, err := models.NewTrade(tt.quantity, tt.price, tt.commission, tt.createdAt)
-
-			if tt.expectErr {
-				if err == nil {
-					t.Error("Expected error but got none")
-				}
-				return
-			}
-
+			trade, err := models.NewTrade(tt.side, tt.quantity, tt.price, tt.commission, tt.createdAt)
 			if err != nil {
-				t.Errorf("Expected no error, got %v", err)
-				return
+				t.Fatalf("Expected no error, got %v", err)
 			}
-
 			if trade.Id == uuid.Nil {
 				t.Error("Expected trade ID to be set")
 			}
+			if trade.Side != tt.side {
+				t.Errorf("Expected side %v, got %v", tt.side, trade.Side)
+			}
 			if trade.Quantity != tt.quantity {
-				t.Errorf("Expected quantity to be %v, got %v", tt.quantity, trade.Quantity)
+				t.Errorf("Expected quantity %v, got %v", tt.quantity, trade.Quantity)
 			}
 			if trade.Price != tt.price {
-				t.Errorf("Expected price to be %v, got %v", tt.price, trade.Price)
+				t.Errorf("Expected price %v, got %v", tt.price, trade.Price)
 			}
 			if trade.Commission != tt.commission {
-				t.Errorf("Expected commission to be %v, got %v", tt.commission, trade.Commission)
+				t.Errorf("Expected commission %v, got %v", tt.commission, trade.Commission)
 			}
 			if trade.CreatedAt.IsZero() {
 				t.Error("Expected CreatedAt to be set")
@@ -73,135 +66,67 @@ func TestNewTrade(t *testing.T) {
 func TestTrade_GetTotalValue(t *testing.T) {
 	trade := &models.Trade{
 		Id:         uuid.New(),
+		Side:       models.OrderSideBuy,
 		Quantity:   100.0,
 		Price:      50.25,
 		Commission: 2.50,
 	}
-
-	expected := (100.0 * 50.25)
-	result := trade.GetTotalValue()
-
-	if result != expected {
-		t.Errorf("GetTotalValue() = %v, want %v", result, expected)
+	if got, want := trade.GetTotalValue(), 100.0*50.25; got != want {
+		t.Errorf("GetTotalValue() = %v, want %v", got, want)
 	}
 }
 
 func TestTrade_GetNetValue(t *testing.T) {
-	trade := &models.Trade{
-		Id:         uuid.New(),
-		Quantity:   100.0,
-		Price:      50.25,
-		Commission: 2.50,
-	}
-
-	expected := (100.0 * 50.25) - 2.50
-	result := trade.GetNetValue()
-
-	if result != expected {
-		t.Errorf("GetNetValue() = %v, want %v", result, expected)
-	}
+	t.Run("buy net value is negative (cash out)", func(t *testing.T) {
+		trade := &models.Trade{Side: models.OrderSideBuy, Quantity: 100, Price: 50, Commission: 2.5}
+		got := trade.GetNetValue()
+		want := -(100*50.0 + 2.5)
+		if got != want {
+			t.Errorf("GetNetValue() = %v, want %v", got, want)
+		}
+	})
+	t.Run("sell net value is positive (cash in)", func(t *testing.T) {
+		trade := &models.Trade{Side: models.OrderSideSell, Quantity: 100, Price: 50, Commission: 2.5}
+		got := trade.GetNetValue()
+		want := 100*50.0 - 2.5
+		if got != want {
+			t.Errorf("GetNetValue() = %v, want %v", got, want)
+		}
+	})
 }
 
 func TestTrade_IsBuy(t *testing.T) {
-	tests := []struct {
-		name     string
-		trade    *models.Trade
-		expected bool
-	}{
-		{
-			name:     "Buy trade",
-			trade:    &models.Trade{Quantity: 100.0},
-			expected: true,
-		},
-		{
-			name:     "Sell trade",
-			trade:    &models.Trade{Quantity: -100.0},
-			expected: false,
-		},
+	buy := &models.Trade{Side: models.OrderSideBuy, Quantity: 100}
+	sell := &models.Trade{Side: models.OrderSideSell, Quantity: 100}
+	if !buy.IsBuy() {
+		t.Error("expected buy.IsBuy() to be true")
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.trade.IsBuy()
-			if result != tt.expected {
-				t.Errorf("IsBuy() = %v, want %v", result, tt.expected)
-			}
-		})
+	if sell.IsBuy() {
+		t.Error("expected sell.IsBuy() to be false")
 	}
 }
 
 func TestTrade_IsSell(t *testing.T) {
-	tests := []struct {
-		name     string
-		trade    *models.Trade
-		expected bool
-	}{
-		{
-			name:     "Buy trade",
-			trade:    &models.Trade{Quantity: 100.0},
-			expected: false,
-		},
-		{
-			name:     "Sell trade",
-			trade:    &models.Trade{Quantity: -100.0},
-			expected: true,
-		},
+	buy := &models.Trade{Side: models.OrderSideBuy, Quantity: 100}
+	sell := &models.Trade{Side: models.OrderSideSell, Quantity: 100}
+	if buy.IsSell() {
+		t.Error("expected buy.IsSell() to be false")
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.trade.IsSell()
-			if result != tt.expected {
-				t.Errorf("IsSell() = %v, want %v", result, tt.expected)
-			}
-		})
+	if !sell.IsSell() {
+		t.Error("expected sell.IsSell() to be true")
 	}
 }
 
 func TestTrade_String(t *testing.T) {
-	tests := []struct {
-		name     string
-		trade    *models.Trade
-		expected string
-	}{
-		{
-			name: "Buy trade string representation",
-			trade: &models.Trade{
-				Id:         uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
-				Quantity:   100.0,
-				Price:      50.25,
-				Commission: 2.50,
-			},
-			expected: "Trade{Id: 123e4567-e89b-12d3-a456-426614174000, Quantity: 100, Price: 50.25, Commission: 2.5}",
-		},
-		{
-			name: "Sell trade string representation",
-			trade: &models.Trade{
-				Id:         uuid.MustParse("987fcdeb-51a2-43d7-8f9e-123456789abc"),
-				Quantity:   -50.0,
-				Price:      25.75,
-				Commission: 1.25,
-			},
-			expected: "Trade{Id: 987fcdeb-51a2-43d7-8f9e-123456789abc, Quantity: -50, Price: 25.75, Commission: 1.25}",
-		},
-		{
-			name: "Trade with zero commission",
-			trade: &models.Trade{
-				Id:         uuid.MustParse("456e7890-e89b-12d3-a456-426614174000"),
-				Quantity:   10.0,
-				Price:      100.0,
-				Commission: 0.0,
-			},
-			expected: "Trade{Id: 456e7890-e89b-12d3-a456-426614174000, Quantity: 10, Price: 100, Commission: 0}",
-		},
+	tr := &models.Trade{
+		Id:         uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
+		Side:       models.OrderSideBuy,
+		Quantity:   100,
+		Price:      50.25,
+		Commission: 2.50,
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.trade.String()
-			if result != tt.expected {
-				t.Errorf("String() = %v, want %v", result, tt.expected)
-			}
-		})
+	want := "Trade{Id: 123e4567-e89b-12d3-a456-426614174000, Side: buy, Quantity: 100, Price: 50.25, Commission: 2.5}"
+	if got := tr.String(); got != want {
+		t.Errorf("String() = %q, want %q", got, want)
 	}
 }

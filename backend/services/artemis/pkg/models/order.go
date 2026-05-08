@@ -9,12 +9,14 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+// Order represents a trading order. Quantity is always positive; direction
+// is carried by Side. The engine and all consumers rely on this invariant.
 type Order struct {
 	Id            uuid.UUID   `json:"id" validate:"required"`
 	Side          OrderSide   `json:"side" validate:"required"`
 	Type          OrderType   `json:"type" validate:"required"`
 	Status        OrderStatus `json:"status" validate:"required"`
-	Quantity      float64     `json:"quantity" validate:"required"`
+	Quantity      float64     `json:"quantity" validate:"required,gt=0"`
 	Price         float64     `json:"price" validate:"gte=0,required"`
 	CommissionPtc float64     `json:"commission_ptc" validate:"gte=0,lte=1,required"`
 	CreatedAt     time.Time   `json:"created_at" validate:"required"`
@@ -62,15 +64,15 @@ func NewMarketOrder(price float64, quantity float64, side OrderSide, commissionP
 	return order, nil
 }
 
-// Fill updates the filled quantity and creates a trade.
+// Fill marks the order as filled at the given price and creates the
+// corresponding Trade. Commission is non-negative regardless of side.
 func (o *Order) Fill(price float64, filledAt time.Time) error {
 	if !o.Status.IsPending() {
 		return fmt.Errorf("%w: %v", pkg.ErrInvalidOrderStatus, "can only fill pending orders")
 	}
 
-	// Create the trade
-	commission := (o.Quantity * price) * o.CommissionPtc
-	trade, err := NewTrade(o.Quantity, price, commission, filledAt)
+	commission := o.Quantity * price * o.CommissionPtc
+	trade, err := NewTrade(o.Side, o.Quantity, price, commission, filledAt)
 	if err != nil {
 		return err
 	}

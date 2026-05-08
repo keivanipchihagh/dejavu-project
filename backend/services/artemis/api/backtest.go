@@ -18,27 +18,31 @@ const backtestCacheTTL = 60 * time.Second
 // backtestParametersProtoToModel converts backtest parameters proto to model
 func backtestParametersProtoToModel(backtestParameters *pb.BacktestParameters) models.BacktestParameters {
 	return models.BacktestParameters{
-		Capital:       backtestParameters.Capital,
-		CommissionPtc: backtestParameters.CommissionPtc,
-		Slippage:      backtestParameters.Slippage,
-		RiskPerTrade:  backtestParameters.RiskPerTrade,
-		BrokerId:      backtestParameters.BrokerId,
-		MarketId:      backtestParameters.MarketId,
-		TimeframeId:   backtestParameters.TimeframeId,
+		Capital:           backtestParameters.Capital,
+		CommissionPtc:     backtestParameters.CommissionPtc,
+		Slippage:          backtestParameters.Slippage,
+		RiskPerTrade:      backtestParameters.RiskPerTrade,
+		BrokerId:          backtestParameters.BrokerId,
+		MarketId:          backtestParameters.MarketId,
+		TimeframeId:       backtestParameters.TimeframeId,
+		AllowShorts:       backtestParameters.AllowShorts,
+		ReverseOnOpposite: backtestParameters.ReverseOnOpposite,
 	}
 }
 
 // backtestParametersModelToProto converts backtest parameters model to proto
 func backtestParametersModelToProto(backtestParameters models.BacktestParameters) *pb.BacktestParameters {
 	return &pb.BacktestParameters{
-		Capital:       backtestParameters.Capital,
-		CommissionPtc: backtestParameters.CommissionPtc,
-		Slippage:      backtestParameters.Slippage,
-		RiskPerTrade:  backtestParameters.RiskPerTrade,
-		Strategy:      strategyModelToProto(&backtestParameters.Strategy),
-		BrokerId:      backtestParameters.BrokerId,
-		MarketId:      backtestParameters.MarketId,
-		TimeframeId:   backtestParameters.TimeframeId,
+		Capital:           backtestParameters.Capital,
+		CommissionPtc:     backtestParameters.CommissionPtc,
+		Slippage:          backtestParameters.Slippage,
+		RiskPerTrade:      backtestParameters.RiskPerTrade,
+		Strategy:          strategyModelToProto(&backtestParameters.Strategy),
+		BrokerId:          backtestParameters.BrokerId,
+		MarketId:          backtestParameters.MarketId,
+		TimeframeId:       backtestParameters.TimeframeId,
+		AllowShorts:       backtestParameters.AllowShorts,
+		ReverseOnOpposite: backtestParameters.ReverseOnOpposite,
 	}
 }
 
@@ -82,6 +86,7 @@ func orderModelToProto(order models.Order) *pb.Order {
 func positionModelToProto(position models.Position) *pb.Position {
 	p := &pb.Position{
 		Id:         position.Id.String(),
+		Side:       pb.OrderSide(position.Side),
 		EntryOrder: orderModelToProto(position.EntryOrder),
 		Pnl:        position.PnL,
 		PnlPct:     position.PnLPct,

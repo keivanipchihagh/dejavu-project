@@ -997,6 +997,12 @@
         "timeframeId": {
           "type": "integer",
           "format": "int32"
+        },
+        "allowShorts": {
+          "type": "boolean"
+        },
+        "reverseOnOpposite": {
+          "type": "boolean"
         }
       }
     },
@@ -1561,6 +1567,9 @@
         "closedAt": {
           "type": "string",
           "format": "int64"
+        },
+        "side": {
+          "$ref": "#/definitions/artemisOrderSide"
         }
       }
     },

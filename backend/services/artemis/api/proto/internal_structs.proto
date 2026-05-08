@@ -104,6 +104,7 @@ message Position {
     double pnl_pct    = 5;
     int64 opened_at   = 6;
     int64 closed_at   = 7;
+    OrderSide side    = 8;
 }
 
 message Backtest {
@@ -198,14 +199,16 @@ message Timeframe {
 }
 
 message BacktestParameters {
-    double capital        = 1;
-    double commission_ptc = 2;
-    double slippage       = 3;
-    double risk_per_trade = 4;
-    Strategy strategy     = 5;
-    int32  broker_id      = 6;
-    int32  market_id      = 7;
-    int32  timeframe_id   = 8;
+    double capital              = 1;
+    double commission_ptc       = 2;
+    double slippage             = 3;
+    double risk_per_trade       = 4;
+    Strategy strategy           = 5;
+    int32  broker_id            = 6;
+    int32  market_id            = 7;
+    int32  timeframe_id         = 8;
+    bool   allow_shorts         = 9;
+    bool   reverse_on_opposite  = 10;
 }
 
 message Wishlist {

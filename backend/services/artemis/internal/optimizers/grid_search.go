@@ -14,7 +14,7 @@ type GridSearch struct {
 	OptimizerImpl
 }
 
-// NewGridSearch returns a new instance of the GridSearch optimizer
+// NewGridSearch returns a new instance of the GridSearch optimizer.
 func NewGridSearch(backtestParmaters models.BacktestParameters) (Optimizer, error) {
 	return &GridSearch{
 		OptimizerImpl: OptimizerImpl{
@@ -23,15 +23,8 @@ func NewGridSearch(backtestParmaters models.BacktestParameters) (Optimizer, erro
 	}, nil
 }
 
-// NewGridSearchWithWorkers returns a new instance with custom worker count
-func NewGridSearchWithWorkers(backtestParmaters models.BacktestParameters) (Optimizer, error) {
-	return &GridSearch{
-		OptimizerImpl{
-			BacktestParmaters: backtestParmaters,
-		},
-	}, nil
-}
-
+// Run executes one backtest per parameter combination sequentially. Order
+// of results matches the input grid.
 func (o *GridSearch) Run(runner strategies.Runner, parametersGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error) {
 	backtests := make([]models.Backtest, len(parametersGrid))
 
@@ -40,18 +33,17 @@ func (o *GridSearch) Run(runner strategies.Runner, parametersGrid []*structpb.St
 		if err != nil {
 			return nil, err
 		}
-		// Create backtest module
-		backtestModule, err := backtest.NewBacktestModule(o.BacktestParmaters)
+		bm, err := backtest.NewBacktestModule(o.BacktestParmaters)
 		if err != nil {
 			return nil, err
 		}
-		// Run backtest
-		backtest, err := backtestModule.Run(signals)
+		bt, err := bm.Run(signals)
 		if err != nil {
 			return nil, err
 		}
-		backtests[i] = *backtest
+		backtests[i] = *bt
 	}
+
 	return &models.Optimization{
 		Id:        uuid.New(),
 		Backtests: backtests,

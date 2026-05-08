@@ -56,7 +56,7 @@ func TestGetBacktest(t *testing.T) {
 func makeRsiCandles(n int) []models.CandleStick {
 	candles := make([]models.CandleStick, n)
 	base := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		// Sine wave around 100 with amplitude 20 — drives RSI > 70 / < 30 cleanly.
 		price := 100 + 20*math.Sin(float64(i)*0.6)
 		candles[i] = models.CandleStick{
@@ -81,7 +81,7 @@ func TestRunBacktest(t *testing.T) {
 	// the registry has to be primed once before any RunBacktest test runs.
 	strategies.InitRegistry()
 
-	rsiParams, err := structpb.NewStruct(map[string]interface{}{
+	rsiParams, err := structpb.NewStruct(map[string]any{
 		"period":               14.0,
 		"field":                "close",
 		"overbought_threshold": 70.0,
@@ -108,7 +108,7 @@ func TestRunBacktest(t *testing.T) {
 		var captured models.Backtest
 		ts.backtestRepo.EXPECT().
 			Create(ctx, gomock.Any()).
-			DoAndReturn(func(_ interface{}, bt models.Backtest) error {
+			DoAndReturn(func(_ any, bt models.Backtest) error {
 				captured = bt
 				return nil
 			}).
