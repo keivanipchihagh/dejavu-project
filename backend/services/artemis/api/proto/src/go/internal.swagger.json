@@ -345,6 +345,38 @@
         ]
       }
     },
+    "/api/v1/candlesticks/count": {
+      "post": {
+        "operationId": "ArtemisService_CountCandlesticks",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisCountCandlesticksResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/artemisCountCandlesticksRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
     "/api/v1/candlesticks/list": {
       "post": {
         "summary": "Candlesticks",
@@ -1040,6 +1072,23 @@
           "format": "int64"
         },
         "to": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "artemisCountCandlesticksRequest": {
+      "type": "object",
+      "properties": {
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
+        }
+      }
+    },
+    "artemisCountCandlesticksResponse": {
+      "type": "object",
+      "properties": {
+        "count": {
           "type": "string",
           "format": "int64"
         }

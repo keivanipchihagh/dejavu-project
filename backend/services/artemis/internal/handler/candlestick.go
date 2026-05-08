@@ -10,6 +10,26 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+// CountCandlesticks returns the number of candles matching the selector.
+func (h *Handler) CountCandlesticks(ctx context.Context, candlestickSelector *pb.CandlestickSelector) (int64, error) {
+	if candlestickSelector == nil {
+		return 0, status.Error(codes.InvalidArgument, "candlestick selector is required")
+	}
+	broker, err := h.brokerRepo.Get(ctx, candlestickSelector.BrokerId)
+	if err != nil || broker == nil {
+		return 0, pkg.ErrBrokerNotFound
+	}
+	market, err := h.marketRepo.Get(ctx, candlestickSelector.MarketId)
+	if err != nil || market == nil {
+		return 0, pkg.ErrMarketNotFound
+	}
+	timeframe, err := h.timeframeRepo.Get(ctx, candlestickSelector.TimeframeId)
+	if err != nil || timeframe == nil {
+		return 0, pkg.ErrTimeframeNotFound
+	}
+	return h.candlestickRepo.Count(ctx, broker.Id, market.Id, *timeframe, candlestickSelector.From, candlestickSelector.To)
+}
+
 // ListCandlesticks returns a list of candlesticks
 func (h *Handler) ListCandlesticks(ctx context.Context, candlestickSelector *pb.CandlestickSelector) ([]models.CandleStick, error) {
 	if candlestickSelector == nil {

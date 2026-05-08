@@ -41,6 +41,12 @@ service ArtemisService {
             body: "*"
         };
     }
+    rpc CountCandlesticks (CountCandlesticksRequest) returns (CountCandlesticksResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/candlesticks/count"
+            body: "*"
+        };
+    }
     // Optimizations
     rpc ListOptimizations (google.protobuf.Empty) returns (ListOptimizationsResponse) {
         option (google.api.http) = {
@@ -321,6 +327,18 @@ message ListCandlesticksRequest {
 
 message ListCandlesticksResponse {
     repeated Candlestick candlesticks = 1;
+}
+
+//-----------------------------------------------------------------------------
+// Messages: CountCandlesticks
+//-----------------------------------------------------------------------------
+
+message CountCandlesticksRequest {
+    CandlestickSelector candlestick_selector = 1;
+}
+
+message CountCandlesticksResponse {
+    int64 count = 1;
 }
 
 //-----------------------------------------------------------------------------

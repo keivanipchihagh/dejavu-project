@@ -27,6 +27,7 @@ const (
 	ArtemisService_ListBacktests_FullMethodName      = "/artemis.ArtemisService/ListBacktests"
 	ArtemisService_DeleteBacktest_FullMethodName     = "/artemis.ArtemisService/DeleteBacktest"
 	ArtemisService_ListCandlesticks_FullMethodName   = "/artemis.ArtemisService/ListCandlesticks"
+	ArtemisService_CountCandlesticks_FullMethodName  = "/artemis.ArtemisService/CountCandlesticks"
 	ArtemisService_ListOptimizations_FullMethodName  = "/artemis.ArtemisService/ListOptimizations"
 	ArtemisService_GetOptimization_FullMethodName    = "/artemis.ArtemisService/GetOptimization"
 	ArtemisService_RunOptimization_FullMethodName    = "/artemis.ArtemisService/RunOptimization"
@@ -62,6 +63,7 @@ type ArtemisServiceClient interface {
 	DeleteBacktest(ctx context.Context, in *DeleteBacktestRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Candlesticks
 	ListCandlesticks(ctx context.Context, in *ListCandlesticksRequest, opts ...grpc.CallOption) (*ListCandlesticksResponse, error)
+	CountCandlesticks(ctx context.Context, in *CountCandlesticksRequest, opts ...grpc.CallOption) (*CountCandlesticksResponse, error)
 	// Optimizations
 	ListOptimizations(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListOptimizationsResponse, error)
 	GetOptimization(ctx context.Context, in *GetOptimizationRequest, opts ...grpc.CallOption) (*GetOptimizationResponse, error)
@@ -149,6 +151,16 @@ func (c *artemisServiceClient) ListCandlesticks(ctx context.Context, in *ListCan
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListCandlesticksResponse)
 	err := c.cc.Invoke(ctx, ArtemisService_ListCandlesticks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *artemisServiceClient) CountCandlesticks(ctx context.Context, in *CountCandlesticksRequest, opts ...grpc.CallOption) (*CountCandlesticksResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CountCandlesticksResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_CountCandlesticks_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -386,6 +398,7 @@ type ArtemisServiceServer interface {
 	DeleteBacktest(context.Context, *DeleteBacktestRequest) (*emptypb.Empty, error)
 	// Candlesticks
 	ListCandlesticks(context.Context, *ListCandlesticksRequest) (*ListCandlesticksResponse, error)
+	CountCandlesticks(context.Context, *CountCandlesticksRequest) (*CountCandlesticksResponse, error)
 	// Optimizations
 	ListOptimizations(context.Context, *emptypb.Empty) (*ListOptimizationsResponse, error)
 	GetOptimization(context.Context, *GetOptimizationRequest) (*GetOptimizationResponse, error)
@@ -440,6 +453,9 @@ func (UnimplementedArtemisServiceServer) DeleteBacktest(context.Context, *Delete
 }
 func (UnimplementedArtemisServiceServer) ListCandlesticks(context.Context, *ListCandlesticksRequest) (*ListCandlesticksResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListCandlesticks not implemented")
+}
+func (UnimplementedArtemisServiceServer) CountCandlesticks(context.Context, *CountCandlesticksRequest) (*CountCandlesticksResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CountCandlesticks not implemented")
 }
 func (UnimplementedArtemisServiceServer) ListOptimizations(context.Context, *emptypb.Empty) (*ListOptimizationsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListOptimizations not implemented")
@@ -606,6 +622,24 @@ func _ArtemisService_ListCandlesticks_Handler(srv interface{}, ctx context.Conte
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ArtemisServiceServer).ListCandlesticks(ctx, req.(*ListCandlesticksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArtemisService_CountCandlesticks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CountCandlesticksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).CountCandlesticks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_CountCandlesticks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).CountCandlesticks(ctx, req.(*CountCandlesticksRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1032,6 +1066,10 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListCandlesticks",
 			Handler:    _ArtemisService_ListCandlesticks_Handler,
+		},
+		{
+			MethodName: "CountCandlesticks",
+			Handler:    _ArtemisService_CountCandlesticks_Handler,
 		},
 		{
 			MethodName: "ListOptimizations",

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Modal from '../../components/Modal/Modal';
 import Tooltip from '../../components/Tooltip/Tooltip';
 import { useStrategies } from '../../context/StrategiesContext';
@@ -6,6 +6,7 @@ import { useStrategiesCatalog } from '../../context/StrategiesCatalogContext';
 import { useMarket } from '../../context/MarketContext';
 import { useBacktests } from '../../context/BacktestsContext';
 import { cx } from '../../lib/classNames';
+import * as api from '../../lib/api';
 import { PulseIcon, BacktestIcon, HelpIcon } from '../../icons';
 import styles from './BacktestRunModal.module.css';
 
@@ -125,6 +126,33 @@ export default function BacktestRunModal({ open, onClose }) {
 
   const ready = strategyId && broker && market && timeframe;
 
+  // Candle count — refetch whenever the selector changes, debounced 400 ms.
+  const [candleCount, setCandleCount] = useState(null);
+  const [countLoading, setCountLoading] = useState(false);
+  const abortRef = useRef(null);
+
+  const fetchCount = useCallback(() => {
+    if (!brokerId || !marketId || !timeframeId) { setCandleCount(null); return; }
+    const fromUnix = from ? Math.floor(new Date(from).getTime() / 1000) : null;
+    const toUnix   = to   ? Math.floor(new Date(to).getTime()   / 1000) : null;
+    if (abortRef.current) abortRef.current.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    setCountLoading(true);
+    api.countCandlesticks({
+      broker_id: brokerId, market_id: marketId, timeframe_id: timeframeId,
+      ...(fromUnix != null && { from: fromUnix }),
+      ...(toUnix   != null && { to:   toUnix   }),
+    }, ctrl.signal)
+      .then((n) => { setCandleCount(n); setCountLoading(false); })
+      .catch((err) => { if (err?.name !== 'AbortError') { setCandleCount(null); setCountLoading(false); } });
+  }, [brokerId, marketId, timeframeId, from, to]);
+
+  useEffect(() => {
+    const t = setTimeout(fetchCount, 400);
+    return () => clearTimeout(t);
+  }, [fetchCount]);
+
   const onRun = async () => {
     if (!ready || runPending) return;
     const sum = getSummary(strategyId);
@@ -230,7 +258,12 @@ export default function BacktestRunModal({ open, onClose }) {
       </section>
 
       <section className={styles.section}>
-        <header className={styles.sectionHeader}>Date range</header>
+        <header className={styles.sectionHeader}>
+          Date range
+          <span className={cx(styles.countBadge, countLoading && styles.countBadgeLoading)}>
+            {countLoading ? '…' : candleCount != null ? candleCount.toLocaleString() + ' candles' : ''}
+          </span>
+        </header>
         <div className={styles.dateGrid}>
           <DateField label="From" value={from} onChange={setFrom} />
           <DateField label="To"   value={to}   onChange={setTo} />

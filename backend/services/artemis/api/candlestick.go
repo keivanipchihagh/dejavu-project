@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
@@ -68,7 +69,7 @@ func candlestickProtosToModels(candlesticks []*pb.Candlestick) []models.CandleSt
 // ListCandlesticks returns a list of candlesticks
 func (s *Server) ListCandlesticks(ctx context.Context, req *pb.ListCandlesticksRequest) (*pb.ListCandlesticksResponse, error) {
 	selector := req.CandlestickSelector
-	key := s.cacheKey("candlesticks", string(selector.BrokerId), string(selector.MarketId), string(selector.TimeframeId))
+	key := s.cacheKey("candlesticks", fmt.Sprint(selector.BrokerId), fmt.Sprint(selector.MarketId), fmt.Sprint(selector.TimeframeId))
 	var resp pb.ListCandlesticksResponse
 	if s.cacheGet(ctx, key, &resp) {
 		return &resp, nil
@@ -81,6 +82,32 @@ func (s *Server) ListCandlesticks(ctx context.Context, req *pb.ListCandlesticksR
 	}
 
 	resp = pb.ListCandlesticksResponse{Candlesticks: candlestickModelsToProto(candlesticks)}
+	s.cacheSet(ctx, key, &resp, candlestickCacheTTL)
+	return &resp, nil
+}
+
+// CountCandlesticks returns the number of candles matching the selector.
+func (s *Server) CountCandlesticks(ctx context.Context, req *pb.CountCandlesticksRequest) (*pb.CountCandlesticksResponse, error) {
+	selector := req.CandlestickSelector
+	key := s.cacheKey("candlesticks", "count",
+		fmt.Sprint(selector.BrokerId),
+		fmt.Sprint(selector.MarketId),
+		fmt.Sprint(selector.TimeframeId),
+		fmt.Sprint(selector.From),
+		fmt.Sprint(selector.To),
+	)
+	var resp pb.CountCandlesticksResponse
+	if s.cacheGet(ctx, key, &resp) {
+		return &resp, nil
+	}
+
+	count, err := s.handler.CountCandlesticks(ctx, selector)
+	if err != nil {
+		s.logger.WithField("error", err).Error("candlestick count failed")
+		return nil, pkg.InternalError
+	}
+
+	resp = pb.CountCandlesticksResponse{Count: count}
 	s.cacheSet(ctx, key, &resp, candlestickCacheTTL)
 	return &resp, nil
 }

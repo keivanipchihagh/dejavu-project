@@ -1,6 +1,9 @@
 .section + .section { margin-top: var(--sp-7); }
 
 .sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
   font-size: var(--fs-2xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -8,6 +11,18 @@
   color: var(--c-text-subtle);
   margin-bottom: var(--sp-3);
 }
+
+.countBadge {
+  margin-left: auto;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-medium);
+  color: var(--c-text-subtle);
+  letter-spacing: normal;
+  text-transform: none;
+  opacity: 1;
+  transition: opacity var(--dur-fast) var(--ease-soft);
+}
+.countBadgeLoading { opacity: 0.45; }
 
 .input {
   height: 32px;

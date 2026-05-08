@@ -35,6 +35,21 @@ func (m *MockCandleStickRepository) EXPECT() *MockCandleStickRepositoryMockRecor
 	return m.recorder
 }
 
+// Count mocks base method.
+func (m *MockCandleStickRepository) Count(ctx context.Context, brokerId, marketId int32, timeframe models.Timeframe, from, to *int64) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Count", ctx, brokerId, marketId, timeframe, from, to)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Count indicates an expected call of Count.
+func (mr *MockCandleStickRepositoryMockRecorder) Count(ctx, brokerId, marketId, timeframe, from, to interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Count", reflect.TypeOf((*MockCandleStickRepository)(nil).Count), ctx, brokerId, marketId, timeframe, from, to)
+}
+
 // CreateBatch mocks base method.
 func (m *MockCandleStickRepository) CreateBatch(ctx context.Context, candles []models.CandleStick) error {
 	m.ctrl.T.Helper()

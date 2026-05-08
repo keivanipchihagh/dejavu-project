@@ -178,6 +178,15 @@ export function listCandlesticks(selector, signal) {
   }).then((r) => r.candlesticks ?? []);
 }
 
+/** POST /candlesticks/count — returns the number of candles for a selector. */
+export function countCandlesticks(selector, signal) {
+  return request('/candlesticks/count', {
+    method: 'POST',
+    body: { candlestick_selector: selector },
+    signal,
+  }).then((r) => Number(r.count ?? 0));
+}
+
 /* ---------- Backtests ---------- */
 
 /**
