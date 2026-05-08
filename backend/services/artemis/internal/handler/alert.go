@@ -60,25 +60,6 @@ func (h *Handler) GetAlert(ctx context.Context, id uuid.UUID, userId int32) (*mo
 	return alert, nil
 }
 
-// UpdateAlert updates an existing alert. The alert must already carry
-// the right UserId (callers reload the row first to verify ownership).
-func (h *Handler) UpdateAlert(ctx context.Context, userId int32, alert models.Alert) (*models.Alert, error) {
-	// Make sure the row belongs to this user before overwriting.
-	existing, err := h.alertRepo.Get(ctx, alert.Id, userId)
-	if err != nil {
-		return nil, err
-	}
-	if existing == nil {
-		return nil, pkg.ErrAlertNotFound
-	}
-	alert.UserId = userId
-	if err := h.alertRepo.Update(ctx, alert); err != nil {
-		h.logger.WithError(err).Error("failed to update alert")
-		return nil, err
-	}
-	return &alert, nil
-}
-
 // DeleteAlert deletes the user's alert by id.
 func (h *Handler) DeleteAlert(ctx context.Context, id uuid.UUID, userId int32) error {
 	if err := h.alertRepo.Delete(ctx, id, userId); err != nil {

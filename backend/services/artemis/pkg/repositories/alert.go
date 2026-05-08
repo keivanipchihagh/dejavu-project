@@ -25,7 +25,6 @@ type AlertRepository interface {
 	Create(ctx context.Context, alert models.Alert) error
 	List(ctx context.Context, userId int32, active *bool) ([]models.Alert, error)
 	Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Alert, error)
-	Update(ctx context.Context, alert models.Alert) error
 	Delete(ctx context.Context, id uuid.UUID, userId int32) error
 }
 
@@ -100,10 +99,6 @@ func (r *AlertRepositoryImpl) Get(ctx context.Context, id uuid.UUID, userId int3
 		return nil, err
 	}
 	return &alert, nil
-}
-
-func (r *AlertRepositoryImpl) Update(ctx context.Context, alert models.Alert) error {
-	return r.repo.CreateOrUpdate(ctx, alert)
 }
 
 func (r *AlertRepositoryImpl) Delete(ctx context.Context, id uuid.UUID, userId int32) error {

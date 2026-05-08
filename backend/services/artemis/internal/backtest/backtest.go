@@ -69,13 +69,13 @@ func NewBacktestModule(backtestParameters models.BacktestParameters) (*BacktestM
 // globally — replacing per-entity uuid.New() with a counter is the single
 // biggest allocation win on the hot path.
 type state struct {
-	cash         float64
-	open         *models.Position
-	orders       []models.Order
-	positions    []models.Position
-	nextOrderId  int32
-	nextPosId    int32
-	nextTradeId  int32
+	cash        float64
+	open        *models.Position
+	orders      []models.Order
+	positions   []models.Position
+	nextOrderId int32
+	nextPosId   int32
+	nextTradeId int32
 }
 
 // nextOrderID returns the next sequential order id (starts at 1).

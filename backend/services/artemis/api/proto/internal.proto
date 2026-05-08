@@ -132,12 +132,6 @@ service ArtemisService {
             get: "/api/v1/alerts/{id}"
         };
     }
-    rpc UpdateAlert (UpdateAlertRequest) returns (UpdateAlertResponse) {
-        option (google.api.http) = {
-            put: "/api/v1/alerts/{id}"
-            body: "*"
-        };
-    }
     rpc DeleteAlert (DeleteAlertRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             delete: "/api/v1/alerts/{id}"
@@ -435,15 +429,6 @@ message GetAlertRequest {
 }
 
 message GetAlertResponse {
-    Alert alert = 1;
-}
-
-message UpdateAlertRequest {
-    string id    = 1 [(google.api.field_behavior) = REQUIRED];
-    Alert  alert = 2 [(google.api.field_behavior) = REQUIRED];
-}
-
-message UpdateAlertResponse {
     Alert alert = 1;
 }
 

@@ -32,13 +32,13 @@ func structToRawMessage(s *structpb.Struct) json.RawMessage {
 // alertModelToProto converts alert model to proto
 func alertModelToProto(alert *models.Alert) *pb.Alert {
 	return &pb.Alert{
-		Id:         alert.Id.String(),
-		StrategyId: alert.StrategyId,
-		BrokerId:   alert.BrokerId,
-		MarketId:   alert.MarketId,
+		Id:          alert.Id.String(),
+		StrategyId:  alert.StrategyId,
+		BrokerId:    alert.BrokerId,
+		MarketId:    alert.MarketId,
 		TimeframeId: alert.TimeframeId,
-		Parameters: string(alert.Parameters),
-		Active:     alert.Active,
+		Parameters:  string(alert.Parameters),
+		Active:      alert.Active,
 	}
 }
 
@@ -55,25 +55,25 @@ func alertModelsToProto(alerts []models.Alert) []*pb.Alert {
 // createAlertRequestToModel converts a CreateAlertRequest to an Alert model
 func createAlertRequestToModel(req *pb.CreateAlertRequest) models.Alert {
 	return models.Alert{
-		StrategyId: req.StrategyId,
-		BrokerId:   req.BrokerId,
-		MarketId:   req.MarketId,
+		StrategyId:  req.StrategyId,
+		BrokerId:    req.BrokerId,
+		MarketId:    req.MarketId,
 		TimeframeId: req.TimeframeId,
-		Parameters: structToRawMessage(req.Parameters),
-		Active:     true,
+		Parameters:  structToRawMessage(req.Parameters),
+		Active:      true,
 	}
 }
 
 // updateAlertRequestToModel converts an UpdateAlertRequest Alert proto to an Alert model
 func updateAlertRequestToModel(id uuid.UUID, req *pb.UpdateAlertRequest) models.Alert {
 	return models.Alert{
-		Id:         id,
-		StrategyId: req.Alert.StrategyId,
-		BrokerId:   req.Alert.BrokerId,
-		MarketId:   req.Alert.MarketId,
+		Id:          id,
+		StrategyId:  req.Alert.StrategyId,
+		BrokerId:    req.Alert.BrokerId,
+		MarketId:    req.Alert.MarketId,
 		TimeframeId: req.Alert.TimeframeId,
-		Parameters: json.RawMessage(req.Alert.Parameters),
-		Active:     req.Alert.Active,
+		Parameters:  json.RawMessage(req.Alert.Parameters),
+		Active:      req.Alert.Active,
 	}
 }
 
@@ -132,24 +132,6 @@ func (s *Server) GetAlert(ctx context.Context, req *pb.GetAlertRequest) (*pb.Get
 	resp = pb.GetAlertResponse{Alert: alertModelToProto(alert)}
 	s.cacheSet(ctx, key, &resp, alertCacheTTL)
 	return &resp, nil
-}
-
-// UpdateAlert updates an existing alert owned by the authenticated user.
-func (s *Server) UpdateAlert(ctx context.Context, req *pb.UpdateAlertRequest) (*pb.UpdateAlertResponse, error) {
-	userId, _ := jwt.GetUserIdFromContext(ctx)
-	id, err := uuid.Parse(req.Id)
-	if err != nil {
-		return nil, pkg.ErrAlertInvalidId
-	}
-
-	alert, err := s.handler.UpdateAlert(ctx, userId, updateAlertRequestToModel(id, req))
-	if err != nil {
-		s.logger.WithField("error", err).Error("alert update failed")
-		return nil, pkg.InternalError
-	}
-	s.cacheDelete(ctx, s.userCacheKey(userId, "alert", req.Id))
-	s.cacheDelete(ctx, s.userCacheKey(userId, "alerts"))
-	return &pb.UpdateAlertResponse{Alert: alertModelToProto(alert)}, nil
 }
 
 // DeleteAlert deletes an alert by id, scoped to the authenticated user.

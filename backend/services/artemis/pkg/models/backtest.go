@@ -84,17 +84,17 @@ func NewBacktest(backtestParameters BacktestParameters) *Backtest {
 
 // BacktestMetrics holds pre-computed performance statistics for a backtest run.
 type BacktestMetrics struct {
-	TotalTrades  int     `json:"total_trades"`
-	WinningTrades int    `json:"winning_trades"`
-	LosingTrades int     `json:"losing_trades"`
-	WinRate      float64 `json:"win_rate"`
-	TotalPnL     float64 `json:"total_pnl"`
-	TotalReturn  float64 `json:"total_return"`
-	AvgTradePnL  float64 `json:"avg_trade_pnl"`
-	ProfitFactor float64 `json:"profit_factor"`
-	LargestWin   float64 `json:"largest_win"`
-	LargestLoss  float64 `json:"largest_loss"`
-	MaxDrawdown  float64 `json:"max_drawdown"`
+	TotalTrades   int     `json:"total_trades"`
+	WinningTrades int     `json:"winning_trades"`
+	LosingTrades  int     `json:"losing_trades"`
+	WinRate       float64 `json:"win_rate"`
+	TotalPnL      float64 `json:"total_pnl"`
+	TotalReturn   float64 `json:"total_return"`
+	AvgTradePnL   float64 `json:"avg_trade_pnl"`
+	ProfitFactor  float64 `json:"profit_factor"`
+	LargestWin    float64 `json:"largest_win"`
+	LargestLoss   float64 `json:"largest_loss"`
+	MaxDrawdown   float64 `json:"max_drawdown"`
 }
 
 // Metrics computes and returns all performance statistics for this backtest.
