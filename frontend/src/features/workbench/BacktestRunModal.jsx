@@ -263,17 +263,16 @@ export default function BacktestRunModal({ open, onClose }) {
             checked={allowShorts}
             onChange={setAllowShorts}
             title="Allow shorts"
-            hint="Off: long-only. Sell signals while flat are ignored."
             help={HELP.allowShorts}
           />
-          <ToggleField
-            checked={allowShorts && reverseOnOpposite}
-            onChange={setReverseOnOpposite}
-            disabled={!allowShorts}
-            title="Reverse on opposite signal"
-            hint="Always in the market: every opposite signal closes and immediately re-opens the other way."
-            help={HELP.reverseOnOpposite}
-          />
+          {allowShorts && (
+            <ToggleField
+              checked={reverseOnOpposite}
+              onChange={setReverseOnOpposite}
+              title="Reverse on opposite signal"
+              help={HELP.reverseOnOpposite}
+            />
+          )}
         </div>
       </section>
     </Modal>
@@ -319,21 +318,19 @@ function NumField({ label, unit, value, onChange, step, help }) {
   );
 }
 
-function ToggleField({ checked, onChange, disabled = false, title, hint, help }) {
+function ToggleField({ checked, onChange, title, help }) {
   return (
-    <label className={cx(styles.toggle, disabled && styles.toggleDisabled)}>
+    <label className={styles.toggle}>
       <input
         type="checkbox"
         checked={checked}
-        disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
       <span className={styles.toggleBody}>
         <span className={styles.toggleTitle}>
           {title}
-          {help && <HelpHint label={help} placement="left" />}
+          {help && <HelpHint label={help} placement="bottom" />}
         </span>
-        {hint && <span className={styles.toggleHint}>{hint}</span>}
       </span>
     </label>
   );

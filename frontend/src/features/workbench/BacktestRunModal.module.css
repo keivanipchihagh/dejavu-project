@@ -114,12 +114,6 @@ select.input {
   gap: 6px;
   font-weight: var(--fw-medium);
 }
-.toggleHint {
-  font-size: var(--fs-xs);
-  color: var(--c-text-subtle);
-}
-.toggleDisabled { opacity: 0.5; cursor: not-allowed; }
-.toggleDisabled input[type='checkbox'] { cursor: not-allowed; }
 .inputWrap {
   position: relative;
   display: flex;
