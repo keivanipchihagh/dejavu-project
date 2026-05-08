@@ -20,7 +20,7 @@ export default function StrategiesCatalogModal() {
     if (catalogOpen) ensureSummaries().catch(() => {});
   }, [catalogOpen, ensureSummaries]);
 
-  const items = summaries ?? [];
+  const items = useMemo(() => summaries ?? [], [summaries]);
 
   const categoryPills = useMemo(() => {
     const set = new Set();

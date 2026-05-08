@@ -66,9 +66,12 @@ export function MarketProvider({ children }) {
     }
   }, [timeframesQuery.error, pushToast]);
 
-  const brokers    = brokersQuery.data    ?? [];
-  const markets    = marketsQuery.data    ?? [];
-  const timeframes = timeframesQuery.data ?? [];
+  // useMemo so the `?? []` fallback returns a stable reference on
+  // renders where the query data is still undefined — otherwise every
+  // dep array downstream churns on every render.
+  const brokers    = useMemo(() => brokersQuery.data    ?? [], [brokersQuery.data]);
+  const markets    = useMemo(() => marketsQuery.data    ?? [], [marketsQuery.data]);
+  const timeframes = useMemo(() => timeframesQuery.data ?? [], [timeframesQuery.data]);
 
   // User's preferred live selection. Replay overrides what the chart
   // sees but does not touch this state.

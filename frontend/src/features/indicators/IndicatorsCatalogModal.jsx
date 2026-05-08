@@ -23,7 +23,7 @@ export default function IndicatorsCatalogModal() {
     if (catalogOpen) ensureSummaries().catch(() => { /* surfaced via summariesError */ });
   }, [catalogOpen, ensureSummaries]);
 
-  const items = summaries ?? [];
+  const items = useMemo(() => summaries ?? [], [summaries]);
 
   // Categories are derived client-side from the loaded list.
   const categoryPills = useMemo(() => {

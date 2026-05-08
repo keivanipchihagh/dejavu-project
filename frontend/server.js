@@ -34,6 +34,5 @@ app.use((_req, res) => {
 });
 
 app.listen(port, "0.0.0.0", () => {
-  // eslint-disable-next-line no-console -- startup log for containers
   console.log(`listening on ${port}, api → ${apiTarget}`);
 });

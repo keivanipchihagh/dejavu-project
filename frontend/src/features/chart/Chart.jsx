@@ -39,9 +39,17 @@ export default function Chart({ onEditIndicator, onEditStrategy }) {
 
   // In replay mode the chart freezes on the backtest's candle array;
   // the live stream / mock ticker is bypassed entirely. See docs/replay.md.
+  // useMemo so the `?? []` / `?? null` fallbacks return a stable reference
+  // on renders where currentBacktest is still loading.
   const isReplay = mode === 'replay';
-  const candles = isReplay ? (currentBacktest?.candlesticks ?? []) : liveCandles;
-  const backtestSignals = isReplay ? (currentBacktest?.signals ?? []) : null;
+  const candles = useMemo(
+    () => (isReplay ? (currentBacktest?.candlesticks ?? []) : liveCandles),
+    [isReplay, currentBacktest, liveCandles],
+  );
+  const backtestSignals = useMemo(
+    () => (isReplay ? (currentBacktest?.signals ?? []) : null),
+    [isReplay, currentBacktest],
+  );
 
   const containerRef = useRef(null);
   const { width, height } = useResizeObserver(containerRef);
