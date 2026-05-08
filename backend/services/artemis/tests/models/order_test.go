@@ -5,12 +5,13 @@ import (
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 )
 
 func TestNewMarketOrder(t *testing.T) {
 	tests := []struct {
 		name          string
+		orderId       int32
+		tradeId       int32
 		side          models.OrderSide
 		quantity      float64
 		price         float64
@@ -19,25 +20,27 @@ func TestNewMarketOrder(t *testing.T) {
 	}{
 		{
 			name:          "Valid buy market order",
+			orderId:       1,
+			tradeId:       1,
 			side:          models.OrderSideBuy,
 			quantity:      100.0,
 			price:         50.25,
 			commissionPtc: 0.01,
-			expectErr:     false,
 		},
 		{
 			name:          "Valid sell market order",
+			orderId:       2,
+			tradeId:       2,
 			side:          models.OrderSideSell,
 			quantity:      100.0,
 			price:         50.25,
 			commissionPtc: 0.01,
-			expectErr:     false,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			order, err := models.NewMarketOrder(tt.price, tt.quantity, tt.side, tt.commissionPtc, time.Now())
+			order, err := models.NewMarketOrder(tt.orderId, tt.tradeId, tt.price, tt.quantity, tt.side, tt.commissionPtc, time.Now())
 			if tt.expectErr {
 				if err == nil {
 					t.Error("Expected error, got none")
@@ -48,8 +51,8 @@ func TestNewMarketOrder(t *testing.T) {
 				t.Errorf("Expected no error, got %v", err)
 				return
 			}
-			if order.Id == uuid.Nil {
-				t.Error("Expected order ID to be set")
+			if order.Id != tt.orderId {
+				t.Errorf("Expected order Id %d, got %d", tt.orderId, order.Id)
 			}
 			if order.Side != tt.side {
 				t.Errorf("Expected side to be %v, got %v", tt.side, order.Side)
@@ -69,13 +72,19 @@ func TestNewMarketOrder(t *testing.T) {
 			if order.CommissionPtc != tt.commissionPtc {
 				t.Errorf("Expected commission PTC to be %v, got %v", tt.commissionPtc, order.CommissionPtc)
 			}
+			if len(order.Trades) != 1 {
+				t.Fatalf("Expected exactly one trade after fill, got %d", len(order.Trades))
+			}
+			if order.Trades[0].Id != tt.tradeId {
+				t.Errorf("Expected trade Id %d, got %d", tt.tradeId, order.Trades[0].Id)
+			}
 		})
 	}
 }
 
 func TestOrder_GetTotalValue(t *testing.T) {
 	order := &models.Order{
-		Id:        uuid.New(),
+		Id:        1,
 		Side:      models.OrderSideBuy,
 		Type:      models.OrderTypeMarket,
 		CreatedAt: time.Now(),
@@ -208,14 +217,14 @@ func TestOrder_String(t *testing.T) {
 		{
 			name: "Order with all fields",
 			order: &models.Order{
-				Id:       uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
+				Id:       42,
 				Side:     models.OrderSideBuy,
 				Type:     models.OrderTypeMarket,
 				Status:   models.OrderStatusPending,
 				Quantity: 100.0,
 				Price:    50.25,
 			},
-			expected: "Order{Id: 123e4567-e89b-12d3-a456-426614174000, Side: buy, Type: market, Status: pending, Quantity: 100, Price: 50.25}",
+			expected: "Order{Id: 42, Side: buy, Type: market, Status: pending, Quantity: 100, Price: 50.25}",
 		},
 	}
 

@@ -183,8 +183,13 @@ function positionToTrade(p, i) {
   const entry = p.entryOrder ?? {};
   const exit = p.exitOrder ?? {};
   const side = entry.side === 'ORDER_SIDE_SELL' ? 'SELL' : 'BUY';
+  // Backend ids are now per-backtest int32 (1, 2, ...). Old persisted rows
+  // carry uuid strings. We render index-derived keys regardless so React
+  // keys are stable across both shapes; preserve the raw backend id under
+  // `backendId` if a downstream consumer ever needs it.
   return {
-    id: p.id || `t-${i + 1}`,
+    id:         `t-${i + 1}`,
+    backendId:  p.id ?? null,
     side,
     entryAt:    secondsToMs(p.openedAt ?? entry.filledAt ?? entry.createdAt),
     entryPrice: Number(entry.price ?? 0),

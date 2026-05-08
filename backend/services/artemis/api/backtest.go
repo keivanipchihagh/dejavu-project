@@ -68,7 +68,7 @@ func metricsModelToProto(m models.BacktestMetrics) *pb.BacktestMetrics {
 // values) so all three casts are identity.
 func orderModelToProto(order models.Order) *pb.Order {
 	o := &pb.Order{
-		Id:        order.Id.String(),
+		Id:        order.Id,
 		Side:      pb.OrderSide(order.Side),
 		Type:      pb.OrderType(order.Type),
 		Status:    pb.OrderStatus(order.Status),
@@ -85,7 +85,7 @@ func orderModelToProto(order models.Order) *pb.Order {
 // positionModelToProto converts position model to proto
 func positionModelToProto(position models.Position) *pb.Position {
 	p := &pb.Position{
-		Id:         position.Id.String(),
+		Id:         position.Id,
 		Side:       pb.OrderSide(position.Side),
 		EntryOrder: orderModelToProto(position.EntryOrder),
 		Pnl:        position.PnL,

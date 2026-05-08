@@ -1423,7 +1423,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "integer",
+          "format": "int32"
         },
         "side": {
           "$ref": "#/definitions/artemisOrderSide"
@@ -1544,7 +1545,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "integer",
+          "format": "int32"
         },
         "entryOrder": {
           "$ref": "#/definitions/artemisOrder"
@@ -1823,7 +1825,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "integer",
+          "format": "int32"
         },
         "side": {
           "$ref": "#/definitions/artemisOrderSide"

@@ -5,14 +5,18 @@ import (
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg"
-	"github.com/google/uuid"
-	"github.com/sirupsen/logrus"
 )
 
 // Order represents a trading order. Quantity is always positive; direction
 // is carried by Side. The engine and all consumers rely on this invariant.
+//
+// Id is a per-backtest sequential int32 (1, 2, 3, ...). It is stamped by
+// the backtest engine, not by NewOrder, so that ID assignment stays a
+// concern of the orchestrator and the model stays trivially constructible
+// in tests and fixtures. Id is unique within a single Backtest, not
+// globally — IDs collide across backtests by design.
 type Order struct {
-	Id            uuid.UUID   `json:"id" validate:"required"`
+	Id            int32       `json:"id"`
 	Side          OrderSide   `json:"side" validate:"required"`
 	Type          OrderType   `json:"type" validate:"required"`
 	Status        OrderStatus `json:"status" validate:"required"`
@@ -23,11 +27,15 @@ type Order struct {
 	FilledAt      *time.Time  `json:"filled_at"`
 	CancelledAt   *time.Time  `json:"cancelled_at,omitempty"`
 	RejectedAt    *time.Time  `json:"rejected_at,omitempty"`
-	Trades        []*Trade    `json:"trades,omitempty"`
+	Trades        []Trade     `json:"trades,omitempty"`
 }
 
-// NewOrder creates a new order.
+// NewOrder creates a new order. Id is supplied by the caller (typically
+// from a per-backtest counter). Trades is pre-sized to cap=1 because
+// market orders fill in exactly one trade; reserving the slot avoids the
+// slice-grow allocation on the first append.
 func NewOrder(
+	id int32,
 	price float64,
 	quantity float64,
 	side OrderSide,
@@ -35,8 +43,8 @@ func NewOrder(
 	commissionPtc float64,
 	createdAt time.Time,
 ) (*Order, error) {
-	order := &Order{
-		Id:            uuid.New(),
+	return &Order{
+		Id:            id,
 		Side:          side,
 		Type:          orderType,
 		Status:        OrderStatusPending,
@@ -44,35 +52,34 @@ func NewOrder(
 		Price:         price,
 		CommissionPtc: commissionPtc,
 		CreatedAt:     createdAt,
-		Trades:        make([]*Trade, 0),
-	}
-	logrus.Debugf("Order created: %v", order)
-	return order, nil
+		Trades:        make([]Trade, 0, 1),
+	}, nil
 }
 
-// NewMarketOrder creates a market order.
-func NewMarketOrder(price float64, quantity float64, side OrderSide, commissionPtc float64, createdAt time.Time) (*Order, error) {
-	order, err := NewOrder(price, quantity, side, OrderTypeMarket, commissionPtc, createdAt)
+// NewMarketOrder creates a market order and fills it immediately at the
+// supplied price. orderId is the order's id; tradeId is the id stamped on
+// the trade emitted by the fill.
+func NewMarketOrder(orderId, tradeId int32, price float64, quantity float64, side OrderSide, commissionPtc float64, createdAt time.Time) (*Order, error) {
+	order, err := NewOrder(orderId, price, quantity, side, OrderTypeMarket, commissionPtc, createdAt)
 	if err != nil {
 		return nil, err
 	}
-
-	// Execute the market order immediately
-	if err := order.Fill(price, createdAt); err != nil {
+	if err := order.Fill(tradeId, price, createdAt); err != nil {
 		return nil, err
 	}
 	return order, nil
 }
 
 // Fill marks the order as filled at the given price and creates the
-// corresponding Trade. Commission is non-negative regardless of side.
-func (o *Order) Fill(price float64, filledAt time.Time) error {
+// corresponding Trade. tradeId is the id stamped on the new trade.
+// Commission is non-negative regardless of side.
+func (o *Order) Fill(tradeId int32, price float64, filledAt time.Time) error {
 	if !o.Status.IsPending() {
 		return fmt.Errorf("%w: %v", pkg.ErrInvalidOrderStatus, "can only fill pending orders")
 	}
 
 	commission := o.Quantity * price * o.CommissionPtc
-	trade, err := NewTrade(o.Side, o.Quantity, price, commission, filledAt)
+	trade, err := NewTrade(tradeId, o.Side, o.Quantity, price, commission, filledAt)
 	if err != nil {
 		return err
 	}
@@ -80,7 +87,7 @@ func (o *Order) Fill(price float64, filledAt time.Time) error {
 	o.Price = price
 	o.Status = OrderStatusFilled
 	o.FilledAt = &filledAt
-	o.Trades = append(o.Trades, trade)
+	o.Trades = append(o.Trades, *trade)
 	return nil
 }
 
@@ -111,12 +118,7 @@ func (o *Order) GetTotalValue() float64 {
 
 func (o *Order) String() string {
 	return fmt.Sprintf(
-		"Order{Id: %s, Side: %s, Type: %s, Status: %s, Quantity: %g, Price: %g}",
-		o.Id,
-		o.Side,
-		o.Type,
-		o.Status,
-		o.Quantity,
-		o.Price,
+		"Order{Id: %d, Side: %s, Type: %s, Status: %s, Quantity: %g, Price: %g}",
+		o.Id, o.Side, o.Type, o.Status, o.Quantity, o.Price,
 	)
 }

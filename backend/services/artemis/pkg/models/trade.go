@@ -3,17 +3,18 @@ package models
 import (
 	"fmt"
 	"time"
-
-	"github.com/google/uuid"
-	"github.com/sirupsen/logrus"
 )
 
 // Trade is a single fill record for an Order. Quantity is always positive;
 // direction is carried by Side (mirroring the parent Order.Side). This keeps
 // commission strictly non-negative and avoids the foot-gun where a signed
 // quantity silently inverts the commission sign.
+//
+// Id is a per-backtest sequential int32 stamped by the engine. Trades are
+// stored by value inside Order.Trades so they share the order's heap
+// allocation rather than each living independently.
 type Trade struct {
-	Id         uuid.UUID `json:"id" validate:"required"`
+	Id         int32     `json:"id"`
 	Side       OrderSide `json:"side" validate:"required"`
 	Quantity   float64   `json:"quantity" validate:"required,gt=0"`
 	Price      float64   `json:"price" validate:"required,gt=0"`
@@ -21,25 +22,25 @@ type Trade struct {
 	CreatedAt  time.Time `json:"created_at"`
 }
 
-// NewTrade creates a new Trade. Quantity must be positive; pass the side
+// NewTrade creates a new Trade. Id is supplied by the caller (typically
+// from a per-backtest counter). Quantity must be positive; pass the side
 // explicitly. Commission must be non-negative.
 func NewTrade(
+	id int32,
 	side OrderSide,
 	quantity float64,
 	price float64,
 	commission float64,
 	createdAt time.Time,
 ) (*Trade, error) {
-	trade := &Trade{
-		Id:         uuid.New(),
+	return &Trade{
+		Id:         id,
 		Side:       side,
 		Quantity:   quantity,
 		Price:      price,
 		Commission: commission,
 		CreatedAt:  createdAt,
-	}
-	logrus.Debugf("Trade created: %v", trade.String())
-	return trade, nil
+	}, nil
 }
 
 // GetTotalValue returns the gross notional of the trade (qty × price).
@@ -67,7 +68,7 @@ func (t *Trade) IsSell() bool { return t.Side.IsSell() }
 
 func (t *Trade) String() string {
 	return fmt.Sprintf(
-		"Trade{Id: %s, Side: %s, Quantity: %g, Price: %g, Commission: %g}",
+		"Trade{Id: %d, Side: %s, Quantity: %g, Price: %g, Commission: %g}",
 		t.Id, t.Side, t.Quantity, t.Price, t.Commission,
 	)
 }

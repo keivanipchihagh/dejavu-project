@@ -5,7 +5,6 @@ import (
 	"sort"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 )
 
 // BacktestModule orchestrates a single backtest simulation run. It owns a
@@ -64,12 +63,29 @@ func NewBacktestModule(backtestParameters models.BacktestParameters) (*BacktestM
 // state is the mutable simulation state threaded through Run. Keeping it in
 // a struct (rather than a bag of locals) means open/close helpers can mutate
 // orders/positions/cash without juggling pointer parameters.
+//
+// Order/Position/Trade IDs are stamped here as monotonically-increasing
+// int32 sequences (1, 2, 3, ...). They are unique within one Backtest, not
+// globally — replacing per-entity uuid.New() with a counter is the single
+// biggest allocation win on the hot path.
 type state struct {
-	cash      float64
-	open      *models.Position
-	orders    []models.Order
-	positions []models.Position
+	cash         float64
+	open         *models.Position
+	orders       []models.Order
+	positions    []models.Position
+	nextOrderId  int32
+	nextPosId    int32
+	nextTradeId  int32
 }
+
+// nextOrderID returns the next sequential order id (starts at 1).
+func (s *state) nextOrderID() int32 { s.nextOrderId++; return s.nextOrderId }
+
+// nextPositionID returns the next sequential position id (starts at 1).
+func (s *state) nextPositionID() int32 { s.nextPosId++; return s.nextPosId }
+
+// nextTradeID returns the next sequential trade id (starts at 1).
+func (s *state) nextTradeID() int32 { s.nextTradeId++; return s.nextTradeId }
 
 // Run simulates trading the provided signals chronologically.
 func (bm *BacktestModule) Run(signals []models.Signal) (*models.Backtest, error) {
@@ -180,6 +196,7 @@ func (bm *BacktestModule) openPosition(st *state, signal models.Signal, side mod
 	quantity := capitalToRisk / denom
 
 	order, err := models.NewMarketOrder(
+		st.nextOrderID(), st.nextTradeID(),
 		fillPrice, quantity,
 		side, bm.Parameters.CommissionPtc,
 		signal.Timestamp,
@@ -201,12 +218,7 @@ func (bm *BacktestModule) openPosition(st *state, signal models.Signal, side mod
 		st.cash += quantity*fillPrice - commission
 	}
 
-	st.open = &models.Position{
-		Id:         uuid.New(),
-		Side:       side,
-		EntryOrder: *order,
-		OpenedAt:   signal.Timestamp,
-	}
+	st.open = models.NewPosition(st.nextPositionID(), side, *order, signal.Timestamp)
 	return nil
 }
 
@@ -227,6 +239,7 @@ func (bm *BacktestModule) closePosition(st *state, signal models.Signal) error {
 	fillPrice := applyExitSlippage(signal.Price, pos.Side, bm.Parameters.Slippage)
 
 	exitOrder, err := models.NewMarketOrder(
+		st.nextOrderID(), st.nextTradeID(),
 		fillPrice, qty,
 		exitSide, commissionPtc,
 		signal.Timestamp,

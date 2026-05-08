@@ -5,12 +5,12 @@ import (
 	"time"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 )
 
 func TestNewTrade(t *testing.T) {
 	tests := []struct {
 		name       string
+		id         int32
 		side       models.OrderSide
 		quantity   float64
 		price      float64
@@ -19,6 +19,7 @@ func TestNewTrade(t *testing.T) {
 	}{
 		{
 			name:       "Valid buy trade",
+			id:         1,
 			side:       models.OrderSideBuy,
 			quantity:   100.0,
 			price:      50.25,
@@ -27,6 +28,7 @@ func TestNewTrade(t *testing.T) {
 		},
 		{
 			name:       "Valid sell trade",
+			id:         2,
 			side:       models.OrderSideSell,
 			quantity:   100.0,
 			price:      50.25,
@@ -37,12 +39,12 @@ func TestNewTrade(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			trade, err := models.NewTrade(tt.side, tt.quantity, tt.price, tt.commission, tt.createdAt)
+			trade, err := models.NewTrade(tt.id, tt.side, tt.quantity, tt.price, tt.commission, tt.createdAt)
 			if err != nil {
 				t.Fatalf("Expected no error, got %v", err)
 			}
-			if trade.Id == uuid.Nil {
-				t.Error("Expected trade ID to be set")
+			if trade.Id != tt.id {
+				t.Errorf("Expected Id %d, got %d", tt.id, trade.Id)
 			}
 			if trade.Side != tt.side {
 				t.Errorf("Expected side %v, got %v", tt.side, trade.Side)
@@ -65,7 +67,7 @@ func TestNewTrade(t *testing.T) {
 
 func TestTrade_GetTotalValue(t *testing.T) {
 	trade := &models.Trade{
-		Id:         uuid.New(),
+		Id:         1,
 		Side:       models.OrderSideBuy,
 		Quantity:   100.0,
 		Price:      50.25,
@@ -119,13 +121,13 @@ func TestTrade_IsSell(t *testing.T) {
 
 func TestTrade_String(t *testing.T) {
 	tr := &models.Trade{
-		Id:         uuid.MustParse("123e4567-e89b-12d3-a456-426614174000"),
+		Id:         42,
 		Side:       models.OrderSideBuy,
 		Quantity:   100,
 		Price:      50.25,
 		Commission: 2.50,
 	}
-	want := "Trade{Id: 123e4567-e89b-12d3-a456-426614174000, Side: buy, Quantity: 100, Price: 50.25, Commission: 2.5}"
+	want := "Trade{Id: 42, Side: buy, Quantity: 100, Price: 50.25, Commission: 2.5}"
 	if got := tr.String(); got != want {
 		t.Errorf("String() = %q, want %q", got, want)
 	}

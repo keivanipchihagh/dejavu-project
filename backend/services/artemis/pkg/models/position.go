@@ -3,8 +3,6 @@ package models
 import (
 	"fmt"
 	"time"
-
-	"github.com/google/uuid"
 )
 
 // Position represents the full lifecycle of a single trading position from
@@ -13,8 +11,9 @@ import (
 // between the two and consumers should branch on Side rather than re-deriving
 // it from EntryOrder.Side.
 type Position struct {
-	// Id is the unique identifier for this position.
-	Id uuid.UUID `json:"id"`
+	// Id is a per-backtest sequential int32 (1, 2, 3, ...). Stamped by the
+	// engine; unique within a backtest, not globally.
+	Id int32 `json:"id"`
 
 	// Side is the directional bias of the position: BUY = long, SELL = short.
 	Side OrderSide `json:"side"`
@@ -42,6 +41,18 @@ type Position struct {
 	ClosedAt *time.Time `json:"closed_at,omitempty"`
 }
 
+// NewPosition opens a new position with the given id, side, and entry
+// order. Returns an open position (ExitOrder=nil, ClosedAt=nil) — close it
+// via direct field assignment from the engine when the exit signal fires.
+func NewPosition(id int32, side OrderSide, entryOrder Order, openedAt time.Time) *Position {
+	return &Position{
+		Id:         id,
+		Side:       side,
+		EntryOrder: entryOrder,
+		OpenedAt:   openedAt,
+	}
+}
+
 // IsOpen returns true if the position has not been closed yet.
 func (p *Position) IsOpen() bool { return p.ClosedAt == nil }
 
@@ -63,12 +74,12 @@ func (p *Position) IsLoser() bool { return p.IsClosed() && p.PnL <= 0 }
 func (p *Position) String() string {
 	if p.IsOpen() {
 		return fmt.Sprintf(
-			"Position{Id: %s, Side: %s, EntryPrice: %g, Qty: %g, Status: open}",
+			"Position{Id: %d, Side: %s, EntryPrice: %g, Qty: %g, Status: open}",
 			p.Id, p.Side, p.EntryOrder.Price, p.EntryOrder.Quantity,
 		)
 	}
 	return fmt.Sprintf(
-		"Position{Id: %s, Side: %s, EntryPrice: %g, ExitPrice: %g, Qty: %g, PnL: %g (%.2f%%), Status: closed}",
+		"Position{Id: %d, Side: %s, EntryPrice: %g, ExitPrice: %g, Qty: %g, PnL: %g (%.2f%%), Status: closed}",
 		p.Id, p.Side, p.EntryOrder.Price, p.ExitOrder.Price, p.EntryOrder.Quantity, p.PnL, p.PnLPct,
 	)
 }
