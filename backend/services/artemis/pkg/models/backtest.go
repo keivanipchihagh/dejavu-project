@@ -1,9 +1,8 @@
 package models
 
 import (
+	"math/rand/v2"
 	"time"
-
-	"github.com/google/uuid"
 )
 
 // BacktestParameters holds the configuration used to run a backtest simulation.
@@ -56,7 +55,7 @@ type BacktestParameters struct {
 // Performance statistics are exposed as methods rather than a flat struct to
 // avoid redundancy — they are always derived from the recorded Positions and Cash.
 type Backtest struct {
-	Id           uuid.UUID          `json:"id"`
+	Id           int32              `json:"id"`
 	UserId       int32              `json:"user_id"`
 	Parameters   BacktestParameters `json:"backtest_parameters"`
 	Signals      []Signal           `json:"signals"`
@@ -71,7 +70,7 @@ type Backtest struct {
 // The initial cash balance is set to BacktestParameters.Capital.
 func NewBacktest(backtestParameters BacktestParameters) *Backtest {
 	return &Backtest{
-		Id:           uuid.New(),
+		Id:           rand.Int32(),
 		Signals:      make([]Signal, 0),
 		Orders:       make([]Order, 0),
 		Positions:    make([]Position, 0),

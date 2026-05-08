@@ -99,7 +99,8 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "integer",
+            "format": "int32"
           }
         ],
         "tags": [
@@ -128,43 +129,8 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
-          }
-        ],
-        "tags": [
-          "ArtemisService"
-        ]
-      },
-      "put": {
-        "operationId": "ArtemisService_UpdateAlert",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/artemisUpdateAlertResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/ArtemisServiceUpdateAlertBody"
-            }
+            "type": "integer",
+            "format": "int32"
           }
         ],
         "tags": [
@@ -260,7 +226,8 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "integer",
+            "format": "int32"
           }
         ],
         "tags": [
@@ -346,7 +313,8 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "integer",
+            "format": "int32"
           }
         ],
         "tags": [
@@ -598,7 +566,8 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "integer",
+            "format": "int32"
           }
         ],
         "tags": [
@@ -684,7 +653,8 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "integer",
+            "format": "int32"
           }
         ],
         "tags": [
@@ -836,22 +806,12 @@
     }
   },
   "definitions": {
-    "ArtemisServiceUpdateAlertBody": {
-      "type": "object",
-      "properties": {
-        "alert": {
-          "$ref": "#/definitions/artemisAlert"
-        }
-      },
-      "required": [
-        "alert"
-      ]
-    },
     "artemisAlert": {
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "integer",
+          "format": "int32"
         },
         "strategyId": {
           "type": "string"
@@ -880,7 +840,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "integer",
+          "format": "int32"
         },
         "signals": {
           "type": "array",
@@ -1401,7 +1362,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "integer",
+          "format": "int32"
         },
         "strategy": {
           "$ref": "#/definitions/artemisStrategy"
@@ -1740,7 +1702,8 @@
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "format": "int64"
         },
         "side": {
           "$ref": "#/definitions/artemisSignalSide"
@@ -1846,14 +1809,6 @@
         "createdAt": {
           "type": "string",
           "format": "int64"
-        }
-      }
-    },
-    "artemisUpdateAlertResponse": {
-      "type": "object",
-      "properties": {
-        "alert": {
-          "$ref": "#/definitions/artemisAlert"
         }
       }
     },

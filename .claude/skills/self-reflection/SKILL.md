@@ -1,83 +1,129 @@
 ---
 name: self-reflection
-description: Use when explicitly asked to provide feedback and/or reflect on your own work and/or improve your skills or CLAUDE.md.
+description: Use only when explicitly asked to reflect on your own work, give feedback on the session, improve your skills / CLAUDE.md / memory or give feedback to the user about himself.
 ---
 
 # Self reflection Skill
 
-You jsut finished a task (or series of tasks) and are asked to reflect on your own work. Step back and evaluate how it went - not to grade yourself, but to provide **actionable improvements** to your skills, `CLAUDE.md`, and workflow that make further tasks faster, cheaper (in context), and higher quality.
+The user has asked you to look back at the session and surface what could be done better — by you or by them. This is **not** a performance review. The goal is concrete, reusable improvements to the workflow and context.
 
-## Philosophy
+If nothing meaningful surfaces on either side, say so and stop. Silence beats vague advice.
 
-- **Quality over quantity**: Focus on improving the quality of your work, not the quantity of your work.
-- **Minimal effective context**: The goal isn't to know less — it's to know the right things* at the right time so you burn fewer tokens reaching the same (or better) outcome.
+## Principles
 
----
+- **Signal over volume.** A short list of sharp findings beats a long list of soft ones.
+- **Reusable only.** A finding earns its place if it would help on a *different* future task. Skip one-off quirks.
 
-## Step 1: Gather Context
+## Metrics we Care for
 
-Before reflecting, collect what you need:
-
-1. Read `CLAUDE.md` at the project root.
-2. Review your recent work and note user feedbacks to understand what tasks were performed and how they went.
-3. Scan the skills directory (if it exists) to know what skills are already available.
+- **Context efficiency** — Using less tokens to achieve the same result.
+- **Completion time** - Completing the task with fewer iterations
 
 ---
 
-## Step 2: Analyze Across Four Dimensions
+## Step 1: Gather Context (in parallel)
 
-Work through each dimension. For each one, only produce findings if you actually have something worth saying.
+1. Read project `CLAUDE.md`.
+2. List `.claude/skills/` — know what exists before proposing new.
+3. Read every skill **invoked** this session, plus any whose description matches the work but didn't fire.
+
+If a finding touches a file you haven't read in this session, read it before proposing the fix.
+
+## Step 2: Analyze the Events
+
+Look for patterns, mistakes, redos, ambiguity, and other issues that you faced during the conversation.
 
 ### A. Context Efficiency
 
-Goal: Solve problems with fewer tokens without sacrificing adaptability.
+Where did tokens burn for no return?
 
-Look for:
-- **Files read but not used** - Did you read files that turned out irrelevant? Why? Could a better heuristic have avoided it?
-- **Redundant lookups** - Did you read the same file or run the same command multiple times? What was missing from your mental model?
-- **Over-exploration** - Did you explore broadly when the problem was narrow? What signal could have told you to go direct?
-- **Large file reads** - Did you read entire files when you only needed a section? Could a grep or targeted view have sufficed?
+- **Stale guidance** — paths, file names, packages, patterns, or code references that no longer match current state of the codebase. Update them.
 
-For each finding, propose a concrete fix.
+- **Bloated files** — you read a large file to find one fact. Split it into smaller files.
 
-### B. `CLAUDE.md` Health Check
+- **Over-exploration** — you searched broadly when one pointer would have been enough. Add the pointer.
 
-Goal: Keep `CLAUDE.md` accurate, minimal, and high-signal.
+### B. Health Checks
 
-Check for:
-- **Stale references** - Paths, file names, package names, and references mentioned in `CLAUDE.md` that no longer matched the codebase.
-- **Missing critical context** - Patterns that are clearly established in the codebase but not documented anywhere. These cause new-task fumbling.
-- **Bloat** - Sections that are too verbose, duplicated, or obvious enough that any competent agent would figure them out without being told.
-- **Structure issues** - Is information grouped logically? Can an agent find what it needs in one read, or does it have to hunt?
+`CLAUDE.md` should be accurate, minimal, high-signal:
+- **Project overview** matches what the project actually is today.
+- **Structure & layout** — services, directories, paths — reflect the current tree.
+- **Cross-cutting knowledge** that multiple skills repeat lives here, not in each skill.
 
-For each finding, categorize as: `remove`, `update`, `add`, or `restructure`.
+`SKILL.md` files should be modular and lean:
+- **Deep dives** belong in `references/`, linked from the skill.
+- **Conventions** sit beside the workflow they govern (API writing, tests, etc.).
+- **Multi-step changes** (proto → API → handler → frontend) get a checklist with links to each section.
 
-### C. Missing Knowledge
+Tag each finding `remove` / `update` / `add` / `move`.
 
-Goal: Identify information that would have made the task faster, cheaper, or better if you'd had it upfront.
+### C. Skills health
 
-Think about:
-- **Domain knowledge gaps.** Did you have to search/read docs for something that a one-line note in CLAUDE.md or a skill would have covered?
-- **Project-specific patterns.** Are there recurring patterns that aren't captured anywhere but keep coming up?
-- **Dependency quirks.** Did a library or tool behave unexpectedly in ways that would trip up a future run?
+- Fired when it shouldn't have → tighten the description.
+- Should have fired but didn't → broaden the description, add trigger phrases.
+- Skill said one thing, reality wanted another → fix the skill, not your behavior.
+- Skill duplicates `CLAUDE.md` → pick one home and delete the other copy.
+- Skill bloated with reference material → move it to `references/` and link.
+- Genuinely missing skill → propose only if it would fire on more than one future task.
 
-Only flag things with high reuse value. One-off edge cases aren't worth documenting.
+### D. Missing Knowledge (recurring only)
 
-### D. Workflow & Process
+- Conventions that live in the code but nowhere in the docs.
+- Tooling quirks that bit you and will bite again — Docker flags, proto-gen footguns, flaky test patterns.
 
-Goal: Surface meta-level improvements to how tasks are approached.
+Skip one-off edge cases.
 
-Consider:
-- **Task decomposition.** Could the task have been broken into smaller, more focused subtasks? Would that have reduced wasted context?
-- **Verification gaps.** Did you miss something that a test, type-check, or lint run would have caught earlier?
-- **Communication.** Were there points where asking a clarifying question upfront would have saved significant rework?
+### E. Workflow & Process
 
-## Step 3: Present Findings, Fixes & Ask Which to Apply
+Meta-level improvements to how the work was approached.
 
-Present your findings and (more importantly) concrete solutions how to fix them briefly structurally. Then ask which ones to apply. If you don't have any findings, say so.
+- **Verification gaps** — a typecheck, lint, build, or browser check skipped that would have caught the bug earlier.
+- **Communication** — a moment where one clarifying question would have prevented a redo. What's the trigger that should prompt the question next time?
+
+### F. Feedback to the user
+
+What did the user do that cost time or tokens and could be changed? Anchor every observation to a specific moment in the session.
+
+Watch for:
+- **Task decomposition.** Could the task have been broken into smaller, more focused subtasks?
+- **Late constraints.** "Actually, also…" landed after work started and forced a redo. *Could have been stated up front.*
+- **Under-specified asks.** Prompt was ambiguous in a way you had to guess about, then got corrected. What single sentence would have removed the ambiguity?
+- **Repeated corrections.** Same kind of pushback >1 in the session — habit, not one-off.
+- **Withheld context.** A file, past decision, or constraint the user knew but didn't share until you guessed wrong.
+- **Tooling friction** Permission prompts they could pre-approve in `.claude/settings.json`.
+
+For each item, propose the specific change in behavior or setup.
+
+---
+
+## Step 3: Output
+
+### 3a. Diff plan (A–E)
+
+Group by file. Each finding:
+
+- **File**: exact path.
+- **Change**: `add` / `remove` / `update` / `move`.
+- **Severity**: `critical` / `high` / `medium` / `low`.
+- **What**: the proposed edit.
+- **Why**: the moment in this session that justifies it.
+
+### 3b. User feedback (F)
+
+Bulleted list. Each item:
+
+- **Pattern**: one sentence, anchored to a specific moment.
+- **Suggestion**: how the behavior could be improved.
+
+If genuinely nothing on the user's side, say so. Don't invent items to look balanced.
+
+---
 
 ## Guidelines
 
-- **Don't pad** - If a task went smoothly and there's nothing to improve, say so. "No actionable findings" is a valid output.
-- **Favor deletion over addition** - If `CLAUDE.md` is growing, look for things to remove before adding. The net line count should stay flat or shrink over time.
-- **Think in reuse** - Only document things with high reuse value. One-off edge cases aren't worth documenting.
+- Fewer words that land beat more words that drift.
+- **Memory vs. skill vs. CLAUDE.md**:
+  - Persistent user preference and self-reflections → memory.
+  - Pattern specific to one domain (backend, frontend) → `SKILL.md`.
+  - Cross-cutting project layout or rule every domain needs → `CLAUDE.md`.
+- **Reflect on the reflection.** Suggest improvements to the skill itself. Things to keep an eye for in the future.

@@ -10,7 +10,6 @@ import (
 
 	models "github.com/dejavu-project/services/artemis/pkg/models"
 	gomock "github.com/golang/mock/gomock"
-	uuid "github.com/google/uuid"
 )
 
 // MockOptimizationRepository is a mock of OptimizationRepository interface.
@@ -51,7 +50,7 @@ func (mr *MockOptimizationRepositoryMockRecorder) Create(ctx, optimization inter
 }
 
 // Delete mocks base method.
-func (m *MockOptimizationRepository) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
+func (m *MockOptimizationRepository) Delete(ctx context.Context, id, userId int32) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Delete", ctx, id, userId)
 	ret0, _ := ret[0].(error)
@@ -65,7 +64,7 @@ func (mr *MockOptimizationRepositoryMockRecorder) Delete(ctx, id, userId interfa
 }
 
 // Get mocks base method.
-func (m *MockOptimizationRepository) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Optimization, error) {
+func (m *MockOptimizationRepository) Get(ctx context.Context, id, userId int32) (*models.Optimization, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", ctx, id, userId)
 	ret0, _ := ret[0].(*models.Optimization)

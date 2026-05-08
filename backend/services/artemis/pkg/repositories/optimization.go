@@ -9,7 +9,6 @@ import (
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/sirupsen/logrus"
 )
@@ -24,8 +23,8 @@ type OptimizationRepositoryImpl struct {
 type OptimizationRepository interface {
 	Create(ctx context.Context, optimization models.Optimization) error
 	List(ctx context.Context, userId int32) ([]models.Optimization, error)
-	Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Optimization, error)
-	Delete(ctx context.Context, id uuid.UUID, userId int32) error
+	Get(ctx context.Context, id int32, userId int32) (*models.Optimization, error)
+	Delete(ctx context.Context, id int32, userId int32) error
 }
 
 var (
@@ -40,7 +39,7 @@ var (
 	optimizationTableName   = "optimizations"
 	optimizationTableSchema = `
 		CREATE TABLE IF NOT EXISTS optimizations (
-			id         UUID      PRIMARY KEY,
+			id         INTEGER   PRIMARY KEY,
 			user_id    INTEGER   NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 			strategy   JSONB,
 			backtests  JSONB,
@@ -81,7 +80,7 @@ func (r *OptimizationRepositoryImpl) List(ctx context.Context, userId int32) ([]
 	return optimizations, nil
 }
 
-func (r *OptimizationRepositoryImpl) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Optimization, error) {
+func (r *OptimizationRepositoryImpl) Get(ctx context.Context, id int32, userId int32) (*models.Optimization, error) {
 	var optimization models.Optimization
 	if err := r.repo.Get(ctx, postgres.Fields{
 		"id":      id,
@@ -95,6 +94,6 @@ func (r *OptimizationRepositoryImpl) Get(ctx context.Context, id uuid.UUID, user
 	return &optimization, nil
 }
 
-func (r *OptimizationRepositoryImpl) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
+func (r *OptimizationRepositoryImpl) Delete(ctx context.Context, id int32, userId int32) error {
 	return r.repo.Delete(ctx, postgres.Fields{"id": id, "user_id": userId})
 }

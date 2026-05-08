@@ -7,7 +7,6 @@ import (
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -43,11 +42,11 @@ func (h *Handler) ListOptimizations(ctx context.Context, userId int32) ([]models
 }
 
 // GetOptimization returns the user's optimization by id.
-func (h *Handler) GetOptimization(ctx context.Context, id uuid.UUID, userId int32) (*models.Optimization, error) {
+func (h *Handler) GetOptimization(ctx context.Context, id int32, userId int32) (*models.Optimization, error) {
 	return h.optimizationRepo.Get(ctx, id, userId)
 }
 
 // DeleteOptimization deletes the user's optimization by id.
-func (h *Handler) DeleteOptimization(ctx context.Context, id uuid.UUID, userId int32) error {
+func (h *Handler) DeleteOptimization(ctx context.Context, id int32, userId int32) error {
 	return h.optimizationRepo.Delete(ctx, id, userId)
 }

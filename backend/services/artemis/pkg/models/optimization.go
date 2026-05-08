@@ -3,12 +3,10 @@ package models
 import (
 	"fmt"
 	"time"
-
-	"github.com/google/uuid"
 )
 
 type Optimization struct {
-	Id        uuid.UUID  `json:"id"`
+	Id        int32      `json:"id"`
 	UserId    int32      `json:"user_id"`
 	Strategy  Strategy   `json:"strategy"`
 	Backtests []Backtest `json:"backtests"`
@@ -16,5 +14,5 @@ type Optimization struct {
 }
 
 func (o Optimization) String() string {
-	return fmt.Sprintf("Optimization{Id: %s, Strategy: %s, CreatedAt: %v}", o.Id, o.Strategy, o.CreatedAt)
+	return fmt.Sprintf("Optimization{Id: %d, Strategy: %s, CreatedAt: %v}", o.Id, o.Strategy, o.CreatedAt)
 }

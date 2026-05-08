@@ -261,7 +261,7 @@ message ListOptimizationsResponse {
 //-----------------------------------------------------------------------------
 
 message GetOptimizationRequest {
-    string id = 1 [(google.api.field_behavior) = REQUIRED];
+    int32 id = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
 message GetOptimizationResponse {
@@ -288,7 +288,7 @@ message RunOptimizationResponse {
 //-----------------------------------------------------------------------------
 
 message GetBacktestRequest {
-    string id = 1 [(google.api.field_behavior) = REQUIRED];
+    int32 id = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
 message GetBacktestResponse {
@@ -364,7 +364,7 @@ message CreateNewsletterRequest {
 }
 
 //-----------------------------------------------------------------------------
-// Messages: Auth
+// Messages: Register
 //-----------------------------------------------------------------------------
 
 message RegisterRequest {
@@ -373,6 +373,10 @@ message RegisterRequest {
     string email      = 3 [(google.api.field_behavior) = REQUIRED];
     string password   = 4 [(google.api.field_behavior) = REQUIRED];
 }
+
+//-----------------------------------------------------------------------------
+// Messages: Login
+//-----------------------------------------------------------------------------
 
 message LoginRequest {
     string email    = 1 [(google.api.field_behavior) = REQUIRED];
@@ -389,7 +393,7 @@ message LoginResponse {
 //-----------------------------------------------------------------------------
 
 message DeleteBacktestRequest {
-    string id = 1 [(google.api.field_behavior) = REQUIRED];
+    int32 id = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
 //-----------------------------------------------------------------------------
@@ -397,11 +401,11 @@ message DeleteBacktestRequest {
 //-----------------------------------------------------------------------------
 
 message DeleteOptimizationRequest {
-    string id = 1 [(google.api.field_behavior) = REQUIRED];
+    int32 id = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
 //-----------------------------------------------------------------------------
-// Messages: Alerts
+// Messages: CreateAlert
 //-----------------------------------------------------------------------------
 
 message CreateAlertRequest {
@@ -416,6 +420,10 @@ message CreateAlertResponse {
     Alert alert = 1;
 }
 
+//-----------------------------------------------------------------------------
+// Messages: ListAlerts
+//-----------------------------------------------------------------------------
+
 message ListAlertsRequest {
     optional bool active = 1;
 }
@@ -424,14 +432,22 @@ message ListAlertsResponse {
     repeated Alert alerts = 1;
 }
 
+//-----------------------------------------------------------------------------
+// Messages: GetAlert
+//-----------------------------------------------------------------------------
+
 message GetAlertRequest {
-    string id = 1 [(google.api.field_behavior) = REQUIRED];
+    int32 id = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
 message GetAlertResponse {
     Alert alert = 1;
 }
 
+//-----------------------------------------------------------------------------
+// Messages: DeleteAlert
+//-----------------------------------------------------------------------------
+
 message DeleteAlertRequest {
-    string id = 1 [(google.api.field_behavior) = REQUIRED];
+    int32 id = 1 [(google.api.field_behavior) = REQUIRED];
 }

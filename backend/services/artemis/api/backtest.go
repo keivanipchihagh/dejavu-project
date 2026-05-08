@@ -2,13 +2,13 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/dejavu-project/pkg/jwt"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -122,7 +122,7 @@ func backtestModelToProto(backtest *models.Backtest) *pb.Backtest {
 	metrics := backtest.Metrics()
 
 	return &pb.Backtest{
-		Id:                 backtest.Id.String(),
+		Id:                 backtest.Id,
 		Signals:            signalModelsToProto(backtest.Signals),
 		Candlesticks:       candlesticks,
 		BacktestParameters: backtestParametersModelToProto(backtest.Parameters),
@@ -162,18 +162,13 @@ func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*
 // GetBacktest returns a backtest belonging to the authenticated user.
 func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*pb.GetBacktestResponse, error) {
 	userId, _ := jwt.GetUserIdFromContext(ctx)
-	id, err := uuid.Parse(req.Id)
-	if err != nil {
-		return nil, pkg.ErrBacktestInvalidId
-	}
-
-	key := s.userCacheKey(userId, "backtest", req.Id)
+	key := s.userCacheKey(userId, "backtest", fmt.Sprint(req.Id))
 	var resp pb.GetBacktestResponse
 	if s.cacheGet(ctx, key, &resp) {
 		return &resp, nil
 	}
 
-	backtest, err := s.handler.GetBacktest(ctx, id, userId)
+	backtest, err := s.handler.GetBacktest(ctx, req.Id, userId)
 	if err != nil {
 		s.logger.WithField("error", err).Error("backtest get failed")
 		return nil, pkg.InternalError
@@ -187,15 +182,11 @@ func (s *Server) GetBacktest(ctx context.Context, req *pb.GetBacktestRequest) (*
 // DeleteBacktest deletes a backtest belonging to the authenticated user.
 func (s *Server) DeleteBacktest(ctx context.Context, req *pb.DeleteBacktestRequest) (*emptypb.Empty, error) {
 	userId, _ := jwt.GetUserIdFromContext(ctx)
-	id, err := uuid.Parse(req.Id)
-	if err != nil {
-		return nil, pkg.ErrBacktestInvalidId
-	}
-	if err := s.handler.DeleteBacktest(ctx, id, userId); err != nil {
+	if err := s.handler.DeleteBacktest(ctx, req.Id, userId); err != nil {
 		s.logger.WithField("error", err).Error("backtest delete failed")
 		return nil, pkg.InternalError
 	}
-	s.cacheDelete(ctx, s.userCacheKey(userId, "backtest", req.Id))
+	s.cacheDelete(ctx, s.userCacheKey(userId, "backtest", fmt.Sprint(req.Id)))
 	s.cacheDelete(ctx, s.userCacheKey(userId, "backtests"))
 	return &emptypb.Empty{}, nil
 }

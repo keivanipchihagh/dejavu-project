@@ -2,10 +2,10 @@ package handler
 
 import (
 	"context"
+	"math/rand/v2"
 
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 )
 
 // CreateAlert creates a new alert under the given user.
@@ -31,7 +31,7 @@ func (h *Handler) CreateAlert(ctx context.Context, userId int32, alert models.Al
 		return nil, pkg.ErrTimeframeNotFound
 	}
 
-	alert.Id = uuid.New()
+	alert.Id = rand.Int32()
 	alert.UserId = userId
 	if err := h.alertRepo.Create(ctx, alert); err != nil {
 		h.logger.WithError(err).Error("failed to create alert")
@@ -51,7 +51,7 @@ func (h *Handler) ListAlerts(ctx context.Context, userId int32, active *bool) ([
 }
 
 // GetAlert returns the user's alert by id.
-func (h *Handler) GetAlert(ctx context.Context, id uuid.UUID, userId int32) (*models.Alert, error) {
+func (h *Handler) GetAlert(ctx context.Context, id int32, userId int32) (*models.Alert, error) {
 	alert, err := h.alertRepo.Get(ctx, id, userId)
 	if err != nil {
 		h.logger.WithError(err).Error("failed to get alert")
@@ -61,7 +61,7 @@ func (h *Handler) GetAlert(ctx context.Context, id uuid.UUID, userId int32) (*mo
 }
 
 // DeleteAlert deletes the user's alert by id.
-func (h *Handler) DeleteAlert(ctx context.Context, id uuid.UUID, userId int32) error {
+func (h *Handler) DeleteAlert(ctx context.Context, id int32, userId int32) error {
 	if err := h.alertRepo.Delete(ctx, id, userId); err != nil {
 		h.logger.WithError(err).Error("failed to delete alert")
 		return err

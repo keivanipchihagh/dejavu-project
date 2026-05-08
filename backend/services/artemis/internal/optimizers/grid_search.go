@@ -6,7 +6,8 @@ import (
 	"github.com/dejavu-project/services/artemis/internal/backtest"
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
+	"math/rand/v2"
+
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -45,7 +46,7 @@ func (o *GridSearch) Run(runner strategies.Runner, parametersGrid []*structpb.St
 	}
 
 	return &models.Optimization{
-		Id:        uuid.New(),
+		Id:        rand.Int32(),
 		Backtests: backtests,
 		CreatedAt: time.Now().UTC(),
 	}, nil

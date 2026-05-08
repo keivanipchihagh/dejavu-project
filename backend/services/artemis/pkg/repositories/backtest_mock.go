@@ -10,7 +10,6 @@ import (
 
 	models "github.com/dejavu-project/services/artemis/pkg/models"
 	gomock "github.com/golang/mock/gomock"
-	uuid "github.com/google/uuid"
 )
 
 // MockBacktestRepository is a mock of BacktestRepository interface.
@@ -51,7 +50,7 @@ func (mr *MockBacktestRepositoryMockRecorder) Create(ctx, backtest interface{}) 
 }
 
 // Delete mocks base method.
-func (m *MockBacktestRepository) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
+func (m *MockBacktestRepository) Delete(ctx context.Context, id, userId int32) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Delete", ctx, id, userId)
 	ret0, _ := ret[0].(error)
@@ -65,7 +64,7 @@ func (mr *MockBacktestRepositoryMockRecorder) Delete(ctx, id, userId interface{}
 }
 
 // Get mocks base method.
-func (m *MockBacktestRepository) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Backtest, error) {
+func (m *MockBacktestRepository) Get(ctx context.Context, id, userId int32) (*models.Backtest, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", ctx, id, userId)
 	ret0, _ := ret[0].(*models.Backtest)

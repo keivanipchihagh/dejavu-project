@@ -43,7 +43,6 @@ const (
 	ArtemisService_CreateAlert_FullMethodName        = "/artemis.ArtemisService/CreateAlert"
 	ArtemisService_ListAlerts_FullMethodName         = "/artemis.ArtemisService/ListAlerts"
 	ArtemisService_GetAlert_FullMethodName           = "/artemis.ArtemisService/GetAlert"
-	ArtemisService_UpdateAlert_FullMethodName        = "/artemis.ArtemisService/UpdateAlert"
 	ArtemisService_DeleteAlert_FullMethodName        = "/artemis.ArtemisService/DeleteAlert"
 	ArtemisService_CreateWishlist_FullMethodName     = "/artemis.ArtemisService/CreateWishlist"
 	ArtemisService_CreateNewsletter_FullMethodName   = "/artemis.ArtemisService/CreateNewsletter"
@@ -86,7 +85,6 @@ type ArtemisServiceClient interface {
 	CreateAlert(ctx context.Context, in *CreateAlertRequest, opts ...grpc.CallOption) (*CreateAlertResponse, error)
 	ListAlerts(ctx context.Context, in *ListAlertsRequest, opts ...grpc.CallOption) (*ListAlertsResponse, error)
 	GetAlert(ctx context.Context, in *GetAlertRequest, opts ...grpc.CallOption) (*GetAlertResponse, error)
-	UpdateAlert(ctx context.Context, in *UpdateAlertRequest, opts ...grpc.CallOption) (*UpdateAlertResponse, error)
 	DeleteAlert(ctx context.Context, in *DeleteAlertRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Wishlist
 	CreateWishlist(ctx context.Context, in *CreateWishlistRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
@@ -317,16 +315,6 @@ func (c *artemisServiceClient) GetAlert(ctx context.Context, in *GetAlertRequest
 	return out, nil
 }
 
-func (c *artemisServiceClient) UpdateAlert(ctx context.Context, in *UpdateAlertRequest, opts ...grpc.CallOption) (*UpdateAlertResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAlertResponse)
-	err := c.cc.Invoke(ctx, ArtemisService_UpdateAlert_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *artemisServiceClient) DeleteAlert(ctx context.Context, in *DeleteAlertRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
@@ -421,7 +409,6 @@ type ArtemisServiceServer interface {
 	CreateAlert(context.Context, *CreateAlertRequest) (*CreateAlertResponse, error)
 	ListAlerts(context.Context, *ListAlertsRequest) (*ListAlertsResponse, error)
 	GetAlert(context.Context, *GetAlertRequest) (*GetAlertResponse, error)
-	UpdateAlert(context.Context, *UpdateAlertRequest) (*UpdateAlertResponse, error)
 	DeleteAlert(context.Context, *DeleteAlertRequest) (*emptypb.Empty, error)
 	// Wishlist
 	CreateWishlist(context.Context, *CreateWishlistRequest) (*emptypb.Empty, error)
@@ -501,9 +488,6 @@ func (UnimplementedArtemisServiceServer) ListAlerts(context.Context, *ListAlerts
 }
 func (UnimplementedArtemisServiceServer) GetAlert(context.Context, *GetAlertRequest) (*GetAlertResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAlert not implemented")
-}
-func (UnimplementedArtemisServiceServer) UpdateAlert(context.Context, *UpdateAlertRequest) (*UpdateAlertResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method UpdateAlert not implemented")
 }
 func (UnimplementedArtemisServiceServer) DeleteAlert(context.Context, *DeleteAlertRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteAlert not implemented")
@@ -914,24 +898,6 @@ func _ArtemisService_GetAlert_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ArtemisService_UpdateAlert_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAlertRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ArtemisServiceServer).UpdateAlert(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ArtemisService_UpdateAlert_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ArtemisServiceServer).UpdateAlert(ctx, req.(*UpdateAlertRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _ArtemisService_DeleteAlert_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteAlertRequest)
 	if err := dec(in); err != nil {
@@ -1130,10 +1096,6 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetAlert",
 			Handler:    _ArtemisService_GetAlert_Handler,
-		},
-		{
-			MethodName: "UpdateAlert",
-			Handler:    _ArtemisService_UpdateAlert_Handler,
 		},
 		{
 			MethodName: "DeleteAlert",

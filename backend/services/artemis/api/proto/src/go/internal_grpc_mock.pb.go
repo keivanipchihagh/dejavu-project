@@ -576,26 +576,6 @@ func (mr *MockArtemisServiceClientMockRecorder) RunStrategy(ctx, in interface{},
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunStrategy", reflect.TypeOf((*MockArtemisServiceClient)(nil).RunStrategy), varargs...)
 }
 
-// UpdateAlert mocks base method.
-func (m *MockArtemisServiceClient) UpdateAlert(ctx context.Context, in *UpdateAlertRequest, opts ...grpc.CallOption) (*UpdateAlertResponse, error) {
-	m.ctrl.T.Helper()
-	varargs := []interface{}{ctx, in}
-	for _, a := range opts {
-		varargs = append(varargs, a)
-	}
-	ret := m.ctrl.Call(m, "UpdateAlert", varargs...)
-	ret0, _ := ret[0].(*UpdateAlertResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// UpdateAlert indicates an expected call of UpdateAlert.
-func (mr *MockArtemisServiceClientMockRecorder) UpdateAlert(ctx, in interface{}, opts ...interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	varargs := append([]interface{}{ctx, in}, opts...)
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAlert", reflect.TypeOf((*MockArtemisServiceClient)(nil).UpdateAlert), varargs...)
-}
-
 // MockArtemisServiceServer is a mock of ArtemisServiceServer interface.
 type MockArtemisServiceServer struct {
 	ctrl     *gomock.Controller
@@ -1022,21 +1002,6 @@ func (m *MockArtemisServiceServer) RunStrategy(arg0 context.Context, arg1 *RunSt
 func (mr *MockArtemisServiceServerMockRecorder) RunStrategy(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunStrategy", reflect.TypeOf((*MockArtemisServiceServer)(nil).RunStrategy), arg0, arg1)
-}
-
-// UpdateAlert mocks base method.
-func (m *MockArtemisServiceServer) UpdateAlert(arg0 context.Context, arg1 *UpdateAlertRequest) (*UpdateAlertResponse, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "UpdateAlert", arg0, arg1)
-	ret0, _ := ret[0].(*UpdateAlertResponse)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// UpdateAlert indicates an expected call of UpdateAlert.
-func (mr *MockArtemisServiceServerMockRecorder) UpdateAlert(arg0, arg1 interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateAlert", reflect.TypeOf((*MockArtemisServiceServer)(nil).UpdateAlert), arg0, arg1)
 }
 
 // mustEmbedUnimplementedArtemisServiceServer mocks base method.

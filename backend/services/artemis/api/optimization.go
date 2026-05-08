@@ -2,13 +2,13 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/dejavu-project/pkg/jwt"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -22,7 +22,7 @@ func optimizationModelToProto(optimization *models.Optimization) *pb.Optimizatio
 		backtests = append(backtests, backtestModelToProto(&backtest))
 	}
 	return &pb.Optimization{
-		Id:        optimization.Id.String(),
+		Id:        optimization.Id,
 		Strategy:  strategyModelToProto(&optimization.Strategy),
 		Backtests: backtests,
 		CreatedAt: optimization.CreatedAt.Unix(),
@@ -79,17 +79,11 @@ func (s *Server) ListOptimizations(ctx context.Context, req *emptypb.Empty) (*pb
 // DeleteOptimization deletes the user's optimization by id.
 func (s *Server) DeleteOptimization(ctx context.Context, req *pb.DeleteOptimizationRequest) (*emptypb.Empty, error) {
 	userId, _ := jwt.GetUserIdFromContext(ctx)
-	id, err := uuid.Parse(req.Id)
-	if err != nil {
-		return nil, pkg.ErrOptimizationInvalidId
-	}
-
-	if err := s.handler.DeleteOptimization(ctx, id, userId); err != nil {
+	if err := s.handler.DeleteOptimization(ctx, req.Id, userId); err != nil {
 		s.logger.WithField("error", err).Error("optimization delete failed")
 		return nil, pkg.InternalError
 	}
-
-	s.cacheDelete(ctx, s.userCacheKey(userId, "optimization", req.Id))
+	s.cacheDelete(ctx, s.userCacheKey(userId, "optimization", fmt.Sprint(req.Id)))
 	s.cacheDelete(ctx, s.userCacheKey(userId, "optimizations"))
 	return &emptypb.Empty{}, nil
 }
@@ -97,18 +91,13 @@ func (s *Server) DeleteOptimization(ctx context.Context, req *pb.DeleteOptimizat
 // GetOptimization returns the user's optimization by id.
 func (s *Server) GetOptimization(ctx context.Context, req *pb.GetOptimizationRequest) (*pb.GetOptimizationResponse, error) {
 	userId, _ := jwt.GetUserIdFromContext(ctx)
-	id, err := uuid.Parse(req.Id)
-	if err != nil {
-		return nil, pkg.ErrOptimizationInvalidId
-	}
-
-	key := s.userCacheKey(userId, "optimization", req.Id)
+	key := s.userCacheKey(userId, "optimization", fmt.Sprint(req.Id))
 	var resp pb.GetOptimizationResponse
 	if s.cacheGet(ctx, key, &resp) {
 		return &resp, nil
 	}
 
-	optimization, err := s.handler.GetOptimization(ctx, id, userId)
+	optimization, err := s.handler.GetOptimization(ctx, req.Id, userId)
 	if err != nil {
 		s.logger.WithField("error", err).Error("optimization get failed")
 		return nil, pkg.InternalError

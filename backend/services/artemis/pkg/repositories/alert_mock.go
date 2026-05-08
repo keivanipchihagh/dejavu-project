@@ -10,7 +10,6 @@ import (
 
 	models "github.com/dejavu-project/services/artemis/pkg/models"
 	gomock "github.com/golang/mock/gomock"
-	uuid "github.com/google/uuid"
 )
 
 // MockAlertRepository is a mock of AlertRepository interface.
@@ -51,7 +50,7 @@ func (mr *MockAlertRepositoryMockRecorder) Create(ctx, alert interface{}) *gomoc
 }
 
 // Delete mocks base method.
-func (m *MockAlertRepository) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
+func (m *MockAlertRepository) Delete(ctx context.Context, id, userId int32) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Delete", ctx, id, userId)
 	ret0, _ := ret[0].(error)
@@ -65,7 +64,7 @@ func (mr *MockAlertRepositoryMockRecorder) Delete(ctx, id, userId interface{}) *
 }
 
 // Get mocks base method.
-func (m *MockAlertRepository) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Alert, error) {
+func (m *MockAlertRepository) Get(ctx context.Context, id, userId int32) (*models.Alert, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Get", ctx, id, userId)
 	ret0, _ := ret[0].(*models.Alert)
@@ -92,18 +91,4 @@ func (m *MockAlertRepository) List(ctx context.Context, userId int32, active *bo
 func (mr *MockAlertRepositoryMockRecorder) List(ctx, userId, active interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockAlertRepository)(nil).List), ctx, userId, active)
-}
-
-// Update mocks base method.
-func (m *MockAlertRepository) Update(ctx context.Context, alert models.Alert) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Update", ctx, alert)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// Update indicates an expected call of Update.
-func (mr *MockAlertRepositoryMockRecorder) Update(ctx, alert interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Update", reflect.TypeOf((*MockAlertRepository)(nil).Update), ctx, alert)
 }

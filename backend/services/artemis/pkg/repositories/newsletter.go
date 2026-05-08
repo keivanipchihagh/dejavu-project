@@ -29,7 +29,7 @@ var (
 	newsletterTableName   = "newsletters"
 	newsletterTableSchema = `
 		CREATE TABLE IF NOT EXISTS newsletters (
-			id         UUID         PRIMARY KEY,
+			id         INTEGER      PRIMARY KEY,
 			email      VARCHAR(255) NOT NULL UNIQUE,
 			created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);

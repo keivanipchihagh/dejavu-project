@@ -10,22 +10,20 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/golang/mock/gomock"
-	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-func getMockBacktest(id uuid.UUID) *models.Backtest {
+func getMockBacktest(id int32) *models.Backtest {
 	return &models.Backtest{Id: id}
 }
 
 func getMockBacktests() []models.Backtest {
-	id, _ := uuid.NewUUID()
 	return []models.Backtest{
-		*getMockBacktest(id),
-		*getMockBacktest(id),
-		*getMockBacktest(id),
+		*getMockBacktest(1),
+		*getMockBacktest(2),
+		*getMockBacktest(3),
 	}
 }
 
@@ -38,7 +36,7 @@ func TestGetBacktest(t *testing.T) {
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
-		testID := uuid.New()
+		var testID int32 = 123
 		mockBacktest := getMockBacktest(testID)
 
 		ts.backtestRepo.EXPECT().Get(ctx, testID, testUserId).Return(mockBacktest, nil).Times(1)
@@ -119,7 +117,7 @@ func TestRunBacktest(t *testing.T) {
 		require.NotNil(t, bt)
 
 		assert.Equal(t, testUserId, bt.UserId, "userId must be stamped on the persisted backtest")
-		assert.NotEqual(t, uuid.Nil, bt.Id, "backtest must have a generated id")
+		assert.NotZero(t, bt.Id, "backtest must have a generated id")
 		assert.Equal(t, btParams.Capital, bt.Parameters.Capital)
 		assert.Equal(t, "rsi", bt.Parameters.Strategy.Id, "handler must inject the resolved strategy")
 		assert.Equal(t, captured.Id, bt.Id, "returned backtest must equal the persisted one")

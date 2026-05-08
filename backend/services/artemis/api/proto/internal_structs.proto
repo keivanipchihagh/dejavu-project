@@ -64,7 +64,7 @@ message Trade {
 }
 
 message Signal {
-    string id        = 1;
+    int64 id         = 1;
     SignalSide side  = 2;
     int64 timestamp  = 3;
 }
@@ -108,7 +108,7 @@ message Position {
 }
 
 message Backtest {
-    string id                              = 1;
+    int32 id                               = 1;
     repeated Signal signals                = 2;
     repeated Candlestick candlesticks      = 3;
     BacktestParameters backtest_parameters = 4;
@@ -139,7 +139,7 @@ message Strategy {
 }
 
 message Optimization {
-    string id                   = 1;
+    int32 id                    = 1;
     Strategy strategy           = 2;
     repeated Backtest backtests = 3;
     int64 created_at            = 4;
@@ -212,13 +212,13 @@ message BacktestParameters {
 }
 
 message Wishlist {
-    string id         = 1;
+    int32 id          = 1;
     string email      = 2;
     int64  created_at = 3;
 }
 
 message Newsletter {
-    string id         = 1;
+    int32 id          = 1;
     string email      = 2;
     int64  created_at = 3;
 }
@@ -232,7 +232,7 @@ message User {
 }
 
 message Alert {
-    string id           = 1;
+    int32 id            = 1;
     string strategy_id  = 2;
     int32  broker_id    = 3;
     int32  market_id    = 4;

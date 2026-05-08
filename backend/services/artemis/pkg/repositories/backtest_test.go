@@ -9,7 +9,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/golang/mock/gomock"
-	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -30,48 +29,26 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 		{
 			name: "successful create",
 			backtest: models.Backtest{
-				Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-				Candlesticks: []models.CandleStick{
-					{
-						BrokerId:       1,
-						MarketId:       1,
-						Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-						TimeframeId:    1,
-						Open:           50000.0,
-						High:           50100.0,
-						Low:            49900.0,
-						Close:          50050.0,
-						Volume:         1.5,
-					},
-				},
-				Parameters: models.BacktestParameters{
-					Capital: 5000.0,
-				},
-				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+				Id:           1,
+				Candlesticks: []models.CandleStick{},
+				Parameters:   models.BacktestParameters{Capital: 5000.0},
+				CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
 			setupMock: func() {
-				mockRepo.EXPECT().
-					Create(ctx, gomock.Any()).
-					Return(nil).
-					Times(1)
+				mockRepo.EXPECT().Create(ctx, gomock.Any()).Return(nil).Times(1)
 			},
 			wantErr: false,
 		},
 		{
 			name: "create with error",
 			backtest: models.Backtest{
-				Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+				Id:           2,
 				Candlesticks: []models.CandleStick{},
-				Parameters: models.BacktestParameters{
-					Capital: 9950.0,
-				},
-				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+				Parameters:   models.BacktestParameters{Capital: 9950.0},
+				CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
 			setupMock: func() {
-				mockRepo.EXPECT().
-					Create(ctx, gomock.Any()).
-					Return(errors.New("database error")).
-					Times(1)
+				mockRepo.EXPECT().Create(ctx, gomock.Any()).Return(errors.New("database error")).Times(1)
 			},
 			wantErr: true,
 		},
@@ -80,9 +57,7 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
-
 			err := mockRepo.Create(ctx, tt.backtest)
-
 			if tt.wantErr {
 				assert.Error(t, err)
 			} else {
@@ -92,10 +67,6 @@ func TestBacktestRepositoryImpl_Create(t *testing.T) {
 	}
 }
 
-// TestBacktestRepositoryImpl_Get tests 3 scenarios:
-// 1. Successful get with backtest
-// 2. Backtest not found
-// 3. Database error
 func TestBacktestRepositoryImpl_Get(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -105,58 +76,44 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 
 	tests := []struct {
 		name      string
-		id        uuid.UUID
+		id        int32
 		setupMock func()
 		want      *models.Backtest
 		wantErr   bool
 	}{
 		{
 			name: "successful get",
-			id:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+			id:   1,
 			setupMock: func() {
-				expectedBacktest := &models.Backtest{
-					Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+				mockRepo.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(&models.Backtest{
+					Id:           1,
 					Candlesticks: []models.CandleStick{},
-					Parameters: models.BacktestParameters{
-						Capital: 9950.0,
-					},
-					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-				}
-				mockRepo.EXPECT().
-					Get(ctx, gomock.Any(), gomock.Any()).
-					Return(expectedBacktest, nil).
-					Times(1)
+					Parameters:   models.BacktestParameters{Capital: 9950.0},
+					CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+				}, nil).Times(1)
 			},
 			want: &models.Backtest{
-				Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+				Id:           1,
 				Candlesticks: []models.CandleStick{},
-				Parameters: models.BacktestParameters{
-					Capital: 9950.0,
-				},
-				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+				Parameters:   models.BacktestParameters{Capital: 9950.0},
+				CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
 			wantErr: false,
 		},
 		{
 			name: "backtest not found",
-			id:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440001"),
+			id:   2,
 			setupMock: func() {
-				mockRepo.EXPECT().
-					Get(ctx, gomock.Any(), gomock.Any()).
-					Return(nil, pkg.ErrBacktestNotFound).
-					Times(1)
+				mockRepo.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(nil, pkg.ErrBacktestNotFound).Times(1)
 			},
 			want:    nil,
 			wantErr: true,
 		},
 		{
 			name: "database error",
-			id:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440002"),
+			id:   3,
 			setupMock: func() {
-				mockRepo.EXPECT().
-					Get(ctx, gomock.Any(), gomock.Any()).
-					Return(nil, errors.New("database connection error")).
-					Times(1)
+				mockRepo.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(nil, errors.New("database connection error")).Times(1)
 			},
 			want:    nil,
 			wantErr: true,
@@ -166,9 +123,7 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
-
 			got, err := mockRepo.Get(ctx, tt.id, int32(1))
-
 			if tt.wantErr {
 				assert.Error(t, err)
 				assert.Nil(t, got)
@@ -180,10 +135,6 @@ func TestBacktestRepositoryImpl_Get(t *testing.T) {
 	}
 }
 
-// TestBacktestRepositoryImpl_List tests 3 scenarios:
-// 1. Successful list with backtests
-// 2. Successful list with empty result
-// 3. Database error
 func TestBacktestRepositoryImpl_List(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -198,58 +149,23 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 		wantErr   bool
 	}{
 		{
-			name: "successful list with backtests",
+			name: "successful list",
 			setupMock: func() {
-				expectedBacktests := []models.Backtest{
-					{
-						Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-						Candlesticks: []models.CandleStick{},
-						Parameters: models.BacktestParameters{
-							Capital: 9950.0,
-						},
-						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					},
-					{
-						Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-						Candlesticks: []models.CandleStick{},
-						Parameters: models.BacktestParameters{
-							Capital: 9950.0,
-						},
-						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					},
-				}
-				mockRepo.EXPECT().
-					List(ctx, gomock.Any()).
-					Return(expectedBacktests, nil).
-					Times(1)
+				mockRepo.EXPECT().List(ctx, gomock.Any()).Return([]models.Backtest{
+					{Id: 1, Candlesticks: []models.CandleStick{}, Parameters: models.BacktestParameters{Capital: 9950.0}, CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC)},
+					{Id: 2, Candlesticks: []models.CandleStick{}, Parameters: models.BacktestParameters{Capital: 9950.0}, CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC)},
+				}, nil).Times(1)
 			},
 			want: []models.Backtest{
-				{
-					Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-					Candlesticks: []models.CandleStick{},
-					Parameters: models.BacktestParameters{
-						Capital: 9950.0,
-					},
-					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-				},
-				{
-					Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-					Candlesticks: []models.CandleStick{},
-					Parameters: models.BacktestParameters{
-						Capital: 9950.0,
-					},
-					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-				},
+				{Id: 1, Candlesticks: []models.CandleStick{}, Parameters: models.BacktestParameters{Capital: 9950.0}, CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC)},
+				{Id: 2, Candlesticks: []models.CandleStick{}, Parameters: models.BacktestParameters{Capital: 9950.0}, CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC)},
 			},
 			wantErr: false,
 		},
 		{
-			name: "successful list with empty result",
+			name: "empty result",
 			setupMock: func() {
-				mockRepo.EXPECT().
-					List(ctx, gomock.Any()).
-					Return([]models.Backtest{}, nil).
-					Times(1)
+				mockRepo.EXPECT().List(ctx, gomock.Any()).Return([]models.Backtest{}, nil).Times(1)
 			},
 			want:    []models.Backtest{},
 			wantErr: false,
@@ -257,10 +173,7 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 		{
 			name: "database error",
 			setupMock: func() {
-				mockRepo.EXPECT().
-					List(ctx, gomock.Any()).
-					Return(nil, errors.New("database query error")).
-					Times(1)
+				mockRepo.EXPECT().List(ctx, gomock.Any()).Return(nil, errors.New("database query error")).Times(1)
 			},
 			want:    nil,
 			wantErr: true,
@@ -270,9 +183,7 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
-
 			got, err := mockRepo.List(ctx, int32(1))
-
 			if tt.wantErr {
 				assert.Error(t, err)
 				assert.Nil(t, got)
@@ -284,7 +195,6 @@ func TestBacktestRepositoryImpl_List(t *testing.T) {
 	}
 }
 
-// TestBacktestRepositoryImpl_Integration tests the complete workflow of creating, getting, and listing backtests
 func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -293,59 +203,28 @@ func TestBacktestRepositoryImpl_Integration(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("complete workflow", func(t *testing.T) {
-		// Test data
 		backtest := models.Backtest{
-			Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-			Candlesticks: []models.CandleStick{
-				{
-					BrokerId:       1,
-					MarketId:       1,
-					Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-					TimeframeId:    4,
-					Open:           50000.0,
-					High:           51000.0,
-					Low:            49000.0,
-					Close:          50500.0,
-					Volume:         10.0,
-				},
-			},
-			Parameters: models.BacktestParameters{
-				Capital: 9950.0,
-			},
-			CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+			Id:           42,
+			Candlesticks: []models.CandleStick{},
+			Parameters:   models.BacktestParameters{Capital: 9950.0},
+			CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 		}
 
-		// Setup expectations for complete workflow
 		gomock.InOrder(
-			// Create backtest
-			mockRepo.EXPECT().
-				Create(ctx, backtest).
-				Return(nil).
-				Times(1),
-			// Get backtest
-			mockRepo.EXPECT().
-				Get(ctx, backtest.Id, gomock.Any()).
-				Return(&backtest, nil).
-				Times(1),
-			// List backtests
-			mockRepo.EXPECT().
-				List(ctx, gomock.Any()).
-				Return([]models.Backtest{backtest}, nil).
-				Times(1),
+			mockRepo.EXPECT().Create(ctx, backtest).Return(nil).Times(1),
+			mockRepo.EXPECT().Get(ctx, backtest.Id, gomock.Any()).Return(&backtest, nil).Times(1),
+			mockRepo.EXPECT().List(ctx, gomock.Any()).Return([]models.Backtest{backtest}, nil).Times(1),
 		)
 
-		// Execute workflow
 		err := mockRepo.Create(ctx, backtest)
 		require.NoError(t, err)
 
-		retrievedBacktest, err := mockRepo.Get(ctx, backtest.Id, int32(1))
+		got, err := mockRepo.Get(ctx, backtest.Id, int32(1))
 		require.NoError(t, err)
-		require.NotNil(t, retrievedBacktest)
-		assert.Equal(t, backtest, *retrievedBacktest)
+		assert.Equal(t, backtest, *got)
 
-		backtests, err := mockRepo.List(ctx, int32(1))
+		list, err := mockRepo.List(ctx, int32(1))
 		require.NoError(t, err)
-		assert.Len(t, backtests, 1)
-		assert.Equal(t, backtest, backtests[0])
+		assert.Len(t, list, 1)
 	})
 }

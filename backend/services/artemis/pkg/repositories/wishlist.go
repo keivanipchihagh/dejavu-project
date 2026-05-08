@@ -29,7 +29,7 @@ var (
 	wishlistTableName   = "wishlists"
 	wishlistTableSchema = `
 		CREATE TABLE IF NOT EXISTS wishlists (
-			id         UUID         PRIMARY KEY,
+			id         INTEGER      PRIMARY KEY,
 			email      VARCHAR(255) NOT NULL UNIQUE,
 			created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);

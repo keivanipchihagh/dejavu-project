@@ -4,21 +4,19 @@ import (
 	"testing"
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func getMockOptimization(id uuid.UUID) *models.Optimization {
+func getMockOptimization(id int32) *models.Optimization {
 	return &models.Optimization{Id: id}
 }
 
 func getMockOptimizations() []models.Optimization {
-	id, _ := uuid.NewUUID()
 	return []models.Optimization{
-		*getMockOptimization(id),
-		*getMockOptimization(id),
-		*getMockOptimization(id),
+		*getMockOptimization(1),
+		*getMockOptimization(2),
+		*getMockOptimization(3),
 	}
 }
 
@@ -29,7 +27,7 @@ func TestGetOptimization(t *testing.T) {
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
-		testID := uuid.New()
+		var testID int32 = 456
 		mockOptimization := getMockOptimization(testID)
 
 		ts.optimizationRepo.EXPECT().Get(ctx, testID, testUserId).Return(mockOptimization, nil).Times(1)
@@ -44,7 +42,7 @@ func TestGetOptimization(t *testing.T) {
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
-		testID := uuid.New()
+		var testID int32 = 789
 
 		ts.optimizationRepo.EXPECT().Get(ctx, testID, testUserId).Return(nil, assert.AnError).Times(1)
 

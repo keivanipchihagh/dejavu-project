@@ -2,25 +2,24 @@ package models
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"time"
-
-	"github.com/google/uuid"
 )
 
 type Newsletter struct {
-	Id        uuid.UUID `json:"id"`
+	Id        int32     `json:"id"`
 	Email     string    `json:"email"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
 func NewNewsletter(email string) *Newsletter {
 	return &Newsletter{
-		Id:        uuid.New(),
+		Id:        rand.Int32(),
 		Email:     email,
 		CreatedAt: time.Now(),
 	}
 }
 
 func (n *Newsletter) String() string {
-	return fmt.Sprintf("Newsletter{Id: %s, Email: %s, CreatedAt: %v}", n.Id, n.Email, n.CreatedAt)
+	return fmt.Sprintf("Newsletter{Id: %d, Email: %s, CreatedAt: %v}", n.Id, n.Email, n.CreatedAt)
 }

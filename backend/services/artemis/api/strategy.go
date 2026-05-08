@@ -18,7 +18,7 @@ const strategyCacheTTL = 1 * time.Hour
 // identity cast.
 func signalModelToProto(signal models.Signal) *pb.Signal {
 	return &pb.Signal{
-		Id:        signal.Id.String(),
+		Id:        signal.Id,
 		Side:      pb.SignalSide(signal.Side),
 		Timestamp: signal.Timestamp.Unix(),
 	}

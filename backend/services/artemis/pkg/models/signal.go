@@ -4,12 +4,11 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 )
 
 type Signal struct {
-	Id        uuid.UUID `json:"id" validate:"required"`
+	Id        int64     `json:"id" validate:"required"`
 	Side      OrderSide `json:"side" validate:"required"`
 	Price     float64   `json:"price" validate:"required"`
 	Timestamp time.Time `json:"timestamp" validate:"required"`
@@ -18,7 +17,7 @@ type Signal struct {
 // NewSignal creates a new Signal instance.
 func NewSignal(Price float64, side OrderSide, timestamp time.Time) (*Signal, error) {
 	signal := &Signal{
-		Id:        uuid.New(),
+		Id:        timestamp.Unix(),
 		Price:     Price,
 		Side:      side,
 		Timestamp: timestamp,
@@ -28,5 +27,5 @@ func NewSignal(Price float64, side OrderSide, timestamp time.Time) (*Signal, err
 }
 
 func (s *Signal) String() string {
-	return fmt.Sprintf("Signal{Id: %s, Price: %v, Side: %s, Timestamp: %v}", s.Id, s.Price, s.Side, s.Timestamp)
+	return fmt.Sprintf("Signal{Id: %d, Price: %v, Side: %s, Timestamp: %v}", s.Id, s.Price, s.Side, s.Timestamp)
 }

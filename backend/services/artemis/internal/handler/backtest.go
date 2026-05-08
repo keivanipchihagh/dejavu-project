@@ -7,12 +7,11 @@ import (
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
 // GetBacktest returns a backtest scoped to a user.
-func (h *Handler) GetBacktest(ctx context.Context, id uuid.UUID, userId int32) (*models.Backtest, error) {
+func (h *Handler) GetBacktest(ctx context.Context, id int32, userId int32) (*models.Backtest, error) {
 	return h.backtestRepo.Get(ctx, id, userId)
 }
 
@@ -24,7 +23,7 @@ func (h *Handler) ListBacktests(ctx context.Context, userId int32) ([]models.Bac
 // DeleteBacktest deletes a backtest owned by the given user. Rows owned
 // by other users are not deleted (the WHERE clause filters by user_id),
 // keeping cross-user isolation server-side.
-func (h *Handler) DeleteBacktest(ctx context.Context, id uuid.UUID, userId int32) error {
+func (h *Handler) DeleteBacktest(ctx context.Context, id int32, userId int32) error {
 	return h.backtestRepo.Delete(ctx, id, userId)
 }
 
