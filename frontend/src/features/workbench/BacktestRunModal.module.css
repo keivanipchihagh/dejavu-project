@@ -1,4 +1,10 @@
-.section + .section { margin-top: var(--sp-7); }
+.section + .section { margin-top: 0; }
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--c-border);
+  margin: var(--sp-5) 0;
+}
 
 .sectionHeader {
   display: flex;
@@ -13,12 +19,10 @@
 }
 
 .countBadge {
-  margin-left: auto;
+  margin-top: var(--sp-2);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-medium);
   color: var(--c-text-subtle);
-  letter-spacing: normal;
-  text-transform: none;
   opacity: 1;
   transition: opacity var(--dur-fast) var(--ease-soft);
 }
@@ -74,12 +78,26 @@ select.input {
 }
 @media (max-width: 540px) { .dateGrid { grid-template-columns: 1fr; } }
 
+/* Date grid appears below the market grid — needs top spacing. */
+.dateGridSpaced { margin-top: var(--sp-3); }
+
 .params {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--sp-4);
 }
 @media (max-width: 540px) { .params { grid-template-columns: 1fr; } }
+
+/* Strategy param grid appears below the strategy dropdown. */
+.strategyParams { margin-top: var(--sp-4); }
+
+/* Toggles below broker params need top spacing. */
+.togglesSpaced {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
 
 .field {
   display: flex;
@@ -110,13 +128,6 @@ select.input {
 }
 .helpDot:hover { color: var(--c-text); }
 
-/* Behavior section: stacked toggle rows. Each row aligns the checkbox
-   with a label + help icon. */
-.toggles {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-}
 .toggle {
   display: flex;
   align-items: flex-start;
@@ -183,3 +194,14 @@ select.input {
   font-weight: var(--fw-semibold);
 }
 .btnPrimary:hover { background: var(--c-accent-hover); border-color: var(--c-accent-hover); }
+
+.paramsLoading {
+  font-size: var(--fs-xs);
+  color: var(--c-text-subtle);
+  padding: var(--sp-2) 0;
+}
+
+.paramToggle {
+  align-items: center;
+  font-size: var(--fs-sm);
+}

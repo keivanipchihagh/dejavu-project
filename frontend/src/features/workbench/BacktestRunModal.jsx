@@ -6,6 +6,7 @@ import { useStrategiesCatalog } from '../../context/StrategiesCatalogContext';
 import { useMarket } from '../../context/MarketContext';
 import { useBacktests } from '../../context/BacktestsContext';
 import { cx } from '../../lib/classNames';
+import { defaultParams } from '../../lib/indicatorDisplay';
 import * as api from '../../lib/api';
 import { PulseIcon, BacktestIcon, HelpIcon } from '../../icons';
 import styles from './BacktestRunModal.module.css';
@@ -40,7 +41,7 @@ const HELP = {
  */
 export default function BacktestRunModal({ open, onClose }) {
   const { applied: appliedStrategies } = useStrategies();
-  const { summaries: stratSummaries, ensureSummaries: ensureStratSummaries, getSummary } = useStrategiesCatalog();
+  const { summaries: stratSummaries, ensureSummaries: ensureStratSummaries, getSummary, ensureDetails, getDetails } = useStrategiesCatalog();
   const {
     brokers, markets, timeframes,
     broker: activeBroker, market: activeMarket, timeframe: activeTimeframe,
@@ -84,6 +85,8 @@ export default function BacktestRunModal({ open, onClose }) {
   const [riskPerTrade, setRiskPerTrade] = useState(DEFAULTS.riskPerTrade);
   const [allowShorts, setAllowShorts] = useState(DEFAULTS.allowShorts);
   const [reverseOnOpposite, setReverseOnOpposite] = useState(DEFAULTS.reverseOnOpposite);
+  const [strategyParams, setStrategyParams] = useState({});
+  const [strategyParamsLoading, setStrategyParamsLoading] = useState(false);
 
   // Each time the modal re-opens, snap selections back to the chart's
   // current view. Users editing the modal can still override.
@@ -96,6 +99,18 @@ export default function BacktestRunModal({ open, onClose }) {
     setFrom('');
     setTo('');
   }, [open, strategyOptions, activeBroker?.id, activeMarket?.id, activeTimeframe?.id]);
+
+  // Fetch full strategy definition when strategyId changes; seed params from defaults.
+  useEffect(() => {
+    if (!strategyId) { setStrategyParams({}); return; }
+    const cached = getDetails(strategyId);
+    if (cached) { setStrategyParams(defaultParams(cached)); return; }
+    setStrategyParamsLoading(true);
+    ensureDetails(strategyId)
+      .then((def) => { if (def) setStrategyParams(defaultParams(def)); })
+      .catch(() => {})
+      .finally(() => setStrategyParamsLoading(false));
+  }, [strategyId, getDetails, ensureDetails]);
 
   // Markets are scoped to a broker; switching broker resets the market.
   const brokerMarkets = useMemo(
@@ -164,6 +179,7 @@ export default function BacktestRunModal({ open, onClose }) {
         strategyId,
         strategyAcronym: sum?.acronym,
         strategyName: sum?.name,
+        parameters: strategyParams,
         capital: Number(capital) || 0,
         commissionPct: Number(commissionPct) || 0,
         slippagePct: Number(slippagePct) || 0,
@@ -204,6 +220,7 @@ export default function BacktestRunModal({ open, onClose }) {
         </>
       )}
     >
+      {/* ── Strategy ── */}
       <section className={styles.section}>
         <header className={styles.sectionHeader}>Strategy</header>
         <select
@@ -217,8 +234,22 @@ export default function BacktestRunModal({ open, onClose }) {
             </option>
           ))}
         </select>
+        {strategyId && (
+          <div className={styles.strategyParams}>
+            <StrategyParamsSection
+              strategyId={strategyId}
+              getDetails={getDetails}
+              params={strategyParams}
+              onChange={setStrategyParams}
+              loading={strategyParamsLoading}
+            />
+          </div>
+        )}
       </section>
 
+      <hr className={styles.divider} />
+
+      {/* ── Market + date range ── */}
       <section className={styles.section}>
         <header className={styles.sectionHeader}>Market</header>
         <div className={styles.marketGrid}>
@@ -255,23 +286,21 @@ export default function BacktestRunModal({ open, onClose }) {
             ))}
           </select>
         </div>
-      </section>
-
-      <section className={styles.section}>
-        <header className={styles.sectionHeader}>
-          Date range
-          <span className={cx(styles.countBadge, countLoading && styles.countBadgeLoading)}>
-            {countLoading ? '…' : candleCount != null ? candleCount.toLocaleString() + ' candles' : ''}
-          </span>
-        </header>
-        <div className={styles.dateGrid}>
+        <div className={cx(styles.dateGrid, styles.dateGridSpaced)}>
           <DateField label="From" value={from} onChange={setFrom} />
           <DateField label="To"   value={to}   onChange={setTo} />
         </div>
+        {(countLoading || candleCount != null) && (
+          <div className={cx(styles.countBadge, countLoading && styles.countBadgeLoading)}>
+            {countLoading ? '…' : candleCount.toLocaleString() + ' candles'}
+          </div>
+        )}
       </section>
 
+      <hr className={styles.divider} />
+
+      {/* ── Backtest parameters + behavior ── */}
       <section className={styles.section}>
-        <header className={styles.sectionHeader}>Parameters</header>
         <div className={styles.params}>
           <NumField
             label="Initial capital"
@@ -304,11 +333,7 @@ export default function BacktestRunModal({ open, onClose }) {
             help={HELP.riskPerTrade}
           />
         </div>
-      </section>
-
-      <section className={styles.section}>
-        <header className={styles.sectionHeader}>Behavior</header>
-        <div className={styles.toggles}>
+        <div className={styles.togglesSpaced}>
           <ToggleField
             checked={allowShorts}
             onChange={setAllowShorts}
@@ -327,6 +352,88 @@ export default function BacktestRunModal({ open, onClose }) {
       </section>
     </Modal>
   );
+}
+
+function StrategyParamsSection({ strategyId, getDetails, params, onChange, loading }) {
+  const def = getDetails(strategyId);
+  const parameters = def?.parameters ?? [];
+
+  if (loading) {
+    return <div className={styles.paramsLoading}>Loading parameters…</div>;
+  }
+  if (!parameters.length) return null;
+
+  return (
+    <div className={styles.params}>
+      {parameters.map((param) => (
+        <ParamField
+          key={param.name}
+          param={param}
+          value={params[param.name]}
+          onChange={(v) => onChange((prev) => ({ ...prev, [param.name]: v }))}
+        />
+      ))}
+    </div>
+  );
+}
+
+function ParamField({ param, value, onChange }) {
+  if (param.type === 'PARAMETER_INT' || param.type === 'PARAMETER_FLOAT') {
+    const isInt = param.type === 'PARAMETER_INT';
+    return (
+      <label className={styles.field}>
+        <span className={styles.fieldLabel}>{param.name}</span>
+        <span className={styles.inputWrap}>
+          <input
+            type="number"
+            className={cx(styles.input, styles.fieldInput)}
+            value={value ?? ''}
+            min={param.numeric?.min}
+            max={param.numeric?.max}
+            step={param.numeric?.step ?? (isInt ? 1 : 0.1)}
+            onChange={(e) => {
+              const raw = e.target.value;
+              if (raw === '') return onChange('');
+              const n = Number(raw);
+              if (Number.isNaN(n)) return;
+              onChange(isInt ? Math.round(n) : n);
+            }}
+          />
+        </span>
+      </label>
+    );
+  }
+  if (param.type === 'PARAMETER_BOOL') {
+    return (
+      <label className={cx(styles.toggle, styles.paramToggle)}>
+        <input
+          type="checkbox"
+          checked={!!value}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span className={styles.toggleBody}>
+          <span className={styles.toggleTitle}>{param.name}</span>
+        </span>
+      </label>
+    );
+  }
+  if (param.type === 'PARAMETER_SELECT') {
+    return (
+      <label className={styles.field}>
+        <span className={styles.fieldLabel}>{param.name}</span>
+        <select
+          className={styles.input}
+          value={value ?? param.options?.[0] ?? ''}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          {param.options?.map((opt) => (
+            <option key={opt} value={opt}>{opt}</option>
+          ))}
+        </select>
+      </label>
+    );
+  }
+  return null;
 }
 
 // Compact "(?)" trigger that opens a wide explanatory tooltip on hover.

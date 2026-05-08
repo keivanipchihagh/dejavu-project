@@ -191,7 +191,7 @@ message ListBacktestsResponse {
 //-----------------------------------------------------------------------------
 
 message RunIndicatorRequest {
-    string id                         = 1;
+    string id                         = 1 [(google.api.field_behavior) = REQUIRED];
     google.protobuf.Struct parameters = 2;
     repeated Candlestick candlesticks = 3;
 }
@@ -213,7 +213,7 @@ message ListStrategiesResponse {
 // -----------------------------------------------------------------------------
 
 message RunStrategyRequest {
-    string id                         = 1;
+    string id                         = 1 [(google.api.field_behavior) = REQUIRED];
     google.protobuf.Struct parameters = 2;
     repeated Candlestick candlesticks = 3;
 }
@@ -279,10 +279,10 @@ message GetOptimizationResponse {
 // -----------------------------------------------------------------------------
 
 message RunOptimizationRequest {
-    string strategyId                                 = 1;
+    string strategyId                                 = 1 [(google.api.field_behavior) = REQUIRED];
     map<string, google.protobuf.ListValue> parameters = 2;
     BacktestParameters backtest_parameters            = 3;
-    repeated Candlestick candlesticks                 = 4;
+    repeated Candlestick candlesticks                 = 4 [(google.api.field_behavior) = REQUIRED];
 }
 
 message RunOptimizationResponse {
@@ -306,10 +306,10 @@ message GetBacktestResponse {
 //-----------------------------------------------------------------------------
 
 message RunBacktestRequest {
-    string strategyId                         = 1;
-    google.protobuf.Struct parameters         = 2;
-    BacktestParameters backtest_parameters    = 3;
-    CandlestickSelector candlestick_selector  = 4;
+    string strategyId                         = 1 [(google.api.field_behavior) = REQUIRED];
+    google.protobuf.Struct parameters         = 2 [(google.api.field_behavior) = REQUIRED];
+    BacktestParameters backtest_parameters    = 3 [(google.api.field_behavior) = REQUIRED];
+    CandlestickSelector candlestick_selector  = 4 [(google.api.field_behavior) = REQUIRED];
 }
 
 message RunBacktestResponse {
@@ -322,7 +322,7 @@ message RunBacktestResponse {
 //-----------------------------------------------------------------------------
 
 message ListCandlesticksRequest {
-    CandlestickSelector candlestick_selector = 1;
+    CandlestickSelector candlestick_selector = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
 message ListCandlesticksResponse {
@@ -334,7 +334,7 @@ message ListCandlesticksResponse {
 //-----------------------------------------------------------------------------
 
 message CountCandlesticksRequest {
-    CandlestickSelector candlestick_selector = 1;
+    CandlestickSelector candlestick_selector = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
 message CountCandlesticksResponse {
