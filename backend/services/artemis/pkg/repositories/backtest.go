@@ -9,7 +9,6 @@ import (
 	"github.com/dejavu-project/pkg/postgres"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/sirupsen/logrus"
 )
@@ -26,8 +25,8 @@ type BacktestRepositoryImpl struct {
 type BacktestRepository interface {
 	Create(ctx context.Context, backtest models.Backtest) error
 	List(ctx context.Context, userId int32) ([]models.Backtest, error)
-	Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Backtest, error)
-	Delete(ctx context.Context, id uuid.UUID, userId int32) error
+	Get(ctx context.Context, id int32, userId int32) (*models.Backtest, error)
+	Delete(ctx context.Context, id int32, userId int32) error
 }
 
 var (
@@ -46,8 +45,8 @@ var (
 	backtestTableName   = "backtests"
 	backtestTableSchema = `
 		CREATE TABLE IF NOT EXISTS backtests (
-			id           UUID          PRIMARY KEY,
-			user_id      BIGINT        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+			id           INTEGER       PRIMARY KEY,
+			user_id      INTEGER       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 			parameters   JSONB         NOT NULL,
 			signals      JSONB         NOT NULL DEFAULT '[]',
 			orders       JSONB         NOT NULL DEFAULT '[]',
@@ -91,7 +90,7 @@ func (r *BacktestRepositoryImpl) List(ctx context.Context, userId int32) ([]mode
 	return backtests, nil
 }
 
-func (r *BacktestRepositoryImpl) Get(ctx context.Context, id uuid.UUID, userId int32) (*models.Backtest, error) {
+func (r *BacktestRepositoryImpl) Get(ctx context.Context, id int32, userId int32) (*models.Backtest, error) {
 	var backtest models.Backtest
 	if err := r.repo.Get(ctx, postgres.Fields{
 		"id":      id,
@@ -105,6 +104,6 @@ func (r *BacktestRepositoryImpl) Get(ctx context.Context, id uuid.UUID, userId i
 	return &backtest, nil
 }
 
-func (r *BacktestRepositoryImpl) Delete(ctx context.Context, id uuid.UUID, userId int32) error {
+func (r *BacktestRepositoryImpl) Delete(ctx context.Context, id int32, userId int32) error {
 	return r.repo.Delete(ctx, postgres.Fields{"id": id, "user_id": userId})
 }

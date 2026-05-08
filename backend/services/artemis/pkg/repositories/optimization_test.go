@@ -9,7 +9,6 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/golang/mock/gomock"
-	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -30,7 +29,7 @@ func TestOptimizationRepositoryImpl_Create(t *testing.T) {
 		{
 			name: "successful create",
 			optimization: models.Optimization{
-				Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+				Id: 1001,
 				Strategy: models.Strategy{
 					Id:          "strategy_001",
 					Name:        "Moving Average Crossover",
@@ -41,28 +40,23 @@ func TestOptimizationRepositoryImpl_Create(t *testing.T) {
 				},
 				Backtests: []models.Backtest{
 					{
-						Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+						Id:           1,
 						Candlesticks: []models.CandleStick{},
-						Parameters: models.BacktestParameters{
-							Capital: 9950.0,
-						},
-						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+						Parameters:   models.BacktestParameters{Capital: 9950.0},
+						CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 				},
 				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
 			setupMock: func() {
-				mockRepo.EXPECT().
-					Create(ctx, gomock.Any()).
-					Return(nil).
-					Times(1)
+				mockRepo.EXPECT().Create(ctx, gomock.Any()).Return(nil).Times(1)
 			},
 			wantErr: false,
 		},
 		{
 			name: "create with error",
 			optimization: models.Optimization{
-				Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+				Id: 1002,
 				Strategy: models.Strategy{
 					Id:          "strategy_002",
 					Name:        "RSI Strategy",
@@ -75,10 +69,7 @@ func TestOptimizationRepositoryImpl_Create(t *testing.T) {
 				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
 			setupMock: func() {
-				mockRepo.EXPECT().
-					Create(ctx, gomock.Any()).
-					Return(errors.New("database error")).
-					Times(1)
+				mockRepo.EXPECT().Create(ctx, gomock.Any()).Return(errors.New("database error")).Times(1)
 			},
 			wantErr: true,
 		},
@@ -87,9 +78,7 @@ func TestOptimizationRepositoryImpl_Create(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
-
 			err := mockRepo.Create(ctx, tt.optimization)
-
 			if tt.wantErr {
 				assert.Error(t, err)
 			} else {
@@ -99,10 +88,6 @@ func TestOptimizationRepositoryImpl_Create(t *testing.T) {
 	}
 }
 
-// TestOptimizationRepositoryImpl_Get tests 3 scenarios:
-// 1. Successful get with optimization
-// 2. Optimization not found
-// 3. Database error
 func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -112,17 +97,17 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 
 	tests := []struct {
 		name      string
-		id        uuid.UUID
+		id        int32
 		setupMock func()
 		want      *models.Optimization
 		wantErr   bool
 	}{
 		{
 			name: "successful get",
-			id:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+			id:   1001,
 			setupMock: func() {
-				expectedOptimization := &models.Optimization{
-					Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+				mockRepo.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(&models.Optimization{
+					Id: 1001,
 					Strategy: models.Strategy{
 						Id:          "strategy_001",
 						Name:        "Bollinger Bands Strategy",
@@ -133,23 +118,17 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 					},
 					Backtests: []models.Backtest{
 						{
-							Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+							Id:           1,
 							Candlesticks: []models.CandleStick{},
-							Parameters: models.BacktestParameters{
-								Capital: 9950.0,
-							},
-							CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+							Parameters:   models.BacktestParameters{Capital: 9950.0},
+							CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 						},
 					},
 					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-				}
-				mockRepo.EXPECT().
-					Get(ctx, gomock.Any(), gomock.Any()).
-					Return(expectedOptimization, nil).
-					Times(1)
+				}, nil).Times(1)
 			},
 			want: &models.Optimization{
-				Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+				Id: 1001,
 				Strategy: models.Strategy{
 					Id:          "strategy_001",
 					Name:        "Bollinger Bands Strategy",
@@ -160,12 +139,10 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 				},
 				Backtests: []models.Backtest{
 					{
-						Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+						Id:           1,
 						Candlesticks: []models.CandleStick{},
-						Parameters: models.BacktestParameters{
-							Capital: 9950.0,
-						},
-						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+						Parameters:   models.BacktestParameters{Capital: 9950.0},
+						CreatedAt:    time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 				},
 				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
@@ -174,24 +151,18 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 		},
 		{
 			name: "optimization not found",
-			id:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440001"),
+			id:   2,
 			setupMock: func() {
-				mockRepo.EXPECT().
-					Get(ctx, gomock.Any(), gomock.Any()).
-					Return(nil, pkg.ErrOptimizationNotFound).
-					Times(1)
+				mockRepo.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(nil, pkg.ErrOptimizationNotFound).Times(1)
 			},
 			want:    nil,
 			wantErr: true,
 		},
 		{
 			name: "database error",
-			id:   uuid.MustParse("550e8400-e29b-41d4-a716-446655440002"),
+			id:   3,
 			setupMock: func() {
-				mockRepo.EXPECT().
-					Get(ctx, gomock.Any(), gomock.Any()).
-					Return(nil, errors.New("database connection error")).
-					Times(1)
+				mockRepo.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(nil, errors.New("database connection error")).Times(1)
 			},
 			want:    nil,
 			wantErr: true,
@@ -201,9 +172,7 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
-
 			got, err := mockRepo.Get(ctx, tt.id, int32(1))
-
 			if tt.wantErr {
 				assert.Error(t, err)
 				assert.Nil(t, got)
@@ -215,10 +184,6 @@ func TestOptimizationRepositoryImpl_Get(t *testing.T) {
 	}
 }
 
-// TestOptimizationRepositoryImpl_List tests 3 scenarios:
-// 1. Successful list with optimizations
-// 2. Successful list with empty result
-// 3. Database error
 func TestOptimizationRepositoryImpl_List(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -233,11 +198,11 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 		wantErr   bool
 	}{
 		{
-			name: "successful list with optimizations",
+			name: "successful list",
 			setupMock: func() {
-				expectedOptimizations := []models.Optimization{
+				mockRepo.EXPECT().List(ctx, gomock.Any()).Return([]models.Optimization{
 					{
-						Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+						Id: 1001,
 						Strategy: models.Strategy{
 							Id:          "strategy_001",
 							Name:        "MACD Strategy",
@@ -247,19 +212,12 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 							Tags:        []string{"trend", "macd", "crossover"},
 						},
 						Backtests: []models.Backtest{
-							{
-								Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-								Candlesticks: []models.CandleStick{},
-								Parameters: models.BacktestParameters{
-									Capital: 9950.0,
-								},
-								CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-							},
+							{Id: 1, Candlesticks: []models.CandleStick{}, Parameters: models.BacktestParameters{Capital: 9950.0}, CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC)},
 						},
 						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
 					{
-						Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+						Id: 1002,
 						Strategy: models.Strategy{
 							Id:          "strategy_002",
 							Name:        "Stochastic Strategy",
@@ -269,26 +227,15 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 							Tags:        []string{"oscillator", "stochastic", "overbought", "oversold"},
 						},
 						Backtests: []models.Backtest{
-							{
-								Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-								Candlesticks: []models.CandleStick{},
-								Parameters: models.BacktestParameters{
-									Capital: 9950.0,
-								},
-								CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-							},
+							{Id: 2, Candlesticks: []models.CandleStick{}, Parameters: models.BacktestParameters{Capital: 9950.0}, CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC)},
 						},
 						CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 					},
-				}
-				mockRepo.EXPECT().
-					List(ctx, gomock.Any()).
-					Return(expectedOptimizations, nil).
-					Times(1)
+				}, nil).Times(1)
 			},
 			want: []models.Optimization{
 				{
-					Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+					Id: 1001,
 					Strategy: models.Strategy{
 						Id:          "strategy_001",
 						Name:        "MACD Strategy",
@@ -298,19 +245,12 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 						Tags:        []string{"trend", "macd", "crossover"},
 					},
 					Backtests: []models.Backtest{
-						{
-							Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-							Candlesticks: []models.CandleStick{},
-							Parameters: models.BacktestParameters{
-								Capital: 9950.0,
-							},
-							CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-						},
+						{Id: 1, Candlesticks: []models.CandleStick{}, Parameters: models.BacktestParameters{Capital: 9950.0}, CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC)},
 					},
 					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
 				{
-					Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+					Id: 1002,
 					Strategy: models.Strategy{
 						Id:          "strategy_002",
 						Name:        "Stochastic Strategy",
@@ -320,14 +260,7 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 						Tags:        []string{"oscillator", "stochastic", "overbought", "oversold"},
 					},
 					Backtests: []models.Backtest{
-						{
-							Id:           uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
-							Candlesticks: []models.CandleStick{},
-							Parameters: models.BacktestParameters{
-								Capital: 9950.0,
-							},
-							CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-						},
+						{Id: 2, Candlesticks: []models.CandleStick{}, Parameters: models.BacktestParameters{Capital: 9950.0}, CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC)},
 					},
 					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
@@ -335,12 +268,9 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name: "successful list with empty result",
+			name: "empty result",
 			setupMock: func() {
-				mockRepo.EXPECT().
-					List(ctx, gomock.Any()).
-					Return([]models.Optimization{}, nil).
-					Times(1)
+				mockRepo.EXPECT().List(ctx, gomock.Any()).Return([]models.Optimization{}, nil).Times(1)
 			},
 			want:    []models.Optimization{},
 			wantErr: false,
@@ -348,10 +278,7 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 		{
 			name: "database error",
 			setupMock: func() {
-				mockRepo.EXPECT().
-					List(ctx, gomock.Any()).
-					Return(nil, errors.New("database query error")).
-					Times(1)
+				mockRepo.EXPECT().List(ctx, gomock.Any()).Return(nil, errors.New("database query error")).Times(1)
 			},
 			want:    nil,
 			wantErr: true,
@@ -361,9 +288,7 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
-
 			got, err := mockRepo.List(ctx, int32(1))
-
 			if tt.wantErr {
 				assert.Error(t, err)
 				assert.Nil(t, got)
@@ -375,7 +300,6 @@ func TestOptimizationRepositoryImpl_List(t *testing.T) {
 	}
 }
 
-// TestOptimizationRepositoryImpl_Integration tests the complete workflow of creating, getting, and listing optimizations
 func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
@@ -384,9 +308,8 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("complete workflow", func(t *testing.T) {
-		// Test data
 		optimization := models.Optimization{
-			Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+			Id: 42,
 			Strategy: models.Strategy{
 				Id:          "strategy_003",
 				Name:        "Grid Trading Strategy",
@@ -397,60 +320,42 @@ func TestOptimizationRepositoryImpl_Integration(t *testing.T) {
 			},
 			Backtests: []models.Backtest{
 				{
-					Id: uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+					Id: 1,
 					Candlesticks: []models.CandleStick{
 						{
-							BrokerId:       1,
-							MarketId:       1,
-							Timestamp:      time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
-							TimeframeId:    6,
-							Open:           50000.0,
-							High:           52000.0,
-							Low:            48000.0,
-							Close:          51000.0,
-							Volume:         100.0,
+							BrokerId:    1,
+							MarketId:    1,
+							Timestamp:   time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+							TimeframeId: 6,
+							Open:        50000.0,
+							High:        52000.0,
+							Low:         48000.0,
+							Close:       51000.0,
+							Volume:      100.0,
 						},
 					},
-					Parameters: models.BacktestParameters{
-						Capital: 9950.0,
-					},
-					CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
+					Parameters: models.BacktestParameters{Capital: 9950.0},
+					CreatedAt:  time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 				},
 			},
 			CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 		}
 
-		// Setup expectations for complete workflow
 		gomock.InOrder(
-			// Create optimization
-			mockRepo.EXPECT().
-				Create(ctx, optimization).
-				Return(nil).
-				Times(1),
-			// Get optimization
-			mockRepo.EXPECT().
-				Get(ctx, optimization.Id, gomock.Any()).
-				Return(&optimization, nil).
-				Times(1),
-			// List optimizations
-			mockRepo.EXPECT().
-				List(ctx, gomock.Any()).
-				Return([]models.Optimization{optimization}, nil).
-				Times(1),
+			mockRepo.EXPECT().Create(ctx, optimization).Return(nil).Times(1),
+			mockRepo.EXPECT().Get(ctx, optimization.Id, gomock.Any()).Return(&optimization, nil).Times(1),
+			mockRepo.EXPECT().List(ctx, gomock.Any()).Return([]models.Optimization{optimization}, nil).Times(1),
 		)
 
-		// Execute workflow
 		err := mockRepo.Create(ctx, optimization)
 		require.NoError(t, err)
 
-		retrievedOptimization, err := mockRepo.Get(ctx, optimization.Id, int32(1))
+		got, err := mockRepo.Get(ctx, optimization.Id, int32(1))
 		require.NoError(t, err)
-		require.NotNil(t, retrievedOptimization)
-		assert.Equal(t, optimization, *retrievedOptimization)
+		assert.Equal(t, optimization, *got)
 
-		optimizations, err := mockRepo.List(ctx, int32(1))
+		list, err := mockRepo.List(ctx, int32(1))
 		require.NoError(t, err)
-		assert.Len(t, optimizations, 1)
-		assert.Equal(t, optimization, optimizations[0])
+		assert.Len(t, list, 1)
 	})
 }

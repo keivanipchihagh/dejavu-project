@@ -56,7 +56,7 @@ func (a *Alerting) OnCandle(ctx context.Context, cs artemisModels.CandleStick) {
 			if alert.BrokerId != cs.BrokerId || alert.MarketId != cs.MarketId || alert.TimeframeId != tf.Id {
 				continue
 			}
-			a.logger.Debugf("evaluating alert %s for timeframe %s", alert.Id, tf.Acronym)
+			a.logger.Debugf("evaluating alert %d for timeframe %s", alert.Id, tf.Acronym)
 			go a.evaluate(ctx, alert, tf.Id, ts)
 		}
 	}
@@ -71,13 +71,13 @@ func (a *Alerting) evaluate(ctx context.Context, alert *pb.Alert, timeframeId in
 		},
 	})
 	if err != nil {
-		a.logger.WithError(err).Errorf("failed to fetch candles for alert %s", alert.Id)
+		a.logger.WithError(err).Errorf("failed to fetch candles for alert %d", alert.Id)
 		return
 	}
 
 	params, err := jsonToStruct(alert.Parameters)
 	if err != nil {
-		a.logger.WithError(err).Errorf("failed to parse parameters for alert %s", alert.Id)
+		a.logger.WithError(err).Errorf("failed to parse parameters for alert %d", alert.Id)
 		return
 	}
 
@@ -87,7 +87,7 @@ func (a *Alerting) evaluate(ctx context.Context, alert *pb.Alert, timeframeId in
 		Candlesticks: candlesResp.Candlesticks,
 	})
 	if err != nil {
-		a.logger.WithError(err).Errorf("strategy run failed for alert %s", alert.Id)
+		a.logger.WithError(err).Errorf("strategy run failed for alert %d", alert.Id)
 		return
 	}
 

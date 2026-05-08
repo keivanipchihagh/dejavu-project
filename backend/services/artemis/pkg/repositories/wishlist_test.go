@@ -8,7 +8,6 @@ import (
 
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/golang/mock/gomock"
-	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -28,30 +27,24 @@ func TestWishlistRepositoryImpl_Create(t *testing.T) {
 		{
 			name: "successful create",
 			wishlist: models.Wishlist{
-				Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440000"),
+				Id:        1001,
 				Email:     "user@example.com",
 				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
 			setupMock: func() {
-				mockRepo.EXPECT().
-					Create(ctx, gomock.Any()).
-					Return(nil).
-					Times(1)
+				mockRepo.EXPECT().Create(ctx, gomock.Any()).Return(nil).Times(1)
 			},
 			wantErr: false,
 		},
 		{
 			name: "create with error",
 			wishlist: models.Wishlist{
-				Id:        uuid.MustParse("550e8400-e29b-41d4-a716-446655440001"),
+				Id:        1002,
 				Email:     "duplicate@example.com",
 				CreatedAt: time.Date(2023, 1, 1, 12, 0, 0, 0, time.UTC),
 			},
 			setupMock: func() {
-				mockRepo.EXPECT().
-					Create(ctx, gomock.Any()).
-					Return(errors.New("database error")).
-					Times(1)
+				mockRepo.EXPECT().Create(ctx, gomock.Any()).Return(errors.New("database error")).Times(1)
 			},
 			wantErr: true,
 		},
@@ -60,9 +53,7 @@ func TestWishlistRepositoryImpl_Create(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tt.setupMock()
-
 			err := mockRepo.Create(ctx, tt.wishlist)
-
 			if tt.wantErr {
 				assert.Error(t, err)
 			} else {
