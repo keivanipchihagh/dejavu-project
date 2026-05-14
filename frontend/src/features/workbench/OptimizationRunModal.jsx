@@ -246,11 +246,7 @@ export default function OptimizationRunModal({ open, onClose }) {
             disabled={!ready || runPending}
           >
             <PulseIcon size={12} />
-            {runPending
-              ? 'Running…'
-              : sampleRate < 1
-                ? `Run · ${sampledCombinations.toLocaleString()} of ${totalCombinations.toLocaleString()} combos`
-                : `Run · ${sampledCombinations.toLocaleString()} combos`}
+            {runPending ? 'Running…' : `Run · ${sampledCombinations.toLocaleString()} combos`}
           </button>
         </>
       )}
@@ -280,12 +276,7 @@ export default function OptimizationRunModal({ open, onClose }) {
               onChange={setParamGrid}
               loading={strategyParamsLoading}
             />
-            <SampleRateField
-              value={sampleRate}
-              onChange={setSampleRate}
-              total={totalCombinations}
-              sampled={sampledCombinations}
-            />
+            <SampleRateField value={sampleRate} onChange={setSampleRate} />
           </div>
         )}
       </section>
@@ -478,7 +469,7 @@ function Chip({ label, active, onClick }) {
 // SampleRateField is a slider + percentage readout that scales the
 // parameter grid down to a random subset. 100% = exhaustive grid search;
 // lower values mean random sampling.
-function SampleRateField({ value, onChange, total, sampled }) {
+function SampleRateField({ value, onChange }) {
   const pct = Math.round(value * 100);
   return (
     <div className={opt.sampleRow}>
@@ -496,7 +487,7 @@ function SampleRateField({ value, onChange, total, sampled }) {
         className={opt.sampleSlider}
       />
       <span className={cx(opt.sampleReadout, 'mono')}>
-        {pct}% · {sampled.toLocaleString()} of {total.toLocaleString()}
+        {pct}%
       </span>
     </div>
   );
