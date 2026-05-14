@@ -2,14 +2,23 @@ package handler
 
 import (
 	"context"
+	"strings"
 
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"golang.org/x/crypto/bcrypt"
 )
 
+// normalizeEmail lowercases and trims a user-supplied email so that
+// "Foo@Example.com" and "foo@example.com " collide as the same account
+// on Register and resolve to the same row on Login.
+func normalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
+}
+
 // Register registers a new user
 func (h *Handler) Register(ctx context.Context, firstName, lastName, email, password string) error {
+	email = normalizeEmail(email)
 	// Check if email already exists
 	existing, err := h.userRepo.GetByEmail(ctx, email)
 	if err != nil {
@@ -37,7 +46,7 @@ func (h *Handler) Register(ctx context.Context, firstName, lastName, email, pass
 
 // Login logs in a user
 func (h *Handler) Login(ctx context.Context, email, password string) (*models.User, error) {
-	user, err := h.userRepo.GetByEmail(ctx, email)
+	user, err := h.userRepo.GetByEmail(ctx, normalizeEmail(email))
 	if err != nil {
 		h.logger.Errorf("failed to get user: %v", err)
 		return nil, err
