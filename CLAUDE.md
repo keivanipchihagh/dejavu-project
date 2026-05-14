@@ -139,5 +139,9 @@ dejavu-project/
 - Always deploy relevant Docker containers after changes.
 - Always write commit message for the changes you just made.
 
+## Test account (local stack)
 
+For smoke-testing the running stack against:
 
+- Email:    `keivanipchihagh@gmail.com`
+- Password: `1234`
