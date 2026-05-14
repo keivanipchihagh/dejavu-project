@@ -2,6 +2,7 @@ package jwt
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -51,8 +52,21 @@ func TestValidate_RejectsTamperedToken(t *testing.T) {
 	tok, err := svc.CreateAccessToken(1, 0, "web")
 	require.NoError(t, err)
 
-	// flip a character in the signature segment
-	tampered := tok[:len(tok)-1] + map[bool]string{true: "A", false: "B"}[tok[len(tok)-1] != 'A']
+	// Flip one base64 character in the signature segment. Tweaking
+	// the last char alone is flaky — the chosen replacement can
+	// happen to base64-decode to a byte that still verifies. Pick
+	// the middle of the signature and flip to a *different* base64
+	// alphabet character so the underlying bytes change.
+	parts := strings.Split(tok, ".")
+	require.Len(t, parts, 3, "JWT must have 3 dot-separated segments")
+	sig := []byte(parts[2])
+	mid := len(sig) / 2
+	if sig[mid] == 'A' {
+		sig[mid] = 'B'
+	} else {
+		sig[mid] = 'A'
+	}
+	tampered := parts[0] + "." + parts[1] + "." + string(sig)
 	_, err = svc.ValidateToken(tampered)
 	assert.Error(t, err)
 }
