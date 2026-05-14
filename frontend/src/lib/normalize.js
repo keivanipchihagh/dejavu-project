@@ -128,6 +128,10 @@ export function normalizeBacktest(raw, catalogs = {}) {
       broker,
       market,
       timeframe,
+      // Per-run strategy parameters with their resolved default values.
+      // Optimization results read this to show which parameter combo
+      // produced each row.
+      strategyParameters: (strategy.parameters ?? []).map(normalizeParameter),
     },
     candlesticks,
     signals,
@@ -200,6 +204,54 @@ function positionToTrade(p, i) {
     pnl:        Number(p.pnl ?? 0),
     pnlPct:     Number(p.pnlPct ?? 0),
     commission: 0,
+  };
+}
+
+/**
+ * Convert a proto-shaped Optimization into the flat shape the workbench
+ * renders. Each optimization is a grid-search run with N child backtests
+ * (one per parameter combination). We normalize each child via
+ * normalizeBacktest, then pick the "best" by totalReturn so summary
+ * rows can highlight it.
+ *
+ *   catalogs = { brokers, markets, timeframes }
+ */
+export function normalizeOptimization(raw, catalogs = {}) {
+  if (!raw) return null;
+  const strategy = raw.strategy ?? {};
+  const sel = raw.candlestickSelector ?? {};
+  const brokerId    = Number(sel.brokerId    ?? 0) || null;
+  const marketId    = Number(sel.marketId    ?? 0) || null;
+  const timeframeId = Number(sel.timeframeId ?? 0) || null;
+  const broker = brokerId
+    ? (catalogs.brokers ?? []).find((b) => b.id === brokerId) ?? { id: brokerId, name: '' }
+    : null;
+  const market = marketId
+    ? (catalogs.markets ?? []).find((m) => m.id === marketId) ?? { id: marketId, symbol: '', base: '', pair: '' }
+    : null;
+  const timeframe = timeframeId
+    ? (catalogs.timeframes ?? []).find((t) => t.id === timeframeId) ?? { id: timeframeId, acronym: '', name: '' }
+    : null;
+
+  const backtests = (raw.backtests ?? []).map((b) => normalizeBacktest(b, catalogs));
+  const best = backtests.reduce(
+    (acc, b) => (acc == null || b.metrics.totalReturn > acc.metrics.totalReturn ? b : acc),
+    null,
+  );
+
+  return {
+    id: raw.id,
+    createdAt: secondsToMs(raw.createdAt),
+    source: 'remote',
+    strategy: {
+      id: strategy.id || '',
+      acronym: strategy.acronym || '—',
+      name: strategy.name || strategy.id || 'Strategy',
+    },
+    config: { broker, market, timeframe },
+    backtests,
+    best,
+    totalCombinations: backtests.length,
   };
 }
 

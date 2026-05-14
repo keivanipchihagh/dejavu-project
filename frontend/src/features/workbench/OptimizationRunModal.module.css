@@ -1,0 +1,82 @@
+/* Per-parameter range editor.
+   Each parameter is a row: label · range/chip controls · live value count. */
+
+.paramList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(180px, 2fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+}
+@media (max-width: 540px) {
+  .row {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+}
+
+.rowLabel {
+  font-size: var(--fs-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: var(--fw-semibold);
+  color: var(--c-text-subtle);
+}
+
+/* Three numeric inputs in a row: min · max · step. */
+.rangeGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--sp-2);
+}
+
+.numInput {
+  height: 28px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding-right: var(--sp-3);
+}
+
+/* Multi-select chip group used for SELECT and BOOL parameter types. */
+.chipGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  background: var(--c-bg-elev-1);
+  color: var(--c-text-subtle);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-soft),
+              border-color var(--dur-fast) var(--ease-soft),
+              color var(--dur-fast) var(--ease-soft);
+}
+.chip:hover { border-color: var(--c-border-strong); color: var(--c-text); }
+.chipActive {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: #002a26;
+}
+
+.rowCount {
+  font-size: var(--fs-2xs);
+  color: var(--c-text-subtle);
+  font-variant-numeric: tabular-nums;
+  min-width: 64px;
+  text-align: right;
+}
+.rowCountInvalid { color: var(--c-danger, #e25555); }

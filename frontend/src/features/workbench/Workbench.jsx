@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDownIcon } from '../../icons';
 import { cx } from '../../lib/classNames';
 import BacktestTab from './BacktestTab';
+import OptimizationTab from './OptimizationTab';
 import styles from './Workbench.module.css';
 
 const TABS = [
   { id: 'backtest',     label: 'Backtest' },
+  { id: 'optimization', label: 'Optimization' },
   { id: 'walk-forward', label: 'Walk-Forward' },
   { id: 'simulation',   label: 'Simulation' },
 ];
@@ -103,6 +105,7 @@ export default function Workbench() {
       {open && (
         <div className={styles.body}>
           {activeTab === 'backtest' && <BacktestTab />}
+          {activeTab === 'optimization' && <OptimizationTab />}
           {activeTab === 'walk-forward' && <PlaceholderTab name="Walk-Forward" />}
           {activeTab === 'simulation' && <PlaceholderTab name="Simulation" />}
         </div>

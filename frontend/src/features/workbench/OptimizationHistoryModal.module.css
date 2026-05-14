@@ -1,0 +1,20 @@
+/* Row grid for the optimization history table.
+   Mirrors BacktestHistoryModal's .row but with different columns:
+   # · Strategy · Market · Combos · Best return · When · trash. */
+
+.row {
+  display: grid;
+  grid-template-columns:
+    36px                /* # */
+    minmax(140px, 1.4fr)/* Strategy */
+    minmax(160px, 1.6fr)/* Market */
+    80px                /* Combinations */
+    96px                /* Best return */
+    minmax(90px, 1fr)   /* When */
+    32px;               /* trash */
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 0 var(--sp-5);
+  font-size: var(--fs-xs);
+}
+.row + .row { border-top: 1px solid var(--c-divider); }

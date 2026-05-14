@@ -40,4 +40,5 @@ export const qk = {
   strategies:  () => ['strategies'],
   strategy:    (id) => ['strategy', id],
   backtests:   () => ['backtests'],
+  optimizations: () => ['optimizations'],
 };

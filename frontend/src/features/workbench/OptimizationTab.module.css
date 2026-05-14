@@ -1,0 +1,98 @@
+/* Results table for a selected optimization run. One row per child
+   backtest, sorted by total return descending. The "best" row is
+   highlighted. Grid templates are set inline because the parameter
+   column count varies by strategy. */
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tableWrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.row {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-2xs);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.row + .row { border-top: 1px solid var(--c-divider); }
+
+.rowHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: var(--fw-semibold);
+  color: var(--c-text-subtle);
+  padding-top: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  background: var(--c-bg-elev-2);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.rowBody {
+  padding-top: var(--sp-2);
+  padding-bottom: var(--sp-2);
+}
+
+/* The grid-search "winner" — highlight so it's spotted instantly. */
+.rowBest {
+  background: var(--c-accent-soft);
+  box-shadow: inset 2px 0 0 var(--c-accent);
+}
+
+.numCell {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  font-size: var(--fs-2xs);
+}
+
+.paramHead {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.paramCell {
+  font-size: var(--fs-2xs);
+  color: var(--c-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tdNum {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.muted { color: var(--c-text-muted); }
+.up   { color: var(--c-up); }
+.down { color: var(--c-down); }
+
+.bodyEmpty {
+  padding: var(--sp-7);
+  text-align: center;
+  color: var(--c-text-subtle);
+  font-size: var(--fs-sm);
+}

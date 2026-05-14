@@ -231,6 +231,50 @@ export function deleteBacktest(id, signal) {
   return request(`/backtests/${encodeURIComponent(id)}`, { method: 'DELETE', signal });
 }
 
+/* ---------- Optimizations ---------- */
+
+/**
+ * GET /optimizations/list — all optimization runs for the authenticated user.
+ * Each Optimization carries a Strategy, a CandlestickSelector, and the child
+ * Backtest array (one per parameter combination from the grid search).
+ */
+export function listOptimizations(signal) {
+  return request('/optimizations/list', { signal }).then((r) => r.optimizations ?? []);
+}
+
+/** GET /optimizations/get/:id — full optimization record. */
+export function getOptimization(id, signal) {
+  return request(`/optimizations/get/${encodeURIComponent(id)}`, { signal })
+    .then((r) => r.optimization);
+}
+
+/**
+ * POST /optimizations/run — grid-search a strategy over the supplied parameter
+ * grid. The backend fetches candles via the selector (mirrors RunBacktest).
+ *
+ *   strategyId            string
+ *   parameters            { [paramName]: any[] }  — list of candidate values per param
+ *   backtestParameters    { capital, commissionPtc, slippage, riskPerTrade, ... }
+ *   candlestickSelector   { broker_id, market_id, timeframe_id, from?, to? }
+ */
+export function runOptimization({ strategyId, parameters, backtestParameters, candlestickSelector }, signal) {
+  return request('/optimizations/run', {
+    method: 'POST',
+    body: {
+      strategyId,
+      parameters,
+      backtest_parameters: backtestParameters,
+      candlestick_selector: candlestickSelector,
+    },
+    signal,
+  }).then((r) => r.optimization);
+}
+
+/** DELETE /optimizations/{id}. Empty body on success. */
+export function deleteOptimization(id, signal) {
+  return request(`/optimizations/${encodeURIComponent(id)}`, { method: 'DELETE', signal });
+}
+
 /* ---------- Health ---------- */
 
 export function health(signal) {
