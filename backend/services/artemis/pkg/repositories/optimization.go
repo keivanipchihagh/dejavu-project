@@ -78,9 +78,14 @@ func (r *OptimizationRepositoryImpl) Create(ctx context.Context, optimization mo
 	return r.repo.Create(ctx, optimization)
 }
 
+// optimizationListPageSize caps a single ListOptimizations response.
+// Each row carries an embedded backtests array; same OOM concern as
+// backtests.
+const optimizationListPageSize = 100
+
 func (r *OptimizationRepositoryImpl) List(ctx context.Context, userId int32) ([]models.Optimization, error) {
 	var optimizations []models.Optimization
-	if err := r.repo.List(ctx, postgres.Fields{"user_id": userId}, &optimizations); err != nil {
+	if err := r.repo.ListPaged(ctx, postgres.Fields{"user_id": userId}, "created_at", true, optimizationListPageSize, 0, &optimizations); err != nil {
 		return nil, err
 	}
 	return optimizations, nil

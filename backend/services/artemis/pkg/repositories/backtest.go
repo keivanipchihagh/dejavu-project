@@ -85,9 +85,14 @@ func (r *BacktestRepositoryImpl) Create(ctx context.Context, backtest models.Bac
 	return r.repo.Create(ctx, backtest)
 }
 
+// backtestListPageSize caps a single ListBacktests response. Each row
+// can carry MBs of JSONB (candles + signals + positions), so an
+// unbounded list against a heavy user would OOM the API.
+const backtestListPageSize = 100
+
 func (r *BacktestRepositoryImpl) List(ctx context.Context, userId int32) ([]models.Backtest, error) {
 	var backtests []models.Backtest
-	if err := r.repo.List(ctx, postgres.Fields{"user_id": userId}, &backtests); err != nil {
+	if err := r.repo.ListPaged(ctx, postgres.Fields{"user_id": userId}, "created_at", true, backtestListPageSize, 0, &backtests); err != nil {
 		return nil, err
 	}
 	return backtests, nil

@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -169,6 +170,61 @@ func (r *RepositoryImpl[T]) List(ctx context.Context, conditions Fields, bindLis
 			*bindList = append(*bindList, entity)
 		}
 
+		return rows.Err()
+	})
+}
+
+// ListPaged is List with an ORDER BY + LIMIT + OFFSET. orderBy must be
+// a column name controlled by the caller (never user input — it is
+// interpolated directly into the SQL). desc reverses the order.
+// limit <= 0 falls back to 100; offset < 0 clamps to 0.
+//
+// Why a separate method: callers that need a fixed cap (e.g. listing
+// per-user backtests / optimizations where rows carry MBs of JSONB)
+// should not have to rely on filter conditions to stay safe. List()
+// stays unbounded for catalog tables and small per-user lookups
+// (alerts) where the caller has its own cap.
+func (r *RepositoryImpl[T]) ListPaged(ctx context.Context, conditions Fields, orderBy string, desc bool, limit, offset int, bindList *[]T) error {
+	if limit <= 0 {
+		limit = 100
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	direction := "ASC"
+	if desc {
+		direction = "DESC"
+	}
+	return r.metricWrapper(func() error {
+		var query strings.Builder
+		columns, values, err := r.separateColumnsAndValues(conditions)
+		if err != nil {
+			return err
+		}
+		query.WriteString("SELECT " + strings.Join(r.Columns, ","))
+		query.WriteString(" FROM " + r.TableName)
+		if len(columns) > 0 {
+			query.WriteString(" WHERE " + r.getWhereCondition(1, columns))
+		}
+		fmt.Fprintf(&query, " ORDER BY %s %s LIMIT %d OFFSET %d", orderBy, direction, limit, offset)
+
+		rows, err := r.Client.Query(ctx, query.String(), values...)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var entity T
+			scanArgs := make([]any, len(r.Columns))
+			for i, col := range r.Columns {
+				scanArgs[i] = reflection.GetFieldAddr(&entity, col)
+			}
+			if err := rows.Scan(scanArgs...); err != nil {
+				return err
+			}
+			*bindList = append(*bindList, entity)
+		}
 		return rows.Err()
 	})
 }
