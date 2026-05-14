@@ -10,6 +10,8 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/samber/lo"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -157,6 +159,9 @@ func backtestModelsToProto(backtests []models.Backtest) []*pb.Backtest {
 func (s *Server) RunBacktest(ctx context.Context, req *pb.RunBacktestRequest) (*pb.RunBacktestResponse, error) {
 	userId, _ := jwt.GetUserIdFromContext(ctx)
 	backtestParameters := backtestParametersProtoToModel(req.BacktestParameters)
+	if err := backtestParameters.Validate(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
 	backtest, err := s.handler.RunBacktest(ctx, userId, req.StrategyId, req.Parameters, backtestParameters, req.CandlestickSelector)
 	if err != nil {
 		s.logger.WithField("error", err).Error("backtest run failed")

@@ -1,9 +1,79 @@
 package models
 
 import (
+	"errors"
+	"math"
 	"math/rand/v2"
 	"time"
 )
+
+// Validation errors for BacktestParameters. The api layer maps these
+// to grpc InvalidArgument so the client gets 400 rather than 500.
+var (
+	ErrBacktestInvalidCapital       = errors.New("invalid backtest capital: must be > 0 and finite")
+	ErrBacktestInvalidCommission    = errors.New("invalid backtest commission: must be in [0, 1) and finite")
+	ErrBacktestInvalidSlippage      = errors.New("invalid backtest slippage: must be in [0, 1) and finite")
+	ErrBacktestInvalidRiskPerTrade  = errors.New("invalid backtest risk per trade: must be in (0, 1] and finite")
+)
+
+// Validate enforces the trading-engine's invariants on the parameters.
+// Called at the API boundary so a malformed request never reaches the
+// engine and never corrupts persisted state.
+//
+// Why these specific ranges:
+//   - Capital must be positive — a zero or negative starting balance is
+//     nonsense and trips division-by-zero downstream.
+//   - Commission and slippage are fractions of trade value; 1.0 means
+//     the broker takes 100% of the trade, also nonsense. Caps below 1
+//     so the engine's qty formula stays sane.
+//   - RiskPerTrade must be (0, 1]: 0 means "deploy nothing" (engine
+//     can't size a trade), > 1 means "deploy more cash than you have"
+//     (margin we don't model). The engine clamps values > 1 to 1
+//     today; we still reject as a guardrail for new strategies.
+//   - All values must be finite (no NaN, no +/-Inf).
+func (p BacktestParameters) Validate() error {
+	if !isFinitePositive(p.Capital) {
+		return ErrBacktestInvalidCapital
+	}
+	if !isFiniteInRange(p.CommissionPtc, 0, 1, true, false) {
+		return ErrBacktestInvalidCommission
+	}
+	if !isFiniteInRange(p.Slippage, 0, 1, true, false) {
+		return ErrBacktestInvalidSlippage
+	}
+	if !isFiniteInRange(p.RiskPerTrade, 0, 1, false, true) {
+		return ErrBacktestInvalidRiskPerTrade
+	}
+	return nil
+}
+
+func isFinitePositive(f float64) bool {
+	return !math.IsNaN(f) && !math.IsInf(f, 0) && f > 0
+}
+
+// isFiniteInRange returns true when f is finite and within [min, max]
+// with the supplied inclusivity. Inclusivity matters for the engine
+// (e.g. commission=0 is fine, commission=1 is not).
+func isFiniteInRange(f, min, max float64, minInclusive, maxInclusive bool) bool {
+	if math.IsNaN(f) || math.IsInf(f, 0) {
+		return false
+	}
+	if minInclusive {
+		if f < min {
+			return false
+		}
+	} else if f <= min {
+		return false
+	}
+	if maxInclusive {
+		if f > max {
+			return false
+		}
+	} else if f >= max {
+		return false
+	}
+	return true
+}
 
 // BacktestParameters holds the configuration used to run a backtest simulation.
 type BacktestParameters struct {

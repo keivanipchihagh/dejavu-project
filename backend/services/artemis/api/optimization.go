@@ -10,6 +10,8 @@ import (
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/models"
 	"github.com/samber/lo"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -45,6 +47,9 @@ func optimizationModelsToProto(optimizations []models.Optimization) []*pb.Optimi
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
 	userId, _ := jwt.GetUserIdFromContext(ctx)
 	backtestParameters := backtestParametersProtoToModel(req.BacktestParameters)
+	if err := backtestParameters.Validate(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
 	optimization, err := s.handler.RunOptimization(ctx, userId, req.StrategyId, req.Parameters, backtestParameters, req.CandlestickSelector, req.SampleRate)
 	if err != nil {
 		s.logger.WithField("error", err).Error("optimization run failed")
