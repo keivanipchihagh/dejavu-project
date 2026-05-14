@@ -150,6 +150,52 @@ message Optimization {
     double sample_rate                            = 6;
 }
 
+// Walk-forward analysis: repeatedly optimize on an in-sample slice,
+// then evaluate on the next out-of-sample slice, advancing forward.
+// Detects parameter overfitting by enforcing strict train/test
+// separation per segment.
+
+enum WalkForwardMode {
+    WALK_FORWARD_MODE_UNSPECIFIED = 0;
+    WALK_FORWARD_MODE_ROLLING     = 1; // IS window slides forward, fixed size
+    WALK_FORWARD_MODE_ANCHORED    = 2; // IS window grows; start is fixed
+}
+
+message WalkForwardConfig {
+    // IS / OOS / step lengths in seconds. Seconds rather than days so
+    // intraday timeframes can express short windows precisely. The
+    // handler validates all three are positive.
+    int64 is_window_seconds  = 1;
+    int64 oos_window_seconds = 2;
+    int64 step_seconds       = 3;
+    WalkForwardMode mode     = 4;
+}
+
+message WalkForwardSegment {
+    // Unix seconds bounding each slice.
+    int64 is_from  = 1;
+    int64 is_to    = 2;
+    int64 oos_from = 3;
+    int64 oos_to   = 4;
+    // Per-segment grid-search result on the IS slice (winner is the
+    // params subsequently applied to OOS). Full Optimization is kept
+    // by request — heavy but lets the UI replay any segment in detail.
+    Optimization in_sample_optimization = 5;
+    // Backtest produced by replaying the IS winner against the OOS
+    // slice. The chained OOS curves form the walk-forward equity.
+    Backtest out_of_sample_backtest     = 6;
+}
+
+message WalkForward {
+    int32 id                                 = 1;
+    Strategy strategy                        = 2;
+    int64 created_at                         = 3;
+    CandlestickSelector candlestick_selector = 4;
+    WalkForwardConfig config                 = 5;
+    double sample_rate                       = 6;
+    repeated WalkForwardSegment segments     = 7;
+}
+
 message NumericConstraints {
     double min  = 1;
     double max  = 2;

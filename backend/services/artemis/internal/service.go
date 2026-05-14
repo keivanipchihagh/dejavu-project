@@ -71,12 +71,13 @@ func (s *Service) Start(service *service.Service) {
 	brokerRepo := repositories.NewBrokerRepository(service.Name, s.postgresClient)
 	timeframeRepo := repositories.NewTimeframeRepository(service.Name, s.postgresClient)
 	optimizationRepo := repositories.NewOptimizationRepository(service.Name, s.postgresClient)
+	walkForwardRepo := repositories.NewWalkForwardRepository(service.Name, s.postgresClient)
 	wishlistRepo := repositories.NewWishlistRepository(service.Name, s.postgresClient)
 	newsletterRepo := repositories.NewNewsletterRepository(service.Name, s.postgresClient)
 	userRepo := repositories.NewUserRepository(service.Name, s.postgresClient)
 	alertRepo := repositories.NewAlertRepository(service.Name, s.postgresClient)
 	// Initialize modules
-	handler := handlers.NewHandler(candlestickRepo, marketRepo, brokerRepo, timeframeRepo, backtestRepo, optimizationRepo, wishlistRepo, newsletterRepo, userRepo, alertRepo)
+	handler := handlers.NewHandler(candlestickRepo, marketRepo, brokerRepo, timeframeRepo, backtestRepo, optimizationRepo, walkForwardRepo, wishlistRepo, newsletterRepo, userRepo, alertRepo)
 
 	// Redis-backed JWT revocation. Logout writes denylist entries
 	// keyed by session id; the JWT middleware consults this on every

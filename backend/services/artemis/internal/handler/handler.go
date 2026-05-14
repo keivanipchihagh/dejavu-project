@@ -12,6 +12,7 @@ type Handler struct {
 	timeframeRepo    repositories.TimeframeRepository
 	backtestRepo     repositories.BacktestRepository
 	optimizationRepo repositories.OptimizationRepository
+	walkForwardRepo  repositories.WalkForwardRepository
 	wishlistRepo     repositories.WishlistRepository
 	newsletterRepo   repositories.NewsletterRepository
 	userRepo         repositories.UserRepository
@@ -26,6 +27,7 @@ func NewHandler(
 	timeframeRepo repositories.TimeframeRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
+	walkForwardRepo repositories.WalkForwardRepository,
 	wishlistRepo repositories.WishlistRepository,
 	newsletterRepo repositories.NewsletterRepository,
 	userRepo repositories.UserRepository,
@@ -37,6 +39,7 @@ func NewHandler(
 		brokerRepo:       brokerRepo,
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
+		walkForwardRepo:  walkForwardRepo,
 		timeframeRepo:    timeframeRepo,
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,

@@ -69,6 +69,28 @@ service ArtemisService {
             delete: "/api/v1/optimizations/{id}"
         };
     }
+    // Walk-forwards
+    rpc ListWalkForwards (google.protobuf.Empty) returns (ListWalkForwardsResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/walk-forwards/list"
+        };
+    }
+    rpc GetWalkForward (GetWalkForwardRequest) returns (GetWalkForwardResponse) {
+        option (google.api.http) = {
+            get: "/api/v1/walk-forwards/get/{id}"
+        };
+    }
+    rpc RunWalkForward (RunWalkForwardRequest) returns (RunWalkForwardResponse) {
+        option (google.api.http) = {
+            post: "/api/v1/walk-forwards/run"
+            body: "*"
+        };
+    }
+    rpc DeleteWalkForward (DeleteWalkForwardRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/v1/walk-forwards/{id}"
+        };
+    }
     // Indicators
     rpc ListIndicators (google.protobuf.Empty) returns (ListIndicatorsResponse) {
         option (google.api.http) = {
@@ -297,6 +319,40 @@ message RunOptimizationRequest {
 
 message RunOptimizationResponse {
     Optimization optimization = 1;
+}
+
+// -----------------------------------------------------------------------------
+// Messages: Walk-forwards
+// -----------------------------------------------------------------------------
+
+message ListWalkForwardsResponse {
+    repeated WalkForward walk_forwards = 1;
+}
+
+message GetWalkForwardRequest {
+    int32 id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetWalkForwardResponse {
+    WalkForward walk_forward = 1;
+}
+
+message RunWalkForwardRequest {
+    string strategyId                                 = 1 [(google.api.field_behavior) = REQUIRED];
+    map<string, google.protobuf.ListValue> parameters = 2;
+    BacktestParameters backtest_parameters            = 3;
+    CandlestickSelector candlestick_selector          = 4 [(google.api.field_behavior) = REQUIRED];
+    // Fraction of the full parameter grid evaluated per IS window.
+    double sample_rate                                = 5;
+    WalkForwardConfig config                          = 6 [(google.api.field_behavior) = REQUIRED];
+}
+
+message RunWalkForwardResponse {
+    WalkForward walk_forward = 1;
+}
+
+message DeleteWalkForwardRequest {
+    int32 id = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
 //-----------------------------------------------------------------------------

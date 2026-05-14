@@ -32,6 +32,10 @@ const (
 	ArtemisService_GetOptimization_FullMethodName    = "/artemis.ArtemisService/GetOptimization"
 	ArtemisService_RunOptimization_FullMethodName    = "/artemis.ArtemisService/RunOptimization"
 	ArtemisService_DeleteOptimization_FullMethodName = "/artemis.ArtemisService/DeleteOptimization"
+	ArtemisService_ListWalkForwards_FullMethodName   = "/artemis.ArtemisService/ListWalkForwards"
+	ArtemisService_GetWalkForward_FullMethodName     = "/artemis.ArtemisService/GetWalkForward"
+	ArtemisService_RunWalkForward_FullMethodName     = "/artemis.ArtemisService/RunWalkForward"
+	ArtemisService_DeleteWalkForward_FullMethodName  = "/artemis.ArtemisService/DeleteWalkForward"
 	ArtemisService_ListIndicators_FullMethodName     = "/artemis.ArtemisService/ListIndicators"
 	ArtemisService_GetIndicator_FullMethodName       = "/artemis.ArtemisService/GetIndicator"
 	ArtemisService_RunIndicator_FullMethodName       = "/artemis.ArtemisService/RunIndicator"
@@ -70,6 +74,11 @@ type ArtemisServiceClient interface {
 	GetOptimization(ctx context.Context, in *GetOptimizationRequest, opts ...grpc.CallOption) (*GetOptimizationResponse, error)
 	RunOptimization(ctx context.Context, in *RunOptimizationRequest, opts ...grpc.CallOption) (*RunOptimizationResponse, error)
 	DeleteOptimization(ctx context.Context, in *DeleteOptimizationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// Walk-forwards
+	ListWalkForwards(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListWalkForwardsResponse, error)
+	GetWalkForward(ctx context.Context, in *GetWalkForwardRequest, opts ...grpc.CallOption) (*GetWalkForwardResponse, error)
+	RunWalkForward(ctx context.Context, in *RunWalkForwardRequest, opts ...grpc.CallOption) (*RunWalkForwardResponse, error)
+	DeleteWalkForward(ctx context.Context, in *DeleteWalkForwardRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Indicators
 	ListIndicators(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListIndicatorsResponse, error)
 	GetIndicator(ctx context.Context, in *GetIndicatorRequest, opts ...grpc.CallOption) (*GetIndicatorResponse, error)
@@ -203,6 +212,46 @@ func (c *artemisServiceClient) DeleteOptimization(ctx context.Context, in *Delet
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, ArtemisService_DeleteOptimization_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *artemisServiceClient) ListWalkForwards(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListWalkForwardsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListWalkForwardsResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_ListWalkForwards_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *artemisServiceClient) GetWalkForward(ctx context.Context, in *GetWalkForwardRequest, opts ...grpc.CallOption) (*GetWalkForwardResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetWalkForwardResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_GetWalkForward_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *artemisServiceClient) RunWalkForward(ctx context.Context, in *RunWalkForwardRequest, opts ...grpc.CallOption) (*RunWalkForwardResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RunWalkForwardResponse)
+	err := c.cc.Invoke(ctx, ArtemisService_RunWalkForward_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *artemisServiceClient) DeleteWalkForward(ctx context.Context, in *DeleteWalkForwardRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ArtemisService_DeleteWalkForward_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -416,6 +465,11 @@ type ArtemisServiceServer interface {
 	GetOptimization(context.Context, *GetOptimizationRequest) (*GetOptimizationResponse, error)
 	RunOptimization(context.Context, *RunOptimizationRequest) (*RunOptimizationResponse, error)
 	DeleteOptimization(context.Context, *DeleteOptimizationRequest) (*emptypb.Empty, error)
+	// Walk-forwards
+	ListWalkForwards(context.Context, *emptypb.Empty) (*ListWalkForwardsResponse, error)
+	GetWalkForward(context.Context, *GetWalkForwardRequest) (*GetWalkForwardResponse, error)
+	RunWalkForward(context.Context, *RunWalkForwardRequest) (*RunWalkForwardResponse, error)
+	DeleteWalkForward(context.Context, *DeleteWalkForwardRequest) (*emptypb.Empty, error)
 	// Indicators
 	ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error)
 	GetIndicator(context.Context, *GetIndicatorRequest) (*GetIndicatorResponse, error)
@@ -481,6 +535,18 @@ func (UnimplementedArtemisServiceServer) RunOptimization(context.Context, *RunOp
 }
 func (UnimplementedArtemisServiceServer) DeleteOptimization(context.Context, *DeleteOptimizationRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method DeleteOptimization not implemented")
+}
+func (UnimplementedArtemisServiceServer) ListWalkForwards(context.Context, *emptypb.Empty) (*ListWalkForwardsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListWalkForwards not implemented")
+}
+func (UnimplementedArtemisServiceServer) GetWalkForward(context.Context, *GetWalkForwardRequest) (*GetWalkForwardResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetWalkForward not implemented")
+}
+func (UnimplementedArtemisServiceServer) RunWalkForward(context.Context, *RunWalkForwardRequest) (*RunWalkForwardResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RunWalkForward not implemented")
+}
+func (UnimplementedArtemisServiceServer) DeleteWalkForward(context.Context, *DeleteWalkForwardRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteWalkForward not implemented")
 }
 func (UnimplementedArtemisServiceServer) ListIndicators(context.Context, *emptypb.Empty) (*ListIndicatorsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListIndicators not implemented")
@@ -728,6 +794,78 @@ func _ArtemisService_DeleteOptimization_Handler(srv interface{}, ctx context.Con
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ArtemisServiceServer).DeleteOptimization(ctx, req.(*DeleteOptimizationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArtemisService_ListWalkForwards_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).ListWalkForwards(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_ListWalkForwards_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).ListWalkForwards(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArtemisService_GetWalkForward_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetWalkForwardRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).GetWalkForward(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_GetWalkForward_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).GetWalkForward(ctx, req.(*GetWalkForwardRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArtemisService_RunWalkForward_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RunWalkForwardRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).RunWalkForward(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_RunWalkForward_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).RunWalkForward(ctx, req.(*RunWalkForwardRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ArtemisService_DeleteWalkForward_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteWalkForwardRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArtemisServiceServer).DeleteWalkForward(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArtemisService_DeleteWalkForward_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArtemisServiceServer).DeleteWalkForward(ctx, req.(*DeleteWalkForwardRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1120,6 +1258,22 @@ var ArtemisService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteOptimization",
 			Handler:    _ArtemisService_DeleteOptimization_Handler,
+		},
+		{
+			MethodName: "ListWalkForwards",
+			Handler:    _ArtemisService_ListWalkForwards_Handler,
+		},
+		{
+			MethodName: "GetWalkForward",
+			Handler:    _ArtemisService_GetWalkForward_Handler,
+		},
+		{
+			MethodName: "RunWalkForward",
+			Handler:    _ArtemisService_RunWalkForward_Handler,
+		},
+		{
+			MethodName: "DeleteWalkForward",
+			Handler:    _ArtemisService_DeleteWalkForward_Handler,
 		},
 		{
 			MethodName: "ListIndicators",

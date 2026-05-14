@@ -36,6 +36,26 @@ func (m *MockArtemisServiceClient) EXPECT() *MockArtemisServiceClientMockRecorde
 	return m.recorder
 }
 
+// CountCandlesticks mocks base method.
+func (m *MockArtemisServiceClient) CountCandlesticks(ctx context.Context, in *CountCandlesticksRequest, opts ...grpc.CallOption) (*CountCandlesticksResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "CountCandlesticks", varargs...)
+	ret0, _ := ret[0].(*CountCandlesticksResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CountCandlesticks indicates an expected call of CountCandlesticks.
+func (mr *MockArtemisServiceClientMockRecorder) CountCandlesticks(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountCandlesticks", reflect.TypeOf((*MockArtemisServiceClient)(nil).CountCandlesticks), varargs...)
+}
+
 // CreateAlert mocks base method.
 func (m *MockArtemisServiceClient) CreateAlert(ctx context.Context, in *CreateAlertRequest, opts ...grpc.CallOption) (*CreateAlertResponse, error) {
 	m.ctrl.T.Helper()
@@ -156,6 +176,26 @@ func (mr *MockArtemisServiceClientMockRecorder) DeleteOptimization(ctx, in inter
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOptimization", reflect.TypeOf((*MockArtemisServiceClient)(nil).DeleteOptimization), varargs...)
 }
 
+// DeleteWalkForward mocks base method.
+func (m *MockArtemisServiceClient) DeleteWalkForward(ctx context.Context, in *DeleteWalkForwardRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "DeleteWalkForward", varargs...)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteWalkForward indicates an expected call of DeleteWalkForward.
+func (mr *MockArtemisServiceClientMockRecorder) DeleteWalkForward(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteWalkForward", reflect.TypeOf((*MockArtemisServiceClient)(nil).DeleteWalkForward), varargs...)
+}
+
 // GetAlert mocks base method.
 func (m *MockArtemisServiceClient) GetAlert(ctx context.Context, in *GetAlertRequest, opts ...grpc.CallOption) (*GetAlertResponse, error) {
 	m.ctrl.T.Helper()
@@ -254,6 +294,26 @@ func (mr *MockArtemisServiceClientMockRecorder) GetStrategy(ctx, in interface{},
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]interface{}{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetStrategy", reflect.TypeOf((*MockArtemisServiceClient)(nil).GetStrategy), varargs...)
+}
+
+// GetWalkForward mocks base method.
+func (m *MockArtemisServiceClient) GetWalkForward(ctx context.Context, in *GetWalkForwardRequest, opts ...grpc.CallOption) (*GetWalkForwardResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetWalkForward", varargs...)
+	ret0, _ := ret[0].(*GetWalkForwardResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetWalkForward indicates an expected call of GetWalkForward.
+func (mr *MockArtemisServiceClientMockRecorder) GetWalkForward(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetWalkForward", reflect.TypeOf((*MockArtemisServiceClient)(nil).GetWalkForward), varargs...)
 }
 
 // Health mocks base method.
@@ -456,6 +516,26 @@ func (mr *MockArtemisServiceClientMockRecorder) ListTimeframes(ctx, in interface
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListTimeframes", reflect.TypeOf((*MockArtemisServiceClient)(nil).ListTimeframes), varargs...)
 }
 
+// ListWalkForwards mocks base method.
+func (m *MockArtemisServiceClient) ListWalkForwards(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListWalkForwardsResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ListWalkForwards", varargs...)
+	ret0, _ := ret[0].(*ListWalkForwardsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListWalkForwards indicates an expected call of ListWalkForwards.
+func (mr *MockArtemisServiceClientMockRecorder) ListWalkForwards(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListWalkForwards", reflect.TypeOf((*MockArtemisServiceClient)(nil).ListWalkForwards), varargs...)
+}
+
 // Login mocks base method.
 func (m *MockArtemisServiceClient) Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginResponse, error) {
 	m.ctrl.T.Helper()
@@ -474,6 +554,26 @@ func (mr *MockArtemisServiceClientMockRecorder) Login(ctx, in interface{}, opts 
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]interface{}{ctx, in}, opts...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Login", reflect.TypeOf((*MockArtemisServiceClient)(nil).Login), varargs...)
+}
+
+// Logout mocks base method.
+func (m *MockArtemisServiceClient) Logout(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "Logout", varargs...)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Logout indicates an expected call of Logout.
+func (mr *MockArtemisServiceClientMockRecorder) Logout(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Logout", reflect.TypeOf((*MockArtemisServiceClient)(nil).Logout), varargs...)
 }
 
 // Register mocks base method.
@@ -576,6 +676,26 @@ func (mr *MockArtemisServiceClientMockRecorder) RunStrategy(ctx, in interface{},
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunStrategy", reflect.TypeOf((*MockArtemisServiceClient)(nil).RunStrategy), varargs...)
 }
 
+// RunWalkForward mocks base method.
+func (m *MockArtemisServiceClient) RunWalkForward(ctx context.Context, in *RunWalkForwardRequest, opts ...grpc.CallOption) (*RunWalkForwardResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "RunWalkForward", varargs...)
+	ret0, _ := ret[0].(*RunWalkForwardResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RunWalkForward indicates an expected call of RunWalkForward.
+func (mr *MockArtemisServiceClientMockRecorder) RunWalkForward(ctx, in interface{}, opts ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunWalkForward", reflect.TypeOf((*MockArtemisServiceClient)(nil).RunWalkForward), varargs...)
+}
+
 // MockArtemisServiceServer is a mock of ArtemisServiceServer interface.
 type MockArtemisServiceServer struct {
 	ctrl     *gomock.Controller
@@ -597,6 +717,21 @@ func NewMockArtemisServiceServer(ctrl *gomock.Controller) *MockArtemisServiceSer
 // EXPECT returns an object that allows the caller to indicate expected use.
 func (m *MockArtemisServiceServer) EXPECT() *MockArtemisServiceServerMockRecorder {
 	return m.recorder
+}
+
+// CountCandlesticks mocks base method.
+func (m *MockArtemisServiceServer) CountCandlesticks(arg0 context.Context, arg1 *CountCandlesticksRequest) (*CountCandlesticksResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CountCandlesticks", arg0, arg1)
+	ret0, _ := ret[0].(*CountCandlesticksResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CountCandlesticks indicates an expected call of CountCandlesticks.
+func (mr *MockArtemisServiceServerMockRecorder) CountCandlesticks(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountCandlesticks", reflect.TypeOf((*MockArtemisServiceServer)(nil).CountCandlesticks), arg0, arg1)
 }
 
 // CreateAlert mocks base method.
@@ -689,6 +824,21 @@ func (mr *MockArtemisServiceServerMockRecorder) DeleteOptimization(arg0, arg1 in
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOptimization", reflect.TypeOf((*MockArtemisServiceServer)(nil).DeleteOptimization), arg0, arg1)
 }
 
+// DeleteWalkForward mocks base method.
+func (m *MockArtemisServiceServer) DeleteWalkForward(arg0 context.Context, arg1 *DeleteWalkForwardRequest) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteWalkForward", arg0, arg1)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteWalkForward indicates an expected call of DeleteWalkForward.
+func (mr *MockArtemisServiceServerMockRecorder) DeleteWalkForward(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteWalkForward", reflect.TypeOf((*MockArtemisServiceServer)(nil).DeleteWalkForward), arg0, arg1)
+}
+
 // GetAlert mocks base method.
 func (m *MockArtemisServiceServer) GetAlert(arg0 context.Context, arg1 *GetAlertRequest) (*GetAlertResponse, error) {
 	m.ctrl.T.Helper()
@@ -762,6 +912,21 @@ func (m *MockArtemisServiceServer) GetStrategy(arg0 context.Context, arg1 *GetSt
 func (mr *MockArtemisServiceServerMockRecorder) GetStrategy(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetStrategy", reflect.TypeOf((*MockArtemisServiceServer)(nil).GetStrategy), arg0, arg1)
+}
+
+// GetWalkForward mocks base method.
+func (m *MockArtemisServiceServer) GetWalkForward(arg0 context.Context, arg1 *GetWalkForwardRequest) (*GetWalkForwardResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetWalkForward", arg0, arg1)
+	ret0, _ := ret[0].(*GetWalkForwardResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetWalkForward indicates an expected call of GetWalkForward.
+func (mr *MockArtemisServiceServerMockRecorder) GetWalkForward(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetWalkForward", reflect.TypeOf((*MockArtemisServiceServer)(nil).GetWalkForward), arg0, arg1)
 }
 
 // Health mocks base method.
@@ -914,6 +1079,21 @@ func (mr *MockArtemisServiceServerMockRecorder) ListTimeframes(arg0, arg1 interf
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListTimeframes", reflect.TypeOf((*MockArtemisServiceServer)(nil).ListTimeframes), arg0, arg1)
 }
 
+// ListWalkForwards mocks base method.
+func (m *MockArtemisServiceServer) ListWalkForwards(arg0 context.Context, arg1 *emptypb.Empty) (*ListWalkForwardsResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListWalkForwards", arg0, arg1)
+	ret0, _ := ret[0].(*ListWalkForwardsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListWalkForwards indicates an expected call of ListWalkForwards.
+func (mr *MockArtemisServiceServerMockRecorder) ListWalkForwards(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListWalkForwards", reflect.TypeOf((*MockArtemisServiceServer)(nil).ListWalkForwards), arg0, arg1)
+}
+
 // Login mocks base method.
 func (m *MockArtemisServiceServer) Login(arg0 context.Context, arg1 *LoginRequest) (*LoginResponse, error) {
 	m.ctrl.T.Helper()
@@ -927,6 +1107,21 @@ func (m *MockArtemisServiceServer) Login(arg0 context.Context, arg1 *LoginReques
 func (mr *MockArtemisServiceServerMockRecorder) Login(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Login", reflect.TypeOf((*MockArtemisServiceServer)(nil).Login), arg0, arg1)
+}
+
+// Logout mocks base method.
+func (m *MockArtemisServiceServer) Logout(arg0 context.Context, arg1 *emptypb.Empty) (*emptypb.Empty, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Logout", arg0, arg1)
+	ret0, _ := ret[0].(*emptypb.Empty)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Logout indicates an expected call of Logout.
+func (mr *MockArtemisServiceServerMockRecorder) Logout(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Logout", reflect.TypeOf((*MockArtemisServiceServer)(nil).Logout), arg0, arg1)
 }
 
 // Register mocks base method.
@@ -1002,6 +1197,21 @@ func (m *MockArtemisServiceServer) RunStrategy(arg0 context.Context, arg1 *RunSt
 func (mr *MockArtemisServiceServerMockRecorder) RunStrategy(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunStrategy", reflect.TypeOf((*MockArtemisServiceServer)(nil).RunStrategy), arg0, arg1)
+}
+
+// RunWalkForward mocks base method.
+func (m *MockArtemisServiceServer) RunWalkForward(arg0 context.Context, arg1 *RunWalkForwardRequest) (*RunWalkForwardResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RunWalkForward", arg0, arg1)
+	ret0, _ := ret[0].(*RunWalkForwardResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RunWalkForward indicates an expected call of RunWalkForward.
+func (mr *MockArtemisServiceServerMockRecorder) RunWalkForward(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunWalkForward", reflect.TypeOf((*MockArtemisServiceServer)(nil).RunWalkForward), arg0, arg1)
 }
 
 // mustEmbedUnimplementedArtemisServiceServer mocks base method.

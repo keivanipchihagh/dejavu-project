@@ -145,3 +145,36 @@ func TestIDOR_Alerts_DeleteByOtherUser_ReturnsNotFound(t *testing.T) {
 	require.Error(t, err)
 	assert.ErrorIs(t, err, pkg.ErrAlertNotFound)
 }
+
+// ----- walk-forwards -----
+
+func TestIDOR_WalkForwards_GetByOtherUser_ReturnsNotFound(t *testing.T) {
+	ctx := getTestContext()
+	ts := setupHandlerTestSuite(t)
+	defer ts.teardown()
+
+	ts.walkForwardRepo.EXPECT().
+		Get(ctx, someResourceId, attackerUserId).
+		Return(nil, pkg.ErrWalkForwardNotFound).
+		Times(1)
+
+	wf, err := ts.handler.GetWalkForward(ctx, someResourceId, attackerUserId)
+	require.Error(t, err)
+	assert.ErrorIs(t, err, pkg.ErrWalkForwardNotFound)
+	assert.Nil(t, wf)
+}
+
+func TestIDOR_WalkForwards_DeleteByOtherUser_ReturnsNotFound(t *testing.T) {
+	ctx := getTestContext()
+	ts := setupHandlerTestSuite(t)
+	defer ts.teardown()
+
+	ts.walkForwardRepo.EXPECT().
+		Delete(ctx, someResourceId, attackerUserId).
+		Return(pkg.ErrWalkForwardNotFound).
+		Times(1)
+
+	err := ts.handler.DeleteWalkForward(ctx, someResourceId, attackerUserId)
+	require.Error(t, err)
+	assert.ErrorIs(t, err, pkg.ErrWalkForwardNotFound)
+}

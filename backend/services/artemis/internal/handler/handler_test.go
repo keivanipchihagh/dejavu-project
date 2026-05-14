@@ -20,6 +20,7 @@ type HandlerTestSuite struct {
 	timeframeRepo    *repositories.MockTimeframeRepository
 	backtestRepo     *repositories.MockBacktestRepository
 	optimizationRepo *repositories.MockOptimizationRepository
+	walkForwardRepo  *repositories.MockWalkForwardRepository
 	wishlistRepo     *repositories.MockWishlistRepository
 	newsletterRepo   *repositories.MockNewsletterRepository
 	userRepo         *repositories.MockUserRepository
@@ -36,6 +37,7 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 	timeframeRepo := repositories.NewMockTimeframeRepository(ctrl)
 	backtestRepo := repositories.NewMockBacktestRepository(ctrl)
 	optimizationRepo := repositories.NewMockOptimizationRepository(ctrl)
+	walkForwardRepo := repositories.NewMockWalkForwardRepository(ctrl)
 	wishlistRepo := repositories.NewMockWishlistRepository(ctrl)
 	newsletterRepo := repositories.NewMockNewsletterRepository(ctrl)
 	userRepo := repositories.NewMockUserRepository(ctrl)
@@ -48,6 +50,7 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		timeframeRepo,
 		backtestRepo,
 		optimizationRepo,
+		walkForwardRepo,
 		wishlistRepo,
 		newsletterRepo,
 		userRepo,
@@ -62,6 +65,7 @@ func setupHandlerTestSuite(t *testing.T) *HandlerTestSuite {
 		brokerRepo:       brokerRepo,
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
+		walkForwardRepo:  walkForwardRepo,
 		timeframeRepo:    timeframeRepo,
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,
@@ -82,6 +86,7 @@ func NewTestHandler(
 	timeframeRepo repositories.TimeframeRepository,
 	backtestRepo repositories.BacktestRepository,
 	optimizationRepo repositories.OptimizationRepository,
+	walkForwardRepo repositories.WalkForwardRepository,
 	wishlistRepo repositories.WishlistRepository,
 	newsletterRepo repositories.NewsletterRepository,
 	userRepo repositories.UserRepository,
@@ -93,6 +98,7 @@ func NewTestHandler(
 		brokerRepo:       brokerRepo,
 		backtestRepo:     backtestRepo,
 		optimizationRepo: optimizationRepo,
+		walkForwardRepo:  walkForwardRepo,
 		timeframeRepo:    timeframeRepo,
 		wishlistRepo:     wishlistRepo,
 		newsletterRepo:   newsletterRepo,

@@ -34,4 +34,7 @@ var (
 	ErrJwtUnauthorized        = status.Error(codes.Unauthenticated, "unauthorized")
 	ErrAlertNotFound          = status.Error(codes.NotFound, "alert not found")
 	ErrAlertInvalidId         = status.Error(codes.InvalidArgument, "invalid alert id")
+	ErrWalkForwardNotFound    = status.Error(codes.NotFound, "walk-forward not found")
+	ErrWalkForwardInvalidConfig = status.Error(codes.InvalidArgument, "invalid walk-forward config: is, oos, step must be > 0 and mode must be rolling or anchored")
+	ErrWalkForwardNoSegments    = status.Error(codes.InvalidArgument, "walk-forward window schedule produces no segments for the given candle range")
 )

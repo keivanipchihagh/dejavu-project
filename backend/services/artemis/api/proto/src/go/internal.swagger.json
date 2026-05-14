@@ -836,6 +836,124 @@
         ]
       }
     },
+    "/api/v1/walk-forwards/get/{id}": {
+      "get": {
+        "operationId": "ArtemisService_GetWalkForward",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisGetWalkForwardResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/walk-forwards/list": {
+      "get": {
+        "summary": "Walk-forwards",
+        "operationId": "ArtemisService_ListWalkForwards",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisListWalkForwardsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/walk-forwards/run": {
+      "post": {
+        "operationId": "ArtemisService_RunWalkForward",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/artemisRunWalkForwardResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/artemisRunWalkForwardRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
+    "/api/v1/walk-forwards/{id}": {
+      "delete": {
+        "operationId": "ArtemisService_DeleteWalkForward",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "ArtemisService"
+        ]
+      }
+    },
     "/api/v1/wishlists/create": {
       "post": {
         "summary": "Wishlist",
@@ -1221,6 +1339,14 @@
         }
       }
     },
+    "artemisGetWalkForwardResponse": {
+      "type": "object",
+      "properties": {
+        "walkForward": {
+          "$ref": "#/definitions/artemisWalkForward"
+        }
+      }
+    },
     "artemisIndicator": {
       "type": "object",
       "properties": {
@@ -1369,6 +1495,18 @@
           "items": {
             "type": "object",
             "$ref": "#/definitions/artemisTimeframe"
+          }
+        }
+      }
+    },
+    "artemisListWalkForwardsResponse": {
+      "type": "object",
+      "properties": {
+        "walkForwards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisWalkForward"
           }
         }
       }
@@ -1787,6 +1925,50 @@
         }
       }
     },
+    "artemisRunWalkForwardRequest": {
+      "type": "object",
+      "properties": {
+        "strategyId": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "backtestParameters": {
+          "$ref": "#/definitions/artemisBacktestParameters"
+        },
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
+        },
+        "sampleRate": {
+          "type": "number",
+          "format": "double",
+          "description": "Fraction of the full parameter grid evaluated per IS window."
+        },
+        "config": {
+          "$ref": "#/definitions/artemisWalkForwardConfig"
+        }
+      },
+      "required": [
+        "strategyId",
+        "candlestickSelector",
+        "config"
+      ]
+    },
+    "artemisRunWalkForwardResponse": {
+      "type": "object",
+      "properties": {
+        "walkForward": {
+          "$ref": "#/definitions/artemisWalkForward"
+        }
+      }
+    },
     "artemisSeries": {
       "type": "object",
       "properties": {
@@ -1932,6 +2114,100 @@
         "createdAt": {
           "type": "string",
           "format": "int64"
+        }
+      }
+    },
+    "artemisWalkForward": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "strategy": {
+          "$ref": "#/definitions/artemisStrategy"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "int64"
+        },
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
+        },
+        "config": {
+          "$ref": "#/definitions/artemisWalkForwardConfig"
+        },
+        "sampleRate": {
+          "type": "number",
+          "format": "double"
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/artemisWalkForwardSegment"
+          }
+        }
+      }
+    },
+    "artemisWalkForwardConfig": {
+      "type": "object",
+      "properties": {
+        "isWindowSeconds": {
+          "type": "string",
+          "format": "int64",
+          "description": "IS / OOS / step lengths in seconds. Seconds rather than days so\nintraday timeframes can express short windows precisely. The\nhandler validates all three are positive."
+        },
+        "oosWindowSeconds": {
+          "type": "string",
+          "format": "int64"
+        },
+        "stepSeconds": {
+          "type": "string",
+          "format": "int64"
+        },
+        "mode": {
+          "$ref": "#/definitions/artemisWalkForwardMode"
+        }
+      }
+    },
+    "artemisWalkForwardMode": {
+      "type": "string",
+      "enum": [
+        "WALK_FORWARD_MODE_UNSPECIFIED",
+        "WALK_FORWARD_MODE_ROLLING",
+        "WALK_FORWARD_MODE_ANCHORED"
+      ],
+      "default": "WALK_FORWARD_MODE_UNSPECIFIED",
+      "title": "- WALK_FORWARD_MODE_ROLLING: IS window slides forward, fixed size\n - WALK_FORWARD_MODE_ANCHORED: IS window grows; start is fixed"
+    },
+    "artemisWalkForwardSegment": {
+      "type": "object",
+      "properties": {
+        "isFrom": {
+          "type": "string",
+          "format": "int64",
+          "description": "Unix seconds bounding each slice."
+        },
+        "isTo": {
+          "type": "string",
+          "format": "int64"
+        },
+        "oosFrom": {
+          "type": "string",
+          "format": "int64"
+        },
+        "oosTo": {
+          "type": "string",
+          "format": "int64"
+        },
+        "inSampleOptimization": {
+          "$ref": "#/definitions/artemisOptimization",
+          "description": "Per-segment grid-search result on the IS slice (winner is the\nparams subsequently applied to OOS). Full Optimization is kept\nby request — heavy but lets the UI replay any segment in detail."
+        },
+        "outOfSampleBacktest": {
+          "$ref": "#/definitions/artemisBacktest",
+          "description": "Backtest produced by replaying the IS winner against the OOS\nslice. The chained OOS curves form the walk-forward equity."
         }
       }
     },
