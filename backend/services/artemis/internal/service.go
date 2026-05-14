@@ -78,8 +78,13 @@ func (s *Service) Start(service *service.Service) {
 	// Initialize modules
 	handler := handlers.NewHandler(candlestickRepo, marketRepo, brokerRepo, timeframeRepo, backtestRepo, optimizationRepo, wishlistRepo, newsletterRepo, userRepo, alertRepo)
 
+	// Redis-backed JWT revocation. Logout writes denylist entries
+	// keyed by session id; the JWT middleware consults this on every
+	// authenticated request.
+	revoker := jwt.NewRedisRevoker(s.redisClient.Client, "")
+
 	// Initialie Handlers
-	server := api.NewServer(handler, jwtService, s.redisClient, cfg.App.Version)
+	server := api.NewServer(handler, jwtService, revoker, s.redisClient, cfg.App.Version)
 
 	// Initialize registries
 	indicators.InitRegistry()
@@ -93,7 +98,7 @@ func (s *Service) Start(service *service.Service) {
 	httpAddr := fmt.Sprintf("0.0.0.0:%d", cfg.HttpServer.Port)
 
 	s.grpcServer.Start(grpcAddr)
-	s.startHTTPGateway(grpcAddr, httpAddr, jwtService, cfg.HttpServer.RequestTimeout, cfg.HttpServer.MaxBodyBytes)
+	s.startHTTPGateway(grpcAddr, httpAddr, jwtService, revoker, cfg.HttpServer.RequestTimeout, cfg.HttpServer.MaxBodyBytes, cfg.HttpServer.AllowedOrigins)
 }
 
 func (s *Service) Close() {
@@ -103,7 +108,7 @@ func (s *Service) Close() {
 	s.postgresClient.Close()
 }
 
-func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.JwtService, requestTimeout time.Duration, maxBodyBytes int64) {
+func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.JwtService, revoker jwt.Revoker, requestTimeout time.Duration, maxBodyBytes int64, allowedOrigins []string) {
 
 	// Create a new gRPC-gateway mux
 	mux := runtime.NewServeMux()
@@ -122,7 +127,7 @@ func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.Jwt
 	}
 
 	// Create HTTP server (middlewares are applied internally)
-	s.httpServer = pkgHttp.NewHttpServer(s.service.Name, mux, jwtService, api.SkipJwtForPath, requestTimeout, maxBodyBytes)
+	s.httpServer = pkgHttp.NewHttpServer(s.service.Name, mux, jwtService, api.SkipJwtForPath, requestTimeout, maxBodyBytes, revoker, allowedOrigins)
 
 	// Start the HTTP server
 	s.httpServer.Start(httpAddr)

@@ -27,13 +27,13 @@ type HttpServer struct {
 // maxBodyBytes caps inbound request body size; 0 disables. Body limit
 // sits right after timeout so oversized bodies are rejected before the
 // JWT/Prometheus middlewares touch them.
-func NewHttpServer(serviceName string, handler http.Handler, jwtService jwt.JwtService, skipAuth SkipAuthFunc, requestTimeout time.Duration, maxBodyBytes int64) *HttpServer {
+func NewHttpServer(serviceName string, handler http.Handler, jwtService jwt.JwtService, skipAuth SkipAuthFunc, requestTimeout time.Duration, maxBodyBytes int64, revoker jwt.Revoker, allowedOrigins []string) *HttpServer {
 	middlewareChain := MiddlewareChain(
 		SecurityHeadersMiddleware(),
 		TimeoutMiddleware(requestTimeout),
 		MaxBodyBytesMiddleware(maxBodyBytes),
-		CorsMiddleware(),
-		JwtMiddleware(jwtService, skipAuth),
+		CorsMiddleware(allowedOrigins),
+		JwtMiddleware(jwtService, skipAuth, revoker),
 		PrometheusMiddleware(serviceName),
 	)
 	handler = middlewareChain(handler)

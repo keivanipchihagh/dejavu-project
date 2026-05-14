@@ -19,6 +19,7 @@ type Server struct {
 	pb.UnimplementedArtemisServiceServer
 	handler     *handlers.Handler
 	jwtService  jwt.JwtService
+	revoker     jwt.Revoker
 	redisClient *pkgRedis.RedisClient
 	appVersion  string
 	logger      *logrus.Entry
@@ -26,6 +27,8 @@ type Server struct {
 
 // SkipJwtForPath returns true for HTTP paths that should not require JWT (public endpoints).
 // Define public routes here so auth policy lives next to the API.
+// /auth/logout deliberately stays auth-protected: the handler needs
+// the caller's session id from the JWT to write the denylist entry.
 func SkipJwtForPath(path string) bool {
 	switch path {
 	case "/api/v1/health":
@@ -43,11 +46,16 @@ func SkipJwtForPath(path string) bool {
 	}
 }
 
-// NewServer creates a new handler
-func NewServer(handler *handlers.Handler, jwtService jwt.JwtService, redisClient *pkgRedis.RedisClient, appVersion string) *Server {
+// NewServer creates a new handler. revoker may be nil — auth-protected
+// routes are then served without the denylist check (the noop default).
+func NewServer(handler *handlers.Handler, jwtService jwt.JwtService, revoker jwt.Revoker, redisClient *pkgRedis.RedisClient, appVersion string) *Server {
+	if revoker == nil {
+		revoker = jwt.NoopRevoker{}
+	}
 	return &Server{
 		handler:     handler,
 		jwtService:  jwtService,
+		revoker:     revoker,
 		redisClient: redisClient,
 		appVersion:  appVersion,
 		logger:      logrus.WithField("module", "server"),

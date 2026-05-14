@@ -67,7 +67,12 @@ export function AuthProvider({ children }) {
     return login(email, password);
   }, [login]);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    // Fire the server-side revoke first while the token is still
+    // valid; ignore the outcome so a network blip doesn't strand the
+    // user in a half-logged-out state. The local clear below is the
+    // user-facing guarantee.
+    try { await api.logout(); } catch { /* best-effort */ }
     persist(null, null);
   }, [persist]);
 

@@ -3,7 +3,10 @@ package api
 import (
 	"context"
 	"errors"
+	"math/rand/v2"
+	"time"
 
+	pkgJwt "github.com/dejavu-project/pkg/jwt"
 	pb "github.com/dejavu-project/services/artemis/api/proto/src/go"
 	"github.com/dejavu-project/services/artemis/pkg"
 	"github.com/dejavu-project/services/artemis/pkg/utils"
@@ -51,8 +54,13 @@ func (s *Server) Login(ctx context.Context, req *pb.LoginRequest) (*pb.LoginResp
 		return nil, pkg.InternalError
 	}
 
-	// Generate access token
-	token, err := s.jwtService.CreateAccessToken(user.Id, 0, "web")
+	// Generate access token. The session id is a fresh per-login
+	// random int32 used by the JWT denylist (logout / forced
+	// revocation). Non-cryptographic randomness is fine here — the
+	// id is opaque inside a signed token, an attacker who could
+	// forge a session id could already forge the whole token.
+	sessionId := rand.Int32()
+	token, err := s.jwtService.CreateAccessToken(user.Id, sessionId, "web")
 	if err != nil {
 		s.logger.WithField("error", err).Error("auth token generation failed")
 		return nil, pkg.InternalError
@@ -68,4 +76,29 @@ func (s *Server) Login(ctx context.Context, req *pb.LoginRequest) (*pb.LoginResp
 			CreatedAt: user.CreatedAt.Unix(),
 		},
 	}, nil
+}
+
+// Logout revokes the caller's session by adding its session id to the
+// denylist. The JWT middleware has already verified the token, so the
+// session id and expiry both live on r.Context() — we just compute
+// the remaining TTL and write the entry.
+//
+// We deliberately swallow non-authentication errors and return Empty
+// even on revoker failure: a frontend that fails to log out locally
+// after a server hiccup is the worse UX. Server-side, the worst case
+// is the token surviving up to its natural exp, which matches the
+// no-revoker baseline.
+func (s *Server) Logout(ctx context.Context, _ *emptypb.Empty) (*emptypb.Empty, error) {
+	sessionId, ok := pkgJwt.GetSessionIdFromContext(ctx)
+	if !ok {
+		// JWT middleware should have rejected this already, but be
+		// explicit: no session id, no work to do.
+		return &emptypb.Empty{}, nil
+	}
+	expUnix, _ := pkgJwt.GetExpiryFromContext(ctx)
+	ttl := expUnix - time.Now().Unix()
+	if err := s.revoker.Revoke(ctx, sessionId, ttl); err != nil {
+		s.logger.WithField("error", err).Warn("auth logout: revoker write failed")
+	}
+	return &emptypb.Empty{}, nil
 }

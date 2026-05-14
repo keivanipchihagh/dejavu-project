@@ -2381,7 +2381,7 @@ var file_internal_proto_rawDesc = []byte{
 	0x6d, 0x69, 0x73, 0x2e, 0x41, 0x6c, 0x65, 0x72, 0x74, 0x52, 0x05, 0x61, 0x6c, 0x65, 0x72, 0x74,
 	0x22, 0x29, 0x0a, 0x12, 0x44, 0x65, 0x6c, 0x65, 0x74, 0x65, 0x41, 0x6c, 0x65, 0x72, 0x74, 0x52,
 	0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x13, 0x0a, 0x02, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01,
-	0x28, 0x05, 0x42, 0x03, 0xe0, 0x41, 0x02, 0x52, 0x02, 0x69, 0x64, 0x32, 0xdd, 0x17, 0x0a, 0x0e,
+	0x28, 0x05, 0x42, 0x03, 0xe0, 0x41, 0x02, 0x52, 0x02, 0x69, 0x64, 0x32, 0xb7, 0x18, 0x0a, 0x0e,
 	0x41, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73, 0x53, 0x65, 0x72, 0x76, 0x69, 0x63, 0x65, 0x12, 0x6a,
 	0x0a, 0x0b, 0x52, 0x75, 0x6e, 0x42, 0x61, 0x63, 0x6b, 0x74, 0x65, 0x73, 0x74, 0x12, 0x1b, 0x2e,
 	0x61, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73, 0x2e, 0x52, 0x75, 0x6e, 0x42, 0x61, 0x63, 0x6b, 0x74,
@@ -2571,11 +2571,17 @@ var file_internal_proto_rawDesc = []byte{
 	0x75, 0x65, 0x73, 0x74, 0x1a, 0x16, 0x2e, 0x61, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73, 0x2e, 0x4c,
 	0x6f, 0x67, 0x69, 0x6e, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x22, 0x1d, 0x82, 0xd3,
 	0xe4, 0x93, 0x02, 0x17, 0x3a, 0x01, 0x2a, 0x22, 0x12, 0x2f, 0x61, 0x70, 0x69, 0x2f, 0x76, 0x31,
-	0x2f, 0x61, 0x75, 0x74, 0x68, 0x2f, 0x6c, 0x6f, 0x67, 0x69, 0x6e, 0x42, 0x36, 0x5a, 0x34, 0x67,
-	0x69, 0x74, 0x68, 0x75, 0x62, 0x2e, 0x63, 0x6f, 0x6d, 0x2f, 0x64, 0x65, 0x6a, 0x61, 0x76, 0x75,
-	0x2d, 0x70, 0x72, 0x6f, 0x6a, 0x65, 0x63, 0x74, 0x2f, 0x73, 0x65, 0x72, 0x76, 0x69, 0x63, 0x65,
-	0x73, 0x2f, 0x61, 0x72, 0x74, 0x65, 0x6d, 0x69, 0x73, 0x2f, 0x70, 0x6b, 0x67, 0x2f, 0x70, 0x62,
-	0x3b, 0x70, 0x62, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x2f, 0x61, 0x75, 0x74, 0x68, 0x2f, 0x6c, 0x6f, 0x67, 0x69, 0x6e, 0x12, 0x58, 0x0a, 0x06, 0x4c,
+	0x6f, 0x67, 0x6f, 0x75, 0x74, 0x12, 0x16, 0x2e, 0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70,
+	0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e, 0x45, 0x6d, 0x70, 0x74, 0x79, 0x1a, 0x16, 0x2e,
+	0x67, 0x6f, 0x6f, 0x67, 0x6c, 0x65, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x62, 0x75, 0x66, 0x2e,
+	0x45, 0x6d, 0x70, 0x74, 0x79, 0x22, 0x1e, 0x82, 0xd3, 0xe4, 0x93, 0x02, 0x18, 0x3a, 0x01, 0x2a,
+	0x22, 0x13, 0x2f, 0x61, 0x70, 0x69, 0x2f, 0x76, 0x31, 0x2f, 0x61, 0x75, 0x74, 0x68, 0x2f, 0x6c,
+	0x6f, 0x67, 0x6f, 0x75, 0x74, 0x42, 0x36, 0x5a, 0x34, 0x67, 0x69, 0x74, 0x68, 0x75, 0x62, 0x2e,
+	0x63, 0x6f, 0x6d, 0x2f, 0x64, 0x65, 0x6a, 0x61, 0x76, 0x75, 0x2d, 0x70, 0x72, 0x6f, 0x6a, 0x65,
+	0x63, 0x74, 0x2f, 0x73, 0x65, 0x72, 0x76, 0x69, 0x63, 0x65, 0x73, 0x2f, 0x61, 0x72, 0x74, 0x65,
+	0x6d, 0x69, 0x73, 0x2f, 0x70, 0x6b, 0x67, 0x2f, 0x70, 0x62, 0x3b, 0x70, 0x62, 0x62, 0x06, 0x70,
+	0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -2718,36 +2724,38 @@ var file_internal_proto_depIdxs = []int32{
 	59, // 61: artemis.ArtemisService.Health:input_type -> google.protobuf.Empty
 	29, // 62: artemis.ArtemisService.Register:input_type -> artemis.RegisterRequest
 	30, // 63: artemis.ArtemisService.Login:input_type -> artemis.LoginRequest
-	19, // 64: artemis.ArtemisService.RunBacktest:output_type -> artemis.RunBacktestResponse
-	17, // 65: artemis.ArtemisService.GetBacktest:output_type -> artemis.GetBacktestResponse
-	0,  // 66: artemis.ArtemisService.ListBacktests:output_type -> artemis.ListBacktestsResponse
-	59, // 67: artemis.ArtemisService.DeleteBacktest:output_type -> google.protobuf.Empty
-	21, // 68: artemis.ArtemisService.ListCandlesticks:output_type -> artemis.ListCandlesticksResponse
-	23, // 69: artemis.ArtemisService.CountCandlesticks:output_type -> artemis.CountCandlesticksResponse
-	11, // 70: artemis.ArtemisService.ListOptimizations:output_type -> artemis.ListOptimizationsResponse
-	13, // 71: artemis.ArtemisService.GetOptimization:output_type -> artemis.GetOptimizationResponse
-	15, // 72: artemis.ArtemisService.RunOptimization:output_type -> artemis.RunOptimizationResponse
-	59, // 73: artemis.ArtemisService.DeleteOptimization:output_type -> google.protobuf.Empty
-	6,  // 74: artemis.ArtemisService.ListIndicators:output_type -> artemis.ListIndicatorsResponse
-	8,  // 75: artemis.ArtemisService.GetIndicator:output_type -> artemis.GetIndicatorResponse
-	2,  // 76: artemis.ArtemisService.RunIndicator:output_type -> artemis.RunIndicatorResponse
-	3,  // 77: artemis.ArtemisService.ListStrategies:output_type -> artemis.ListStrategiesResponse
-	10, // 78: artemis.ArtemisService.GetStrategy:output_type -> artemis.GetStrategyResponse
-	5,  // 79: artemis.ArtemisService.RunStrategy:output_type -> artemis.RunStrategyResponse
-	25, // 80: artemis.ArtemisService.ListBrokers:output_type -> artemis.ListBrokersResponse
-	26, // 81: artemis.ArtemisService.ListMarkets:output_type -> artemis.ListMarketsResponse
-	24, // 82: artemis.ArtemisService.ListTimeframes:output_type -> artemis.ListTimeframesResponse
-	35, // 83: artemis.ArtemisService.CreateAlert:output_type -> artemis.CreateAlertResponse
-	37, // 84: artemis.ArtemisService.ListAlerts:output_type -> artemis.ListAlertsResponse
-	39, // 85: artemis.ArtemisService.GetAlert:output_type -> artemis.GetAlertResponse
-	59, // 86: artemis.ArtemisService.DeleteAlert:output_type -> google.protobuf.Empty
-	59, // 87: artemis.ArtemisService.CreateWishlist:output_type -> google.protobuf.Empty
-	59, // 88: artemis.ArtemisService.CreateNewsletter:output_type -> google.protobuf.Empty
-	59, // 89: artemis.ArtemisService.Health:output_type -> google.protobuf.Empty
-	59, // 90: artemis.ArtemisService.Register:output_type -> google.protobuf.Empty
-	31, // 91: artemis.ArtemisService.Login:output_type -> artemis.LoginResponse
-	64, // [64:92] is the sub-list for method output_type
-	36, // [36:64] is the sub-list for method input_type
+	59, // 64: artemis.ArtemisService.Logout:input_type -> google.protobuf.Empty
+	19, // 65: artemis.ArtemisService.RunBacktest:output_type -> artemis.RunBacktestResponse
+	17, // 66: artemis.ArtemisService.GetBacktest:output_type -> artemis.GetBacktestResponse
+	0,  // 67: artemis.ArtemisService.ListBacktests:output_type -> artemis.ListBacktestsResponse
+	59, // 68: artemis.ArtemisService.DeleteBacktest:output_type -> google.protobuf.Empty
+	21, // 69: artemis.ArtemisService.ListCandlesticks:output_type -> artemis.ListCandlesticksResponse
+	23, // 70: artemis.ArtemisService.CountCandlesticks:output_type -> artemis.CountCandlesticksResponse
+	11, // 71: artemis.ArtemisService.ListOptimizations:output_type -> artemis.ListOptimizationsResponse
+	13, // 72: artemis.ArtemisService.GetOptimization:output_type -> artemis.GetOptimizationResponse
+	15, // 73: artemis.ArtemisService.RunOptimization:output_type -> artemis.RunOptimizationResponse
+	59, // 74: artemis.ArtemisService.DeleteOptimization:output_type -> google.protobuf.Empty
+	6,  // 75: artemis.ArtemisService.ListIndicators:output_type -> artemis.ListIndicatorsResponse
+	8,  // 76: artemis.ArtemisService.GetIndicator:output_type -> artemis.GetIndicatorResponse
+	2,  // 77: artemis.ArtemisService.RunIndicator:output_type -> artemis.RunIndicatorResponse
+	3,  // 78: artemis.ArtemisService.ListStrategies:output_type -> artemis.ListStrategiesResponse
+	10, // 79: artemis.ArtemisService.GetStrategy:output_type -> artemis.GetStrategyResponse
+	5,  // 80: artemis.ArtemisService.RunStrategy:output_type -> artemis.RunStrategyResponse
+	25, // 81: artemis.ArtemisService.ListBrokers:output_type -> artemis.ListBrokersResponse
+	26, // 82: artemis.ArtemisService.ListMarkets:output_type -> artemis.ListMarketsResponse
+	24, // 83: artemis.ArtemisService.ListTimeframes:output_type -> artemis.ListTimeframesResponse
+	35, // 84: artemis.ArtemisService.CreateAlert:output_type -> artemis.CreateAlertResponse
+	37, // 85: artemis.ArtemisService.ListAlerts:output_type -> artemis.ListAlertsResponse
+	39, // 86: artemis.ArtemisService.GetAlert:output_type -> artemis.GetAlertResponse
+	59, // 87: artemis.ArtemisService.DeleteAlert:output_type -> google.protobuf.Empty
+	59, // 88: artemis.ArtemisService.CreateWishlist:output_type -> google.protobuf.Empty
+	59, // 89: artemis.ArtemisService.CreateNewsletter:output_type -> google.protobuf.Empty
+	59, // 90: artemis.ArtemisService.Health:output_type -> google.protobuf.Empty
+	59, // 91: artemis.ArtemisService.Register:output_type -> google.protobuf.Empty
+	31, // 92: artemis.ArtemisService.Login:output_type -> artemis.LoginResponse
+	59, // 93: artemis.ArtemisService.Logout:output_type -> google.protobuf.Empty
+	65, // [65:94] is the sub-list for method output_type
+	36, // [36:65] is the sub-list for method input_type
 	36, // [36:36] is the sub-list for extension type_name
 	36, // [36:36] is the sub-list for extension extendee
 	0,  // [0:36] is the sub-list for field type_name

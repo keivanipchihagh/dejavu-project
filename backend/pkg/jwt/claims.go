@@ -13,6 +13,7 @@ const (
 	UserIdContextKey    ContextKey = "user_id"
 	SessionIdContextKey ContextKey = "session_id"
 	OriginContextKey    ContextKey = "origin"
+	ExpiryContextKey    ContextKey = "exp"
 )
 
 type Claims struct {
@@ -54,10 +55,22 @@ func GetOriginFromContext(ctx context.Context) (string, bool) {
 	return origin, ok
 }
 
+// GetExpiryFromContext returns the token's exp claim as a Unix
+// timestamp (seconds). Used by the logout handler to compute how long
+// the denylist entry should live — by definition no longer than the
+// token itself.
+func GetExpiryFromContext(ctx context.Context) (int64, bool) {
+	exp, ok := ctx.Value(ExpiryContextKey).(int64)
+	return exp, ok
+}
+
 // WithClaims adds JWT claims to the context
 func WithClaims(ctx context.Context, claims *Claims) context.Context {
 	ctx = context.WithValue(ctx, UserIdContextKey, claims.UserId)
 	ctx = context.WithValue(ctx, SessionIdContextKey, claims.SessionId)
 	ctx = context.WithValue(ctx, OriginContextKey, claims.Origin)
+	if claims.ExpiresAt != nil {
+		ctx = context.WithValue(ctx, ExpiryContextKey, claims.ExpiresAt.Unix())
+	}
 	return ctx
 }

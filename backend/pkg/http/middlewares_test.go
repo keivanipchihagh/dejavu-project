@@ -52,17 +52,18 @@ func runMiddleware(t *testing.T, mw func(http.Handler) http.Handler, req *http.R
 func TestJwtMiddleware_MissingHeader_Returns401(t *testing.T) {
 	svc := newTestJwtService(t)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/backtests/list", nil)
-	status, body, called, _ := runMiddleware(t, JwtMiddleware(svc, nil), req)
+	status, body, called, _ := runMiddleware(t, JwtMiddleware(svc, nil, nil), req)
 	assert.Equal(t, http.StatusUnauthorized, status)
 	assert.False(t, called, "handler should not be called when auth fails")
-	assert.Contains(t, strings.ToLower(body), "missing")
+	// Generic public message — specific reason is server-log fodder.
+	assert.Contains(t, strings.ToLower(body), "unauthorized")
 }
 
 func TestJwtMiddleware_BadHeaderShape_Returns401(t *testing.T) {
 	svc := newTestJwtService(t)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/backtests/list", nil)
 	req.Header.Set("Authorization", "BasicNotBearer abc.def.ghi")
-	status, _, called, _ := runMiddleware(t, JwtMiddleware(svc, nil), req)
+	status, _, called, _ := runMiddleware(t, JwtMiddleware(svc, nil, nil), req)
 	assert.Equal(t, http.StatusUnauthorized, status)
 	assert.False(t, called)
 }
@@ -71,7 +72,7 @@ func TestJwtMiddleware_GarbageToken_Returns401(t *testing.T) {
 	svc := newTestJwtService(t)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/backtests/list", nil)
 	req.Header.Set("Authorization", "Bearer not-a-real-token")
-	status, _, called, _ := runMiddleware(t, JwtMiddleware(svc, nil), req)
+	status, _, called, _ := runMiddleware(t, JwtMiddleware(svc, nil, nil), req)
 	assert.Equal(t, http.StatusUnauthorized, status)
 	assert.False(t, called)
 }
@@ -84,7 +85,7 @@ func TestJwtMiddleware_ValidToken_PassesThroughWithClaims(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/backtests/list", nil)
 	req.Header.Set("Authorization", "Bearer "+tok)
 
-	status, body, called, seen := runMiddleware(t, JwtMiddleware(svc, nil), req)
+	status, body, called, seen := runMiddleware(t, JwtMiddleware(svc, nil, nil), req)
 	assert.Equal(t, http.StatusOK, status)
 	assert.Equal(t, "ok", body)
 	require.True(t, called)
@@ -99,7 +100,7 @@ func TestJwtMiddleware_SkipAuthBypassesValidation(t *testing.T) {
 
 	// No auth header → still allowed because path is on the skip list.
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", nil)
-	status, _, called, seen := runMiddleware(t, JwtMiddleware(svc, skip), req)
+	status, _, called, seen := runMiddleware(t, JwtMiddleware(svc, skip, nil), req)
 	assert.Equal(t, http.StatusOK, status)
 	require.True(t, called)
 	// And the handler shouldn't see a userId on the context for skipped paths.
@@ -120,7 +121,7 @@ func TestJwtMiddleware_TokenSignedByDifferentSecret_Rejected(t *testing.T) {
 
 	req := httptest.NewRequest(http.MethodGet, "/x", nil)
 	req.Header.Set("Authorization", "Bearer "+otherToken)
-	status, _, called, _ := runMiddleware(t, JwtMiddleware(correct, nil), req)
+	status, _, called, _ := runMiddleware(t, JwtMiddleware(correct, nil, nil), req)
 	assert.Equal(t, http.StatusUnauthorized, status)
 	assert.False(t, called)
 }
@@ -243,4 +244,129 @@ func TestSecurityHeaders_SetOnEveryResponse(t *testing.T) {
 	assert.Equal(t, "DENY",                                             rr.Header().Get("X-Frame-Options"))
 	assert.Equal(t, "no-referrer",                                      rr.Header().Get("Referrer-Policy"))
 	assert.Equal(t, "geolocation=(), microphone=(), camera=()",         rr.Header().Get("Permissions-Policy"))
+}
+
+// ----- JWT revocation -----
+
+// stubRevoker is a hand-rolled Revoker for tests so we don't pull in
+// gomock here. revoked controls IsRevoked's return; revokeErr lets us
+// exercise the fail-open behavior.
+type stubRevoker struct {
+	revoked   bool
+	checkErr  error
+	revokes   []int32
+}
+
+func (s *stubRevoker) IsRevoked(_ context.Context, _ int32) (bool, error) {
+	return s.revoked, s.checkErr
+}
+func (s *stubRevoker) Revoke(_ context.Context, sid int32, _ int64) error {
+	s.revokes = append(s.revokes, sid)
+	return nil
+}
+
+func TestJwtMiddleware_RevokedSession_Returns401(t *testing.T) {
+	svc := newTestJwtService(t)
+	tok, _ := svc.CreateAccessToken(42, 7, "web")
+	rev := &stubRevoker{revoked: true}
+
+	req := httptest.NewRequest(http.MethodGet, "/x", nil)
+	req.Header.Set("Authorization", "Bearer "+tok)
+	status, _, called, _ := runMiddleware(t, JwtMiddleware(svc, nil, rev), req)
+	assert.Equal(t, http.StatusUnauthorized, status)
+	assert.False(t, called, "revoked session must not pass through to handler")
+}
+
+func TestJwtMiddleware_FailsOpenOnRevokerError(t *testing.T) {
+	// Fail-open: a revoker error must not lock the user out. The
+	// trade-off is documented at JwtMiddleware's call site.
+	svc := newTestJwtService(t)
+	tok, _ := svc.CreateAccessToken(42, 7, "web")
+	rev := &stubRevoker{checkErr: assert.AnError}
+
+	req := httptest.NewRequest(http.MethodGet, "/x", nil)
+	req.Header.Set("Authorization", "Bearer "+tok)
+	status, _, called, _ := runMiddleware(t, JwtMiddleware(svc, nil, rev), req)
+	assert.Equal(t, http.StatusOK, status)
+	assert.True(t, called, "revoker error should not block valid tokens")
+}
+
+func TestJwtMiddleware_NilRevokerSkipsCheck(t *testing.T) {
+	svc := newTestJwtService(t)
+	tok, _ := svc.CreateAccessToken(42, 7, "web")
+
+	req := httptest.NewRequest(http.MethodGet, "/x", nil)
+	req.Header.Set("Authorization", "Bearer "+tok)
+	status, _, called, _ := runMiddleware(t, JwtMiddleware(svc, nil, nil), req)
+	assert.Equal(t, http.StatusOK, status)
+	assert.True(t, called)
+}
+
+// ----- CORS allowlist -----
+
+func TestCors_AllowsListedOrigin(t *testing.T) {
+	h := CorsMiddleware([]string{"https://app.example.com"})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	rr := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.Header.Set("Origin", "https://app.example.com")
+	h.ServeHTTP(rr, req)
+	assert.Equal(t, "https://app.example.com", rr.Header().Get("Access-Control-Allow-Origin"))
+	assert.Contains(t, rr.Header().Get("Vary"), "Origin")
+}
+
+func TestCors_DeniesUnlistedOrigin(t *testing.T) {
+	h := CorsMiddleware([]string{"https://app.example.com"})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	rr := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.Header.Set("Origin", "https://evil.example.com")
+	h.ServeHTTP(rr, req)
+	assert.Empty(t, rr.Header().Get("Access-Control-Allow-Origin"),
+		"unlisted origin must NOT receive an Allow-Origin header; the browser blocks the cross-origin read")
+}
+
+func TestCors_StarAllowsAny(t *testing.T) {
+	h := CorsMiddleware([]string{"*"})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	rr := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.Header.Set("Origin", "https://anywhere.example.com")
+	h.ServeHTTP(rr, req)
+	assert.Equal(t, "*", rr.Header().Get("Access-Control-Allow-Origin"))
+}
+
+func TestCors_NoOriginHeaderIsPassthrough(t *testing.T) {
+	// Same-origin requests (e.g. our SPA fetching same host) carry
+	// no Origin header and must work without CORS headers at all.
+	h := CorsMiddleware([]string{"https://app.example.com"})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/", nil))
+	assert.Empty(t, rr.Header().Get("Access-Control-Allow-Origin"))
+	assert.Equal(t, http.StatusOK, rr.Code)
+}
+
+// ----- writeErrorResponse hardening -----
+
+func TestWriteErrorResponse_NeverEchoesRawError(t *testing.T) {
+	rr := httptest.NewRecorder()
+	// A deliberately scary error string. The body must not contain it.
+	scary := assert.AnError
+	writeErrorResponse(rr, http.StatusUnauthorized, scary)
+	body := rr.Body.String()
+	assert.NotContains(t, body, scary.Error(),
+		"public response body must not leak the raw error string")
+	assert.Contains(t, strings.ToLower(body), "unauthorized")
+}
+
+func TestWriteErrorResponse_NilErrorSafe(t *testing.T) {
+	rr := httptest.NewRecorder()
+	writeErrorResponse(rr, http.StatusForbidden, nil)
+	assert.Equal(t, http.StatusForbidden, rr.Code)
+	assert.Contains(t, strings.ToLower(rr.Body.String()), "forbidden")
 }

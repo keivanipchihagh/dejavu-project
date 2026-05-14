@@ -73,16 +73,46 @@ func TimeoutMiddleware(d time.Duration) func(http.Handler) http.Handler {
 	}
 }
 
-// CorsMiddleware returns an HTTP middleware that adds CORS headers to responses.
-// It allows cross-origin requests from any origin with common HTTP methods and headers.
-func CorsMiddleware() func(http.Handler) http.Handler {
+// CorsMiddleware returns an HTTP middleware that emits CORS headers
+// only for origins on the supplied allowlist. The browser enforces
+// the response — when an origin doesn't match, we just omit the
+// Access-Control-Allow-Origin header and the browser blocks the
+// cross-origin read in the page. Same-origin requests (no Origin
+// header) pass through untouched.
+//
+// An allowlist containing the literal "*" preserves the old
+// behaviour (any origin). Use this only for local development and
+// flag it explicitly in config.
+//
+// Vary: Origin is set whenever the request carries an Origin header
+// so caches don't serve a response built for origin A to origin B.
+func CorsMiddleware(allowedOrigins []string) func(http.Handler) http.Handler {
+	allowAny := false
+	allow := make(map[string]struct{}, len(allowedOrigins))
+	for _, o := range allowedOrigins {
+		if o == "*" {
+			allowAny = true
+			continue
+		}
+		allow[o] = struct{}{}
+	}
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// Set CORS headers
-			w.Header().Set("Access-Control-Allow-Origin", "*")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
-			w.Header().Set("Access-Control-Max-Age", "86400")
+			origin := r.Header.Get("Origin")
+			if origin != "" {
+				w.Header().Add("Vary", "Origin")
+				switch {
+				case allowAny:
+					w.Header().Set("Access-Control-Allow-Origin", "*")
+				default:
+					if _, ok := allow[origin]; ok {
+						w.Header().Set("Access-Control-Allow-Origin", origin)
+					}
+				}
+				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+				w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
+				w.Header().Set("Access-Control-Max-Age", "86400")
+			}
 
 			// Handle preflight OPTIONS request
 			if r.Method == "OPTIONS" {
@@ -101,9 +131,20 @@ func CorsMiddleware() func(http.Handler) http.Handler {
 type SkipAuthFunc func(path string) bool
 
 // JwtMiddleware returns an HTTP middleware that validates JWT tokens.
-// It extracts the token from the Authorization header, validates it, and adds claims to the request context.
-// When skipAuth is non-nil and returns true for r.URL.Path, JWT validation is skipped.
-func JwtMiddleware(jwtService jwt.JwtService, skipAuth SkipAuthFunc) func(http.Handler) http.Handler {
+// It extracts the token from the Authorization header, validates it,
+// optionally checks the session id against a Revoker denylist, and
+// adds claims to the request context.
+//
+// When skipAuth is non-nil and returns true for r.URL.Path, JWT
+// validation is skipped entirely (used for public landing endpoints).
+//
+// revoker may be nil — in which case no denylist check runs. When
+// supplied, the middleware fails *open* on revoker errors: a transient
+// Redis outage falls back to "token is valid" rather than locking
+// every user out. The worst case (token already logged out + revoker
+// down) is a stale token surviving up to its natural exp — which is
+// the same as the no-revoker baseline.
+func JwtMiddleware(jwtService jwt.JwtService, skipAuth SkipAuthFunc, revoker jwt.Revoker) func(http.Handler) http.Handler {
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if skipAuth != nil && skipAuth(r.URL.Path) {
@@ -131,6 +172,15 @@ func JwtMiddleware(jwtService jwt.JwtService, skipAuth SkipAuthFunc) func(http.H
 			if err != nil {
 				writeErrorResponse(w, http.StatusUnauthorized, jwt.ErrInvalidToken)
 				return
+			}
+
+			// Denylist check (logout / forced revocation). Errors are
+			// swallowed — fail-open per the comment above.
+			if revoker != nil {
+				if revoked, _ := revoker.IsRevoked(r.Context(), claims.SessionId); revoked {
+					writeErrorResponse(w, http.StatusUnauthorized, jwt.ErrInvalidToken)
+					return
+				}
 			}
 
 			// Add claims to context

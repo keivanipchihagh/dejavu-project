@@ -176,6 +176,12 @@ service ArtemisService {
             body: "*"
         };
     }
+    rpc Logout (google.protobuf.Empty) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/v1/auth/logout"
+            body: "*"
+        };
+    }
 }
 
 //-----------------------------------------------------------------------------

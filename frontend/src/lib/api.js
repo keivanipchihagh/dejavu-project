@@ -88,6 +88,21 @@ export function login(email, password, signal) {
 }
 
 /**
+ * POST /auth/logout — revokes the caller's session on the server. The
+ * server uses the bearer token's session id to write a Redis denylist
+ * entry that survives until the token's natural exp.
+ *
+ * Callers should treat this as best-effort: regardless of outcome,
+ * delete the local token and route to landing. A network failure
+ * still leaves the user logged out locally; the server-side revoke
+ * is defense-in-depth for someone who already has a copy of the
+ * token.
+ */
+export function logout(signal) {
+  return request('/auth/logout', { method: 'POST', body: {}, signal });
+}
+
+/**
  * POST /auth/register — returns {}. Doesn't auto-login; the UI calls
  * login() right after to get a token.
  */
