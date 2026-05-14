@@ -27,7 +27,7 @@ const BacktestsContext = createContext(null);
  * Public surface:
  *   history, pendingRuns, remoteRuns, current, currentId,
  *   remoteLoading, remoteError, runPending,
- *   runBacktest, refreshRemoteHistory, selectRun, resumeLive,
+ *   runBacktest, ensureRemoteHistory, selectRun, resumeLive,
  *   deleteRemoteRun.
  *
  * selectRun / resumeLive coordinate with MarketContext: selecting a
@@ -50,12 +50,19 @@ export function BacktestsProvider({ children }) {
   const [currentId, setCurrentId] = useState(null);
 
   // ---- server slice ------------------------------------------------
+  //
+  // Lazy: the list of remote backtests is fetched only when the user
+  // explicitly opens the history modal (via ensureRemoteHistory) or
+  // after a successful run mutation invalidates the key. We don't
+  // background-fetch on every login because the response carries
+  // candles/signals/positions for every backtest and can be heavy.
+  // `enabled: false` keeps useQuery passive — it observes the cache
+  // but never triggers its own network call.
 
   const remoteQuery = useQuery({
     queryKey: qk.backtests(),
     queryFn: () => api.listBacktests(),
-    refetchOnMount: true,
-    staleTime: 0,
+    enabled: false,
   });
 
   useEffect(() => {
@@ -78,8 +85,13 @@ export function BacktestsProvider({ children }) {
     setPendingRuns((arr) => arr.filter((r) => !remoteIds.has(r.id)));
   }, [pendingRuns.length, remoteRuns]);
 
-  const refreshRemoteHistory = useCallback(
-    () => queryClient.invalidateQueries({ queryKey: qk.backtests() }),
+  // ensureRemoteHistory is what the history modal calls on open. Uses
+  // fetchQuery (not invalidate) so the call is direct and we don't
+  // depend on any active observer. The promise resolves with the
+  // fresh data — callers can ignore it; the cache update flips the
+  // remoteQuery subscriber automatically.
+  const ensureRemoteHistory = useCallback(
+    () => queryClient.fetchQuery({ queryKey: qk.backtests(), queryFn: () => api.listBacktests() }),
     [queryClient],
   );
 
@@ -234,14 +246,14 @@ export function BacktestsProvider({ children }) {
       remoteError:   remoteQuery.error ?? null,
       runPending:    runMutation.isPending,
       runBacktest,
-      refreshRemoteHistory,
+      ensureRemoteHistory,
       selectRun,
       resumeLive,
       deleteRemoteRun,
     }),
     [history, pendingRuns, remoteRuns, current, currentId,
      remoteQuery.isLoading, remoteQuery.error, runMutation.isPending,
-     runBacktest, refreshRemoteHistory, selectRun, resumeLive, deleteRemoteRun],
+     runBacktest, ensureRemoteHistory, selectRun, resumeLive, deleteRemoteRun],
   );
 
   return <BacktestsContext.Provider value={value}>{children}</BacktestsContext.Provider>;

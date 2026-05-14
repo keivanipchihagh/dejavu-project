@@ -44,9 +44,20 @@ export function createCatalogContext({
     const { pushToast } = useToasts();
     const queryClient = useQueryClient();
 
+    // Lazy: don't background-fetch the summaries list on provider
+    // mount. Callers that need the list (the catalog modal, run
+    // modals' strategy picker) call ensureSummaries() in their open
+    // effect; chart/legend code that only reads `getSummary(id)` for
+    // display falls back to null gracefully until a fetch lands.
+    //
+    // `enabled: false` keeps useQuery as a passive observer of the
+    // cache — it still surfaces data/error to consumers but never
+    // triggers its own network call. ensureSummaries below uses
+    // fetchQuery so the call is direct + idempotent.
     const summariesQuery = useQuery({
       queryKey: listKey,
       queryFn: () => listFn().then((list) => list.map(normalizeListItem)),
+      enabled: false,
     });
 
     useEffect(() => {

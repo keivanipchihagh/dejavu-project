@@ -24,7 +24,7 @@ const OptimizationsContext = createContext(null);
  * Public surface:
  *   history, pendingRuns, remoteRuns, current, currentId,
  *   remoteLoading, remoteError, runPending,
- *   runOptimization, refreshRemoteHistory, selectRun, deleteRemoteRun.
+ *   runOptimization, ensureRemoteHistory, selectRun, deleteRemoteRun.
  */
 export function OptimizationsProvider({ children }) {
   const { pushToast } = useToasts();
@@ -38,11 +38,14 @@ export function OptimizationsProvider({ children }) {
   const [pendingRuns, setPendingRuns] = useState([]);
   const [currentId, setCurrentId] = useState(null);
 
+  // Lazy: each optimization row carries all its child backtests with
+  // signals/positions, so the response is heavy. Only fetch when the
+  // user opens the history modal (ensureRemoteHistory) or after a run
+  // mutation invalidates the key.
   const remoteQuery = useQuery({
     queryKey: qk.optimizations(),
     queryFn: () => api.listOptimizations(),
-    refetchOnMount: true,
-    staleTime: 0,
+    enabled: false,
   });
 
   useEffect(() => {
@@ -65,8 +68,8 @@ export function OptimizationsProvider({ children }) {
     setPendingRuns((arr) => arr.filter((r) => !remoteIds.has(r.id)));
   }, [pendingRuns.length, remoteRuns]);
 
-  const refreshRemoteHistory = useCallback(
-    () => queryClient.invalidateQueries({ queryKey: qk.optimizations() }),
+  const ensureRemoteHistory = useCallback(
+    () => queryClient.fetchQuery({ queryKey: qk.optimizations(), queryFn: () => api.listOptimizations() }),
     [queryClient],
   );
 
@@ -171,13 +174,13 @@ export function OptimizationsProvider({ children }) {
       remoteError:   remoteQuery.error ?? null,
       runPending:    runMutation.isPending,
       runOptimization,
-      refreshRemoteHistory,
+      ensureRemoteHistory,
       selectRun,
       deleteRemoteRun,
     }),
     [history, pendingRuns, remoteRuns, current, currentId,
      remoteQuery.isLoading, remoteQuery.error, runMutation.isPending,
-     runOptimization, refreshRemoteHistory, selectRun, deleteRemoteRun],
+     runOptimization, ensureRemoteHistory, selectRun, deleteRemoteRun],
   );
 
   return <OptimizationsContext.Provider value={value}>{children}</OptimizationsContext.Provider>;

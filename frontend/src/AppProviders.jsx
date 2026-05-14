@@ -8,6 +8,7 @@ import { StrategiesProvider } from './context/StrategiesContext';
 import { StrategiesModalProvider } from './context/StrategiesModalContext';
 import { BacktestsProvider } from './context/BacktestsContext';
 import { OptimizationsProvider } from './context/OptimizationsContext';
+import { WalkForwardsProvider } from './context/WalkForwardsContext';
 
 /**
  * Domain providers — only mounted once the user is logged in (App.jsx
@@ -40,6 +41,7 @@ export default function AppProviders({ children }) {
     StrategiesModalProvider,
     BacktestsProvider,
     OptimizationsProvider,
+    WalkForwardsProvider,
   ];
 
   return layers.reduceRight(

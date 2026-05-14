@@ -3,13 +3,13 @@ import { ChevronDownIcon } from '../../icons';
 import { cx } from '../../lib/classNames';
 import BacktestTab from './BacktestTab';
 import OptimizationTab from './OptimizationTab';
+import WalkForwardTab from './WalkForwardTab';
 import styles from './Workbench.module.css';
 
 const TABS = [
   { id: 'backtest',     label: 'Backtest' },
   { id: 'optimization', label: 'Optimization' },
   { id: 'walk-forward', label: 'Walk-Forward' },
-  { id: 'simulation',   label: 'Simulation' },
 ];
 
 const COLLAPSED_H = 36;
@@ -20,9 +20,6 @@ const MAX_OPEN_H = 720;
 /**
  * Bottom workbench: collapsed by default. Click the title bar (or a tab)
  * to expand. The whole panel is resizable via the top edge.
- *
- * Only the Backtest tab has a body for now — Walk-Forward and Simulation
- * are placeholders.
  */
 export default function Workbench() {
   const [open, setOpen] = useState(false);
@@ -106,18 +103,9 @@ export default function Workbench() {
         <div className={styles.body}>
           {activeTab === 'backtest' && <BacktestTab />}
           {activeTab === 'optimization' && <OptimizationTab />}
-          {activeTab === 'walk-forward' && <PlaceholderTab name="Walk-Forward" />}
-          {activeTab === 'simulation' && <PlaceholderTab name="Simulation" />}
+          {activeTab === 'walk-forward' && <WalkForwardTab />}
         </div>
       )}
     </section>
-  );
-}
-
-function PlaceholderTab({ name }) {
-  return (
-    <div className={styles.placeholder}>
-      {name} — coming soon.
-    </div>
   );
 }

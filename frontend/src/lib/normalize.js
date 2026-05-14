@@ -255,6 +255,85 @@ export function normalizeOptimization(raw, catalogs = {}) {
   };
 }
 
+/**
+ * Convert a proto-shaped WalkForward into the flat shape the workbench
+ * renders. Each walk-forward run carries a Strategy, a
+ * CandlestickSelector, a Config (IS/OOS/step + mode), and N Segments.
+ * Each segment is an in-sample Optimization + an out-of-sample
+ * Backtest, both of which we normalize via the existing helpers.
+ *
+ * We also synthesize the chained OOS equity curve here so the results
+ * view can render a single end-to-end line without duplicating logic
+ * in the React component.
+ */
+export function normalizeWalkForward(raw, catalogs = {}) {
+  if (!raw) return null;
+
+  const strategy = raw.strategy ?? {};
+  const sel = raw.candlestickSelector ?? {};
+  const cfg = raw.config ?? {};
+  const brokerId    = Number(sel.brokerId    ?? 0) || null;
+  const marketId    = Number(sel.marketId    ?? 0) || null;
+  const timeframeId = Number(sel.timeframeId ?? 0) || null;
+  const broker = brokerId
+    ? (catalogs.brokers ?? []).find((b) => b.id === brokerId) ?? { id: brokerId, name: '' }
+    : null;
+  const market = marketId
+    ? (catalogs.markets ?? []).find((m) => m.id === marketId) ?? { id: marketId, symbol: '', base: '', pair: '' }
+    : null;
+  const timeframe = timeframeId
+    ? (catalogs.timeframes ?? []).find((t) => t.id === timeframeId) ?? { id: timeframeId, acronym: '', name: '' }
+    : null;
+
+  const segments = (raw.segments ?? []).map((s) => ({
+    isFrom:  secondsToMs(s.isFrom),
+    isTo:    secondsToMs(s.isTo),
+    oosFrom: secondsToMs(s.oosFrom),
+    oosTo:   secondsToMs(s.oosTo),
+    inSampleOptimization: normalizeOptimization(s.inSampleOptimization, catalogs),
+    outOfSampleBacktest:  normalizeBacktest(s.outOfSampleBacktest, catalogs),
+  }));
+
+  // Chained OOS equity: append each segment's OOS curve, offset so the
+  // starting equity of segment N+1 sits on segment N's last value. Lets
+  // the UI draw one continuous line.
+  let runningCap = null;
+  const chainedEquity = [];
+  for (const s of segments) {
+    const eq = s.outOfSampleBacktest?.equity ?? [];
+    if (!eq.length) continue;
+    if (runningCap == null) {
+      chainedEquity.push(...eq);
+      runningCap = eq[eq.length - 1];
+    } else {
+      const delta = runningCap - eq[0];
+      for (let i = 0; i < eq.length; i++) chainedEquity.push(eq[i] + delta);
+      runningCap = chainedEquity[chainedEquity.length - 1];
+    }
+  }
+
+  return {
+    id: raw.id,
+    createdAt: secondsToMs(raw.createdAt),
+    source: 'remote',
+    strategy: {
+      id: strategy.id || '',
+      acronym: strategy.acronym || '—',
+      name: strategy.name || strategy.id || 'Strategy',
+    },
+    config: { broker, market, timeframe },
+    sampleRate: Number(raw.sampleRate ?? 1),
+    wfConfig: {
+      isWindowSeconds:  Number(cfg.isWindowSeconds  ?? 0),
+      oosWindowSeconds: Number(cfg.oosWindowSeconds ?? 0),
+      stepSeconds:      Number(cfg.stepSeconds      ?? 0),
+      mode:             cfg.mode === 'WALK_FORWARD_MODE_ANCHORED' ? 'anchored' : 'rolling',
+    },
+    segments,
+    chainedEquity,
+  };
+}
+
 export function normalizeStrategy(s) {
   if (!s) return null;
   return {

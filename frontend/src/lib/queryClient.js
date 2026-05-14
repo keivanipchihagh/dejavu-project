@@ -41,4 +41,5 @@ export const qk = {
   strategy:    (id) => ['strategy', id],
   backtests:   () => ['backtests'],
   optimizations: () => ['optimizations'],
+  walkforwards:  () => ['walkforwards'],
 };

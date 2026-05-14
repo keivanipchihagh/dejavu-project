@@ -291,6 +291,55 @@ export function deleteOptimization(id, signal) {
   return request(`/optimizations/${encodeURIComponent(id)}`, { method: 'DELETE', signal });
 }
 
+/* ---------- Walk-Forwards ---------- */
+
+/**
+ * GET /walk-forwards/list — all walk-forward runs for the authenticated user.
+ * Each WalkForward carries a Strategy, CandlestickSelector, WalkForwardConfig,
+ * and an array of Segments (each segment = an IS Optimization + an OOS Backtest).
+ */
+export function listWalkForwards(signal) {
+  return request('/walk-forwards/list', { signal }).then((r) => r.walkForwards ?? []);
+}
+
+/** GET /walk-forwards/get/:id — full walk-forward record. */
+export function getWalkForward(id, signal) {
+  return request(`/walk-forwards/get/${encodeURIComponent(id)}`, { signal })
+    .then((r) => r.walkForward);
+}
+
+/**
+ * POST /walk-forwards/run — schedule walk-forward analysis. Same shape as
+ * runOptimization plus a `config` object with is/oos/step durations
+ * (seconds) and a mode (rolling | anchored).
+ *
+ *   strategyId            string
+ *   parameters            { [name]: any[] }  — same grid format as optimization
+ *   backtestParameters    { capital, commissionPtc, slippage, riskPerTrade, ... }
+ *   candlestickSelector   { broker_id, market_id, timeframe_id, from, to }
+ *   sampleRate            (0, 1]; applied per IS optimization
+ *   config                { is_window_seconds, oos_window_seconds, step_seconds, mode }
+ */
+export function runWalkForward({ strategyId, parameters, backtestParameters, candlestickSelector, sampleRate, config }, signal) {
+  return request('/walk-forwards/run', {
+    method: 'POST',
+    body: {
+      strategyId,
+      parameters,
+      backtest_parameters: backtestParameters,
+      candlestick_selector: candlestickSelector,
+      ...(sampleRate != null && { sample_rate: sampleRate }),
+      config,
+    },
+    signal,
+  }).then((r) => r.walkForward);
+}
+
+/** DELETE /walk-forwards/{id}. Empty body on success. */
+export function deleteWalkForward(id, signal) {
+  return request(`/walk-forwards/${encodeURIComponent(id)}`, { method: 'DELETE', signal });
+}
+
 /* ---------- Health ---------- */
 
 export function health(signal) {

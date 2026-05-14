@@ -24,13 +24,13 @@ export default function BacktestHistoryModal({ open, onClose }) {
     currentId,
     selectRun,
     deleteRemoteRun,
-    refreshRemoteHistory,
+    ensureRemoteHistory,
     remoteLoading,
   } = useBacktests();
 
   useEffect(() => {
-    if (open) refreshRemoteHistory();
-  }, [open, refreshRemoteHistory]);
+    if (open) ensureRemoteHistory();
+  }, [open, ensureRemoteHistory]);
 
   const rows = useMemo(
     () => [...pendingRuns, ...remoteRuns],

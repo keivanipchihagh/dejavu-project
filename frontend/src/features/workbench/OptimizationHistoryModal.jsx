@@ -19,13 +19,13 @@ export default function OptimizationHistoryModal({ open, onClose }) {
     currentId,
     selectRun,
     deleteRemoteRun,
-    refreshRemoteHistory,
+    ensureRemoteHistory,
     remoteLoading,
   } = useOptimizations();
 
   useEffect(() => {
-    if (open) refreshRemoteHistory();
-  }, [open, refreshRemoteHistory]);
+    if (open) ensureRemoteHistory();
+  }, [open, ensureRemoteHistory]);
 
   const rows = useMemo(
     () => [...pendingRuns, ...remoteRuns],
