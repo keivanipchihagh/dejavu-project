@@ -39,17 +39,26 @@ app.use((_req, res, next) => {
 
 // Do NOT mount at "/api" with app.use("/api", ...): Express strips the mount path from req.url,
 // so the proxy would forward /v1/indicators/list instead of /api/v1/indicators/list and Artemis returns 404.
+//
+// Proxy timeouts must comfortably exceed the artemis server-side
+// request timeout (30s) so the proxy doesn't 503 a request that the
+// backend is still processing. 60s gives a 2x cushion — if artemis
+// can't finish in 60s it'll cancel itself and respond, and we'll
+// surface whatever it returns instead of a confusing "API unavailable".
 app.use(
   createProxyMiddleware({
     pathFilter: "/api",
     target: apiTarget,
     changeOrigin: true,
-    timeout: 10_000,
-    proxyTimeout: 10_000,
+    timeout: 60_000,
+    proxyTimeout: 60_000,
     on: {
-      error(_err, _req, res) {
+      error(err, _req, res) {
         if (res.writableEnded) return;
-        res.status(503).type("text/plain").send("API unavailable");
+        // Log the underlying cause so a real upstream-down (rather
+        // than a slow handler) is debuggable from frontend logs.
+        console.error("[proxy] upstream error:", err?.code || err?.message || err);
+        res.status(502).type("text/plain").send("upstream error");
       },
     },
   })
