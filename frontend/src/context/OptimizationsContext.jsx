@@ -71,12 +71,13 @@ export function OptimizationsProvider({ children }) {
   );
 
   const runMutation = useMutation({
-    mutationFn: async ({ strategyId, parameters, backtestParameters, candlestickSelector, signal }) => {
+    mutationFn: async ({ strategyId, parameters, backtestParameters, candlestickSelector, sampleRate, signal }) => {
       return api.runOptimization({
         strategyId,
         parameters,
         backtestParameters,
         candlestickSelector,
+        sampleRate,
       }, signal);
     },
     onSuccess: (raw) => {
@@ -106,6 +107,7 @@ export function OptimizationsProvider({ children }) {
     return runMutation.mutateAsync({
       strategyId: config.strategyId,
       parameters: config.parameters ?? {},
+      sampleRate: config.sampleRate,
       backtestParameters: {
         capital:             Number(config.capital) || 0,
         commissionPtc:       (Number(config.commissionPct) || 0) / 100,

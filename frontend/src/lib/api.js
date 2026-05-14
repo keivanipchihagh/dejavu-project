@@ -257,7 +257,7 @@ export function getOptimization(id, signal) {
  *   backtestParameters    { capital, commissionPtc, slippage, riskPerTrade, ... }
  *   candlestickSelector   { broker_id, market_id, timeframe_id, from?, to? }
  */
-export function runOptimization({ strategyId, parameters, backtestParameters, candlestickSelector }, signal) {
+export function runOptimization({ strategyId, parameters, backtestParameters, candlestickSelector, sampleRate }, signal) {
   return request('/optimizations/run', {
     method: 'POST',
     body: {
@@ -265,6 +265,7 @@ export function runOptimization({ strategyId, parameters, backtestParameters, ca
       parameters,
       backtest_parameters: backtestParameters,
       candlestick_selector: candlestickSelector,
+      ...(sampleRate != null && { sample_rate: sampleRate }),
     },
     signal,
   }).then((r) => r.optimization);

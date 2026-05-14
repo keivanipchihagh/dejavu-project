@@ -80,3 +80,39 @@
   text-align: right;
 }
 .rowCountInvalid { color: var(--c-danger, #e25555); }
+
+/* Sample-rate slider row, lives under the parameter grid. */
+.sampleRow {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(180px, 2fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--c-divider);
+}
+@media (max-width: 540px) {
+  .sampleRow { grid-template-columns: 1fr; }
+}
+.sampleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: var(--fw-semibold);
+  color: var(--c-text-subtle);
+}
+.sampleSlider {
+  width: 100%;
+  accent-color: var(--c-accent);
+  cursor: pointer;
+}
+.sampleReadout {
+  font-size: var(--fs-2xs);
+  color: var(--c-text-subtle);
+  font-variant-numeric: tabular-nums;
+  min-width: 110px;
+  text-align: right;
+}

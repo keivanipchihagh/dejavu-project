@@ -19,10 +19,12 @@ const DEFAULTS = {
   riskPerTrade: 1,
   allowShorts: false,
   reverseOnOpposite: false,
+  sampleRate: 1,
 };
 
 const HELP = {
   range: 'The grid-search tests every combination of values in [min, min+step, …, max]. Smaller step means more combinations and a longer run.',
+  sampleRate: 'Fraction of the full parameter grid to actually evaluate. 1.0 is exhaustive grid search; smaller values pick a random subset and finish proportionally faster.',
   slippage: 'Simulated price slippage applied adversely to every fill. 0.05% is reasonable for liquid markets.',
   riskPerTrade: 'Fraction of available cash deployed on each entry. 1 means all-in.',
   allowShorts: 'When on, the engine can open a short position.',
@@ -82,6 +84,7 @@ export default function OptimizationRunModal({ open, onClose }) {
   const [riskPerTrade, setRiskPerTrade] = useState(DEFAULTS.riskPerTrade);
   const [allowShorts, setAllowShorts] = useState(DEFAULTS.allowShorts);
   const [reverseOnOpposite, setReverseOnOpposite] = useState(DEFAULTS.reverseOnOpposite);
+  const [sampleRate, setSampleRate] = useState(DEFAULTS.sampleRate);
   // paramGrid: { [name]: { min, max, step } | { options: [] } | { values: [true|false] } }
   // depending on the parameter type.
   const [paramGrid, setParamGrid] = useState({});
@@ -95,6 +98,7 @@ export default function OptimizationRunModal({ open, onClose }) {
     setTimeframeId(activeTimeframe?.id ?? null);
     setFrom('');
     setTo('');
+    setSampleRate(DEFAULTS.sampleRate);
   }, [open, strategyOptions, activeBroker?.id, activeMarket?.id, activeTimeframe?.id]);
 
   // Seed the parameter grid from the strategy definition: numeric params
@@ -155,7 +159,16 @@ export default function OptimizationRunModal({ open, onClose }) {
     return Object.values(expandedGrid).reduce((acc, arr) => acc * arr.length, 1);
   }, [expandedGrid]);
 
-  const ready = strategyId && broker && market && timeframe && expandedGrid != null && totalCombinations > 0;
+  // Server uses ceil(total * rate); mirror that here so the button label
+  // matches what actually runs.
+  const sampledCombinations = useMemo(() => {
+    if (totalCombinations === 0) return 0;
+    const r = Math.min(1, Math.max(0, Number(sampleRate) || 0));
+    if (r === 0) return 0;
+    return Math.max(1, Math.ceil(totalCombinations * r));
+  }, [totalCombinations, sampleRate]);
+
+  const ready = strategyId && broker && market && timeframe && expandedGrid != null && sampledCombinations > 0;
 
   // Candle count — same UX as BacktestRunModal.
   const [candleCount, setCandleCount] = useState(null);
@@ -204,6 +217,7 @@ export default function OptimizationRunModal({ open, onClose }) {
         riskPerTrade: Number(riskPerTrade) || 0,
         allowShorts,
         reverseOnOpposite,
+        sampleRate: Number(sampleRate),
         broker,
         market,
         timeframe,
@@ -232,7 +246,11 @@ export default function OptimizationRunModal({ open, onClose }) {
             disabled={!ready || runPending}
           >
             <PulseIcon size={12} />
-            {runPending ? 'Running…' : `Run · ${totalCombinations.toLocaleString()} combos`}
+            {runPending
+              ? 'Running…'
+              : sampleRate < 1
+                ? `Run · ${sampledCombinations.toLocaleString()} of ${totalCombinations.toLocaleString()} combos`
+                : `Run · ${sampledCombinations.toLocaleString()} combos`}
           </button>
         </>
       )}
@@ -261,6 +279,12 @@ export default function OptimizationRunModal({ open, onClose }) {
               grid={paramGrid}
               onChange={setParamGrid}
               loading={strategyParamsLoading}
+            />
+            <SampleRateField
+              value={sampleRate}
+              onChange={setSampleRate}
+              total={totalCombinations}
+              sampled={sampledCombinations}
             />
           </div>
         )}
@@ -448,6 +472,33 @@ function Chip({ label, active, onClick }) {
     >
       {label}
     </button>
+  );
+}
+
+// SampleRateField is a slider + percentage readout that scales the
+// parameter grid down to a random subset. 100% = exhaustive grid search;
+// lower values mean random sampling.
+function SampleRateField({ value, onChange, total, sampled }) {
+  const pct = Math.round(value * 100);
+  return (
+    <div className={opt.sampleRow}>
+      <span className={opt.sampleLabel}>
+        Sample rate
+        <HelpHint label={HELP.sampleRate} placement="bottom" />
+      </span>
+      <input
+        type="range"
+        min="0.01"
+        max="1"
+        step="0.01"
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className={opt.sampleSlider}
+      />
+      <span className={cx(opt.sampleReadout, 'mono')}>
+        {pct}% · {sampled.toLocaleString()} of {total.toLocaleString()}
+      </span>
+    </div>
   );
 }
 
