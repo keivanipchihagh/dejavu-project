@@ -7,6 +7,7 @@ import { useMarket } from '../../context/MarketContext';
 import { useBacktests } from '../../context/BacktestsContext';
 import { cx } from '../../lib/classNames';
 import { defaultParams } from '../../lib/indicatorDisplay';
+import { humanizeIdentifier } from '../../lib/format';
 import * as api from '../../lib/api';
 import { PulseIcon, BacktestIcon, HelpIcon } from '../../icons';
 import styles from './BacktestRunModal.module.css';
@@ -387,7 +388,7 @@ function ParamField({ param, value, onChange }) {
     const isInt = param.type === 'PARAMETER_INT';
     return (
       <label className={styles.field}>
-        <span className={styles.fieldLabel}>{param.name}</span>
+        <span className={styles.fieldLabel}>{humanizeIdentifier(param.name)}</span>
         <span className={styles.inputWrap}>
           <input
             type="number"
@@ -417,7 +418,7 @@ function ParamField({ param, value, onChange }) {
           onChange={(e) => onChange(e.target.checked)}
         />
         <span className={styles.toggleBody}>
-          <span className={styles.toggleTitle}>{param.name}</span>
+          <span className={styles.toggleTitle}>{humanizeIdentifier(param.name)}</span>
         </span>
       </label>
     );
@@ -425,7 +426,7 @@ function ParamField({ param, value, onChange }) {
   if (param.type === 'PARAMETER_SELECT') {
     return (
       <label className={styles.field}>
-        <span className={styles.fieldLabel}>{param.name}</span>
+        <span className={styles.fieldLabel}>{humanizeIdentifier(param.name)}</span>
         <select
           className={styles.input}
           value={value ?? param.options?.[0] ?? ''}

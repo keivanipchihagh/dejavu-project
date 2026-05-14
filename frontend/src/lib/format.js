@@ -56,6 +56,20 @@ export function formatRelativeTime(timestampMs) {
   return `${Math.round(diff / 86_400_000)}d ago`;
 }
 
+/**
+ * Turn a snake_case (or kebab-case) identifier into a display label.
+ *   "overbought_threshold" → "Overbought threshold"
+ *   "rsi-period"           → "Rsi period"
+ * Used to surface strategy/indicator parameter names in the UI without
+ * shipping a separate display_name through the proto.
+ */
+export function humanizeIdentifier(s) {
+  if (!s) return '';
+  const spaced = String(s).replace(/[_-]+/g, ' ').trim();
+  if (!spaced) return '';
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
 export function formatTime(timestampMs) {
   if (!timestampMs) return '';
   return new Date(timestampMs).toLocaleTimeString('en-US', {

@@ -6,6 +6,7 @@ import { useIndicators } from '../../context/IndicatorsContext';
 import Markdown from '../../components/Markdown/Markdown';
 import { IndicatorIcon } from '../../icons';
 import { defaultIndicatorColor, defaultParams, paneFor } from '../../lib/indicatorDisplay';
+import { humanizeIdentifier } from '../../lib/format';
 import { cx } from '../../lib/classNames';
 import styles from './IndicatorDetailModal.module.css';
 
@@ -167,7 +168,7 @@ function ParamField({ param, value, onChange }) {
     const isInt = param.type === 'PARAMETER_INT';
     return (
       <label className={styles.field}>
-        <span className={styles.fieldLabel}>{param.name}</span>
+        <span className={styles.fieldLabel}>{humanizeIdentifier(param.name)}</span>
         <input
           type="number"
           className={styles.fieldInput}
@@ -189,7 +190,7 @@ function ParamField({ param, value, onChange }) {
   if (param.type === 'PARAMETER_BOOL') {
     return (
       <label className={cx(styles.field, styles.fieldBool)}>
-        <span className={styles.fieldLabel}>{param.name}</span>
+        <span className={styles.fieldLabel}>{humanizeIdentifier(param.name)}</span>
         <input
           type="checkbox"
           className={styles.fieldCheckbox}
@@ -202,7 +203,7 @@ function ParamField({ param, value, onChange }) {
   if (param.type === 'PARAMETER_SELECT') {
     return (
       <label className={styles.field}>
-        <span className={styles.fieldLabel}>{param.name}</span>
+        <span className={styles.fieldLabel}>{humanizeIdentifier(param.name)}</span>
         <select
           className={styles.fieldInput}
           value={value ?? param.options?.[0] ?? ''}
