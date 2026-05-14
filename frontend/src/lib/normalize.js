@@ -81,9 +81,10 @@ export function normalizeBacktest(raw, catalogs = {}) {
   // (See docs/loose-ends.md: drop this once /backtests/* returns equity.)
   const equity = synthEquityCurve(capital, trades);
 
-  const brokerId    = Number(params.brokerId    ?? 0) || null;
-  const marketId    = Number(params.marketId    ?? 0) || null;
-  const timeframeId = Number(params.timeframeId ?? 0) || null;
+  const sel = raw.candlestickSelector ?? {};
+  const brokerId    = Number(sel.brokerId    ?? 0) || null;
+  const marketId    = Number(sel.marketId    ?? 0) || null;
+  const timeframeId = Number(sel.timeframeId ?? 0) || null;
   const broker = brokerId
     ? (catalogs.brokers ?? []).find((b) => b.id === brokerId) ?? { id: brokerId, name: '' }
     : null;
