@@ -118,8 +118,10 @@ services:
     image: redis:8.6-alpine
     container_name: dejavu-redis
     restart: always
-    ports:
-      - ${REDIS_PORT}:6379
+    # No `ports:` mapping — Redis is reachable only on the compose
+    # network (artemis, athena, exporters). Do not re-add `ports:`
+    # without a clear reason: unauthenticated Redis on the host is a
+    # well-known foot-gun.
     expose:
       - 6379
     labels:
