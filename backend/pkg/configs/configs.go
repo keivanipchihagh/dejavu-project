@@ -66,6 +66,10 @@ type HttpServerConfig struct {
 	// Default 1 MiB covers normal API traffic comfortably; optimization
 	// payloads (parameter grids) are kilobytes, not megabytes.
 	MaxBodyBytes int64 `envconfig:"max_body_bytes" default:"1048576"`
+	// AllowedOrigins is the CORS allowlist. Comma-separated; literal "*"
+	// allows any origin (development only). Empty disables CORS for
+	// every cross-origin request (same-origin still works).
+	AllowedOrigins []string `envconfig:"allowed_origins" default:""`
 }
 
 type AppConfig struct {
