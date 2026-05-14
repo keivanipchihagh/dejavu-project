@@ -62,6 +62,10 @@ type HttpServerConfig struct {
 	// Clients cannot extend this — the server enforces its own deadline
 	// independent of anything carried in the request.
 	RequestTimeout time.Duration `envconfig:"request_timeout" default:"30s"`
+	// MaxBodyBytes caps inbound request body size in bytes. 0 disables.
+	// Default 1 MiB covers normal API traffic comfortably; optimization
+	// payloads (parameter grids) are kilobytes, not megabytes.
+	MaxBodyBytes int64 `envconfig:"max_body_bytes" default:"1048576"`
 }
 
 type AppConfig struct {

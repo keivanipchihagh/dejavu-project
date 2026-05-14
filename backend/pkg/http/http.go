@@ -23,9 +23,15 @@ type HttpServer struct {
 // requestTimeout caps every request server-side; zero disables. Timeout
 // sits outermost so the JWT and Prometheus middlewares also see the
 // bounded ctx — long auth lookups or stuck handlers abort.
-func NewHttpServer(serviceName string, handler http.Handler, jwtService jwt.JwtService, skipAuth SkipAuthFunc, requestTimeout time.Duration) *HttpServer {
+//
+// maxBodyBytes caps inbound request body size; 0 disables. Body limit
+// sits right after timeout so oversized bodies are rejected before the
+// JWT/Prometheus middlewares touch them.
+func NewHttpServer(serviceName string, handler http.Handler, jwtService jwt.JwtService, skipAuth SkipAuthFunc, requestTimeout time.Duration, maxBodyBytes int64) *HttpServer {
 	middlewareChain := MiddlewareChain(
+		SecurityHeadersMiddleware(),
 		TimeoutMiddleware(requestTimeout),
+		MaxBodyBytesMiddleware(maxBodyBytes),
 		CorsMiddleware(),
 		JwtMiddleware(jwtService, skipAuth),
 		PrometheusMiddleware(serviceName),

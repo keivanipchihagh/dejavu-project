@@ -191,3 +191,56 @@ func TestTimeoutMiddleware_ZeroDisables(t *testing.T) {
 	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/", nil))
 	assert.True(t, called)
 }
+
+// ----- MaxBodyBytesMiddleware -----
+
+func TestMaxBodyBytes_AllowsUnderLimit(t *testing.T) {
+	body := strings.NewReader(strings.Repeat("a", 100))
+	called := false
+	h := MaxBodyBytesMiddleware(1024)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, err := io.ReadAll(r.Body)
+		require.NoError(t, err)
+		called = true
+	}))
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodPost, "/", body))
+	assert.True(t, called)
+}
+
+func TestMaxBodyBytes_RejectsOverLimit(t *testing.T) {
+	body := strings.NewReader(strings.Repeat("a", 2048))
+	var readErr error
+	h := MaxBodyBytesMiddleware(1024)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, readErr = io.ReadAll(r.Body)
+	}))
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodPost, "/", body))
+	require.Error(t, readErr, "ReadAll must surface http.MaxBytesError once the cap is exceeded")
+}
+
+func TestMaxBodyBytes_ZeroDisables(t *testing.T) {
+	body := strings.NewReader(strings.Repeat("a", 5_000_000))
+	var n int
+	h := MaxBodyBytesMiddleware(0)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		n = len(b)
+	}))
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodPost, "/", body))
+	assert.Equal(t, 5_000_000, n)
+}
+
+// ----- SecurityHeadersMiddleware -----
+
+func TestSecurityHeaders_SetOnEveryResponse(t *testing.T) {
+	h := SecurityHeadersMiddleware()(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	assert.Equal(t, "nosniff",                                          rr.Header().Get("X-Content-Type-Options"))
+	assert.Equal(t, "DENY",                                             rr.Header().Get("X-Frame-Options"))
+	assert.Equal(t, "no-referrer",                                      rr.Header().Get("Referrer-Policy"))
+	assert.Equal(t, "geolocation=(), microphone=(), camera=()",         rr.Header().Get("Permissions-Policy"))
+}

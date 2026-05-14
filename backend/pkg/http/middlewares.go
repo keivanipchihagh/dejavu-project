@@ -10,6 +10,46 @@ import (
 	"github.com/dejavu-project/pkg/prometheus"
 )
 
+// SecurityHeadersMiddleware sets a baseline of response headers that
+// blunt the most common browser-side attacks. HSTS is intentionally
+// omitted — artemis runs HTTP-only behind a reverse proxy, so HSTS
+// belongs at the proxy where TLS terminates. CSP is omitted for the
+// API surface (JSON responses, not HTML); the frontend server sets a
+// page-level CSP separately.
+func SecurityHeadersMiddleware() func(http.Handler) http.Handler {
+	return func(h http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			w.Header().Set("X-Frame-Options", "DENY")
+			w.Header().Set("Referrer-Policy", "no-referrer")
+			w.Header().Set("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+			h.ServeHTTP(w, r)
+		})
+	}
+}
+
+// MaxBodyBytesMiddleware caps the inbound request body. Larger reads
+// from r.Body return an error which downstream handlers surface as
+// 400/413 to the client. Headers (e.g. preflight, GET without body)
+// are unaffected. Zero disables the middleware.
+//
+// Why a middleware rather than per-handler http.MaxBytesReader: covers
+// every route uniformly, including future endpoints the author forgot
+// to harden.
+func MaxBodyBytesMiddleware(n int64) func(http.Handler) http.Handler {
+	return func(h http.Handler) http.Handler {
+		if n <= 0 {
+			return h
+		}
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Body != nil {
+				r.Body = http.MaxBytesReader(w, r.Body, n)
+			}
+			h.ServeHTTP(w, r)
+		})
+	}
+}
+
 // TimeoutMiddleware caps every request at the given server-side
 // duration. Clients cannot extend or shorten it — we strip the inbound
 // ctx's cancel signal with context.WithoutCancel and then apply the

@@ -93,7 +93,7 @@ func (s *Service) Start(service *service.Service) {
 	httpAddr := fmt.Sprintf("0.0.0.0:%d", cfg.HttpServer.Port)
 
 	s.grpcServer.Start(grpcAddr)
-	s.startHTTPGateway(grpcAddr, httpAddr, jwtService, cfg.HttpServer.RequestTimeout)
+	s.startHTTPGateway(grpcAddr, httpAddr, jwtService, cfg.HttpServer.RequestTimeout, cfg.HttpServer.MaxBodyBytes)
 }
 
 func (s *Service) Close() {
@@ -103,7 +103,7 @@ func (s *Service) Close() {
 	s.postgresClient.Close()
 }
 
-func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.JwtService, requestTimeout time.Duration) {
+func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.JwtService, requestTimeout time.Duration, maxBodyBytes int64) {
 
 	// Create a new gRPC-gateway mux
 	mux := runtime.NewServeMux()
@@ -122,7 +122,7 @@ func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.Jwt
 	}
 
 	// Create HTTP server (middlewares are applied internally)
-	s.httpServer = pkgHttp.NewHttpServer(s.service.Name, mux, jwtService, api.SkipJwtForPath, requestTimeout)
+	s.httpServer = pkgHttp.NewHttpServer(s.service.Name, mux, jwtService, api.SkipJwtForPath, requestTimeout, maxBodyBytes)
 
 	// Start the HTTP server
 	s.httpServer.Start(httpAddr)
