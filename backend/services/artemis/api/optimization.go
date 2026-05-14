@@ -27,6 +27,7 @@ func optimizationModelToProto(optimization *models.Optimization) *pb.Optimizatio
 		Backtests:           backtests,
 		CreatedAt:           optimization.CreatedAt.Unix(),
 		CandlestickSelector: candlestickSelectorModelToProto(optimization.CandlestickSelector),
+		SampleRate:          optimization.SampleRate,
 	}
 }
 
@@ -44,7 +45,7 @@ func optimizationModelsToProto(optimizations []models.Optimization) []*pb.Optimi
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
 	userId, _ := jwt.GetUserIdFromContext(ctx)
 	backtestParameters := backtestParametersProtoToModel(req.BacktestParameters)
-	optimization, err := s.handler.RunOptimization(ctx, userId, req.StrategyId, req.Parameters, backtestParameters, req.CandlestickSelector)
+	optimization, err := s.handler.RunOptimization(ctx, userId, req.StrategyId, req.Parameters, backtestParameters, req.CandlestickSelector, req.SampleRate)
 	if err != nil {
 		s.logger.WithField("error", err).Error("optimization run failed")
 		return nil, pkg.InternalError

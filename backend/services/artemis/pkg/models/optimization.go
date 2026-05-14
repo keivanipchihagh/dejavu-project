@@ -11,7 +11,11 @@ type Optimization struct {
 	Strategy            Strategy            `json:"strategy"`
 	Backtests           []Backtest          `json:"backtests"`
 	CandlestickSelector CandlestickSelector `json:"candlestick_selector"`
-	CreatedAt           time.Time           `json:"created_at"`
+	// SampleRate is the fraction of the full parameter grid that was
+	// evaluated, in (0, 1]. 1.0 means the full grid; lower values mean
+	// a random subset.
+	SampleRate float64   `json:"sample_rate"`
+	CreatedAt  time.Time `json:"created_at"`
 }
 
 func (o Optimization) String() string {

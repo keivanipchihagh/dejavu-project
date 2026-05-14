@@ -283,6 +283,10 @@ message RunOptimizationRequest {
     map<string, google.protobuf.ListValue> parameters = 2;
     BacktestParameters backtest_parameters            = 3;
     CandlestickSelector candlestick_selector          = 4 [(google.api.field_behavior) = REQUIRED];
+    // Fraction of the full parameter grid to evaluate, in (0, 1].
+    // 1.0 = exhaustive grid search; lower values pick a random subset.
+    // Default 1.0 when omitted.
+    double sample_rate                                = 5;
 }
 
 message RunOptimizationResponse {

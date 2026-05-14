@@ -1427,6 +1427,11 @@
         },
         "candlestickSelector": {
           "$ref": "#/definitions/artemisCandlestickSelector"
+        },
+        "sampleRate": {
+          "type": "number",
+          "format": "double",
+          "description": "The sample rate that was applied to the parameter grid. 1.0 means\nthe full grid was evaluated; lower values mean a random subset."
         }
       }
     },
@@ -1695,6 +1700,11 @@
         },
         "candlestickSelector": {
           "$ref": "#/definitions/artemisCandlestickSelector"
+        },
+        "sampleRate": {
+          "type": "number",
+          "format": "double",
+          "description": "Fraction of the full parameter grid to evaluate, in (0, 1].\n1.0 = exhaustive grid search; lower values pick a random subset.\nDefault 1.0 when omitted."
         }
       },
       "required": [

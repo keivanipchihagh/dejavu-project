@@ -11,13 +11,19 @@ import (
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
-// RunOptimization fetches candles via the selector, runs grid-search over the
-// supplied parameter grid, and persists the optimization (plus its child
-// backtests) under the given user.
-func (h *Handler) RunOptimization(ctx context.Context, userId int32, strategyId string, parameters map[string]*structpb.ListValue, backtestParameters models.BacktestParameters, selector *pb.CandlestickSelector) (*models.Optimization, error) {
+// RunOptimization fetches candles via the selector, optionally samples the
+// parameter grid down to `sampleRate` of its size, runs the search, and
+// persists the optimization (plus child backtests) under the given user.
+//
+// sampleRate is in (0, 1]. Values <= 0 or > 1 fall back to 1.0 (full
+// grid). The persisted Optimization records the rate actually used.
+func (h *Handler) RunOptimization(ctx context.Context, userId int32, strategyId string, parameters map[string]*structpb.ListValue, backtestParameters models.BacktestParameters, selector *pb.CandlestickSelector, sampleRate float64) (*models.Optimization, error) {
 	strategy, ok := strategies.Registry[strategyId]
 	if !ok {
 		return nil, pkg.ErrStrategyNotFound
+	}
+	if sampleRate <= 0 || sampleRate > 1 {
+		sampleRate = 1
 	}
 	candlesticks, err := h.ListCandlesticks(ctx, selector)
 	if err != nil {
@@ -27,13 +33,14 @@ func (h *Handler) RunOptimization(ctx context.Context, userId int32, strategyId 
 	if err != nil {
 		return nil, err
 	}
-	parametersGrid := optimizers.GetParametersGrid(parameters)
+	parametersGrid := optimizers.SampleGrid(optimizers.GetParametersGrid(parameters), sampleRate)
 	optimization, err := optimizer.Run(ctx, strategy.BaseStrategy, strategy.Runner, parametersGrid, candlesticks)
 	if err != nil {
 		return nil, err
 	}
 	optimization.UserId = userId
 	optimization.Strategy = strategy.BaseStrategy
+	optimization.SampleRate = sampleRate
 	optimization.CandlestickSelector = models.CandlestickSelector{
 		BrokerId:    selector.BrokerId,
 		MarketId:    selector.MarketId,
