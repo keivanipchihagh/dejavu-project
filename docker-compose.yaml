@@ -31,8 +31,8 @@ services:
       dockerfile: ./backend/services/artemis/deployment/Dockerfile
       args:
         APP_VERSION: ${APP_VERSION}
-    mem_limit: 16MiB
-    cpus: 0.1
+    mem_limit: 512MiB
+    cpus: 1.0
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:${HTTP_SERVER_PORT}/api/v1/health"]
       interval: 10s
@@ -62,8 +62,8 @@ services:
     build:
       context: .
       dockerfile: ./backend/services/athena/deployment/Dockerfile
-    mem_limit: 16MiB
-    cpus: 0.1
+    mem_limit: 256MiB
+    cpus: 0.5
     depends_on:
       timescaledb:
         condition: service_healthy
@@ -132,8 +132,8 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-    mem_limit: 16MiB
-    cpus: 0.1
+    mem_limit: 256MiB
+    cpus: 0.5
     volumes:
       - ./.volume/redis/data:/data
     networks:
