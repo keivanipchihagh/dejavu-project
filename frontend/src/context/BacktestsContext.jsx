@@ -142,9 +142,6 @@ export function BacktestsProvider({ children }) {
         riskPerTrade:        Number(config.riskPerTrade) || 0,
         allow_shorts:        Boolean(config.allowShorts),
         reverse_on_opposite: Boolean(config.allowShorts && config.reverseOnOpposite),
-        broker_id:           config.broker.id,
-        market_id:           config.market.id,
-        timeframe_id:        config.timeframe.id,
       },
       candlestickSelector: {
         broker_id:    config.broker.id,
@@ -176,7 +173,6 @@ export function BacktestsProvider({ children }) {
         }
         return cur;
       });
-      pushToast({ kind: 'success', title: 'Backtest deleted' });
     },
     onError: (err) => {
       pushToast(toastFromError(err, 'Failed to delete backtest'));
