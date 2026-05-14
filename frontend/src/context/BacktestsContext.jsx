@@ -108,7 +108,6 @@ export function BacktestsProvider({ children }) {
         timeframeId: normalized.config.timeframe?.id ?? null,
       });
       queryClient.invalidateQueries({ queryKey: qk.backtests() });
-      pushToast({ kind: 'success', title: 'Backtest complete' });
     },
     onError: (err) => {
       pushToast(toastFromError(err, 'Failed to run backtest'));
