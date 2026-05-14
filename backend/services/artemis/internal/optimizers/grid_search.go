@@ -25,8 +25,10 @@ func NewGridSearch(backtestParmaters models.BacktestParameters) (Optimizer, erro
 }
 
 // Run executes one backtest per parameter combination sequentially. Order
-// of results matches the input grid.
-func (o *GridSearch) Run(runner strategies.Runner, parametersGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error) {
+// of results matches the input grid. Each child backtest is stamped with
+// the base strategy plus the parameter values from its combo so callers
+// can tell which configuration produced which result.
+func (o *GridSearch) Run(strategy models.Strategy, runner strategies.Runner, parametersGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error) {
 	backtests := make([]models.Backtest, len(parametersGrid))
 
 	for i, parameters := range parametersGrid {
@@ -42,12 +44,44 @@ func (o *GridSearch) Run(runner strategies.Runner, parametersGrid []*structpb.St
 		if err != nil {
 			return nil, err
 		}
+		bt.Parameters.Strategy = applyComboToStrategy(strategy, parameters)
 		backtests[i] = *bt
 	}
 
 	return &models.Optimization{
 		Id:        rand.Int32(),
+		Strategy:  strategy,
 		Backtests: backtests,
 		CreatedAt: time.Now().UTC(),
 	}, nil
+}
+
+// applyComboToStrategy returns a copy of the base strategy whose parameter
+// defaults are overridden with the combo's values. The frontend reads
+// each parameter's default* field to display "which combo produced this
+// row", so writing the combo values into those fields is the simplest
+// way to expose the configuration without changing the proto.
+func applyComboToStrategy(base models.Strategy, combo *structpb.Struct) models.Strategy {
+	out := base
+	params := make([]models.ParameterField, len(base.Parameters))
+	copy(params, base.Parameters)
+	fields := combo.GetFields()
+	for i := range params {
+		v, ok := fields[params[i].Name]
+		if !ok {
+			continue
+		}
+		switch params[i].Type {
+		case models.ParameterTypeInt:
+			params[i].Default = int(v.GetNumberValue())
+		case models.ParameterTypeFloat:
+			params[i].Default = v.GetNumberValue()
+		case models.ParameterTypeBool:
+			params[i].Default = v.GetBoolValue()
+		case models.ParameterTypeSelect:
+			params[i].Default = v.GetStringValue()
+		}
+	}
+	out.Parameters = params
+	return out
 }

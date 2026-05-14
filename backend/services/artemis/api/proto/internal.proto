@@ -282,7 +282,7 @@ message RunOptimizationRequest {
     string strategyId                                 = 1 [(google.api.field_behavior) = REQUIRED];
     map<string, google.protobuf.ListValue> parameters = 2;
     BacktestParameters backtest_parameters            = 3;
-    repeated Candlestick candlesticks                 = 4 [(google.api.field_behavior) = REQUIRED];
+    CandlestickSelector candlestick_selector          = 4 [(google.api.field_behavior) = REQUIRED];
 }
 
 message RunOptimizationResponse {

@@ -6,11 +6,12 @@ import (
 )
 
 type Optimization struct {
-	Id        int32      `json:"id"`
-	UserId    int32      `json:"user_id"`
-	Strategy  Strategy   `json:"strategy"`
-	Backtests []Backtest `json:"backtests"`
-	CreatedAt time.Time  `json:"created_at"`
+	Id                  int32               `json:"id"`
+	UserId              int32               `json:"user_id"`
+	Strategy            Strategy            `json:"strategy"`
+	Backtests           []Backtest          `json:"backtests"`
+	CandlestickSelector CandlestickSelector `json:"candlestick_selector"`
+	CreatedAt           time.Time           `json:"created_at"`
 }
 
 func (o Optimization) String() string {

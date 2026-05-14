@@ -33,19 +33,22 @@ var (
 		"user_id",
 		"strategy",
 		"backtests",
+		"candlestick_selector",
 		"created_at",
 	}
 	optimizationPrimaryKeys = []string{"id"}
 	optimizationTableName   = "optimizations"
 	optimizationTableSchema = `
 		CREATE TABLE IF NOT EXISTS optimizations (
-			id         INTEGER   PRIMARY KEY,
-			user_id    INTEGER   NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-			strategy   JSONB,
-			backtests  JSONB,
-			created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+			id                   INTEGER   PRIMARY KEY,
+			user_id              INTEGER   NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+			strategy             JSONB,
+			backtests            JSONB,
+			candlestick_selector JSONB     NOT NULL DEFAULT '{}',
+			created_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);
 		CREATE INDEX IF NOT EXISTS optimizations_user_id_idx ON optimizations(user_id);
+		ALTER TABLE optimizations ADD COLUMN IF NOT EXISTS candlestick_selector JSONB NOT NULL DEFAULT '{}';
 	`
 )
 

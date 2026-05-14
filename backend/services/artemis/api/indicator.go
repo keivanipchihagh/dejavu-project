@@ -30,13 +30,27 @@ func parameterModelToProto(p models.ParameterField) *pb.Parameter {
 	switch p.Type {
 	case models.ParameterTypeInt:
 		param.Type = pb.ParameterType_PARAMETER_INT
-		if v, ok := p.Default.(int); ok {
+		// Default arrives as `any`; JSON round-trips turn integers into
+		// float64, so accept both.
+		switch v := p.Default.(type) {
+		case int:
+			param.Default = &pb.Parameter_DefaultInt{DefaultInt: int32(v)}
+		case int32:
+			param.Default = &pb.Parameter_DefaultInt{DefaultInt: v}
+		case int64:
+			param.Default = &pb.Parameter_DefaultInt{DefaultInt: int32(v)}
+		case float64:
 			param.Default = &pb.Parameter_DefaultInt{DefaultInt: int32(v)}
 		}
 	case models.ParameterTypeFloat:
 		param.Type = pb.ParameterType_PARAMETER_FLOAT
-		if v, ok := p.Default.(float64); ok {
+		switch v := p.Default.(type) {
+		case float64:
 			param.Default = &pb.Parameter_DefaultFloat{DefaultFloat: v}
+		case float32:
+			param.Default = &pb.Parameter_DefaultFloat{DefaultFloat: float64(v)}
+		case int:
+			param.Default = &pb.Parameter_DefaultFloat{DefaultFloat: float64(v)}
 		}
 	case models.ParameterTypeBool:
 		param.Type = pb.ParameterType_PARAMETER_BOOL

@@ -1424,6 +1424,9 @@
         "createdAt": {
           "type": "string",
           "format": "int64"
+        },
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
         }
       }
     },
@@ -1690,17 +1693,13 @@
         "backtestParameters": {
           "$ref": "#/definitions/artemisBacktestParameters"
         },
-        "candlesticks": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "#/definitions/artemisCandlestick"
-          }
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
         }
       },
       "required": [
         "strategyId",
-        "candlesticks"
+        "candlestickSelector"
       ]
     },
     "artemisRunOptimizationResponse": {

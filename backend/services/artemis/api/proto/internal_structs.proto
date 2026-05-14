@@ -140,10 +140,11 @@ message Strategy {
 }
 
 message Optimization {
-    int32 id                    = 1;
-    Strategy strategy           = 2;
-    repeated Backtest backtests = 3;
-    int64 created_at            = 4;
+    int32 id                                      = 1;
+    Strategy strategy                             = 2;
+    repeated Backtest backtests                   = 3;
+    int64 created_at                              = 4;
+    CandlestickSelector candlestick_selector      = 5;
 }
 
 message NumericConstraints {

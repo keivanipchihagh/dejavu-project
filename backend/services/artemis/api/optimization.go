@@ -22,10 +22,11 @@ func optimizationModelToProto(optimization *models.Optimization) *pb.Optimizatio
 		backtests = append(backtests, backtestModelToProto(&backtest))
 	}
 	return &pb.Optimization{
-		Id:        optimization.Id,
-		Strategy:  strategyModelToProto(&optimization.Strategy),
-		Backtests: backtests,
-		CreatedAt: optimization.CreatedAt.Unix(),
+		Id:                  optimization.Id,
+		Strategy:            strategyModelToProto(&optimization.Strategy),
+		Backtests:           backtests,
+		CreatedAt:           optimization.CreatedAt.Unix(),
+		CandlestickSelector: candlestickSelectorModelToProto(optimization.CandlestickSelector),
 	}
 }
 
@@ -42,9 +43,8 @@ func optimizationModelsToProto(optimizations []models.Optimization) []*pb.Optimi
 // RunOptimization runs an optimization under the authenticated user.
 func (s *Server) RunOptimization(ctx context.Context, req *pb.RunOptimizationRequest) (*pb.RunOptimizationResponse, error) {
 	userId, _ := jwt.GetUserIdFromContext(ctx)
-	candlesticks := candlestickProtosToModels(req.Candlesticks)
 	backtestParameters := backtestParametersProtoToModel(req.BacktestParameters)
-	optimization, err := s.handler.RunOptimization(ctx, userId, req.StrategyId, req.Parameters, backtestParameters, candlesticks)
+	optimization, err := s.handler.RunOptimization(ctx, userId, req.StrategyId, req.Parameters, backtestParameters, req.CandlestickSelector)
 	if err != nil {
 		s.logger.WithField("error", err).Error("optimization run failed")
 		return nil, pkg.InternalError
