@@ -28,7 +28,7 @@ func (h *Handler) RunOptimization(ctx context.Context, userId int32, strategyId 
 		return nil, err
 	}
 	parametersGrid := optimizers.GetParametersGrid(parameters)
-	optimization, err := optimizer.Run(strategy.BaseStrategy, strategy.Runner, parametersGrid, candlesticks)
+	optimization, err := optimizer.Run(ctx, strategy.BaseStrategy, strategy.Runner, parametersGrid, candlesticks)
 	if err != nil {
 		return nil, err
 	}

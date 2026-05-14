@@ -1,12 +1,13 @@
 package optimizers
 
 import (
+	"context"
+	"math/rand/v2"
 	"time"
 
 	"github.com/dejavu-project/services/artemis/internal/backtest"
 	"github.com/dejavu-project/services/artemis/internal/strategies"
 	"github.com/dejavu-project/services/artemis/pkg/models"
-	"math/rand/v2"
 
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -28,10 +29,19 @@ func NewGridSearch(backtestParmaters models.BacktestParameters) (Optimizer, erro
 // of results matches the input grid. Each child backtest is stamped with
 // the base strategy plus the parameter values from its combo so callers
 // can tell which configuration produced which result.
-func (o *GridSearch) Run(strategy models.Strategy, runner strategies.Runner, parametersGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error) {
+//
+// Cancellation: ctx is checked between combos so a client disconnect
+// short-circuits the loop and prevents the persist step from firing.
+// The runner and backtest module don't take ctx yet, so an in-flight
+// combo runs to completion — granularity is one backtest, not one
+// candle.
+func (o *GridSearch) Run(ctx context.Context, strategy models.Strategy, runner strategies.Runner, parametersGrid []*structpb.Struct, candlesticks []models.CandleStick) (*models.Optimization, error) {
 	backtests := make([]models.Backtest, len(parametersGrid))
 
 	for i, parameters := range parametersGrid {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		signals, err := runner(parameters, candlesticks)
 		if err != nil {
 			return nil, err
