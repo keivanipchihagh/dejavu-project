@@ -50,10 +50,18 @@ type RedisConfig struct {
 
 type GrpcServerConfig struct {
 	Port int `envconfig:"port"`
+	// RequestTimeout caps every unary RPC server-side. Zero disables.
+	// Clients cannot extend this — the server replaces any inbound
+	// deadline with its own.
+	RequestTimeout time.Duration `envconfig:"request_timeout" default:"30s"`
 }
 
 type HttpServerConfig struct {
 	Port int `envconfig:"port"`
+	// RequestTimeout caps every HTTP request server-side. Zero disables.
+	// Clients cannot extend this — the server enforces its own deadline
+	// independent of anything carried in the request.
+	RequestTimeout time.Duration `envconfig:"request_timeout" default:"30s"`
 }
 
 type AppConfig struct {

@@ -2,6 +2,7 @@ package grpc
 
 import (
 	"net"
+	"time"
 
 	"github.com/dejavu-project/pkg/jwt"
 	"github.com/dejavu-project/pkg/prometheus"
@@ -15,13 +16,17 @@ type GrpcServer struct {
 	serviceName string
 }
 
-// NewGrpcServer creates a new GrpcServer
-func NewGrpcServer(serviceName string, jwtService jwt.JwtService) *GrpcServer {
+// NewGrpcServer creates a new GrpcServer. requestTimeout caps every
+// unary RPC server-side; zero disables. Timeout sits outermost so
+// downstream interceptors (Prometheus, JWT) see the already-bounded
+// ctx and abort early if it expires.
+func NewGrpcServer(serviceName string, jwtService jwt.JwtService, requestTimeout time.Duration) *GrpcServer {
 	// Get Prometheus metrics instance
 	metrics := prometheus.GetMetrics()
 
 	server := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
+			unaryTimeoutInterceptor(requestTimeout),
 			unaryPrometheusInterceptor(serviceName, metrics),
 			unaryJwtInterceptor(jwtService),
 		),

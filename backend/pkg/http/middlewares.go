@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"time"
@@ -8,6 +9,29 @@ import (
 	"github.com/dejavu-project/pkg/jwt"
 	"github.com/dejavu-project/pkg/prometheus"
 )
+
+// TimeoutMiddleware caps every request at the given server-side
+// duration. Clients cannot extend or shorten it — we strip the inbound
+// ctx's cancel signal with context.WithoutCancel and then apply the
+// server's own timeout. Inbound ctx values (JWT claims, etc.) are
+// preserved.
+//
+// A zero duration disables the middleware (passthrough). When the
+// timeout fires the handler's ctx is cancelled and downstream layers
+// (handlers, repos, optimizer loop) abort; the body the handler writes
+// after that point is best-effort.
+func TimeoutMiddleware(d time.Duration) func(http.Handler) http.Handler {
+	return func(h http.Handler) http.Handler {
+		if d <= 0 {
+			return h
+		}
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), d)
+			defer cancel()
+			h.ServeHTTP(w, r.WithContext(ctx))
+		})
+	}
+}
 
 // CorsMiddleware returns an HTTP middleware that adds CORS headers to responses.
 // It allows cross-origin requests from any origin with common HTTP methods and headers.

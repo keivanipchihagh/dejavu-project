@@ -86,14 +86,14 @@ func (s *Service) Start(service *service.Service) {
 	strategies.InitRegistry()
 
 	// Start gRPC server
-	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService)
+	s.grpcServer = pkgGrpc.NewGrpcServer(service.Name, jwtService, cfg.GrpcServer.RequestTimeout)
 	pb.RegisterArtemisServiceServer(s.grpcServer.Server, server)
 
 	grpcAddr := fmt.Sprintf("0.0.0.0:%d", cfg.GrpcServer.Port)
 	httpAddr := fmt.Sprintf("0.0.0.0:%d", cfg.HttpServer.Port)
 
 	s.grpcServer.Start(grpcAddr)
-	s.startHTTPGateway(grpcAddr, httpAddr, jwtService)
+	s.startHTTPGateway(grpcAddr, httpAddr, jwtService, cfg.HttpServer.RequestTimeout)
 }
 
 func (s *Service) Close() {
@@ -103,7 +103,7 @@ func (s *Service) Close() {
 	s.postgresClient.Close()
 }
 
-func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.JwtService) {
+func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.JwtService, requestTimeout time.Duration) {
 
 	// Create a new gRPC-gateway mux
 	mux := runtime.NewServeMux()
@@ -122,7 +122,7 @@ func (s *Service) startHTTPGateway(grpcAddr, httpAddr string, jwtService jwt.Jwt
 	}
 
 	// Create HTTP server (middlewares are applied internally)
-	s.httpServer = pkgHttp.NewHttpServer(s.service.Name, mux, jwtService, api.SkipJwtForPath)
+	s.httpServer = pkgHttp.NewHttpServer(s.service.Name, mux, jwtService, api.SkipJwtForPath, requestTimeout)
 
 	// Start the HTTP server
 	s.httpServer.Start(httpAddr)

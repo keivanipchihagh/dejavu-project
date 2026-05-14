@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -122,4 +123,71 @@ func TestJwtMiddleware_TokenSignedByDifferentSecret_Rejected(t *testing.T) {
 	status, _, called, _ := runMiddleware(t, JwtMiddleware(correct, nil), req)
 	assert.Equal(t, http.StatusUnauthorized, status)
 	assert.False(t, called)
+}
+
+// ----- TimeoutMiddleware -----
+
+func TestTimeoutMiddleware_CancelsAfterDuration(t *testing.T) {
+	var sawDone bool
+	slow := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-r.Context().Done():
+			sawDone = true
+		case <-time.After(500 * time.Millisecond):
+		}
+		w.WriteHeader(http.StatusOK)
+	})
+
+	h := TimeoutMiddleware(50 * time.Millisecond)(slow)
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	assert.True(t, sawDone, "handler ctx must be cancelled when server timeout fires")
+}
+
+func TestTimeoutMiddleware_StripsClientDeadline(t *testing.T) {
+	// Client sets a 10ms deadline; server's 200ms timeout must win.
+	clientCtx, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
+	defer cancel()
+	time.Sleep(20 * time.Millisecond) // ensure client deadline has expired
+
+	var observed error
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		observed = r.Context().Err()
+	})
+
+	h := TimeoutMiddleware(200 * time.Millisecond)(handler)
+	rr := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/", nil).WithContext(clientCtx)
+	h.ServeHTTP(rr, req)
+
+	assert.NoError(t, observed, "client's expired deadline must not propagate")
+}
+
+func TestTimeoutMiddleware_PreservesContextValues(t *testing.T) {
+	type key string
+	const k key = "user-id"
+	parent := context.WithValue(context.Background(), k, "u-42")
+
+	var got any
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Context().Value(k)
+	})
+
+	h := TimeoutMiddleware(200 * time.Millisecond)(handler)
+	req := httptest.NewRequest(http.MethodGet, "/", nil).WithContext(parent)
+	h.ServeHTTP(httptest.NewRecorder(), req)
+
+	assert.Equal(t, "u-42", got, "inbound ctx values must survive timeout wrapping")
+}
+
+func TestTimeoutMiddleware_ZeroDisables(t *testing.T) {
+	var called bool
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		called = true
+		assert.Nil(t, r.Context().Err())
+	})
+	h := TimeoutMiddleware(0)(handler)
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/", nil))
+	assert.True(t, called)
 }

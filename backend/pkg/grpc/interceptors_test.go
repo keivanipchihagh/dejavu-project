@@ -95,3 +95,61 @@ func TestUnaryJwtInterceptor_NonBearerScheme_Ignored(t *testing.T) {
 	assert.False(t, ok)
 	assert.Equal(t, int32(0), uid)
 }
+
+// ----- unaryTimeoutInterceptor -----
+
+func TestTimeoutInterceptor_CancelsAfterDuration(t *testing.T) {
+	var sawDone bool
+	handler := func(ctx context.Context, req any) (any, error) {
+		select {
+		case <-ctx.Done():
+			sawDone = true
+		case <-time.After(500 * time.Millisecond):
+		}
+		return nil, nil
+	}
+	_, err := unaryTimeoutInterceptor(50*time.Millisecond)(context.Background(), nil, &grpc.UnaryServerInfo{}, handler)
+	require.NoError(t, err)
+	assert.True(t, sawDone, "handler ctx must be cancelled when interceptor timeout fires")
+}
+
+func TestTimeoutInterceptor_StripsClientDeadline(t *testing.T) {
+	// Caller's 10ms deadline expires before our 200ms timeout — the
+	// interceptor must drop it.
+	clientCtx, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
+	defer cancel()
+	time.Sleep(20 * time.Millisecond)
+
+	var observed error
+	handler := func(ctx context.Context, req any) (any, error) {
+		observed = ctx.Err()
+		return nil, nil
+	}
+	_, _ = unaryTimeoutInterceptor(200*time.Millisecond)(clientCtx, nil, &grpc.UnaryServerInfo{}, handler)
+	assert.NoError(t, observed, "caller's expired deadline must not propagate")
+}
+
+func TestTimeoutInterceptor_PreservesMetadata(t *testing.T) {
+	md := metadata.Pairs("authorization", "Bearer abc")
+	parent := metadata.NewIncomingContext(context.Background(), md)
+
+	var seen metadata.MD
+	handler := func(ctx context.Context, req any) (any, error) {
+		seen, _ = metadata.FromIncomingContext(ctx)
+		return nil, nil
+	}
+	_, _ = unaryTimeoutInterceptor(200*time.Millisecond)(parent, nil, &grpc.UnaryServerInfo{}, handler)
+	assert.Equal(t, []string{"Bearer abc"}, seen.Get("authorization"))
+}
+
+func TestTimeoutInterceptor_ZeroDisables(t *testing.T) {
+	var called bool
+	handler := func(ctx context.Context, req any) (any, error) {
+		called = true
+		_, hasDeadline := ctx.Deadline()
+		assert.False(t, hasDeadline)
+		return nil, nil
+	}
+	_, _ = unaryTimeoutInterceptor(0)(context.Background(), nil, &grpc.UnaryServerInfo{}, handler)
+	assert.True(t, called)
+}

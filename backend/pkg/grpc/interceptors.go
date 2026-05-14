@@ -11,6 +11,21 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
+// unaryTimeoutInterceptor caps every unary RPC at the given server-side
+// duration. Clients cannot extend or shorten it — we strip the inbound
+// ctx's cancel/deadline with context.WithoutCancel before applying our
+// own timeout. Inbound metadata and ctx values survive. Zero disables.
+func unaryTimeoutInterceptor(d time.Duration) grpc.UnaryServerInterceptor {
+	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+		if d <= 0 {
+			return handler(ctx, req)
+		}
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), d)
+		defer cancel()
+		return handler(ctx, req)
+	}
+}
+
 // unaryPrometheusInterceptor returns a grpc.UnaryServerInterceptor for Prometheus metrics
 func unaryPrometheusInterceptor(serviceName string, metrics *prometheus.Metrics) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {

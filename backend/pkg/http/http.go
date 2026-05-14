@@ -19,8 +19,13 @@ type HttpServer struct {
 // JwtMiddleware sits in the chain so every route requires a valid Bearer
 // token unless the caller's skipAuth predicate exempts it (used for
 // public landing-page endpoints like /health, /auth/login, /auth/register).
-func NewHttpServer(serviceName string, handler http.Handler, jwtService jwt.JwtService, skipAuth SkipAuthFunc) *HttpServer {
+//
+// requestTimeout caps every request server-side; zero disables. Timeout
+// sits outermost so the JWT and Prometheus middlewares also see the
+// bounded ctx — long auth lookups or stuck handlers abort.
+func NewHttpServer(serviceName string, handler http.Handler, jwtService jwt.JwtService, skipAuth SkipAuthFunc, requestTimeout time.Duration) *HttpServer {
 	middlewareChain := MiddlewareChain(
+		TimeoutMiddleware(requestTimeout),
 		CorsMiddleware(),
 		JwtMiddleware(jwtService, skipAuth),
 		PrometheusMiddleware(serviceName),
