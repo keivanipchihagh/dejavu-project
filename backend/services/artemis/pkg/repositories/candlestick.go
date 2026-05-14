@@ -22,7 +22,7 @@ type CandleStickRepository interface {
 	CreateBatch(ctx context.Context, candles []models.CandleStick) error
 	UpsertBatch(ctx context.Context, candles []models.CandleStick) error
 	List(ctx context.Context, brokerId, marketId int32, timeframe artemisModels.Timeframe, from, to *int64) ([]models.CandleStick, error)
-	Count(ctx context.Context, brokerId, marketId int32, timeframe artemisModels.Timeframe, from, to *int64) (int64, error)
+	Count(ctx context.Context, brokerId, marketId int32, timeframe artemisModels.Timeframe, from, to int64) (int64, error)
 }
 
 var (
@@ -220,28 +220,22 @@ func (r *CandleStickRepositoryImpl) List(ctx context.Context, brokerId, marketId
 	return candlesticks, nil
 }
 
-// Count returns the number of candles for the given selector without fetching
-// the rows themselves. Uses the same continuous-aggregate view as List.
-func (r *CandleStickRepositoryImpl) Count(ctx context.Context, brokerId, marketId int32, timeframe artemisModels.Timeframe, from, to *int64) (int64, error) {
-	conditions := []string{`broker_id = $1`, `market_id = $2`}
-	args := []any{brokerId, marketId}
-
-	if from != nil {
-		args = append(args, *from)
-		conditions = append(conditions, fmt.Sprintf(`"timestamp" >= TO_TIMESTAMP($%d)`, len(args)))
-	}
-	if to != nil {
-		args = append(args, *to)
-		conditions = append(conditions, fmt.Sprintf(`"timestamp" <= TO_TIMESTAMP($%d)`, len(args)))
-	}
-
+// Count returns the number of candles for the given selector within the
+// [from, to] range. Both bounds are required.
+func (r *CandleStickRepositoryImpl) Count(ctx context.Context, brokerId, marketId int32, timeframe artemisModels.Timeframe, from, to int64) (int64, error) {
 	query := fmt.Sprintf(
-		`SELECT COUNT(*) FROM candlesticks_%s WHERE %s`,
-		timeframe.Acronym, strings.Join(conditions, " AND "),
+		`SELECT COUNT(*)
+		FROM candlesticks_%s
+		WHERE broker_id = $1
+			AND market_id = $2
+			AND "timestamp" >= TO_TIMESTAMP($3)
+			AND "timestamp" <= TO_TIMESTAMP($4)
+		`,
+		timeframe.Acronym,
 	)
 
 	var count int64
-	if err := r.repo.Client.QueryRow(ctx, query, args...).Scan(&count); err != nil {
+	if err := r.repo.Client.QueryRow(ctx, query, brokerId, marketId, from, to).Scan(&count); err != nil {
 		return 0, err
 	}
 	return count, nil

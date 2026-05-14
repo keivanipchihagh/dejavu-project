@@ -26,8 +26,13 @@ var (
 	mockTimeframe = &models.Timeframe{Id: 1, Acronym: "1m"}
 )
 
+var (
+	defaultFrom int64 = 1700000000
+	defaultTo   int64 = 1700003600
+)
+
 func validSelector() *pb.CandlestickSelector {
-	return &pb.CandlestickSelector{BrokerId: 1, MarketId: 1, TimeframeId: 1}
+	return &pb.CandlestickSelector{BrokerId: 1, MarketId: 1, TimeframeId: 1, From: &defaultFrom, To: &defaultTo}
 }
 
 // ---------- ListCandlesticks ----------
@@ -91,7 +96,7 @@ func TestListCandlesticks(t *testing.T) {
 		ts.brokerRepo.EXPECT().Get(ctx, int32(1)).Return(mockBroker, nil).Times(1)
 		ts.marketRepo.EXPECT().Get(ctx, int32(1)).Return(mockMarket, nil).Times(1)
 		ts.timeframeRepo.EXPECT().Get(ctx, int32(1)).Return(mockTimeframe, nil).Times(1)
-		ts.candlestickRepo.EXPECT().List(ctx, int32(1), int32(1), *mockTimeframe, (*int64)(nil), (*int64)(nil)).Return(nil, repoErr).Times(1)
+		ts.candlestickRepo.EXPECT().List(ctx, int32(1), int32(1), *mockTimeframe, &defaultFrom, &defaultTo).Return(nil, repoErr).Times(1)
 
 		candles, err := ts.handler.ListCandlesticks(ctx, validSelector())
 		require.Error(t, err)
@@ -107,7 +112,7 @@ func TestListCandlesticks(t *testing.T) {
 		ts.brokerRepo.EXPECT().Get(ctx, int32(1)).Return(mockBroker, nil).Times(1)
 		ts.marketRepo.EXPECT().Get(ctx, int32(1)).Return(mockMarket, nil).Times(1)
 		ts.timeframeRepo.EXPECT().Get(ctx, int32(1)).Return(mockTimeframe, nil).Times(1)
-		ts.candlestickRepo.EXPECT().List(ctx, int32(1), int32(1), *mockTimeframe, (*int64)(nil), (*int64)(nil)).Return(mock, nil).Times(1)
+		ts.candlestickRepo.EXPECT().List(ctx, int32(1), int32(1), *mockTimeframe, &defaultFrom, &defaultTo).Return(mock, nil).Times(1)
 
 		candles, err := ts.handler.ListCandlesticks(ctx, validSelector())
 		require.NoError(t, err)
@@ -194,7 +199,7 @@ func TestCountCandlesticks(t *testing.T) {
 		ts.brokerRepo.EXPECT().Get(ctx, int32(1)).Return(mockBroker, nil).Times(1)
 		ts.marketRepo.EXPECT().Get(ctx, int32(1)).Return(mockMarket, nil).Times(1)
 		ts.timeframeRepo.EXPECT().Get(ctx, int32(1)).Return(mockTimeframe, nil).Times(1)
-		ts.candlestickRepo.EXPECT().Count(ctx, int32(1), int32(1), *mockTimeframe, (*int64)(nil), (*int64)(nil)).Return(int64(0), repoErr).Times(1)
+		ts.candlestickRepo.EXPECT().Count(ctx, int32(1), int32(1), *mockTimeframe, defaultFrom, defaultTo).Return(int64(0), repoErr).Times(1)
 
 		count, err := ts.handler.CountCandlesticks(ctx, validSelector())
 		require.Error(t, err)
@@ -209,28 +214,20 @@ func TestCountCandlesticks(t *testing.T) {
 		ts.brokerRepo.EXPECT().Get(ctx, int32(1)).Return(mockBroker, nil).Times(1)
 		ts.marketRepo.EXPECT().Get(ctx, int32(1)).Return(mockMarket, nil).Times(1)
 		ts.timeframeRepo.EXPECT().Get(ctx, int32(1)).Return(mockTimeframe, nil).Times(1)
-		ts.candlestickRepo.EXPECT().Count(ctx, int32(1), int32(1), *mockTimeframe, (*int64)(nil), (*int64)(nil)).Return(int64(42), nil).Times(1)
+		ts.candlestickRepo.EXPECT().Count(ctx, int32(1), int32(1), *mockTimeframe, defaultFrom, defaultTo).Return(int64(42), nil).Times(1)
 
 		count, err := ts.handler.CountCandlesticks(ctx, validSelector())
 		require.NoError(t, err)
 		assert.Equal(t, int64(42), count)
 	})
 
-	t.Run("passes from/to to repo when set", func(t *testing.T) {
+	t.Run("missing from/to returns InvalidArgument", func(t *testing.T) {
 		ts := setupHandlerTestSuite(t)
 		defer ts.teardown()
 
-		var from int64 = 1700000000
-		var to int64 = 1700003600
-		sel := &pb.CandlestickSelector{BrokerId: 1, MarketId: 1, TimeframeId: 1, From: &from, To: &to}
-
-		ts.brokerRepo.EXPECT().Get(ctx, int32(1)).Return(mockBroker, nil).Times(1)
-		ts.marketRepo.EXPECT().Get(ctx, int32(1)).Return(mockMarket, nil).Times(1)
-		ts.timeframeRepo.EXPECT().Get(ctx, int32(1)).Return(mockTimeframe, nil).Times(1)
-		ts.candlestickRepo.EXPECT().Count(ctx, int32(1), int32(1), *mockTimeframe, &from, &to).Return(int64(7), nil).Times(1)
-
+		sel := &pb.CandlestickSelector{BrokerId: 1, MarketId: 1, TimeframeId: 1}
 		count, err := ts.handler.CountCandlesticks(ctx, sel)
-		require.NoError(t, err)
-		assert.Equal(t, int64(7), count)
+		require.Error(t, err)
+		assert.Zero(t, count)
 	})
 }

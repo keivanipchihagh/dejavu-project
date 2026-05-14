@@ -36,7 +36,7 @@ func (m *MockCandleStickRepository) EXPECT() *MockCandleStickRepositoryMockRecor
 }
 
 // Count mocks base method.
-func (m *MockCandleStickRepository) Count(ctx context.Context, brokerId, marketId int32, timeframe models.Timeframe, from, to *int64) (int64, error) {
+func (m *MockCandleStickRepository) Count(ctx context.Context, brokerId, marketId int32, timeframe models.Timeframe, from, to int64) (int64, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Count", ctx, brokerId, marketId, timeframe, from, to)
 	ret0, _ := ret[0].(int64)

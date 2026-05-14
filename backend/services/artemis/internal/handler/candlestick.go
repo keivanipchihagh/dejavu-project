@@ -15,6 +15,9 @@ func (h *Handler) CountCandlesticks(ctx context.Context, candlestickSelector *pb
 	if candlestickSelector == nil {
 		return 0, status.Error(codes.InvalidArgument, "candlestick selector is required")
 	}
+	if candlestickSelector.From == nil || candlestickSelector.To == nil {
+		return 0, status.Error(codes.InvalidArgument, "from and to are required")
+	}
 	broker, err := h.brokerRepo.Get(ctx, candlestickSelector.BrokerId)
 	if err != nil || broker == nil {
 		return 0, pkg.ErrBrokerNotFound
@@ -27,7 +30,7 @@ func (h *Handler) CountCandlesticks(ctx context.Context, candlestickSelector *pb
 	if err != nil || timeframe == nil {
 		return 0, pkg.ErrTimeframeNotFound
 	}
-	return h.candlestickRepo.Count(ctx, broker.Id, market.Id, *timeframe, candlestickSelector.From, candlestickSelector.To)
+	return h.candlestickRepo.Count(ctx, broker.Id, market.Id, *timeframe, *candlestickSelector.From, *candlestickSelector.To)
 }
 
 // ListCandlesticks returns a list of candlesticks
