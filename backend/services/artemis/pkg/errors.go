@@ -17,7 +17,6 @@ var (
 	ErrIndicatorNotFound      = status.Error(codes.NotFound, "indicator not found")
 	ErrInsufficientCandles    = status.Error(codes.InvalidArgument, "insufficient candles")
 	ErrStrategyNotFound       = status.Error(codes.NotFound, "strategy not found")
-	ErrBacktestInvalidId      = status.Error(codes.InvalidArgument, "invalud backtest id")
 	ErrBacktestNotFound       = status.Error(codes.NotFound, "backtest not found")
 	ErrOptimizationInvalidId  = status.Error(codes.InvalidArgument, "invalid optimization id")
 	ErrOptimizationNotFound   = status.Error(codes.NotFound, "optimization not found")

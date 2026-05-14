@@ -41,13 +41,15 @@ type BacktestParameters struct {
 
 	// Strategy is the strategy that was used for this backtest.
 	Strategy Strategy `json:"strategy"`
+}
 
-	// BrokerId, MarketId, TimeframeId record where the backtest was run.
-	// Persisted with the rest of the parameters so the history table can
-	// surface market context without a separate join.
-	BrokerId    int32 `json:"broker_id"`
-	MarketId    int32 `json:"market_id"`
-	TimeframeId int32 `json:"timeframe_id"`
+// CandlestickSelector records the market + time window a backtest was run against.
+type CandlestickSelector struct {
+	BrokerId    int32  `json:"broker_id"`
+	MarketId    int32  `json:"market_id"`
+	TimeframeId int32  `json:"timeframe_id"`
+	From        *int64 `json:"from,omitempty"`
+	To          *int64 `json:"to,omitempty"`
 }
 
 // Backtest represents a complete backtest run, including the input data, the
@@ -55,15 +57,16 @@ type BacktestParameters struct {
 // Performance statistics are exposed as methods rather than a flat struct to
 // avoid redundancy — they are always derived from the recorded Positions and Cash.
 type Backtest struct {
-	Id           int32              `json:"id"`
-	UserId       int32              `json:"user_id"`
-	Parameters   BacktestParameters `json:"backtest_parameters"`
-	Signals      []Signal           `json:"signals"`
-	Orders       []Order            `json:"orders"`
-	Positions    []Position         `json:"positions"`
-	Candlesticks []CandleStick      `json:"candlesticks"`
-	Cash         float64            `json:"cash"`
-	CreatedAt    time.Time          `json:"created_at"`
+	Id                  int32               `json:"id"`
+	UserId              int32               `json:"user_id"`
+	Parameters          BacktestParameters  `json:"backtest_parameters"`
+	CandlestickSelector CandlestickSelector `json:"candlestick_selector"`
+	Signals             []Signal            `json:"signals"`
+	Orders              []Order             `json:"orders"`
+	Positions           []Position          `json:"positions"`
+	Candlesticks        []CandleStick       `json:"candlesticks"`
+	Cash                float64             `json:"cash"`
+	CreatedAt           time.Time           `json:"created_at"`
 }
 
 // NewBacktest creates a new Backtest instance with the given configuration.

@@ -905,6 +905,9 @@
             "type": "object",
             "$ref": "#/definitions/artemisPosition"
           }
+        },
+        "candlestickSelector": {
+          "$ref": "#/definitions/artemisCandlestickSelector"
         }
       }
     },
@@ -978,18 +981,6 @@
         },
         "strategy": {
           "$ref": "#/definitions/artemisStrategy"
-        },
-        "brokerId": {
-          "type": "integer",
-          "format": "int32"
-        },
-        "marketId": {
-          "type": "integer",
-          "format": "int32"
-        },
-        "timeframeId": {
-          "type": "integer",
-          "format": "int32"
         },
         "allowShorts": {
           "type": "boolean"
@@ -1083,7 +1074,10 @@
         "candlestickSelector": {
           "$ref": "#/definitions/artemisCandlestickSelector"
         }
-      }
+      },
+      "required": [
+        "candlestickSelector"
+      ]
     },
     "artemisCountCandlesticksResponse": {
       "type": "object",
@@ -1268,7 +1262,10 @@
         "candlestickSelector": {
           "$ref": "#/definitions/artemisCandlestickSelector"
         }
-      }
+      },
+      "required": [
+        "candlestickSelector"
+      ]
     },
     "artemisListCandlesticksResponse": {
       "type": "object",
@@ -1624,7 +1621,13 @@
         "candlestickSelector": {
           "$ref": "#/definitions/artemisCandlestickSelector"
         }
-      }
+      },
+      "required": [
+        "strategyId",
+        "parameters",
+        "backtestParameters",
+        "candlestickSelector"
+      ]
     },
     "artemisRunBacktestResponse": {
       "type": "object",
@@ -1653,7 +1656,10 @@
             "$ref": "#/definitions/artemisCandlestick"
           }
         }
-      }
+      },
+      "required": [
+        "id"
+      ]
     },
     "artemisRunIndicatorResponse": {
       "type": "object",
@@ -1691,7 +1697,11 @@
             "$ref": "#/definitions/artemisCandlestick"
           }
         }
-      }
+      },
+      "required": [
+        "strategyId",
+        "candlesticks"
+      ]
     },
     "artemisRunOptimizationResponse": {
       "type": "object",
@@ -1717,7 +1727,10 @@
             "$ref": "#/definitions/artemisCandlestick"
           }
         }
-      }
+      },
+      "required": [
+        "id"
+      ]
     },
     "artemisRunStrategyResponse": {
       "type": "object",

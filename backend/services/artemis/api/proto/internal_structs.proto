@@ -108,13 +108,14 @@ message Position {
 }
 
 message Backtest {
-    int32 id                               = 1;
-    repeated Signal signals                = 2;
-    repeated Candlestick candlesticks      = 3;
-    BacktestParameters backtest_parameters = 4;
-    int64 created_at                       = 5;
-    BacktestMetrics metrics                = 6;
-    repeated Position positions            = 7;
+    int32 id                                      = 1;
+    repeated Signal signals                       = 2;
+    repeated Candlestick candlesticks             = 3;
+    BacktestParameters backtest_parameters        = 4;
+    int64 created_at                              = 5;
+    BacktestMetrics metrics                       = 6;
+    repeated Position positions                   = 7;
+    CandlestickSelector candlestick_selector      = 8;
 }
 
 message Indicator {
@@ -204,9 +205,6 @@ message BacktestParameters {
     double slippage             = 3;
     double risk_per_trade       = 4;
     Strategy strategy           = 5;
-    int32  broker_id            = 6;
-    int32  market_id            = 7;
-    int32  timeframe_id         = 8;
     bool   allow_shorts         = 9;
     bool   reverse_on_opposite  = 10;
 }

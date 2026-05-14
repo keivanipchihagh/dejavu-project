@@ -34,6 +34,7 @@ var (
 		"id",
 		"user_id",
 		"parameters",
+		"candlestick_selector",
 		"signals",
 		"orders",
 		"positions",
@@ -45,17 +46,19 @@ var (
 	backtestTableName   = "backtests"
 	backtestTableSchema = `
 		CREATE TABLE IF NOT EXISTS backtests (
-			id           INTEGER       PRIMARY KEY,
-			user_id      INTEGER       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-			parameters   JSONB         NOT NULL,
-			signals      JSONB         NOT NULL DEFAULT '[]',
-			orders       JSONB         NOT NULL DEFAULT '[]',
-			positions    JSONB         NOT NULL DEFAULT '[]',
-			candlesticks JSONB         NOT NULL DEFAULT '[]',
-			cash         DECIMAL(20,8) NOT NULL DEFAULT 0,
-			created_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+			id                   INTEGER       PRIMARY KEY,
+			user_id              INTEGER       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+			parameters           JSONB         NOT NULL,
+			candlestick_selector JSONB         NOT NULL DEFAULT '{}',
+			signals              JSONB         NOT NULL DEFAULT '[]',
+			orders               JSONB         NOT NULL DEFAULT '[]',
+			positions            JSONB         NOT NULL DEFAULT '[]',
+			candlesticks         JSONB         NOT NULL DEFAULT '[]',
+			cash                 DECIMAL(20,8) NOT NULL DEFAULT 0,
+			created_at           TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
 		);
 		CREATE INDEX IF NOT EXISTS backtests_user_id_idx ON backtests(user_id);
+		ALTER TABLE backtests ADD COLUMN IF NOT EXISTS candlestick_selector JSONB NOT NULL DEFAULT '{}';
 	`
 )
 

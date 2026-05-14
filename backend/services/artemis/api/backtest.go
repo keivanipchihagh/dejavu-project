@@ -22,9 +22,6 @@ func backtestParametersProtoToModel(backtestParameters *pb.BacktestParameters) m
 		CommissionPtc:     backtestParameters.CommissionPtc,
 		Slippage:          backtestParameters.Slippage,
 		RiskPerTrade:      backtestParameters.RiskPerTrade,
-		BrokerId:          backtestParameters.BrokerId,
-		MarketId:          backtestParameters.MarketId,
-		TimeframeId:       backtestParameters.TimeframeId,
 		AllowShorts:       backtestParameters.AllowShorts,
 		ReverseOnOpposite: backtestParameters.ReverseOnOpposite,
 	}
@@ -38,12 +35,25 @@ func backtestParametersModelToProto(backtestParameters models.BacktestParameters
 		Slippage:          backtestParameters.Slippage,
 		RiskPerTrade:      backtestParameters.RiskPerTrade,
 		Strategy:          strategyModelToProto(&backtestParameters.Strategy),
-		BrokerId:          backtestParameters.BrokerId,
-		MarketId:          backtestParameters.MarketId,
-		TimeframeId:       backtestParameters.TimeframeId,
 		AllowShorts:       backtestParameters.AllowShorts,
 		ReverseOnOpposite: backtestParameters.ReverseOnOpposite,
 	}
+}
+
+// candlestickSelectorModelToProto converts a CandlestickSelector model to proto.
+func candlestickSelectorModelToProto(sel models.CandlestickSelector) *pb.CandlestickSelector {
+	s := &pb.CandlestickSelector{
+		BrokerId:    sel.BrokerId,
+		MarketId:    sel.MarketId,
+		TimeframeId: sel.TimeframeId,
+	}
+	if sel.From != nil {
+		s.From = sel.From
+	}
+	if sel.To != nil {
+		s.To = sel.To
+	}
+	return s
 }
 
 // metricsModelToProto converts backtest metrics model to proto
@@ -122,13 +132,14 @@ func backtestModelToProto(backtest *models.Backtest) *pb.Backtest {
 	metrics := backtest.Metrics()
 
 	return &pb.Backtest{
-		Id:                 backtest.Id,
-		Signals:            signalModelsToProto(backtest.Signals),
-		Candlesticks:       candlesticks,
-		BacktestParameters: backtestParametersModelToProto(backtest.Parameters),
-		CreatedAt:          backtest.CreatedAt.Unix(),
-		Metrics:            metricsModelToProto(metrics),
-		Positions:          positionModelsToProto(backtest.Positions),
+		Id:                  backtest.Id,
+		Signals:             signalModelsToProto(backtest.Signals),
+		Candlesticks:        candlesticks,
+		BacktestParameters:  backtestParametersModelToProto(backtest.Parameters),
+		CreatedAt:           backtest.CreatedAt.Unix(),
+		Metrics:             metricsModelToProto(metrics),
+		Positions:           positionModelsToProto(backtest.Positions),
+		CandlestickSelector: candlestickSelectorModelToProto(backtest.CandlestickSelector),
 	}
 }
 

@@ -40,9 +40,6 @@ func defaultParams() models.BacktestParameters {
 		CommissionPtc:     0.001,
 		Slippage:          0,
 		RiskPerTrade:      1,
-		BrokerId:          1,
-		MarketId:          1,
-		TimeframeId:       1,
 		AllowShorts:       true,
 		ReverseOnOpposite: true,
 	}

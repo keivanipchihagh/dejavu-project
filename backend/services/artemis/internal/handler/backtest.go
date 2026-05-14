@@ -53,6 +53,14 @@ func (h *Handler) RunBacktest(ctx context.Context, userId int32, strategyId stri
 		return nil, err
 	}
 	bt.UserId = userId
+	bt.Candlesticks = candlesticks
+	bt.CandlestickSelector = models.CandlestickSelector{
+		BrokerId:    selector.BrokerId,
+		MarketId:    selector.MarketId,
+		TimeframeId: selector.TimeframeId,
+		From:        selector.From,
+		To:          selector.To,
+	}
 	err = h.backtestRepo.Create(ctx, *bt)
 	if err != nil {
 		return nil, err
