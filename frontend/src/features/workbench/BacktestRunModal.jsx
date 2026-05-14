@@ -147,17 +147,20 @@ export default function BacktestRunModal({ open, onClose }) {
   const abortRef = useRef(null);
 
   const fetchCount = useCallback(() => {
-    if (!brokerId || !marketId || !timeframeId) { setCandleCount(null); return; }
-    const fromUnix = from ? Math.floor(new Date(from).getTime() / 1000) : null;
-    const toUnix   = to   ? Math.floor(new Date(to).getTime()   / 1000) : null;
+    if (!brokerId || !marketId || !timeframeId || !from || !to) {
+      setCandleCount(null);
+      setCountLoading(false);
+      return;
+    }
+    const fromUnix = Math.floor(new Date(from).getTime() / 1000);
+    const toUnix   = Math.floor(new Date(to).getTime()   / 1000);
     if (abortRef.current) abortRef.current.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     setCountLoading(true);
     api.countCandlesticks({
       broker_id: brokerId, market_id: marketId, timeframe_id: timeframeId,
-      ...(fromUnix != null && { from: fromUnix }),
-      ...(toUnix   != null && { to:   toUnix   }),
+      from: fromUnix, to: toUnix,
     }, ctrl.signal)
       .then((n) => { setCandleCount(n); setCountLoading(false); })
       .catch((err) => { if (err?.name !== 'AbortError') { setCandleCount(null); setCountLoading(false); } });
@@ -290,11 +293,13 @@ export default function BacktestRunModal({ open, onClose }) {
           <DateField label="From" value={from} onChange={setFrom} />
           <DateField label="To"   value={to}   onChange={setTo} />
         </div>
-        {(countLoading || candleCount != null) && (
-          <div className={cx(styles.countBadge, countLoading && styles.countBadgeLoading)}>
-            {countLoading ? '…' : candleCount.toLocaleString() + ' candles'}
-          </div>
-        )}
+        <div className={cx(styles.countBadge, countLoading && styles.countBadgeLoading)}>
+          {countLoading
+            ? '…'
+            : (from && to && candleCount != null)
+              ? candleCount.toLocaleString() + ' candles'
+              : 'no candlesticks'}
+        </div>
       </section>
 
       <hr className={styles.divider} />
